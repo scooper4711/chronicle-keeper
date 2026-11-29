@@ -14,6 +14,7 @@ enum WealthFactory {
     ) -> CharacterRecord {
         let sessions = (1...max(count, 1)).prefix(count).map { index in
             SessionFactory.session(
+                title: SessionFactory.scenarioTitle(index),
                 date: Date(timeIntervalSince1970: 1_780_000_000 + Double(index) * 86_400), sessionNumber: index)
         }
         var settings = CharacterSettings(startingLevel: startingLevel)

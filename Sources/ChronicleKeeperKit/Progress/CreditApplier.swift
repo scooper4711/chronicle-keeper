@@ -33,7 +33,10 @@ struct CreditApplier {
         for (index, session) in sessions.enumerated() {
             let before = levelOf(bankedXP)
             let range = AdventureClassifier.levelRange(of: session.session.adventure)
-            if let range, before.level < range.lowest {
+            if !session.counts {
+                order += 1
+                resolved[index] = notCounted(session, before: before, order: order, bankedXP: bankedXP)
+            } else if let range, before.level < range.lowest {
                 held.append((index, holding(session, before: before)))
             } else {
                 order += 1
@@ -93,6 +96,19 @@ struct CreditApplier {
         let applied = max(0, min(session.xp, ceiling - bankedXP))
         session.xpLost = session.xp - applied
         bankedXP += applied
+        session.totalXP = bankedXP
+        session.applyOrder = order
+        return session
+    }
+
+    /// A second copy of a Chronicle the character already earned (R2.12): none of its XP is banked.
+    private func notCounted(
+        _ session: SessionProgress, before: CharacterLevel, order: Int, bankedXP: Double
+    ) -> SessionProgress {
+        var session = session
+        session.levelWhenPlayed = before.level
+        setCreditedAt(&session, before)
+        session.xpLost = session.xp
         session.totalXP = bankedXP
         session.applyOrder = order
         return session
