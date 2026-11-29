@@ -30,7 +30,7 @@ public enum DuplicateText {
 
     /// The Guide to Organized Play's rule, as it says it.
     static let rule = "Each character can only earn one copy of a Chronicle for any single adventure (Guide to "
-        + "Organized Play, \"Replaying Adventures\"); intros are the exception."
+        + "Organized Play, \"Replaying Adventures\")."
 
     private static func day(_ date: SessionDate) -> String {
         date.day.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "an undated session"

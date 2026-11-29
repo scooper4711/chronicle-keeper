@@ -24,7 +24,7 @@ public enum SessionCaption {
     }
 
     private static func xp(of progress: SessionProgress) -> String {
-        let lost = progress.xpLost > 0 ? " " + lostText(of: progress) : ""
+        let lost = progress.xpLost > 0 || !progress.counts ? " " + lostText(of: progress) : ""
         return "\(XPText.of(progress.xp)) XP\(lost)"
     }
 }

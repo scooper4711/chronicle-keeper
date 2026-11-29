@@ -54,38 +54,53 @@ struct DuplicateCreditTests {
         #expect(record.level.xp == 4)
     }
 
-    /// Drul Goodboy's three GM credits for the same intro all count: intros are repeatable.
-    @Test func anIntroCountsEveryTime() {
+    /// Drul Goodboy's three GM credits for the same intro: intros are held to the rule too, so only the first counts.
+    @Test func anIntroCountsOnce() {
         let record = Factory.record([
             Factory.session("Intro to the Year of Battle’s Spark—Enough is Enough", day: 1, isGameMaster: true),
             Factory.session("Intro to the Year of Battle’s Spark—Enough is Enough", day: 2, isGameMaster: true),
             Factory.session("Intro to the Year of Battle’s Spark—Enough is Enough", day: 3, isGameMaster: true)])
-        #expect(record.sessions.allSatisfy { $0.counts })
+        #expect(record.sessions.map(\.session.sessionNumber) == [3, 2, 1])
+        #expect(record.sessions.map { $0.counts } == [false, false, true])
     }
 
-    @Test(arguments: [
-        ("Intro to the Year of Battle’s Spark—Enough is Enough", true),
-        ("#7-01: Intro: Year of Battle's Spark", true),
-        ("Intro 1: The Second Confirmation", true),
-        ("Pathfinder Society 8-01: Intro to the Year of Clockwork Mystery", true),
-        ("#5-04: Equal Exchanges – Necessary Introductions", false),
-        ("#6-08: Upon Wheels and Rime - [Intro Con] PFS #6-08: Upon Wheels and Rime", false)
-    ])
-    func introsAreKnownByTheirTitle(title: String, isIntro: Bool) {
-        let adventure = AdventureReference(productID: "", title: title, summary: "")
-        #expect(DuplicateCredits.isIntro(adventure) == isIntro)
-        #expect((DuplicateCredits.key(of: adventure) == nil) == isIntro)
+    /// The Repeatable tag lets a player replay with another character, not earn the Chronicle twice.
+    @Test func aBountyCountsOnce() {
+        let record = Factory.record([
+            Factory.session("Pathfinder Bounty #21: The Clockwork Hound", day: 1),
+            Factory.session("Pathfinder Bounty #21: The Clockwork Hound", day: 2)])
+        #expect(Factory.progress(on: 2, of: record)?.counts == false)
     }
 
-    @Test(arguments: [
-        ("#6-08: Upon Wheels and Rime", "code:6-08"),
-        ("#6-08", "code:6-08"),
-        ("Pathfinder Quest (Series 2) #19: The Elsewhere Feast", "code:Quest 19"),
-        ("Pathfinder Beginner Box: Menace Under Otari - Upper Dungeon", "name:beginnerboxmenaceunderotariupperdungeon"),
-        ("", nil)
-    ])
-    func anAdventureIsKnownByItsCodeOrItsName(title: String, key: String?) {
-        #expect(DuplicateCredits.key(of: AdventureReference(productID: "", title: title, summary: "")) == key)
+    /// A title with its number and one without are the same adventure, as "Who can play…?" matches them.
+    @Test func aNumberedAndAnUnnumberedTitleAreOneAdventure() {
+        let record = Factory.record([
+            Factory.session("Pathfinder Quest (Series 2) #19: The Elsewhere Feast", day: 1),
+            Factory.session("The Elsewhere Feast", day: 2, isGameMaster: true)])
+        #expect(Factory.progress(on: 2, of: record)?.counts == false)
+    }
+
+    /// An undated session sorts as the oldest for want of a date; the dated copy is still the one that counts.
+    @Test func aDatedCopyCountsAheadOfAnUndatedOne() throws {
+        let undated = SessionFactory.session(title: "#6-08: Upon Wheels and Rime", date: nil, sessionNumber: 2,
+                                             eventCode: "")
+        let record = Factory.record([Factory.session("#6-08: Upon Wheels and Rime", day: 1), undated])
+        let dated = try #require(Factory.progress(on: 1, of: record))
+        #expect(dated.counts)
+        #expect(Factory.progress(on: 2, of: record)?.duplicate?.earlierSessionID == dated.id)
+    }
+
+    /// A repeat whose XP is 0 still says it doesn't count.
+    @Test func aRepeatWithNoXPSaysItIsNotCounted() throws {
+        let homebrew = { (day: Int) in
+            SessionFactory.session(
+                title: "A Homebrew Evening", summary: "",
+                points: SessionPoints(achievementPoints: 0, gmCredits: 0, campaign: .pathfinder2),
+                date: Date(timeIntervalSince1970: 1_780_000_000 + Double(day) * 86_400), sessionNumber: day)
+        }
+        let repeated = try #require(Factory.progress(on: 2, of: Factory.record([homebrew(1), homebrew(2)])))
+        #expect(repeated.xp == 0 && !repeated.counts)
+        #expect(SessionCaption.text(for: repeated, showsReputation: false).hasSuffix("0 XP (not counted)"))
     }
 
     @Test func differentAdventuresAndOtherCharactersAreNoDuplicates() {
@@ -162,7 +177,7 @@ struct DuplicateWealthTests {
         #expect(DuplicateText.caption(duplicate) == "Already earned \(day) · doesn't count")
         let explanation = DuplicateText.explanation(duplicate)
         #expect(explanation.hasPrefix("The character already earned this Chronicle on \(day)."))
-        #expect(explanation.contains("intros are the exception"))
+        #expect(explanation.contains("Replaying Adventures"))
         #expect(DuplicateText.caption(DuplicateCredit(earlierSessionID: "", earlierDate: SessionDate(day: nil)))
             == "Already earned an undated session · doesn't count")
         #expect(SessionCaption.text(for: repeated, showsReputation: false) == "Scenario · 4 XP (not counted)")

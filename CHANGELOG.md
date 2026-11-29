@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A sheet's XP counts for its session and its gold fills the ledger. Where the sheet and paizo.com's record
   disagree (another character, another adventure, other XP or gold), a warning says so, and you can clear it
 - A second credit for an adventure the character already has, played or GM credit, is marked "Repeat": a character
-  earns each Chronicle once, so it gives no XP, gold or access. Intros are the exception
+  earns each Chronicle once, so it gives no XP, gold or access
 - Drop a chronicle PDF on an adventure's row or its Chronicle Sheet section to attach it
 - "Read Sheet…" in a sheet's menu reads one you attached earlier
 - "Add Chronicle…" takes a chronicle sheet before paizo.com lists its session. It counts right away, for XP,

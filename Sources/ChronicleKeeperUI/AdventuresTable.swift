@@ -198,10 +198,14 @@ struct AdventureCells {
         }
     }
 
-    /// The small line right under the title: that the session is a duplicate (R2.12), that paizo.com doesn't list
-    /// it yet, or "GM credit".
+    /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet, followed
+    /// by that it is a duplicate that doesn't count (R2.12).
     private var status: String? {
-        if let duplicate = progress.duplicate { return DuplicateText.caption(duplicate) }
+        let parts = [kindOfCredit, progress.duplicate.map(DuplicateText.caption)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private var kindOfCredit: String? {
         if !session.isReported { return UnreportedText.caption(added: sheet.reading?.addedAt) }
         return session.isGameMaster ? "GM credit" : nil
     }
@@ -228,7 +232,7 @@ struct AdventureCells {
     var xpAwarded: some View {
         HStack(spacing: 2) {
             Text(XPText.of(progress.xp)).monospacedDigit()
-            if progress.xpLost > 0 {
+            if progress.xpLost > 0 || !progress.counts {
                 Text(SessionCaption.lostText(of: progress)).font(.caption2).foregroundStyle(.secondary)
             }
         }

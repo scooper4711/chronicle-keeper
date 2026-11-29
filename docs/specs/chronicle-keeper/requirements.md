@@ -146,13 +146,16 @@ adventures played, faction reputation, XP and level.
   Play, "Replaying Adventures", in both second edition guides), GM credit included. paizo.com accepts a second copy
   anyway, so the app works it out:
   - Of a character's sessions of one adventure, played or GM credit, reported or unreported (R1.14), the one that
-    counts as played first (R2.9) counts. Each later one is a duplicate.
-  - One adventure is the same code ("6-08", "Quest 19", "Bounty 4"), or, for a title without one, the same words of
-    its name. Other characters' sessions never count against this one.
-  - Intros are the exception: a character may earn an intro's Chronicle any number of times. An intro is an
-    adventure whose title has the word "Intro" ("Intro to the Year of…", "#7-01: Intro: Year of…", "Intro 1: …").
+    counts as played first (R2.9) counts. Each later one is a duplicate. A dated session comes ahead of an undated
+    one, which sorts as the oldest only for want of a date.
+  - Every kind of adventure is held to it: intros and bounties too. The Repeatable tag, which they have always had,
+    lets a player replay an adventure with another character; since 30 July 2026 every adventure can be replayed
+    that way.
+  - One adventure is matched as "Who can play…?" matches it: the same product, or the same code ("6-08", "Quest
+    19", "Bounty 4"), or, where either has no code, the same words of its name. Other characters' sessions never
+    count against this one.
   - A duplicate banks no XP: its XP shows as not counted. Its row says "Repeat" with a badge and "Already earned
-    <day> · doesn't count" under its title, and its details say why, quoting the rule. Color is never the only
+    <day> · doesn't count" under its title, after "GM credit" where it is one, and its details say why, quoting the rule. Color is never the only
     signal.
 
 ## 3. Using the record
