@@ -154,12 +154,14 @@ adventures played, faction reputation, XP and level.
   - One adventure is matched as "Who can play…?" matches it: the same product, or the same code ("6-08", "Quest
     19", "Bounty 4"), or, where either has no code, the same words of its name. Other characters' sessions never
     count against this one.
-  - It is a reporting mistake, to be corrected on paizo.com, and gives no credit until it is: no XP (R2.2), gold or
-    access (R5.12), and it counts toward no reward (R3.9). Faction reputation and Fame are paizo.com's own totals
-    (R2.4), so they still include it until the report is corrected.
-  - A duplicate's XP shows as not counted. Its row says "Repeat" with a badge and "Already earned
-    <day> · doesn't count" under its title, after "GM credit" where it is one, and its details say why, quoting the rule. Color is never the only
-    signal.
+  - It is a reporting mistake, and gives no credit until Paizo moves it to another character or strikes it: no XP
+    (R2.2), gold or access (R5.12), and it counts toward no reward (R3.9). Faction reputation and Fame are
+    paizo.com's own totals (R2.4), so they still include it until the report is corrected.
+  - A duplicate's XP shows as not counted. Its row says "Repeat" with a badge and "Already earned <day> · doesn't
+    count" under its title, after "GM credit" where it is one. Its details say "This character has already played
+    this adventure, on <day>. Contact Paizo to have this session moved to another character or stricken from this
+    one.", then what it doesn't count for, quoting the rule. An unreported sheet of an adventure the character
+    already has is a repeat too. Color is never the only signal.
 
 ## 3. Using the record
 

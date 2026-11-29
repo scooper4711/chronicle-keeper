@@ -176,7 +176,7 @@ struct DuplicateWealthTests {
         let day = try #require(duplicate.earlierDate.day).formatted(date: .abbreviated, time: .omitted)
         #expect(DuplicateText.caption(duplicate) == "Already earned \(day) · doesn't count")
         let explanation = DuplicateText.explanation(duplicate)
-        #expect(explanation.hasPrefix("The character already earned this Chronicle on \(day)."))
+        #expect(explanation.hasPrefix("This character has already played this adventure, on \(day). Contact Paizo"))
         #expect(explanation.contains("Replaying Adventures"))
         #expect(DuplicateText.caption(DuplicateCredit(earlierSessionID: "", earlierDate: SessionDate(day: nil)))
             == "Already earned an undated session · doesn't count")
