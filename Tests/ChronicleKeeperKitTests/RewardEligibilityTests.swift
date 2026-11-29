@@ -159,6 +159,11 @@ struct RewardEligibilityTests {
         #expect(claims[0].reason == "You have played 2 sessions; it takes 2")
     }
 
+    @Test("A repeat of an adventure doesn't count toward a reward")
+    func aRepeatEarnsNoReward() throws {
+        #expect(try RewardFactory.claims(RewardFactory.record(playing: ["#9-01: One", "#9-01: One"])).isEmpty)
+    }
+
     @Test("OR takes one of the adventures and AND takes each")
     func eitherAndEach() throws {
         let sea = RewardFactory.record(playing: ["#2-02: Mountain of Sea and Sky"])

@@ -6,7 +6,8 @@ public enum DuplicateText {
     public static let badge = "Repeat"
 
     /// What the badge says in full, to VoiceOver and on a hover.
-    public static let badgeHelp = "The character already earned this Chronicle. This copy doesn't count."
+    public static let badgeHelp = "The character already earned this Chronicle. This copy doesn't count until "
+        + "paizo.com's report is corrected."
 
     /// The small line under a duplicate's title: "Already earned Mar 4, 2025 · doesn't count".
     public static func caption(_ duplicate: DuplicateCredit) -> String {
@@ -15,8 +16,8 @@ public enum DuplicateText {
 
     /// Why the session gives no XP, gold or access, for its details and the XP's help.
     public static func explanation(_ duplicate: DuplicateCredit) -> String {
-        "The character already earned this Chronicle on \(day(duplicate.earlierDate)). \(rule) So this session's "
-            + "XP, gold and access don't count."
+        "The character already earned this Chronicle on \(day(duplicate.earlierDate)). \(rule) This session's XP, "
+            + "gold, access and rewards don't count. Ask the GM or event organizer to correct the report on paizo.com."
     }
 
     /// Under the gold field of a duplicate's ledger group.
