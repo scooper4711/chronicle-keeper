@@ -52,7 +52,9 @@ paizo.com is an old WebObjects site.
   matched by `AdventureEntry.isSameAdventure` (`SessionProgress.duplicate`, naming the first); `CreditApplier` then counts a duplicate's XP as lost, so totals and levels leave it out with no
   special case. `WealthLedger` gives its group a `.notCounted` gold line (amount 0), `AccessLinkOptions` leaves its
   sheet out and `AccessLinkIndex.isCounted` tells a purchase that its link no longer covers it (R5.12).
-  `DuplicateText` holds the words.
+  A Replay (`CharacterWealth.replays`, by session key) makes
+  `DuplicateCredits` set `isReplayed`, and `SessionProgress.counts` then holds; `LedgerGroup.isLocked` is the one
+  place the ledger asks. `DuplicateText` holds the words.
 - `Roster/`: `CharacterRoster`, `CharacterMatcher`, `UnreportedSessions` (the sessions made from chronicle sheets
   added ahead of their report, R1.14; see "Sheets added ahead of their report") and `EventDates` (R2.9), which the
   roster builds from every reported session and hands to each character's `ProgressCalculator`. The date a session
