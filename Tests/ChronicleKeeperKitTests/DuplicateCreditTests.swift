@@ -108,3 +108,59 @@ struct DuplicateCreditTests {
         #expect(record.level.xp == 4)
     }
 }
+
+/// A duplicate's gold, access and words (R5.12).
+struct DuplicateWealthTests {
+    private typealias Factory = DuplicateFactory
+
+    private let record = Factory.record([
+        Factory.session("#6-08: Upon Wheels and Rime", day: 1),
+        Factory.session("#6-08: Upon Wheels and Rime", day: 2, isGameMaster: true)])
+
+    @Test func theLedgerShowsADuplicatesGoldWithoutCountingIt() throws {
+        var settings = CharacterSettings()
+        let keys = record.sessions.map(\.session.keyWithinCharacter)
+        for key in keys { settings.wealth.earned[key] = 1_000 }
+        let ledger = WealthLedger(record: Factory.record(record.sessions.map(\.session), settings: settings))
+        let repeated = try #require(ledger.groups.first { group in
+            if case .session(let progress) = group.place { return !progress.counts }
+            return false
+        })
+        #expect(repeated.lines[0].entry == .notCounted(1_000))
+        #expect(repeated.lines[0].amount == 0 && repeated.lines[0].id == "earned")
+        #expect(ledger.balance == 1_500 + 1_000)
+    }
+
+    @Test func aDuplicateWithoutGoldIsntMissingAny() {
+        let ledger = WealthLedger(record: record)
+        #expect(ledger.adventuresWithoutGold == 1)
+    }
+
+    @Test func aDuplicatesSheetGivesNoAccess() throws {
+        let roster = CharacterRoster(
+            summaries: [UnreportedFactory.summary()], sessions: record.sessions.map(\.session))
+        let buyer = roster.characters[0]
+        let options = AccessLinkOptions(roster: roster, buyer: buyer, kind: .chronicle).groups
+        #expect(options.flatMap(\.options).count == 1)
+        let index = AccessLinkIndex(characters: roster.characters)
+        let repeated = try #require(buyer.sessions.first { !$0.counts })
+        let first = try #require(buyer.sessions.first { $0.counts })
+        #expect(!index.isCounted(AccessLink(session: repeated.session, of: buyer)))
+        #expect(index.isCounted(AccessLink(session: first.session, of: buyer)))
+    }
+
+    @Test func theWordsSayWhenItWasEarnedAndWhy() throws {
+        let repeated = try #require(record.sessions.first { !$0.counts })
+        let duplicate = try #require(repeated.duplicate)
+        let day = try #require(duplicate.earlierDate.day).formatted(date: .abbreviated, time: .omitted)
+        #expect(DuplicateText.caption(duplicate) == "Already earned \(day) · doesn't count")
+        let explanation = DuplicateText.explanation(duplicate)
+        #expect(explanation.hasPrefix("The character already earned this Chronicle on \(day)."))
+        #expect(explanation.contains("intros are the exception"))
+        #expect(DuplicateText.caption(DuplicateCredit(earlierSessionID: "", earlierDate: SessionDate(day: nil)))
+            == "Already earned an undated session · doesn't count")
+        #expect(SessionCaption.text(for: repeated, showsReputation: false) == "Scenario · 4 XP (not counted)")
+        let link = AccessLink(session: repeated.session, of: record)
+        #expect(DuplicateText.uncountedLink(link).hasPrefix("Valeria Stonebrook's Chronicle Sheet for #6-08"))
+    }
+}

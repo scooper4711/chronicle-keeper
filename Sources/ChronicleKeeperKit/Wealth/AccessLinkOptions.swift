@@ -74,9 +74,9 @@ public struct AccessLinkOptions: Sendable {
         }
     }
 
-    /// Newest first, as the adventures table lists them.
+    /// Newest first, as the adventures table lists them, without duplicate credits, which give no access (R5.12).
     private static func chronicles(of character: CharacterRecord, index: AccessLinkIndex) -> [AccessLinkOption] {
-        character.sessions.map { progress in
+        character.sessions.filter(\.counts).map { progress in
             let link = AccessLink(session: progress.session, of: character)
             return AccessLinkOption(link: link, title: progress.session.adventure.titleWithLevels,
                                     day: progress.date.day, uses: index.uses(of: link))

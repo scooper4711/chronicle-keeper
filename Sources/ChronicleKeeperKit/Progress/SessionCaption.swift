@@ -18,8 +18,13 @@ public enum SessionCaption {
         return parts.joined(separator: " · ")
     }
 
+    /// "(4 lost)" to the level cap, or "(not counted)" for a duplicate credit (R2.12).
+    public static func lostText(of progress: SessionProgress) -> String {
+        progress.counts ? "(\(XPText.of(progress.xpLost)) lost)" : "(not counted)"
+    }
+
     private static func xp(of progress: SessionProgress) -> String {
-        let lost = progress.xpLost > 0 ? " (\(XPText.of(progress.xpLost)) lost)" : ""
+        let lost = progress.xpLost > 0 ? " " + lostText(of: progress) : ""
         return "\(XPText.of(progress.xp)) XP\(lost)"
     }
 }
