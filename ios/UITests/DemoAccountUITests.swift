@@ -3,24 +3,7 @@ import XCTest
 /// Drives the app in the demo account on iPhone and iPad: the characters, one character's details, and the account
 /// menu. Run with `scripts/run-uitests.sh iPhone|iPad`; with SCREENSHOT_DIR set, each test saves screenshots there in
 /// portrait and landscape.
-final class DemoAccountUITests: XCTestCase {
-    private var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        XCUIDevice.shared.orientation = .portrait
-        app = XCUIApplication()
-        app.launchArguments = ["-demo"]
-        app.launch()
-        XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].firstMatch.waitForExistence(timeout: 30),
-                      "the demo characters did not load: \(app.debugDescription)")
-    }
-
-    override func tearDown() {
-        XCUIDevice.shared.orientation = .portrait
-        super.tearDown()
-    }
-
+final class DemoAccountUITests: DemoAppTestCase {
     @MainActor
     func testTheSidebarListsTheCharactersByCampaign() {
         XCTAssertTrue(app.staticTexts["Pathfinder Society (2nd Edition)"].exists, app.debugDescription)
@@ -173,71 +156,6 @@ final class DemoAccountUITests: XCTestCase {
         XCTAssertTrue(element("duplicate-banner").waitForExistence(timeout: 5), app.debugDescription)
     }
 
-    /// An element by its identifier, whatever kind the system makes of it.
-    @MainActor
-    private func element(_ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
-    }
-
-    @MainActor
-    func testTheLedgerShowsPurchasesAndTakesANewOne() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
-        let ledger = app.buttons["Gold & Purchases"]
-        scrollIntoView(ledger)
-        XCTAssertTrue(ledger.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["Before the First Adventure"].exists, app.debugDescription)
-        saveScreenshots("ledger-start")
-        let sale = app.staticTexts["Sold: Leather Armor"]
-        scrollIntoView(sale)
-        XCTAssertTrue(sale.exists, app.debugDescription)
-        saveScreenshots("ledger")
-        let add = app.buttons["Add Purchase"].firstMatch
-        scrollIntoView(add)
-        add.tap()
-        let name = app.textFields["purchase-name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
-        name.tap()
-        name.typeText("Rope")
-        saveScreenshots("purchase-editor")
-        let price = app.textFields["Price of one"]
-        price.tap()
-        price.typeText("5 sp")
-        app.steppers.firstMatch.buttons.element(boundBy: 1).tap()
-        saveScreenshots("purchase-editor-filled")
-        app.buttons["Add"].tap()
-        XCTAssertTrue(app.staticTexts["Rope, 2 of them"].waitForExistence(timeout: 5), app.debugDescription)
-    }
-
-    @MainActor
-    func testAMarkedPurchaseIsLinkedToAnotherCharactersBoonAndUnlinked() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
-        let warning = app.buttons["May not be Society legal"].firstMatch
-        scrollIntoView(warning)
-        XCTAssertTrue(warning.waitForExistence(timeout: 5), app.debugDescription)
-        warning.tap()
-        let link = app.buttons["Link a Boon or Chronicle Sheet…"].firstMatch
-        XCTAssertTrue(link.waitForExistence(timeout: 5), app.debugDescription)
-        saveScreenshots("legality-warning")
-        // Turning the device can close the popover.
-        if !link.exists { warning.tap() }
-        link.tap()
-        let boon = app.buttons["Lantern Fair Keepsake"].firstMatch
-        XCTAssertTrue(boon.waitForExistence(timeout: 5), "Pip's boon was not offered: \(app.debugDescription)")
-        saveScreenshots("link-picker")
-        boon.tap()
-        let check = app.buttons["Linked to a boon"].firstMatch
-        XCTAssertTrue(check.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertFalse(warning.exists, app.debugDescription)
-        saveScreenshots("ledger-linked")
-        check.tap()
-        let unlink = app.buttons["Unlink"].firstMatch
-        XCTAssertTrue(unlink.waitForExistence(timeout: 5), app.debugDescription)
-        saveScreenshots("legality-check")
-        if !unlink.exists { check.tap() }
-        unlink.tap()
-        XCTAssertTrue(warning.waitForExistence(timeout: 5), app.debugDescription)
-    }
-
     @MainActor
     func testTheAccountMenuOpensAbout() {
         app.buttons["Account"].firstMatch.tap()
@@ -260,29 +178,5 @@ final class DemoAccountUITests: XCTestCase {
         adventure.tap()
         XCTAssertTrue(app.buttons["Other Adventures"].waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("finder-candidates")
-    }
-
-    /// Scrolls until the element is well clear of the status bar at the foot of the window, which would take a tap
-    /// meant for something under it. On the iPhone the adventures start below the fold, and their rows are made
-    /// only as they scroll into view.
-    @MainActor
-    private func scrollIntoView(_ element: XCUIElement) {
-        let lowestMiddle = app.windows.firstMatch.frame.maxY * 0.7
-        for _ in 0..<6 where !element.exists || element.frame.midY > lowestMiddle {
-            app.swipeUp(velocity: .slow)
-        }
-    }
-
-    /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set.
-    @MainActor
-    private func saveScreenshots(_ name: String) {
-        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !folder.isEmpty else { return }
-        let device = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
-        for (orientation, label) in [(UIDeviceOrientation.portrait, "portrait"), (.landscapeLeft, "landscape")] {
-            XCUIDevice.shared.orientation = orientation
-            sleep(1)
-            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(device)-\(name)-\(label).png")
-            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
-        }
     }
 }
