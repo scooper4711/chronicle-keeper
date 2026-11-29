@@ -145,7 +145,7 @@ final class DemoAccountUITests: XCTestCase {
     func testAnUnreportedChronicleIsMarkedAsNotReported() {
         app.staticTexts["Pip Underbough"].firstMatch.tap()
         XCTAssertTrue(element("unreported-totals").waitForExistence(timeout: 5), app.debugDescription)
-        let adventures = app.buttons["Adventures (3 · 1 not reported)"]
+        let adventures = app.buttons["Adventures (4 · 1 not reported)"]
         scrollIntoView(adventures)
         XCTAssertTrue(adventures.waitForExistence(timeout: 5), app.debugDescription)
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Not reported yet'")).firstMatch
@@ -156,6 +156,21 @@ final class DemoAccountUITests: XCTestCase {
         row.tap()
         XCTAssertTrue(element("unreported-banner").waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("unreported-session")
+    }
+
+    /// Pip's GM credit for The Lantern Fair, which she had already played, doesn't count (R2.12): its row says so in
+    /// words and with a badge, and its details say why.
+    @MainActor
+    func testADuplicateCreditIsMarkedAsNotCounted() {
+        app.staticTexts["Pip Underbough"].firstMatch.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'doesn’t count' OR label CONTAINS "
+            + "\"doesn't count\"")).firstMatch
+        scrollIntoView(row)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(element("duplicate-badge").exists, app.debugDescription)
+        saveScreenshots("duplicate")
+        row.tap()
+        XCTAssertTrue(element("duplicate-banner").waitForExistence(timeout: 5), app.debugDescription)
     }
 
     /// An element by its identifier, whatever kind the system makes of it.

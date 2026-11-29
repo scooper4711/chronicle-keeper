@@ -21,6 +21,12 @@ enum Fixture {
 
 /// Builds sessions for tests that don't need a page.
 enum SessionFactory {
+    /// A title of its own for each number, as a character's sessions are of different adventures unless a test
+    /// means a repeat (R2.12): "#6-01: Scenario 1".
+    static func scenarioTitle(_ number: Int) -> String {
+        "#6-\(number < 10 ? "0" : "")\(number): Scenario \(number)"
+    }
+
     static func session(
         title: String = "#6-04: An Enkindled Carnival",
         summary: String = "A Pathfinder Society Scenario designed for 1st- through 4th-level characters",

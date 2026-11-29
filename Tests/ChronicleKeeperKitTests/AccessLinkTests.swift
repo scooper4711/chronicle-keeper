@@ -75,7 +75,7 @@ struct AccessLinkTests {
         let record = WealthFactory.record(sessions: 1)
         let link = AccessLink(session: record.sessions[0].session, of: record)
         #expect(link.kind == .chronicle && link.sourceID == "123456-2001/1234#1")
-        #expect(link.sourceDescription == "Valeria Stonebrook's Chronicle Sheet for #6-04: An Enkindled Carnival")
+        #expect(link.sourceDescription == "Valeria Stonebrook's Chronicle Sheet for #6-01: Scenario 1")
         #expect(link.key != AccessLink(kind: .boon, sourceID: link.sourceID, sourceName: "", characterName: "").key)
     }
 

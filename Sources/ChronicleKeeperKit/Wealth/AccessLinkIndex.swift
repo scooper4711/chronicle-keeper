@@ -27,9 +27,14 @@ extension [AccessLinkUse] {
 /// whole account, so linking one has to know where it is used already.
 public struct AccessLinkIndex: Sendable {
     private let uses: [String: [AccessLinkUse]]
+    /// The Chronicle Sheets of duplicate credits (R2.12), which give no access (R5.12).
+    private let uncounted: Set<String>
 
     public init(characters: [CharacterRecord]) {
         var uses: [String: [AccessLinkUse]] = [:]
+        uncounted = Set(characters.flatMap { character in
+            character.sessions.filter { !$0.counts }.map { AccessLink(session: $0.session, of: character).key }
+        })
         for character in characters.sorted(by: { ($0.name, $0.id) < ($1.name, $1.id) }) {
             let purchases = character.settings.wealth.purchases.values
                 .sorted { ($0.addedAt, $0.id) < ($1.addedAt, $1.id) }
@@ -45,6 +50,11 @@ public struct AccessLinkIndex: Sendable {
     /// The purchases linked to this boon or Chronicle Sheet, by character and then in the order they were added.
     public func uses(of link: AccessLink) -> [AccessLinkUse] {
         uses[link.key] ?? []
+    }
+
+    /// Whether the boon or Chronicle Sheet still gives access: false for the sheet of a duplicate credit (R5.12).
+    public func isCounted(_ link: AccessLink) -> Bool {
+        !uncounted.contains(link.key)
     }
 
     /// The other purchases linked to the boon this purchase is linked to. There are some only when two devices

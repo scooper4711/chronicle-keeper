@@ -192,13 +192,20 @@ struct AdventureCells {
             .accessibilityHint("Shows the session's details")
             .accessibilityIdentifier("session-details")
             if !session.isReported { UnreportedBadge() }
+            if progress.duplicate != nil { DuplicateBadge() }
             ChronicleButton(sheet: sheet)
             ClaimSparkle(rewards: claimable)
         }
     }
 
-    /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet.
+    /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet, followed
+    /// by that it is a duplicate that doesn't count (R2.12).
     private var status: String? {
+        let parts = [kindOfCredit, progress.duplicate.map(DuplicateText.caption)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private var kindOfCredit: String? {
         if !session.isReported { return UnreportedText.caption(added: sheet.reading?.addedAt) }
         return session.isGameMaster ? "GM credit" : nil
     }
@@ -225,8 +232,8 @@ struct AdventureCells {
     var xpAwarded: some View {
         HStack(spacing: 2) {
             Text(XPText.of(progress.xp)).monospacedDigit()
-            if progress.xpLost > 0 {
-                Text("(\(XPText.of(progress.xpLost)) lost)").font(.caption2).foregroundStyle(.secondary)
+            if progress.xpLost > 0 || !progress.counts {
+                Text(SessionCaption.lostText(of: progress)).font(.caption2).foregroundStyle(.secondary)
             }
         }
         .help(SessionExplanation.xp(progress))

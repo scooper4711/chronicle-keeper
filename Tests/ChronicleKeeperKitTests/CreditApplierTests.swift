@@ -71,7 +71,7 @@ struct LevelWhenPlayedTests {
     @Test func creditAppliedAwayFromTheAdventuresLevelRangeIsFlagged() {
         let inRange = scenarios(reputations: [4, 4, 4, 4])
         let heldChronicle = SessionFactory.session(
-            title: "#6-04: A High-Level Scenario", summary: "A Pathfinder Society Scenario designed for "
+            title: "#6-20: A High-Level Scenario", summary: "A Pathfinder Society Scenario designed for "
                 + "7th- through 10th-level characters",
             reputation: 4, date: Date(timeIntervalSince1970: 1_780_000_000 + 5 * 86_400), sessionNumber: 5)
         let history = pathfinder.history(of: inRange + [heldChronicle], settings: CharacterSettings())
@@ -175,6 +175,7 @@ struct LevelWhenPlayedTests {
     private func scenarios(reputations: [Double]) -> [PlayedSession] {
         reputations.enumerated().map { index, reputation in
             SessionFactory.session(
+                title: SessionFactory.scenarioTitle(index + 1),
                 reputation: reputation, date: Date(timeIntervalSince1970: 1_780_000_000 + Double(index) * 86_400),
                 sessionNumber: index + 1)
         }

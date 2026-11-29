@@ -40,7 +40,7 @@ public struct ProgressCalculator: Sendable {
         let applier = CreditApplier(rules: rules, startingLevel: settings.startingLevel) { xp in
             self.level(forXP: xp, startingLevel: settings.startingLevel)
         }
-        return applier.apply(to: oldestFirst).reversed()
+        return applier.apply(to: DuplicateCredits.mark(oldestFirst)).reversed()
     }
 
     /// `offset` is the session's place in the site's list, which is newest first.

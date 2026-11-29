@@ -6,6 +6,9 @@ public struct LedgerLine: Hashable, Sendable, Identifiable {
         case startingFunds(Int)
         /// The gold an adventure gave, or nil when the field is empty (counted as nothing).
         case earned(Int?)
+        /// The gold entered for a second copy of a Chronicle the character already earned (R2.12, R5.12): shown,
+        /// but not counted.
+        case notCounted(Int?)
         case purchase(Purchase, marks: [LegalityMark])
         case sale(Purchase)
     }
@@ -17,7 +20,7 @@ public struct LedgerLine: Hashable, Sendable, Identifiable {
     public var id: String {
         switch entry {
         case .startingFunds: "start"
-        case .earned: "earned"
+        case .earned, .notCounted: "earned"
         case .purchase(let purchase, _): "purchase-\(purchase.id)"
         case .sale(let purchase): "sale-\(purchase.id)"
         }
@@ -28,6 +31,7 @@ public struct LedgerLine: Hashable, Sendable, Identifiable {
         switch entry {
         case .startingFunds(let amount): amount
         case .earned(let amount): amount ?? 0
+        case .notCounted: 0
         case .purchase(let purchase, _): -purchase.cost
         case .sale(let purchase): purchase.saleValue
         }
@@ -87,7 +91,7 @@ public struct WealthLedger: Sendable {
         currency = rules.currency
         order = LedgerOrder(keys: places.compactMap(\.sessionKey))
         adventuresWithoutGold = record.sessions.filter {
-            wealth.earned[$0.session.keyWithinCharacter] == nil
+            $0.counts && wealth.earned[$0.session.keyWithinCharacter] == nil
         }.count
     }
 
@@ -143,10 +147,16 @@ private struct GroupBuilder {
         case .start:
             .startingFunds(wealth.startingFunds ?? rules.startingFunds(level: record.settings.startingLevel))
         case .session(let progress):
-            .earned(wealth.earned[progress.session.keyWithinCharacter])
+            earned(by: progress)
         case .unlisted:
             nil
         }
+    }
+
+    /// The gold the adventure gave, which a duplicate credit's doesn't count (R5.12).
+    private func earned(by progress: SessionProgress) -> LedgerLine.Entry {
+        let amount = wealth.earned[progress.session.keyWithinCharacter]
+        return progress.counts ? .earned(amount) : .notCounted(amount)
     }
 
     /// The purchases whose key (`boughtAfter` or `soldAfter`) puts them in this group, in the order added.

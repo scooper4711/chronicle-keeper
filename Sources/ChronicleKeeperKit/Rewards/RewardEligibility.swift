@@ -81,8 +81,9 @@ struct Claimant {
     let factions: [NamedValue]
 
     init(_ record: CharacterRecord) {
-        // paizo.com hands a reward out only for a session it has (R1.14).
-        played = record.sessions.filter(\.isReported).map(PlayedAdventure.init)
+        // paizo.com hands a reward out only for a session it has (R1.14), and a repeat earns nothing until its report
+        // is corrected (R2.12).
+        played = record.sessions.filter { $0.isReported && $0.counts }.map(PlayedAdventure.init)
         factions = record.summary.factions
     }
 

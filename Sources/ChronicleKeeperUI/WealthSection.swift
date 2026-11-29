@@ -154,7 +154,7 @@ struct LedgerGroupView: View {
 
     @ViewBuilder private func row(for line: LedgerLine) -> some View {
         switch line.entry {
-        case .startingFunds, .earned:
+        case .startingFunds, .earned, .notCounted:
             OpeningLine(group: group, line: line, context: context)
         case let .purchase(purchase, marks):
             if editingID == purchase.id {

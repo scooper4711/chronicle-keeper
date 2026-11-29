@@ -13,6 +13,7 @@ enum SessionExplanation {
 
     /// Why some XP didn't count, or that the XP is an estimate; empty when there is nothing to say.
     static func xp(_ progress: SessionProgress) -> String {
+        if let duplicate = progress.duplicate { return DuplicateText.explanation(duplicate) }
         if progress.xpLost > 0 {
             return "\(XPText.of(progress.xpLost)) XP didn't count: the character's level can't pass this "
                 + "adventure's own highest level (see the Guide to Organized Play's \"Applying Credit\")."
@@ -43,6 +44,7 @@ enum SessionFactText {
     /// "4 XP awarded", with what was lost of it.
     static func xp(_ progress: SessionProgress) -> String {
         let awarded = "\(XPText.of(progress.xp)) XP awarded"
+        guard progress.counts else { return "\(awarded), not counted" }
         return progress.xpLost > 0 ? "\(awarded), \(XPText.of(progress.xpLost)) lost" : awarded
     }
 

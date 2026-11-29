@@ -111,6 +111,10 @@ struct OpeningLine: View {
                 if case .session(let progress) = group.place {
                     SheetFundsNote(
                         sheet: SessionSheet(session: progress.session, record: context.record, store: context.store))
+                    if !progress.counts {
+                        Text(DuplicateText.goldNote).font(.caption).foregroundStyle(Color.duplicate)
+                            .accessibilityIdentifier("duplicate-gold-note")
+                    }
                 }
             }
         } amount: {

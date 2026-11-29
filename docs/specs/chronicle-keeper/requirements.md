@@ -142,6 +142,26 @@ adventures played, faction reputation, XP and level.
   behind the user's own override, wherever it is XP the adventure can give: its normal XP, or half of that where
   slow track is allowed. Half means slow track, the full amount normal. XP the adventure can't give isn't counted
   and is reported (R1.12). The session says that its track and XP come from the Chronicle Sheet.
+- **R2.12** "Each character can only earn one copy of a Chronicle for any single adventure" (Guide to Organized
+  Play, "Replaying Adventures", in both second edition guides), GM credit included. paizo.com accepts a second copy
+  anyway, so the app works it out:
+  - Of a character's sessions of one adventure, played or GM credit, reported or unreported (R1.14), the one that
+    counts as played first (R2.9) counts. Each later one is a duplicate. A dated session comes ahead of an undated
+    one, which sorts as the oldest only for want of a date.
+  - Every kind of adventure is held to it: intros and bounties too. The Repeatable tag, which they have always had,
+    lets a player replay an adventure with another character; since 30 July 2026 every adventure can be replayed
+    that way.
+  - One adventure is matched as "Who can play…?" matches it: the same product, or the same code ("6-08", "Quest
+    19", "Bounty 4"), or, where either has no code, the same words of its name. Other characters' sessions never
+    count against this one.
+  - It is a reporting mistake, and gives no credit until Paizo moves it to another character or strikes it: no XP
+    (R2.2), gold or access (R5.12), and it counts toward no reward (R3.9). Faction reputation and Fame are
+    paizo.com's own totals (R2.4), so they still include it until the report is corrected.
+  - A duplicate's XP shows as not counted. Its row says "Repeat" with a badge and "Already earned <day> · doesn't
+    count" under its title, after "GM credit" where it is one. Its details say "This character has already played
+    this adventure, on <day>. Contact Paizo to have this session moved to another character or stricken from this
+    one.", then what it doesn't count for, quoting the rule. An unreported sheet of an adventure the character
+    already has is a repeat too. Color is never the only signal.
 
 ## 3. Using the record
 
@@ -260,6 +280,11 @@ have none.
   (R1.12) and offers to take the sheet's amount. Only the first sheet format has an Earn Income box, which is added
   to the gold; on later sheets the GM may have left Earn Income out, which is for the user to see in the
   confirmation (R1.11).
+- **R5.12** A duplicate credit (R2.12) gives nothing to the ledger. Its gold field stays, so what the user typed or
+  the sheet filled in isn't lost, but the amount doesn't count toward the balance, says so, and doesn't count as
+  missing (R5.2). Its Chronicle Sheet isn't offered as a link (R5.10). A purchase linked to it already is marked
+  again, as if unlinked, and says that the sheet is a repeat that gives no access, so the user can link the first
+  copy. Purchases after it stay where they are.
 
 ## 9. Conduct
 
