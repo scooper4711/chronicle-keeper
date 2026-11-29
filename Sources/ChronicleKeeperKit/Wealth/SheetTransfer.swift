@@ -1,11 +1,13 @@
 import Foundation
 
 /// What the user keeps for a chronicle sheet's session, lifted out of a character's settings to be filed under
-/// another session (R1.15): what was read, the gold it gave and the correction to its track or XP.
+/// another session (R1.15): what was read, the gold it gave, the correction to its track or XP, and whether a
+/// Replay covers it (R2.12).
 struct SheetTransfer: Hashable, Sendable {
     var reading: SheetReading
     var earned: Int?
     var override: SessionOverride?
+    var replay: Bool?
 }
 
 extension CharacterSettings {
@@ -15,7 +17,7 @@ extension CharacterSettings {
         guard let reading = wealth.sheetReadings.removeValue(forKey: key) else { return nil }
         return SheetTransfer(
             reading: reading, earned: wealth.earned.removeValue(forKey: key),
-            override: overrides.removeValue(forKey: key))
+            override: overrides.removeValue(forKey: key), replay: wealth.replays.removeValue(forKey: key))
     }
 
     /// Files a sheet under a reported session. What the session has of its own stays: gold the user typed for it
@@ -27,6 +29,7 @@ extension CharacterSettings {
         (reading.title, reading.levels, reading.playedOn, reading.addedAt) = (nil, nil, nil, nil)
         wealth.sheetReadings[key] = reading
         if wealth.earned[key] == nil { wealth.earned[key] = transfer.earned }
+        if wealth.replays[key] == nil { wealth.replays[key] = transfer.replay }
         if override(for: session) == nil, let correction = transfer.override { setOverride(correction, for: session) }
     }
 

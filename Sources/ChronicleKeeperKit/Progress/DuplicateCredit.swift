@@ -12,9 +12,10 @@ public struct DuplicateCredit: Hashable, Sendable {
 
 /// Finds a character's duplicate credits.
 enum DuplicateCredits {
-    /// The sessions, oldest first, each later copy of an adventure marked with the first one. A dated session comes
-    /// ahead of an undated one, which sorts as the oldest only for want of a date.
-    static func mark(_ oldestFirst: [SessionProgress]) -> [SessionProgress] {
+    /// The sessions, oldest first, each later copy of an adventure marked with the first one, and as replayed when
+    /// `replays` says a Replay covers it. A dated session comes ahead of an undated one, which sorts as the oldest
+    /// only for want of a date.
+    static func mark(_ oldestFirst: [SessionProgress], replays: [String: Bool] = [:]) -> [SessionProgress] {
         let dated = oldestFirst.indices.filter { oldestFirst[$0].date.day != nil }
         let undated = oldestFirst.indices.filter { oldestFirst[$0].date.day == nil }
         var marked = oldestFirst
@@ -23,6 +24,7 @@ enum DuplicateCredits {
             let progress = oldestFirst[index]
             if let earlier = firsts.first(where: { isSameAdventure(progress, $0) }) {
                 marked[index].duplicate = DuplicateCredit(earlierSessionID: earlier.id, earlierDate: earlier.date)
+                marked[index].isReplayed = replays[progress.session.keyWithinCharacter] == true
             } else {
                 firsts.append(progress)
             }

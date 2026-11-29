@@ -48,17 +48,19 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     /// their played order, but a held Chronicle (see `isOutOfLevelRange`) moves later, to when it was finally
     /// applied as part of a batch once the character caught up to it.
     public internal(set) var applyOrder = 0
-    /// Set when the character had already earned this adventure's Chronicle (R2.12): the session's XP, gold and
-    /// access don't count.
+    /// Set when the character had already earned this adventure's Chronicle (R2.12): a repeat. Unless a Replay
+    /// covers it, its XP, gold, access and rewards don't count.
     public internal(set) var duplicate: DuplicateCredit?
+    /// Whether the user covered this repeat with a Replay, which lets the character earn its rewards normally.
+    public internal(set) var isReplayed = false
 
     public var id: String { session.id }
 
     /// Whether paizo.com lists the session; false for one made from a chronicle sheet added ahead of it (R1.14).
     public var isReported: Bool { session.isReported }
 
-    /// Whether the session's Chronicle counts: false for a second copy of one the character already earned (R2.12).
-    public var counts: Bool { duplicate == nil }
+    /// Whether the session's Chronicle counts: false for a repeat no Replay covers (R2.12).
+    public var counts: Bool { duplicate == nil || isReplayed }
 }
 
 /// The user's corrections for one session.
