@@ -192,13 +192,16 @@ struct AdventureCells {
             .accessibilityHint("Shows the session's details")
             .accessibilityIdentifier("session-details")
             if !session.isReported { UnreportedBadge() }
+            if progress.duplicate != nil { DuplicateBadge() }
             ChronicleButton(sheet: sheet)
             ClaimSparkle(rewards: claimable)
         }
     }
 
-    /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet.
+    /// The small line right under the title: that the session is a duplicate (R2.12), that paizo.com doesn't list
+    /// it yet, or "GM credit".
     private var status: String? {
+        if let duplicate = progress.duplicate { return DuplicateText.caption(duplicate) }
         if !session.isReported { return UnreportedText.caption(added: sheet.reading?.addedAt) }
         return session.isGameMaster ? "GM credit" : nil
     }
@@ -226,7 +229,7 @@ struct AdventureCells {
         HStack(spacing: 2) {
             Text(XPText.of(progress.xp)).monospacedDigit()
             if progress.xpLost > 0 {
-                Text("(\(XPText.of(progress.xpLost)) lost)").font(.caption2).foregroundStyle(.secondary)
+                Text(SessionCaption.lostText(of: progress)).font(.caption2).foregroundStyle(.secondary)
             }
         }
         .help(SessionExplanation.xp(progress))

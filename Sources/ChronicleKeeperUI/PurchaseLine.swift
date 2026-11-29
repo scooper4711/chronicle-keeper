@@ -30,8 +30,13 @@ struct PurchaseLine: View {
         }
     }
 
+    /// The link that allows the purchase: none when it is linked to a duplicate credit's sheet (R5.12).
+    private var coveringLink: AccessLink? {
+        purchase.accessLink.flatMap { context.links.isCounted($0) ? $0 : nil }
+    }
+
     /// Marked, and nothing linked that allows it: the warning sign and orange text (R5.7).
-    private var isWarned: Bool { purchase.accessLink == nil && !marks.isEmpty }
+    private var isWarned: Bool { coveringLink == nil && !marks.isEmpty }
 
     private var label: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -44,12 +49,13 @@ struct PurchaseLine: View {
                     .accessibilityLabel(purchase.name + (purchase.quantity > 1 ? ", \(purchase.quantity) of them" : ""))
             }
             conflictNote
+            uncountedNote
         }
     }
 
     /// A check for a linked purchase, whatever its marks; otherwise a warning for a marked one.
     @ViewBuilder private var sign: some View {
-        if let link = purchase.accessLink {
+        if let link = coveringLink {
             AccessCheck(marks: marks, link: link, unlink: unlink)
         } else if !marks.isEmpty {
             LegalityWarning(marks: marks) { isLinking = true }
@@ -63,6 +69,14 @@ struct PurchaseLine: View {
         let note = context.links.conflictNote(for: use)
         if !note.isEmpty {
             Text(note).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Says when the Chronicle Sheet it is linked to is a duplicate credit's, which gives no access (R5.12).
+    @ViewBuilder private var uncountedNote: some View {
+        if let link = purchase.accessLink, !context.links.isCounted(link) {
+            Text(DuplicateText.uncountedLink(link)).font(.caption).foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -91,7 +105,8 @@ struct PurchaseLine: View {
     @ViewBuilder private var linkButton: some View {
         if let link = purchase.accessLink {
             Button(link.unlinkTitle, action: unlink)
-        } else if !marks.isEmpty {
+        }
+        if coveringLink == nil, !marks.isEmpty {
             Button(LegalityWarning.linkTitle) { isLinking = true }
         }
     }

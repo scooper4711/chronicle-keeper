@@ -22,6 +22,7 @@ struct SessionDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if !progress.isReported { UnreportedBanner() }
+                    if let duplicate = progress.duplicate { DuplicateBanner(duplicate: duplicate) }
                     SessionHeader(
                         progress: progress, characterName: record.name, cover: store.cover(of: progress.session))
                     Divider()

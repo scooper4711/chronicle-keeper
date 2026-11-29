@@ -9,18 +9,42 @@ struct UnreportedBadge: View {
     var help = UnreportedText.badgeHelp
 
     var body: some View {
+        SessionBadge(
+            symbol: "clock", text: UnreportedText.badge, help: help, color: .unreported, isCompact: isCompact)
+            .accessibilityIdentifier("unreported-badge")
+    }
+}
+
+/// Marks a second copy of a Chronicle the character already earned (R2.12), the same way.
+struct DuplicateBadge: View {
+    var body: some View {
+        SessionBadge(
+            symbol: "doc.on.doc", text: DuplicateText.badge, help: DuplicateText.badgeHelp, color: .duplicate)
+            .accessibilityIdentifier("duplicate-badge")
+    }
+}
+
+/// A symbol in a tinted capsule, with its word beside it unless it is compact. Its full meaning goes to VoiceOver
+/// and a hover, so color is never the only signal.
+private struct SessionBadge: View {
+    let symbol: String
+    let text: String
+    let help: String
+    let color: Color
+    var isCompact = false
+
+    var body: some View {
         HStack(spacing: 3) {
-            Image(systemName: "clock")
-            if !isCompact { Text(UnreportedText.badge) }
+            Image(systemName: symbol)
+            if !isCompact { Text(text) }
         }
-        .font(.caption2.weight(.semibold)).foregroundStyle(Color.unreported)
+        .font(.caption2.weight(.semibold)).foregroundStyle(color)
         .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(Color.unreported.opacity(0.15), in: Capsule())
+        .background(color.opacity(0.15), in: Capsule())
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isCompact ? help : UnreportedText.badge)
+        .accessibilityLabel(isCompact ? help : text)
         .accessibilityHint(isCompact ? "" : help)
-        .accessibilityIdentifier("unreported-badge")
         .help(help)
     }
 }
@@ -28,17 +52,39 @@ struct UnreportedBadge: View {
 extension Color {
     /// The color of what paizo.com doesn't list yet, where reported adventures use the tint.
     static let unreported = Color.orange
+    /// The color of a duplicate credit, which doesn't count (R2.12).
+    static let duplicate = Color.red
 }
 
 /// At the top of an unreported session's details: where its numbers come from.
 struct UnreportedBanner: View {
     var body: some View {
-        Label(UnreportedText.banner, systemImage: "clock")
+        SessionBanner(text: UnreportedText.banner, symbol: "clock", color: .unreported)
+            .accessibilityIdentifier("unreported-banner")
+    }
+}
+
+/// At the top of a duplicate credit's details: why its numbers don't count (R2.12).
+struct DuplicateBanner: View {
+    let duplicate: DuplicateCredit
+
+    var body: some View {
+        SessionBanner(text: DuplicateText.explanation(duplicate), symbol: "doc.on.doc", color: .duplicate)
+            .accessibilityIdentifier("duplicate-banner")
+    }
+}
+
+private struct SessionBanner: View {
+    let text: String
+    let symbol: String
+    let color: Color
+
+    var body: some View {
+        Label(text, systemImage: symbol)
             .font(.callout)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.unreported.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-            .accessibilityIdentifier("unreported-banner")
+            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
