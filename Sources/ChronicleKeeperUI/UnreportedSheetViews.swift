@@ -15,12 +15,22 @@ struct UnreportedBadge: View {
     }
 }
 
-/// Marks a second copy of a Chronicle the character already earned (R2.12), the same way.
+/// Marks a repeat no Replay covers (R2.12), the same way.
 struct DuplicateBadge: View {
     var body: some View {
         SessionBadge(
             symbol: "doc.on.doc", text: DuplicateText.badge, help: DuplicateText.badgeHelp, color: .duplicate)
             .accessibilityIdentifier("duplicate-badge")
+    }
+}
+
+/// Marks a repeat a Replay covers, which counts normally (R2.12).
+struct ReplayBadge: View {
+    var body: some View {
+        SessionBadge(
+            symbol: "arrow.counterclockwise", text: DuplicateText.replayBadge, help: DuplicateText.replayBadgeHelp,
+            color: .accentColor)
+            .accessibilityIdentifier("replay-badge")
     }
 }
 
@@ -52,8 +62,8 @@ private struct SessionBadge: View {
 extension Color {
     /// The color of what paizo.com doesn't list yet, where reported adventures use the tint.
     static let unreported = Color.orange
-    /// The color of a duplicate credit, which doesn't count (R2.12).
-    static let duplicate = Color.red
+    /// The color of a repeat no Replay covers: a warning, as it counts once a Replay does (R2.12).
+    static let duplicate = Color.orange
 }
 
 /// At the top of an unreported session's details: where its numbers come from.
@@ -64,13 +74,33 @@ struct UnreportedBanner: View {
     }
 }
 
-/// At the top of a duplicate credit's details: why its numbers don't count (R2.12).
+/// At the top of a repeat's details (R2.12): why it counts or doesn't, and the way to say a Replay covers it.
 struct DuplicateBanner: View {
+    let progress: SessionProgress
     let duplicate: DuplicateCredit
+    let record: CharacterRecord
+    let store: CharacterStore
 
     var body: some View {
-        SessionBanner(text: DuplicateText.explanation(duplicate), symbol: "doc.on.doc", color: .duplicate)
-            .accessibilityIdentifier("duplicate-banner")
+        VStack(alignment: .leading, spacing: 8) {
+            SessionBanner(
+                text: DuplicateText.explanation(duplicate, isReplayed: progress.isReplayed),
+                symbol: progress.isReplayed ? "arrow.counterclockwise" : "doc.on.doc",
+                color: progress.isReplayed ? .accentColor : .duplicate)
+                .accessibilityIdentifier("duplicate-banner")
+            if progress.isReplayed {
+                Button(DuplicateText.removeReplay) {
+                    store.removeReplay(from: progress.session, characterNumber: record.id)
+                }
+                .accessibilityIdentifier("remove-replay")
+            } else {
+                Button(DuplicateText.useReplay) {
+                    store.useReplay(for: progress.session, characterNumber: record.id)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("use-replay")
+            }
+        }
     }
 }
 

@@ -170,16 +170,19 @@ struct DuplicateWealthTests {
         #expect(index.isCounted(AccessLink(session: first.session, of: buyer)))
     }
 
-    @Test func theWordsSayWhenItWasEarnedAndWhy() throws {
+    @Test func theWordsSayWhenItWasPlayedAndWhatAReplayDoes() throws {
         let repeated = try #require(record.sessions.first { !$0.counts })
         let duplicate = try #require(repeated.duplicate)
         let day = try #require(duplicate.earlierDate.day).formatted(date: .abbreviated, time: .omitted)
-        #expect(DuplicateText.caption(duplicate) == "Already earned \(day) · doesn't count")
-        let explanation = DuplicateText.explanation(duplicate)
-        #expect(explanation.hasPrefix("This character has already played this adventure, on \(day). Contact Paizo"))
-        #expect(explanation.contains("Replaying Adventures"))
-        #expect(DuplicateText.caption(DuplicateCredit(earlierSessionID: "", earlierDate: SessionDate(day: nil)))
-            == "Already earned an undated session · doesn't count")
+        #expect(DuplicateText.caption(duplicate, isReplayed: false) == "Already played \(day) · needs a Replay")
+        #expect(DuplicateText.caption(duplicate, isReplayed: true) == "Replay of \(day)")
+        let explanation = DuplicateText.explanation(duplicate, isReplayed: false)
+        #expect(explanation.hasPrefix("This character has already played this adventure, on \(day). It counts only"))
+        #expect(explanation.contains("contact Paizo"))
+        #expect(DuplicateText.explanation(duplicate, isReplayed: true).contains("A Replay covers this session"))
+        let undated = DuplicateCredit(earlierSessionID: "", earlierDate: SessionDate(day: nil))
+        #expect(DuplicateText.caption(undated, isReplayed: false)
+            == "Already played an undated session · needs a Replay")
         #expect(SessionCaption.text(for: repeated, showsReputation: false) == "Scenario · 4 XP (not counted)")
         let link = AccessLink(session: repeated.session, of: record)
         #expect(DuplicateText.uncountedLink(link).hasPrefix("Valeria Stonebrook's Chronicle Sheet for #6-08"))
