@@ -108,7 +108,7 @@ struct DemoAccountTests {
 
     @Test func anAdventureKeepsOneProductIDAcrossCharacters() {
         let lanternFair = DemoAccount.snapshot().sessions.filter { $0.adventure.title.contains("Lantern Fair") }
-        #expect(lanternFair.count == 2)
+        #expect(lanternFair.count == 3)
         #expect(Set(lanternFair.map(\.adventure.productID)).count == 1)
     }
 }

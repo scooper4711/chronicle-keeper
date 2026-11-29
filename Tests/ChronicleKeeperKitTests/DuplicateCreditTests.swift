@@ -107,6 +107,12 @@ struct DuplicateCreditTests {
         #expect(sheet.duplicate?.earlierSessionID == Factory.progress(on: 1, of: record)?.id)
         #expect(record.level.xp == 4)
     }
+
+    @Test func theDemoShowsADuplicate() {
+        let roster = CharacterRoster(summaries: DemoAccount.characters, sessions: DemoAccount.sessions)
+        let pip = roster.characters.first { $0.name == "Pip Underbough" }
+        #expect(pip?.sessions.filter { !$0.counts }.map(\.session.adventure.title) == ["#6-02: The Lantern Fair"])
+    }
 }
 
 /// A duplicate's gold, access and words (R5.12).

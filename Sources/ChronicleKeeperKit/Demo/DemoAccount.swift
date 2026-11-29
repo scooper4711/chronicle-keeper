@@ -75,10 +75,13 @@ public enum DemoAccount {
         let who = DemoCharacter(number: "\(playerNumber)-2002", name: "Pip Underbough")
         let slow = DemoAdventure.scenario("#6-02: The Lantern Fair", levels: "1st- through 4th", reputation: 2)
         let credit = DemoAdventure.scenario("#6-07: A Feast for Crows", levels: "1st- through 4th", isCredit: true)
+        // GM credit for an adventure she had already played: a duplicate that doesn't count (R2.12).
+        let repeated = DemoAdventure.scenario("#6-02: The Lantern Fair", levels: "1st- through 4th", isCredit: true)
+        let player = DemoCharacter(number: playerNumber, name: who.name)
         return [
             slow.session(for: who, number: 7, daysAgo: 120, campaign: .pathfinder2),
-            credit.session(for: DemoCharacter(number: playerNumber, name: who.name), number: 8, daysAgo: 60,
-                           campaign: .pathfinder2)
+            credit.session(for: player, number: 8, daysAgo: 60, campaign: .pathfinder2),
+            repeated.session(for: player, number: 12, daysAgo: 20, campaign: .pathfinder2)
         ]
     }
 
