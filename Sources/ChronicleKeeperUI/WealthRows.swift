@@ -118,7 +118,8 @@ struct OpeningLine: View {
                 }
             }
         } amount: {
-            field
+            // A repeat no Replay covers shows its gold, but it can't be typed (R5.12).
+            field.disabled(group.isLocked)
         } actions: {
             // Holds the menu's column, so this balance lines up with those of the purchases.
             Text("")
