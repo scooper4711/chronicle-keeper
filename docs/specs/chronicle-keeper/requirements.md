@@ -242,7 +242,8 @@ have none.
   level (Starfinder).
 - **R5.3** A purchase records the item (from the item data, or typed by hand), its level, rarity, unit price and
   quantity, and the adventure it was bought after (or starting gold). Name, level, rarity and price are copied
-  into the purchase, so it reads the same without the item data.
+  into the purchase, so it reads the same without the item data. The ledger shows the item's level in smaller
+  secondary text under its name.
 - **R5.4** A purchase can be sold, for half the price paid, after any adventure from the one it was bought after
   on. The sale is its own line under that adventure.
 - **R5.5** A purchase or sale can be moved to after any other adventure. A purchase moved past its sale takes the
