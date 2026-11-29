@@ -42,12 +42,15 @@ public enum PurchaseLegality {
         max(characterLevel, minimumItemLevelLimit)
     }
 
-    /// The marks on a purchase made by a character of this level; empty when nothing is wrong.
-    public static func marks(for purchase: Purchase, characterLevel: Int) -> [LegalityMark] {
+    /// The marks on a purchase made by a character of this level in this campaign; empty when nothing is wrong. The
+    /// campaign says which items every character has Access to (`SocietyAccess`), whose rarity isn't marked.
+    public static func marks(for purchase: Purchase, characterLevel: Int, campaign: Campaign) -> [LegalityMark] {
         var marks: [LegalityMark] = []
         let limit = itemLevelLimit(characterLevel: characterLevel)
         if purchase.level > limit { marks.append(.aboveLevel(itemLevel: purchase.level, limit: limit)) }
-        if purchase.rarity != .common { marks.append(.notCommon(purchase.rarity)) }
+        if purchase.rarity != .common, !SocietyAccess.isOpen(purchase, in: campaign) {
+            marks.append(.notCommon(purchase.rarity))
+        }
         return marks
     }
 

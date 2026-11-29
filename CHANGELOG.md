@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on your device. One screen shows the page beside what was read, to check and correct before you keep it
 - A sheet's XP counts for its session and its gold fills the ledger. Where the sheet and paizo.com's record
   disagree (another character, another adventure, other XP or gold), a warning says so, and you can clear it
+- Items every Pathfinder has access to, such as wayfinders and the Pathfinder Society Guide's aeon stones, are no
+  longer marked as maybe not Society legal
 - A second credit for an adventure the character already has, played or GM credit, is marked "Repeat": a character
   earns each Chronicle once, so it gives no XP, gold or access
 - Drop a chronicle PDF on an adventure's row or its Chronicle Sheet section to attach it
