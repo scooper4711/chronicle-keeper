@@ -182,3 +182,27 @@ private struct GroupBuilder {
         }
     }
 }
+
+extension LedgerGroup {
+    /// What a folded group still says (R5.13): "2 purchases, 1 sale · 120 gp", the balance after it.
+    public func foldedSummary(in currency: Currency, locale: Locale = .autoupdatingCurrent) -> String {
+        let counts = [Self.count(purchases, "purchase"), Self.count(sales, "sale")].compactMap { $0 }
+        let balance = Money.format(lines.last?.balance ?? 0, in: currency, locale: locale)
+        return (counts.isEmpty ? ["Nothing bought or sold"] : counts).joined(separator: ", ") + " · \(balance)"
+    }
+
+    /// The name a group's folding is remembered by: its key, or "start" for starting gold, whose key is empty.
+    public var foldingKey: String { id.isEmpty ? "start" : id }
+
+    private var purchases: Int {
+        lines.filter { if case .purchase = $0.entry { return true } else { return false } }.count
+    }
+
+    private var sales: Int {
+        lines.filter { if case .sale = $0.entry { return true } else { return false } }.count
+    }
+
+    private static func count(_ number: Int, _ noun: String) -> String? {
+        number == 0 ? nil : "\(number) \(noun)\(number == 1 ? "" : "s")"
+    }
+}

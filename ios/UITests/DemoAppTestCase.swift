@@ -1,0 +1,52 @@
+import XCTest
+
+/// Launches the app in the demo account before each test, with what the tests share: finding, scrolling to and
+/// photographing what they check.
+class DemoAppTestCase: XCTestCase {
+    private(set) var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        app = XCUIApplication()
+        app.launchArguments = ["-demo"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].firstMatch.waitForExistence(timeout: 30),
+                      "the demo characters did not load: \(app.debugDescription)")
+    }
+
+    override func tearDown() {
+        XCUIDevice.shared.orientation = .portrait
+        super.tearDown()
+    }
+
+    /// An element by its identifier, whatever kind the system makes of it.
+    @MainActor
+    func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    /// Scrolls until the element is well clear of the status bar at the foot of the window, which would take a tap
+    /// meant for something under it. On the iPhone the adventures start below the fold, and their rows are made
+    /// only as they scroll into view.
+    @MainActor
+    func scrollIntoView(_ element: XCUIElement) {
+        let lowestMiddle = app.windows.firstMatch.frame.maxY * 0.7
+        for _ in 0..<6 where !element.exists || element.frame.midY > lowestMiddle {
+            app.swipeUp(velocity: .slow)
+        }
+    }
+
+    /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set.
+    @MainActor
+    func saveScreenshots(_ name: String) {
+        guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !folder.isEmpty else { return }
+        let device = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
+        for (orientation, label) in [(UIDeviceOrientation.portrait, "portrait"), (.landscapeLeft, "landscape")] {
+            XCUIDevice.shared.orientation = orientation
+            sleep(1)
+            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(device)-\(name)-\(label).png")
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
+        }
+    }
+}

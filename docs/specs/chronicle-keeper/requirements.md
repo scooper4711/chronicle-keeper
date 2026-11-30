@@ -242,7 +242,8 @@ have none.
   level (Starfinder).
 - **R5.3** A purchase records the item (from the item data, or typed by hand), its level, rarity, unit price and
   quantity, and the adventure it was bought after (or starting gold). Name, level, rarity and price are copied
-  into the purchase, so it reads the same without the item data.
+  into the purchase, so it reads the same without the item data. The ledger shows the item's level in smaller
+  secondary text beside its name, on the same line, so the rows don't grow.
 - **R5.4** A purchase can be sold, for half the price paid, after any adventure from the one it was bought after
   on. The sale is its own line under that adventure.
 - **R5.5** A purchase or sale can be moved to after any other adventure. A purchase moved past its sale takes the
@@ -290,6 +291,10 @@ have none.
   (R1.12) and offers to take the sheet's amount. Only the first sheet format has an Earn Income box, which is added
   to the gold; on later sheets the GM may have left Earn Income out, which is for the user to see in the
   confirmation (R1.11).
+- **R5.13** Each group of the ledger (starting gold, each adventure, the unlisted group) folds away on its own
+  from its title, as the section does. A folded group keeps its title and says what it holds and the balance after
+  it ("2 purchases, 1 sale · 120 gp"). Whether a group is folded is kept per character and group, across launches,
+  on the device only. Dropping a purchase or sale on a folded group still moves it there.
 - **R5.12** A duplicate credit (R2.12) gives nothing to the ledger. Its gold field stays, so what the user typed or
   the sheet filled in isn't lost, but the amount doesn't count toward the balance, says so, and doesn't count as
   missing (R5.2). Its Chronicle Sheet isn't offered as a link (R5.10). A purchase linked to it already is marked
