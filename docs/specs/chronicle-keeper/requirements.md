@@ -262,6 +262,16 @@ have none.
 - **R5.7** A purchase is marked, with the reason in words, when its item level is above the character's level at
   that point (minimum 2) or its rarity isn't common. Moving the purchase re-checks it. Linking it clears the
   marks (R5.10).
+  - In Pathfinder Society (second edition), an uncommon or rare item every character has Access to isn't marked
+    for its rarity: one whose printed Access is membership in the Pathfinder Society (most of *Lost Omens:
+    Pathfinder Society Guide*'s gear, the *Character Guide*'s Pathfinder Society items, GM Core's wayfinder), or one
+    Paizo's Character Options page opens to all characters (the wayfinder, the archaic wayfinder, the everyneed
+    pack, scholarly journals and survey maps, the staff of the unblinking eye, the prankster's perpetual pieplate).
+  - Not one of *Limited* availability, which needs a boon however common (the Chronicler, Razmiri and Rescue
+    wayfinders, faction gear), nor Access tied to a lodge, a faction or a region. Aeon stones only as the
+    Pathfinder Society Guide prints them; the Core Rulebook's and GM Core's need Access.
+  - An item from the item data is known by its ID, one typed by hand by its name. The list (`SocietyAccess`) was
+    taken on 2026-11-29 from Archives of Nethys' Access lines and the Character Options page of 4 November 2026.
 - **R5.8** Purchases tied to a session paizo.com no longer lists, or to a chronicle sheet the user deleted (R1.14),
   are kept and shown in a last group, never dropped.
 - **R5.9** The ledger is the user's own data (R4.1, R4.2): a refresh never touches it, and it syncs. A device on an

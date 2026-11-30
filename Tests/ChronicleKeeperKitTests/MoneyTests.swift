@@ -109,19 +109,23 @@ struct PurchaseLegalityTests {
         Purchase(name: "Thing", level: level, rarity: rarity, unitPrice: 100)
     }
 
+    private func marks(_ purchase: Purchase, characterLevel: Int) -> [LegalityMark] {
+        PurchaseLegality.marks(for: purchase, characterLevel: characterLevel, campaign: .pathfinder2)
+    }
+
     @Test func aFirstLevelCharacterMayBuySecondLevelItems() {
         #expect(PurchaseLegality.itemLevelLimit(characterLevel: 1) == 2)
-        #expect(PurchaseLegality.marks(for: item(level: 2), characterLevel: 1).isEmpty)
-        #expect(PurchaseLegality.marks(for: item(level: 3), characterLevel: 1) == [.aboveLevel(itemLevel: 3, limit: 2)])
+        #expect(marks(item(level: 2), characterLevel: 1).isEmpty)
+        #expect(marks(item(level: 3), characterLevel: 1) == [.aboveLevel(itemLevel: 3, limit: 2)])
     }
 
     @Test func itemsAboveTheCharactersLevelAreMarked() {
-        #expect(PurchaseLegality.marks(for: item(level: 5), characterLevel: 5).isEmpty)
-        #expect(PurchaseLegality.marks(for: item(level: 6), characterLevel: 5) == [.aboveLevel(itemLevel: 6, limit: 5)])
+        #expect(marks(item(level: 5), characterLevel: 5).isEmpty)
+        #expect(marks(item(level: 6), characterLevel: 5) == [.aboveLevel(itemLevel: 6, limit: 5)])
     }
 
     @Test func itemsThatArentCommonAreMarkedWithTheReason() {
-        let marks = PurchaseLegality.marks(for: item(level: 1, rarity: .uncommon), characterLevel: 1)
+        let marks = marks(item(level: 1, rarity: .uncommon), characterLevel: 1)
         #expect(marks == [.notCommon(.uncommon)])
         #expect(marks[0].explanation == "Uncommon: needs Access, such as from a boon or a Chronicle Sheet.")
         #expect(LegalityMark.aboveLevel(itemLevel: 5, limit: 2).explanation.contains("(2)"))
