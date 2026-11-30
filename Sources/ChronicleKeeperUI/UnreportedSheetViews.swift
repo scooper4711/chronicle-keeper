@@ -28,7 +28,7 @@ struct DuplicateBadge: View {
 struct ReplayBadge: View {
     var body: some View {
         SessionBadge(
-            symbol: "arrow.counterclockwise", text: DuplicateText.replayBadge, help: DuplicateText.replayBadgeHelp,
+            symbol: "checkmark.circle", text: DuplicateText.replayBadge, help: DuplicateText.replayBadgeHelp,
             color: .accentColor)
             .accessibilityIdentifier("replay-badge")
     }
@@ -85,13 +85,14 @@ struct DuplicateBanner: View {
         VStack(alignment: .leading, spacing: 8) {
             SessionBanner(
                 text: DuplicateText.explanation(duplicate, isReplayed: progress.isReplayed),
-                symbol: progress.isReplayed ? "arrow.counterclockwise" : "doc.on.doc",
+                symbol: progress.isReplayed ? "checkmark.circle" : "doc.on.doc",
                 color: progress.isReplayed ? .accentColor : .duplicate)
                 .accessibilityIdentifier("duplicate-banner")
             if progress.isReplayed {
                 Button(DuplicateText.removeReplay) {
                     store.removeReplay(from: progress.session, characterNumber: record.id)
                 }
+                .buttonStyle(.bordered)
                 .accessibilityIdentifier("remove-replay")
             } else {
                 Button(DuplicateText.useReplay) {
