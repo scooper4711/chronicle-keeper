@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "ChronicleKeeper",
-    platforms: [.macOS(.v14), .iOS(.v17)],
+    platforms: [.macOS(.v15), .iOS(.v18)],
     products: [
         .library(name: "ChronicleKeeperKit", targets: ["ChronicleKeeperKit"]),
         .library(name: "ChronicleKeeperUI", targets: ["ChronicleKeeperUI"]),

@@ -1,6 +1,6 @@
 # Chronicle Keeper design
 
-SwiftPM package for macOS 14 and iOS 17: `ChronicleKeeperKit` (logic, no UI), `ChronicleKeeperUI` (SwiftUI),
+SwiftPM package for macOS 15 and iOS 18: `ChronicleKeeperKit` (logic, no UI), `ChronicleKeeperUI` (SwiftUI),
 `ChronicleKeeper` (the Mac executable); `ios/ChronicleKeeper.xcodeproj` hosts the iPhone and iPad app.
 Dependencies: SwiftSoup, and tabletop-kit's `AppNotices` for About.
 
