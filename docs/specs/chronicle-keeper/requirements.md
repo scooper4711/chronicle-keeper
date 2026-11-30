@@ -156,11 +156,11 @@ adventures played, faction reputation, XP and level.
     count against this one.
   - **A Replay** (40 Achievement Points) lets the character earn the adventure's rewards normally, once: one
     Replay covers one session, so three credits for one adventure need two. paizo.com shows Replays only as a count
-    in the point totals, so the user says which repeat a Replay covers ("Used a Replay" in its details), and can
-    take it off again ("No Replay Used"). This is the user's data, kept with the ledger (R5.9), synced, and moved
+    in the point totals, so the user says which repeat a Replay covers ("Mark Replay Used" in its details), and can
+    take it off again ("Remove Replay"). This is the user's data, kept with the ledger (R5.9), synced, and moved
     with an unreported sheet to its session (R1.15).
   - A repeat a Replay covers counts in full and is marked "Replay" with a badge and "Replay of <day>" under its
-    title.
+    title. Its symbol is a checkmark: a circular arrow there reads as a button that undoes the Replay.
   - A repeat no Replay covers is a warning (orange), and gives no credit until a Replay covers it or Paizo moves it
     to another character or strikes it: no XP (R2.2), gold or access (R5.12), and it counts toward no reward
     (R3.9). Faction reputation and Fame are paizo.com's own totals (R2.4), so they include it regardless.
