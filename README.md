@@ -34,7 +34,7 @@ reputation and Fame, and XP and level. It is free and open source, and it reads 
 
 ## Requirements
 
-macOS 14 or later, iPadOS 17 or later, or iOS 17 or later.
+macOS 15 or later, iPadOS 18 or later, or iOS 18 or later.
 
 ## Installing a release
 

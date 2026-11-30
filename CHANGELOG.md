@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   level and gold, as a row marked "Unreported", and becomes the reported session when the GM reports it
 
 ### Changed
+- Requires macOS 15, iPadOS 18 or iOS 18
 - "Who Can Play…" has its own icon: a chronicle sheet under a magnifying glass
 
 ### Fixed
