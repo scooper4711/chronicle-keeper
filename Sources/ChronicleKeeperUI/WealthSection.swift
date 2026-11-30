@@ -137,16 +137,27 @@ struct LedgerGroupView: View {
     @State private var isAdding = false
     @State private var editingID: String?
     @State private var isDropTarget = false
+    /// Kept per character and group, across launches (R5.13).
+    @AppStorage private var isFolded: Bool
+
+    init(group: LedgerGroup, firstRow: Int, context: LedgerContext) {
+        self.group = group
+        self.firstRow = firstRow
+        self.context = context
+        _isFolded = AppStorage(wrappedValue: false, "ledger.\(context.record.id).\(group.foldingKey).folded")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GroupTitle(group: group)
-            ForEach(Array(group.lines.enumerated()), id: \.element.id) { index, line in
-                row(for: line)
-                    .padding(.horizontal, 6).padding(.vertical, 5)
-                    .background((firstRow + index).isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.05))
+            GroupTitle(group: group, summary: group.foldedSummary(in: context.currency), isFolded: $isFolded)
+            if !isFolded {
+                ForEach(Array(group.lines.enumerated()), id: \.element.id) { index, line in
+                    row(for: line)
+                        .padding(.horizontal, 6).padding(.vertical, 5)
+                        .background((firstRow + index).isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.05))
+                }
+                addOrEdit.padding(6)
             }
-            addOrEdit.padding(6)
         }
         .background(isDropTarget ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
         .dropDestination(for: String.self) { items, _ in drop(items) } isTargeted: { isDropTarget = $0 }
@@ -210,16 +221,41 @@ struct LedgerGroupView: View {
 /// A group's name in bold across all the columns, with the character's level there for an adventure.
 struct GroupTitle: View {
     let group: LedgerGroup
+    /// What the group holds, shown while it is folded.
+    let summary: String
+    @Binding var isFolded: Bool
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(group.title).font(.callout.bold())
-            if case .session = group.place {
-                Text("Level \(group.characterLevel)").font(.caption).foregroundStyle(.secondary)
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { isFolded.toggle() }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.bold()).foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isFolded ? 0 : 90))
+                        .accessibilityHidden(true)
+                    Text(group.title).font(.callout.bold()).multilineTextAlignment(.leading)
+                    if case .session = group.place {
+                        Text("Level \(group.characterLevel)").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                if isFolded {
+                    Text(summary).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        .padding(.leading, 16)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .padding(.horizontal, 6).padding(.top, 8).padding(.bottom, 2)
+        .help(isFolded ? "Show this adventure's gold and purchases" : "Hide this adventure's gold and purchases")
+        .accessibilityLabel(group.title)
         .accessibilityAddTraits(.isHeader)
+        .accessibilityValue(isFolded ? "Collapsed, \(summary)" : "Expanded")
+        .accessibilityHint(isFolded ? "Shows its gold and purchases" : "Hides its gold and purchases")
+        .accessibilityIdentifier("ledger-group-title")
     }
 }
 
