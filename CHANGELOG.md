@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer marked as maybe not Society legal
 - Each purchase shows its item's level beside its name
 - A second credit for an adventure the character already has, played or GM credit, is marked "Repeat" and gives no
-  XP, gold or access, and its ledger group is locked, until you mark it "Used a Replay"; then it counts normally
+  XP, gold or access, and its ledger group is locked, until you choose "Mark Replay Used"; then it counts normally
 - Each adventure's gold and purchases fold away in the ledger, leaving a line with what it holds and the balance
 - Drop a chronicle PDF on an adventure's row or its Chronicle Sheet section to attach it
 - "Read Sheet…" in a sheet's menu reads one you attached earlier

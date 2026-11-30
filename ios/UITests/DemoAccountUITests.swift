@@ -153,8 +153,10 @@ final class DemoAccountUITests: DemoAppTestCase {
         saveScreenshots("duplicate")
         row.tap()
         XCTAssertTrue(element("duplicate-banner").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(element("use-replay").label, "Mark Replay Used")
         element("use-replay").tap()
         XCTAssertTrue(element("remove-replay").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(element("remove-replay").label, "Remove Replay")
         saveScreenshots("replay")
         // Taken off again, so the other tests see the demo as it was.
         element("remove-replay").tap()

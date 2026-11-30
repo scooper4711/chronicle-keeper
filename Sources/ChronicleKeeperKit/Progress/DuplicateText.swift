@@ -33,9 +33,10 @@ public enum DuplicateText {
             + "character or stricken from this one. Until then it gives no XP, gold, access or rewards."
     }
 
-    /// The action that covers a repeat with a Replay, and the one that takes it off.
-    public static let useReplay = "Used a Replay"
-    public static let removeReplay = "No Replay Used"
+    /// The action that covers a repeat with a Replay, and the one that takes it off. Each starts with a verb, so
+    /// that neither reads as saying whether a Replay was used.
+    public static let useReplay = "Mark Replay Used"
+    public static let removeReplay = "Remove Replay"
 
     /// Under the gold field of a repeat no Replay covers.
     public static let goldNote = "Not counted: a repeat without a Replay. Purchases can only be moved out or removed."
