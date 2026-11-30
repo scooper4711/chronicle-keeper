@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Every character, grouped by campaign.
@@ -11,10 +12,15 @@ struct CharacterSidebar: View {
     var body: some View {
         List(selection: $selection) {
             ForEach(roster.campaigns, id: \.self) { campaign in
-                Section(campaign.displayName) {
+                Section {
                     ForEach(roster.characters(in: campaign)) { record in
-                        CharacterRow(record: record, claimable: claimable[record.id] ?? []).tag(record.id)
+                        CharacterRow(record: record, claimable: claimable[record.id] ?? [])
+                            .modifier(SkinnedCharacterRow(isSelected: selection == record.id))
+                            .skinned(for: campaign.skinGame)
+                            .tag(record.id)
                     }
+                } header: {
+                    CampaignHeader(name: campaign.displayName).skinned(for: campaign.skinGame)
                 }
             }
             if !roster.unmatchedSessions.isEmpty || !roster.unmatchedBoons.isEmpty {
@@ -30,12 +36,74 @@ struct CharacterSidebar: View {
             }
         }
         .navigationTitle("Characters")
+        .modifier(SkinnedSidebar())
     }
 
     private func unmatched(_ text: String) -> some View {
         Label(text, systemImage: "questionmark.circle")
-            .foregroundStyle(.secondary)
+            .quiet()
             .font(.caption)
+    }
+}
+
+/// A campaign over its characters, in its own game's skin.
+private struct CampaignHeader: View {
+    let name: String
+
+    var body: some View {
+        Text(name)
+            .modifier(HeaderRoom())
+            .skinFace(.listHeader) { $0 }
+    }
+}
+
+/// A painted header runs the list's width.
+private struct HeaderRoom: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content.font(.subheadline.bold())
+                .padding(.vertical, 6).padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .listRowInsets(EdgeInsets())
+        }
+    }
+}
+
+/// A character's row as its game paints it.
+private struct SkinnedCharacterRow: ViewModifier {
+    let isSelected: Bool
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, skin.id == .flat ? 0 : 4)
+            .padding(.horizontal, skin.id == .flat ? 0 : 6)
+            .listRowInsets(skin.id == .flat ? nil : EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+            .skinListRow(isSelected ? .selected : .waiting) { $0 }
+            .listRowSeparator(skin.id == .flat ? .automatic : .hidden)
+    }
+}
+
+/// The ground the two games' sections lie on.
+private struct SkinnedSidebar: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content
+                #if os(iOS)
+                .listStyle(.plain)
+                .listSectionSpacing(0)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .skinnedPage()
+        }
     }
 }
 
@@ -61,7 +129,7 @@ struct CharacterRow: View {
                             isCompact: true, help: UnreportedText.totalsNote(count: record.unreportedCount))
                     }
                 }
-                Text(record.id).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                Text(record.id).font(.caption).quiet().monospacedDigit()
                 LevelSummary(level: record.level, compact: true)
             }
         }
@@ -80,9 +148,7 @@ struct LevelSummary: View {
             Text("Lv \(level.level) · \(XPText.of(level.xpIntoLevel))/\(XPText.of(level.xpPerLevel)) XP")
                 .font(compact ? .caption : .subheadline)
                 .monospacedDigit()
-            ProgressView(value: level.fractionIntoLevel)
-                .progressViewStyle(.linear)
-                .frame(maxWidth: compact ? 120 : 260)
+            ProgressGauge(value: level.fractionIntoLevel, width: compact ? 160 : 260)
                 .accessibilityLabel("Progress to level \(level.level + 1)")
         }
     }

@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The sign-in screen until there is an account to show, then campaigns and characters beside the selected one.
@@ -29,11 +30,18 @@ struct CharacterBrowser: View {
             splitView
             StatusBar(store: store, isDemo: session.isDemo)
         }
+        .background { BarGround().ignoresSafeArea() }
         .sheet(isPresented: $showsFinder) {
             AdventureFinderView(store: store, search: session.adventureSearch) { selection = $0 }
         }
+        .skinned(for: selectedGame)
         .focusedSceneValue(\.showsFinder, $showsFinder)
         .task { await refreshIfNeverRead() }
+    }
+
+    /// The selected character's game paints the window; with none selected it is Parchment.
+    private var selectedGame: SkinGame {
+        store.roster.characters.first { $0.id == selection }?.campaign.skinGame ?? .pathfinder
     }
 
     private var splitView: some View {
@@ -61,6 +69,7 @@ struct CharacterBrowser: View {
                 CharacterDetailView(record: record, store: store)
             }
             .id(record.id)
+            .skinned(for: record.campaign.skinGame)
         } else {
             ContentUnavailableView(
                 "No Character Selected", systemImage: "person.crop.rectangle.stack",
@@ -89,6 +98,15 @@ struct CharacterBrowser: View {
     }
 }
 
+/// The bar's color below the status bar, where a phone's screen goes on.
+private struct BarGround: View {
+    @Environment(\.skin) private var skin
+
+    var body: some View {
+        skin.face(.bar)?.ground.color ?? .clear
+    }
+}
+
 /// The last refresh, a refresh in progress, or what went wrong.
 struct StatusBar: View {
     let store: CharacterStore
@@ -111,13 +129,13 @@ struct StatusBar: View {
             }
             Spacer()
             if isDemo {
-                Text("Demo account").foregroundStyle(.secondary)
+                Text("Demo account").quiet()
                 Button("Leave the Demo") { session.leaveDemo() }
             }
         }
         .font(.caption)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(.bar)
+        .skinBar { $0.background(.bar) }
     }
 }

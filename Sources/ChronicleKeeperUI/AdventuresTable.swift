@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// How the adventures table orders its rows.
@@ -38,7 +39,7 @@ struct AdventuresTable: View {
             .pickerStyle(.segmented).labelsHidden().frame(width: isCompact ? 120 : 160)
         } content: {
             if sessions.isEmpty {
-                Text("No sessions on paizo.com yet.").foregroundStyle(.secondary)
+                Text("No sessions on paizo.com yet.").quiet()
             } else if isCompact {
                 compactList
             } else {
@@ -80,7 +81,7 @@ struct AdventuresTable: View {
             Text("Progress")
         }
         .font(.caption.bold())
-        .foregroundStyle(.secondary)
+        .quiet()
     }
 }
 
@@ -124,7 +125,7 @@ struct CompactAdventureRow: View {
             }
             cells.progressCell
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .quiet()
         }
         .font(.callout)
         .chronicleDropTarget(for: cells.sheet)
@@ -164,9 +165,7 @@ struct AdventureCells {
         let perLevel = record.level.xpPerLevel
         return VStack(alignment: .leading, spacing: 1) {
             Text("\(XPText.of(progress.creditProgress))/\(XPText.of(perLevel))").font(.caption2).monospacedDigit()
-            ProgressView(value: min(progress.creditProgress / perLevel, 1))
-                .progressViewStyle(.linear)
-                .frame(maxWidth: 70)
+            ProgressGauge(value: min(progress.creditProgress / perLevel, 1), width: 70)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(XPText.of(progress.creditProgress)) of \(XPText.of(perLevel)) XP into the level")
@@ -180,9 +179,9 @@ struct AdventureCells {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(session.adventure.titleWithLevels)
                         .lineLimit(2).multilineTextAlignment(.leading)
-                        .foregroundStyle(session.isReported ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.unreported))
+                        .modifier(TitleInk(isReported: session.isReported))
                     if let status {
-                        Text(status).font(.caption).foregroundStyle(.secondary)
+                        Text(status).font(.caption).quiet()
                             .accessibilityIdentifier("session-status")
                     }
                 }
@@ -225,7 +224,7 @@ struct AdventureCells {
     /// "Scenario · 4 XP · 2 Rep" (see `SessionCaption`), small and gray under the title in the grid.
     var caption: some View {
         Text(SessionCaption.text(for: progress, showsReputation: record.campaign.showsReputation))
-            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            .font(.caption).quiet().monospacedDigit()
             .help(SessionExplanation.xp(progress))
     }
 
@@ -236,7 +235,7 @@ struct AdventureCells {
         HStack(spacing: 2) {
             Text(XPText.of(progress.xp)).monospacedDigit()
             if progress.xpLost > 0 || !progress.counts {
-                Text(SessionCaption.lostText(of: progress)).font(.caption2).foregroundStyle(.secondary)
+                Text(SessionCaption.lostText(of: progress)).font(.caption2).quiet()
             }
         }
         .help(SessionExplanation.xp(progress))
@@ -278,6 +277,19 @@ enum TrackExplanation {
         case .inferred: "Worked out from the reputation the session gave."
         case .campaignRule: "The campaign had no slow track when this was played."
         case .characterDefault: "The character's default track: the session doesn't show which track it was."
+        }
+    }
+}
+
+/// An adventure's title: a link, or in another color while paizo.com doesn't list the session (R1.14).
+private struct TitleInk: ViewModifier {
+    let isReported: Bool
+
+    func body(content: Content) -> some View {
+        if isReported {
+            content.foregroundStyle(.tint)
+        } else {
+            content.alerting(.unreported)
         }
     }
 }

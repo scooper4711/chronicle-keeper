@@ -1,6 +1,7 @@
 #if os(iOS)
 import AppNotices
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The iPhone and iPad stand-in for the Mac's Account and Help menus: About, and signing out or leaving the demo.
@@ -11,6 +12,7 @@ struct AccountMenu: View {
     var body: some View {
         Menu {
             Button { showsAbout = true } label: { Label("About Chronicle Keeper", systemImage: "info.circle") }
+            StylePicker()
             Divider()
             if session.isDemo {
                 Button { session.leaveDemo() } label: {
