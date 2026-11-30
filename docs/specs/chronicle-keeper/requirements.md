@@ -281,6 +281,10 @@ have none.
   (R1.12) and offers to take the sheet's amount. Only the first sheet format has an Earn Income box, which is added
   to the gold; on later sheets the GM may have left Earn Income out, which is for the user to see in the
   confirmation (R1.11).
+- **R5.13** Each group of the ledger (starting gold, each adventure, the unlisted group) folds away on its own
+  from its title, as the section does. A folded group keeps its title and says what it holds and the balance after
+  it ("2 purchases, 1 sale · 120 gp"). Whether a group is folded is kept per character and group, across launches,
+  on the device only. Dropping a purchase or sale on a folded group still moves it there.
 - **R5.12** A duplicate credit (R2.12) gives nothing to the ledger. Its gold field stays, so what the user typed or
   the sheet filled in isn't lost, but the amount doesn't count toward the balance, says so, and doesn't count as
   missing (R5.2). Its Chronicle Sheet isn't offered as a link (R5.10). A purchase linked to it already is marked

@@ -52,6 +52,19 @@ struct WealthLedgerTests {
         #expect(ledger.currency == .gold)
     }
 
+    @Test func aFoldedGroupSaysWhatItHoldsAndTheBalanceAfterIt() {
+        var wealth = CharacterWealth(earned: [Factory.key(1): 1_400])
+        wealth.add(Factory.purchase("rope", price: 400, after: Factory.key(1)))
+        wealth.add(Factory.purchase("sword", price: 1_000, after: Factory.key(1), second: 1))
+        wealth.sell("rope", after: Factory.key(2), in: LedgerOrder(keys: (1...3).map(Factory.key)))
+        let ledger = WealthLedger(record: Factory.record(wealth: wealth))
+        let locale = Locale(identifier: "en_US")
+        #expect(ledger.groups.map { $0.foldedSummary(in: .gold, locale: locale) } == [
+            "Nothing bought or sold · 15 gp", "2 purchases · 15 gp", "1 sale · 17 gp",
+            "Nothing bought or sold · 17 gp"])
+        #expect(ledger.groups.map(\.foldingKey) == ["start", Factory.key(1), Factory.key(2), Factory.key(3)])
+    }
+
     @Test func anEmptyGoldFieldCountsAsNothing() {
         let ledger = WealthLedger(record: Factory.record(sessions: 2))
         #expect(ledger.groups[1].lines[0].entry == .earned(nil))
