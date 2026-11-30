@@ -131,7 +131,8 @@ private struct GroupBuilder {
         var entries = [opening(of: place)].compactMap { $0 }
         entries += sales.filter { !isBoughtHere($0) }.map { LedgerLine.Entry.sale($0) }
         entries += purchases(in: place) { $0.boughtAfter }.map {
-            LedgerLine.Entry.purchase($0, marks: PurchaseLegality.marks(for: $0, characterLevel: level))
+            LedgerLine.Entry.purchase(
+                $0, marks: PurchaseLegality.marks(for: $0, characterLevel: level, campaign: record.campaign))
         }
         entries += sales.filter(isBoughtHere).map { LedgerLine.Entry.sale($0) }
         let lines = entries.map { entry in
