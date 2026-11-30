@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on your device. One screen shows the page beside what was read, to check and correct before you keep it
 - A sheet's XP counts for its session and its gold fills the ledger. Where the sheet and paizo.com's record
   disagree (another character, another adventure, other XP or gold), a warning says so, and you can clear it
+- Each purchase shows its item's level beside its name
 - Each adventure's gold and purchases fold away in the ledger, leaving a line with what it holds and the balance
 - A second credit for an adventure the character already has, played or GM credit, is marked "Repeat": a character
   earns each Chronicle once, so it gives no XP, gold or access

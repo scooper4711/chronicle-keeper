@@ -43,10 +43,17 @@ struct PurchaseLine: View {
             HStack(spacing: 4) {
                 ItemIcon(itemID: purchase.itemID)
                 sign
-                Text(purchase.name + (purchase.quantity > 1 ? " ×\(purchase.quantity)" : ""))
-                    .foregroundStyle(isWarned ? Color.orange : Color.primary)
-                    .help(isWarned ? PurchaseLegality.warning(for: marks) : "")
-                    .accessibilityLabel(purchase.name + (purchase.quantity > 1 ? ", \(purchase.quantity) of them" : ""))
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(purchase.name + (purchase.quantity > 1 ? " ×\(purchase.quantity)" : ""))
+                        .foregroundStyle(isWarned ? Color.orange : Color.primary)
+                        .help(isWarned ? PurchaseLegality.warning(for: marks) : "")
+                        .accessibilityLabel(
+                            purchase.name + (purchase.quantity > 1 ? ", \(purchase.quantity) of them" : ""))
+                    // The item's level, which the level check goes by (R5.7).
+                    Text("Level \(purchase.level)").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        .fixedSize()
+                        .accessibilityIdentifier("purchase-level")
+                }
             }
             conflictNote
             uncountedNote
