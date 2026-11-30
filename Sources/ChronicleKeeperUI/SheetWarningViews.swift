@@ -58,7 +58,7 @@ struct SheetFundsNote: View {
         if let funds = sheet.reading?.funds {
             if sheet.record.settings.wealth.earned[sheet.session.keyWithinCharacter] == funds {
                 Label("From the Chronicle Sheet", systemImage: "doc.text")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).quiet()
             } else if let warning = sheet.warnings.first(where: { $0.kind == .funds }) {
                 SheetWarningRow(warning: warning, sheet: sheet)
             }

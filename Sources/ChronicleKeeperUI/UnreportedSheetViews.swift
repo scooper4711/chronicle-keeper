@@ -1,4 +1,6 @@
+import ArtPieces
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Marks a session paizo.com doesn't list yet (R1.14): a clock in a capsule, with the word beside it unless it is
@@ -43,14 +45,19 @@ private struct SessionBadge: View {
     let color: Color
     var isCompact = false
 
+    /// Dark enough for white text: green for a Replay, orange for the rest.
+    private var chip: HexColor { color == .accentColor ? 0x2E8243 : 0xA85510 }
+
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: symbol)
             if !isCompact { Text(text) }
         }
-        .font(.caption2.weight(.semibold)).foregroundStyle(color)
+        .font(.caption2.weight(.semibold))
         .padding(.horizontal, 6).padding(.vertical, 2)
-        .background(color.opacity(0.15), in: Capsule())
+        .skinChip(.color(chip)) {
+            $0.foregroundStyle(color).background(color.opacity(0.15), in: Capsule())
+        }
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isCompact ? help : text)
@@ -115,7 +122,7 @@ private struct SessionBanner: View {
             .font(.callout)
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
+            .skinPanel { $0.background(color.opacity(0.15), in: RoundedRectangle(cornerRadius: 8)) }
     }
 }
 

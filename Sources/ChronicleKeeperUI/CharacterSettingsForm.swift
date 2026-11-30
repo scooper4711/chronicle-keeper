@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// What the user adds about a character: default track, starting level, a character sheet link and notes.
@@ -45,7 +46,7 @@ struct CharacterSettingsForm: View {
     /// Several lines on every platform, where a growing text field opens at the height of one on the Mac.
     private var notesEditor: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Notes").font(.subheadline).foregroundStyle(.secondary)
+            Text("Notes").font(.subheadline).quiet()
             TextEditor(text: binding(\.notes))
                 .font(.body)
                 .scrollContentBackground(.hidden)

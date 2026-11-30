@@ -15,7 +15,7 @@ struct SessionDateCell: View {
             Button { explains = true } label: {
                 HStack(spacing: 3) {
                     Text(SessionDateText.day(date)).monospacedDigit()
-                    Image(systemName: "info.circle").imageScale(.small).foregroundStyle(.secondary)
+                    Image(systemName: "info.circle").imageScale(.small).quiet()
                 }
             }
             .buttonStyle(.plain)

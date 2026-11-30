@@ -1,6 +1,7 @@
 import ChronicleKeeperKit
 import PDFKit
 import QuickLook
+import PaintedSkins
 import SwiftUI
 
 /// The character's boons from the Boons tab, each with its PDF to open, share or print, under the free rewards that
@@ -20,7 +21,7 @@ struct BoonsSection: View {
                 ClaimableRewardsList(rewards: claimable)
             }
             if boons.isEmpty {
-                Text("No boons on paizo.com for this character.").foregroundStyle(.secondary)
+                Text("No boons on paizo.com for this character.").quiet()
             }
             let links = store.accessLinks
             ForEach(boons) { boon in
@@ -32,7 +33,7 @@ struct BoonsSection: View {
                 Text(library.isInICloud
                      ? "The PDFs are in iCloud Drive, in Chronicle Keeper › Boons, on all your devices."
                      : "The PDFs are kept on this device only.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).quiet()
             }
         }
         .quickLookPreview($preview)
@@ -62,13 +63,13 @@ struct BoonRow: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(boon.name)
-                Text(boon.summary).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                Text(boon.summary).font(.caption).quiet().lineLimit(3)
                 if let uses = usesText {
-                    Text(uses).font(.caption).foregroundStyle(.secondary)
+                    Text(uses).font(.caption).quiet()
                 }
                 if !uses.isEmpty {
                     Label("Used for \(uses.summary)", systemImage: "checkmark.circle.fill")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).quiet()
                 }
             }
             Spacer(minLength: 8)
@@ -89,9 +90,9 @@ struct BoonRow: View {
         case .downloading:
             ProgressView().controlSize(.small)
         case .notDownloaded:
-            Text("Not downloaded").font(.caption).foregroundStyle(.secondary)
+            Text("Not downloaded").font(.caption).quiet()
         case .unavailable:
-            Text("Not available yet").font(.caption).foregroundStyle(.secondary)
+            Text("Not available yet").font(.caption).quiet()
                 .help("paizo.com didn't hand over this boon's PDF; some boons need an adventure played first")
         }
     }
@@ -112,7 +113,7 @@ struct BoonFileButtons: View {
                 ProgressView().controlSize(.small).help("Downloading the boon's PDF from iCloud")
             } else {
                 if hasNotArrived {
-                    Image(systemName: "icloud.slash").foregroundStyle(.secondary)
+                    Image(systemName: "icloud.slash").quiet()
                         .help("The PDF hasn't arrived from iCloud yet. Check that this device is online and signed "
                             + "in to iCloud, then try again.")
                 }
