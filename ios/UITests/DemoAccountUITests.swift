@@ -141,19 +141,24 @@ final class DemoAccountUITests: DemoAppTestCase {
         saveScreenshots("unreported-session")
     }
 
-    /// Pip's GM credit for The Lantern Fair, which she had already played, doesn't count (R2.12): its row says so in
-    /// words and with a badge, and its details say why.
+    /// Pip's GM credit for The Lantern Fair, which she had already played, needs a Replay (R2.12): its row says so
+    /// in words and with a badge, and its details say why and take a Replay, which can be taken off again.
     @MainActor
-    func testADuplicateCreditIsMarkedAsNotCounted() {
+    func testARepeatNeedsAReplay() {
         app.staticTexts["Pip Underbough"].firstMatch.tap()
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'doesn’t count' OR label CONTAINS "
-            + "\"doesn't count\"")).firstMatch
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'needs a Replay'")).firstMatch
         scrollIntoView(row)
         XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(element("duplicate-badge").exists, app.debugDescription)
         saveScreenshots("duplicate")
         row.tap()
         XCTAssertTrue(element("duplicate-banner").waitForExistence(timeout: 5), app.debugDescription)
+        element("use-replay").tap()
+        XCTAssertTrue(element("remove-replay").waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("replay")
+        // Taken off again, so the other tests see the demo as it was.
+        element("remove-replay").tap()
+        XCTAssertTrue(element("use-replay").waitForExistence(timeout: 5), app.debugDescription)
     }
 
     @MainActor

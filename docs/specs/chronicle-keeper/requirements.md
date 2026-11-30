@@ -146,7 +146,7 @@ adventures played, faction reputation, XP and level.
   Play, "Replaying Adventures", in both second edition guides), GM credit included. paizo.com accepts a second copy
   anyway, so the app works it out:
   - Of a character's sessions of one adventure, played or GM credit, reported or unreported (R1.14), the one that
-    counts as played first (R2.9) counts. Each later one is a duplicate. A dated session comes ahead of an undated
+    counts as played first (R2.9) counts. Each later one is a repeat. A dated session comes ahead of an undated
     one, which sorts as the oldest only for want of a date.
   - Every kind of adventure is held to it: intros and bounties too. The Repeatable tag, which they have always had,
     lets a player replay an adventure with another character; since 30 July 2026 every adventure can be replayed
@@ -154,14 +154,22 @@ adventures played, faction reputation, XP and level.
   - One adventure is matched as "Who can play…?" matches it: the same product, or the same code ("6-08", "Quest
     19", "Bounty 4"), or, where either has no code, the same words of its name. Other characters' sessions never
     count against this one.
-  - It is a reporting mistake, and gives no credit until Paizo moves it to another character or strikes it: no XP
-    (R2.2), gold or access (R5.12), and it counts toward no reward (R3.9). Faction reputation and Fame are
-    paizo.com's own totals (R2.4), so they still include it until the report is corrected.
-  - A duplicate's XP shows as not counted. Its row says "Repeat" with a badge and "Already earned <day> · doesn't
-    count" under its title, after "GM credit" where it is one. Its details say "This character has already played
-    this adventure, on <day>. Contact Paizo to have this session moved to another character or stricken from this
-    one.", then what it doesn't count for, quoting the rule. An unreported sheet of an adventure the character
-    already has is a repeat too. Color is never the only signal.
+  - **A Replay** (40 Achievement Points) lets the character earn the adventure's rewards normally, once: one
+    Replay covers one session, so three credits for one adventure need two. paizo.com shows Replays only as a count
+    in the point totals, so the user says which repeat a Replay covers ("Used a Replay" in its details), and can
+    take it off again ("No Replay Used"). This is the user's data, kept with the ledger (R5.9), synced, and moved
+    with an unreported sheet to its session (R1.15).
+  - A repeat a Replay covers counts in full and is marked "Replay" with a badge and "Replay of <day>" under its
+    title.
+  - A repeat no Replay covers is a warning (orange), and gives no credit until a Replay covers it or Paizo moves it
+    to another character or strikes it: no XP (R2.2), gold or access (R5.12), and it counts toward no reward
+    (R3.9). Faction reputation and Fame are paizo.com's own totals (R2.4), so they include it regardless.
+  - Its XP shows as not counted. Its row says "Repeat" with a badge and "Already played <day> · needs a Replay"
+    under its title, after "GM credit" where it is one. Its details say "This character has already played this
+    adventure, on <day>. It counts only if you used a Replay (40 Achievement Points) on this session. Otherwise
+    contact Paizo to have it moved to another character or stricken from this one.", then what it doesn't count
+    for. An unreported sheet of an adventure the character already has is a repeat too. Color is never the only
+    signal.
 
 ## 3. Using the record
 
@@ -295,11 +303,16 @@ have none.
   from its title, as the section does. A folded group keeps its title and says what it holds and the balance after
   it ("2 purchases, 1 sale · 120 gp"). Whether a group is folded is kept per character and group, across launches,
   on the device only. Dropping a purchase or sale on a folded group still moves it there.
-- **R5.12** A duplicate credit (R2.12) gives nothing to the ledger. Its gold field stays, so what the user typed or
-  the sheet filled in isn't lost, but the amount doesn't count toward the balance, says so, and doesn't count as
-  missing (R5.2). Its Chronicle Sheet isn't offered as a link (R5.10). A purchase linked to it already is marked
-  again, as if unlinked, and says that the sheet is a repeat that gives no access, so the user can link the first
-  copy. Purchases after it stay where they are.
+- **R5.12** A repeat no Replay covers (R2.12) gives nothing to the ledger, and its group is locked:
+  - The group is grayed out. Its gold field stays, read-only, so what the user typed or the sheet filled in isn't
+    lost, but the amount doesn't count toward the balance, says so, and doesn't count as missing (R5.2).
+  - Nothing can be added to it: no Add Purchase, and it is offered neither as a place to move or sell a purchase
+    nor as a drop target (R5.5).
+  - Purchases already in it can still be moved out or removed; nothing else (edit, sell, link) is offered for them.
+  - Its Chronicle Sheet isn't offered as a link (R5.10). A purchase linked to it already is marked again, as if
+    unlinked, and says that the sheet is a repeat without a Replay that gives no access, so the user can link the
+    first copy.
+  - Once a Replay covers it, the group is an ordinary one again.
 
 ## 9. Conduct
 

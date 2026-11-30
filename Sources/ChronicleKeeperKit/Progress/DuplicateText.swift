@@ -1,38 +1,49 @@
 import Foundation
 
-/// The words that mark a second copy of a Chronicle the character already earned (R2.12), and what it doesn't count
-/// for. Wherever the session's numbers show, so do these: a duplicate must never pass for a session that counts.
+/// The words for a repeat (R2.12): a session of an adventure the character already earned, which counts only when a
+/// Replay covers it. Wherever the session's numbers show, so do these: a repeat must never pass for a session that
+/// counts, nor a replayed one for a mistake.
 public enum DuplicateText {
     public static let badge = "Repeat"
 
-    /// What the badge says in full, to VoiceOver and on a hover.
-    public static let badgeHelp = "This character has already played this adventure. Contact Paizo to have this "
-        + "session moved to another character or stricken from this one."
+    /// What the repeat's badge says in full, to VoiceOver and on a hover.
+    public static let badgeHelp = "This character has already played this adventure. It counts only if you used a "
+        + "Replay on it."
 
-    /// The small line under a duplicate's title: "Already earned Mar 4, 2025 · doesn't count".
-    public static func caption(_ duplicate: DuplicateCredit) -> String {
-        "Already earned \(day(duplicate.earlierDate)) · doesn't count"
+    public static let replayBadge = "Replay"
+
+    /// What the replay's badge says in full.
+    public static let replayBadgeHelp = "A Replay lets this character earn this adventure's rewards again."
+
+    /// The small line under the title: "Already played Mar 4, 2025 · needs a Replay", or "Replay of Mar 4, 2025".
+    public static func caption(_ duplicate: DuplicateCredit, isReplayed: Bool) -> String {
+        let day = day(duplicate.earlierDate)
+        return isReplayed ? "Replay of \(day)" : "Already played \(day) · needs a Replay"
     }
 
-    /// Why the session gives no XP, gold or access, for its details and the XP's help.
-    public static func explanation(_ duplicate: DuplicateCredit) -> String {
-        "This character has already played this adventure, on \(day(duplicate.earlierDate)). Contact Paizo to have "
-            + "this session moved to another character or stricken from this one. Until then it gives no XP, gold, "
-            + "access or rewards. \(rule)"
+    /// Why the session counts or doesn't, for its details and the XP's help.
+    public static func explanation(_ duplicate: DuplicateCredit, isReplayed: Bool) -> String {
+        let day = day(duplicate.earlierDate)
+        if isReplayed {
+            return "This character played this adventure before, on \(day). A Replay covers this session, so it "
+                + "earns its rewards normally."
+        }
+        return "This character has already played this adventure, on \(day). It counts only if you used a Replay "
+            + "(40 Achievement Points) on this session. Otherwise contact Paizo to have it moved to another "
+            + "character or stricken from this one. Until then it gives no XP, gold, access or rewards."
     }
 
-    /// Under the gold field of a duplicate's ledger group.
-    public static let goldNote = "Not counted: the character already earned this Chronicle."
+    /// The action that covers a repeat with a Replay, and the one that takes it off.
+    public static let useReplay = "Used a Replay"
+    public static let removeReplay = "No Replay Used"
 
-    /// Under a purchase linked to a duplicate's Chronicle Sheet.
+    /// Under the gold field of a repeat no Replay covers.
+    public static let goldNote = "Not counted: a repeat without a Replay. Purchases can only be moved out or removed."
+
+    /// Under a purchase linked to such a repeat's Chronicle Sheet.
     public static func uncountedLink(_ link: AccessLink) -> String {
-        "\(link.sourceDescription) is a repeat the character already earned, so it gives no access. Link the first "
-            + "copy instead."
+        "\(link.sourceDescription) is a repeat without a Replay, so it gives no access. Link the first copy instead."
     }
-
-    /// The Guide to Organized Play's rule, as it says it.
-    static let rule = "Each character can only earn one copy of a Chronicle for any single adventure (Guide to "
-        + "Organized Play, \"Replaying Adventures\")."
 
     private static func day(_ date: SessionDate) -> String {
         date.day.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "an undated session"

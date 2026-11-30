@@ -9,6 +9,8 @@ struct PurchaseLine: View {
     let marks: [LegalityMark]
     let line: LedgerLine
     let context: LedgerContext
+    /// In a repeat no Replay covers (R5.12): it can only be moved out or removed.
+    let isLocked: Bool
     let edit: () -> Void
     @State private var isLinking = false
 
@@ -87,13 +89,16 @@ struct PurchaseLine: View {
         }
     }
 
+    /// In a locked group (a repeat no Replay covers, R5.12) the purchase can only be moved out or removed.
     @ViewBuilder private var menu: some View {
-        Button("Edit…", action: edit)
-        linkButton
-        if !purchase.isSold {
-            Menu("Sell After") {
-                DestinationButtons(context: context, from: purchase.boughtAfter) { key in
-                    context.change { wealth, order in wealth.sell(purchase.id, after: key, in: order) }
+        if !isLocked {
+            Button("Edit…", action: edit)
+            linkButton
+            if !purchase.isSold {
+                Menu("Sell After") {
+                    DestinationButtons(context: context, from: purchase.boughtAfter) { key in
+                        context.change { wealth, order in wealth.sell(purchase.id, after: key, in: order) }
+                    }
                 }
             }
         }

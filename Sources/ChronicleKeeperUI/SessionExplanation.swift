@@ -13,7 +13,9 @@ enum SessionExplanation {
 
     /// Why some XP didn't count, or that the XP is an estimate; empty when there is nothing to say.
     static func xp(_ progress: SessionProgress) -> String {
-        if let duplicate = progress.duplicate { return DuplicateText.explanation(duplicate) }
+        if let duplicate = progress.duplicate, !progress.counts {
+            return DuplicateText.explanation(duplicate, isReplayed: false)
+        }
         if progress.xpLost > 0 {
             return "\(XPText.of(progress.xpLost)) XP didn't count: the character's level can't pass this "
                 + "adventure's own highest level (see the Guide to Organized Play's \"Applying Credit\")."

@@ -191,6 +191,13 @@ extension LedgerGroup {
         return (counts.isEmpty ? ["Nothing bought or sold"] : counts).joined(separator: ", ") + " · \(balance)"
     }
 
+    /// Whether the group is a repeat no Replay covers (R5.12): nothing can be added, bought, sold or moved into it, and
+    /// its gold can't be typed. What is in it already can still be moved out or removed.
+    public var isLocked: Bool {
+        if case .session(let progress) = place { return !progress.counts }
+        return false
+    }
+
     /// The name a group's folding is remembered by: its key, or "start" for starting gold, whose key is empty.
     public var foldingKey: String { id.isEmpty ? "start" : id }
 

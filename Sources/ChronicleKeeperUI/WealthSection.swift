@@ -109,7 +109,7 @@ struct LedgerContext {
     /// key on.
     func destinations(from key: String? = nil) -> [LedgerGroup] {
         ledger.groups.filter { group in
-            group.place != .unlisted
+            group.place != .unlisted && !group.isLocked
                 && key.map { ledger.order.position(of: group.id) >= ledger.order.position(of: $0) } ?? true
         }
     }
@@ -155,6 +155,8 @@ struct LedgerGroupView: View {
                     row(for: line)
                         .padding(.horizontal, 6).padding(.vertical, 5)
                         .background((firstRow + index).isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.05))
+                        // A repeat no Replay covers is grayed out; its purchases' menus still move or remove them.
+                        .opacity(group.isLocked ? 0.5 : 1)
                 }
                 addOrEdit.padding(6)
             }
@@ -171,7 +173,9 @@ struct LedgerGroupView: View {
             if editingID == purchase.id {
                 editor(for: purchase)
             } else {
-                PurchaseLine(purchase: purchase, marks: marks, line: line, context: context) {
+                PurchaseLine(
+                    purchase: purchase, marks: marks, line: line, context: context, isLocked: group.isLocked
+                ) {
                     editingID = purchase.id
                 }
             }
@@ -183,7 +187,7 @@ struct LedgerGroupView: View {
     @ViewBuilder private var addOrEdit: some View {
         if isAdding {
             editor(for: Purchase(name: "", unitPrice: 0, boughtAfter: group.id))
-        } else if group.place != .unlisted {
+        } else if group.place != .unlisted, !group.isLocked {
             Button { isAdding = true } label: { Label("Add Purchase", systemImage: "plus") }
                 .buttonStyle(.borderless).font(.callout)
                 .accessibilityHint("Adds a purchase made after \(group.title)")
@@ -207,7 +211,9 @@ struct LedgerGroupView: View {
     }
 
     private func drop(_ items: [String]) -> Bool {
-        guard group.place != .unlisted, let item = items.first.flatMap(LedgerDragItem.init) else { return false }
+        guard group.place != .unlisted, !group.isLocked, let item = items.first.flatMap(LedgerDragItem.init) else {
+            return false
+        }
         context.change { wealth, order in
             switch item.kind {
             case .purchase: wealth.move(item.purchaseID, to: group.id, in: order)

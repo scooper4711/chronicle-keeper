@@ -192,7 +192,9 @@ struct AdventureCells {
             .accessibilityHint("Shows the session's details")
             .accessibilityIdentifier("session-details")
             if !session.isReported { UnreportedBadge() }
-            if progress.duplicate != nil { DuplicateBadge() }
+            if progress.duplicate != nil {
+                if progress.isReplayed { ReplayBadge() } else { DuplicateBadge() }
+            }
             ChronicleButton(sheet: sheet)
             ClaimSparkle(rewards: claimable)
         }
@@ -201,7 +203,8 @@ struct AdventureCells {
     /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet, followed
     /// by that it is a duplicate that doesn't count (R2.12).
     private var status: String? {
-        let parts = [kindOfCredit, progress.duplicate.map(DuplicateText.caption)].compactMap { $0 }
+        let repeated = progress.duplicate.map { DuplicateText.caption($0, isReplayed: progress.isReplayed) }
+        let parts = [kindOfCredit, repeated].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
