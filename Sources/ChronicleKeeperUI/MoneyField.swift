@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// An amount in the ledger, right-aligned digits, in red when it is negative: a balance below zero.
@@ -27,7 +28,16 @@ private struct LedgerFigure: View {
     let isNegative: Bool
 
     var body: some View {
-        Text(text).monospacedDigit().lineLimit(1).foregroundStyle(isNegative ? Color.red : Color.primary)
+        Text(text).monospacedDigit().lineLimit(1).modifier(FigureInk(isNegative: isNegative))
+    }
+}
+
+/// The ink of a figure: red when it is negative, else its surroundings' own.
+struct FigureInk: ViewModifier {
+    let isNegative: Bool
+
+    func body(content: Content) -> some View {
+        if isNegative { content.alerting(.red) } else { content }
     }
 }
 
@@ -41,13 +51,14 @@ struct MoneyField: View {
     let commit: (Int?) -> Void
     @State private var text = ""
     @FocusState private var isFocused: Bool
+    @Environment(\.skin) private var skin
 
     var body: some View {
-        TextField(label, text: $text, prompt: Text(placeholder))
+        TextField(label, text: $text, prompt: prompt)
             .labelsHidden()
-            .textFieldStyle(.roundedBorder)
             .multilineTextAlignment(.trailing)
             .monospacedDigit()
+            .modifier(SkinnedField())
             .frame(maxWidth: LedgerColumn.income)
             .focused($isFocused)
             #if os(iOS)
@@ -58,6 +69,11 @@ struct MoneyField: View {
             .onChange(of: amount) { _, _ in if !isFocused { text = shown } }
             .onAppear { text = shown }
             .accessibilityLabel(label)
+    }
+
+    /// What could be typed. The system's gray is lost on a painted field.
+    private var prompt: Text {
+        skin.id == .flat ? Text(placeholder) : Text(placeholder).foregroundStyle(Color.primary.opacity(0.7))
     }
 
     private var shown: String {

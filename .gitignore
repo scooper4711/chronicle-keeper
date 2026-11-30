@@ -19,3 +19,7 @@ Sources/ChronicleKeeperUI/Resources/ItemIcons/*
 # Item prices made by `make items` (the README stays).
 Sources/ChronicleKeeperKit/Resources/Items/*
 !Sources/ChronicleKeeperKit/Resources/Items/README.md
+
+# The painted skins' art, from the Rexard packs (tabletop-kit's SkinArtImport).
+Sources/ChronicleKeeperUI/Resources/SkinArt/*
+!Sources/ChronicleKeeperUI/Resources/SkinArt/README.md

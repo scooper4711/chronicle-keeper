@@ -1,5 +1,6 @@
 import ChronicleKeeperKit
 import ImageIO
+import PaintedSkins
 import SwiftUI
 
 /// A character's portrait, or their initials on the campaign's color when they have none.
@@ -17,7 +18,7 @@ struct PortraitView: View {
             }
         }
         .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: side / 5))
+        .skinPortrait { $0.clipShape(RoundedRectangle(cornerRadius: side / 5)) }
         .accessibilityHidden(true)
     }
 
