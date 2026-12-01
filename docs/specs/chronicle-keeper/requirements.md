@@ -327,7 +327,7 @@ have none.
 
 ## R12 Style (chronicle-keeper#79)
 - R12.1 **Style** is a setting on each device: **Painted** (the default) or **Flat**. Without the painted art there is no
-  setting, and the app is Flat.
+  setting, and the app is Flat. On the Mac it is in the Settings window; on iPhone and iPad, in the Account menu.
 - R12.2 Painted, a character's page wears its game's skin from tabletop-kit: Parchment for Pathfinder, Starship for
   Starfinder. With no character selected it is Parchment.
 - R12.3 The character list shows both: each campaign's section is in its own game's skin.
@@ -335,3 +335,6 @@ have none.
   are sections; a session's details and chronicle sheet are notes.
 - R12.5 Reputation and Fame hang on banners (Parchment) or plates (Starship), the level on a pennant or a hexagon.
 - R12.6 Small and warning text is readable on every painted ground (4.5 to 1). Color is never the only signal.
+- R12.7 Painted, the sections of a page are equally wide, and a ledger group's title is as wide as the rows under it.
+- R12.8 In both styles the starting level, where there is a choice, comes before the default track, on one row where
+  both fit.
