@@ -62,7 +62,7 @@ struct CharacterHeader: View {
             )
             .contextMenu { portraitMenu }
             VStack(alignment: .leading, spacing: 6) {
-                Text(record.name).font(.title.bold())
+                Text(record.name).font(.title.bold()).fixedSize(horizontal: false, vertical: true)
                 Text("\(record.campaign.displayName) · \(record.id)")
                     .monospacedDigit().quiet()
                 LevelSummary(level: record.level)
@@ -241,7 +241,8 @@ struct ReputationGrid: View {
                 }
             }
             if summary.factions.isEmpty && summary.standing.isEmpty {
-                Text("paizo.com shows no reputation for this character yet.").foregroundStyle(.secondary)
+                Text("paizo.com shows no reputation for this character yet.")
+                    .skinInk(on: .background)
             }
         }
     }

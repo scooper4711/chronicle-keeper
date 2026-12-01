@@ -75,6 +75,7 @@ struct CharacterBrowser: View {
                 "No Character Selected", systemImage: "person.crop.rectangle.stack",
                 description: Text(store.roster.characters.isEmpty
                     ? "Refresh to read your characters from paizo.com." : "Pick a character in the sidebar."))
+            .modifier(EmptyPagePaint())
         }
     }
 
@@ -95,6 +96,23 @@ struct CharacterBrowser: View {
     private func refreshIfNeverRead() async {
         guard store.lastRefresh == nil, session.canRefresh else { return }
         await store.refresh()
+    }
+}
+
+/// What an empty page says, on a panel of its own: the system's colors are lost on a painted ground.
+private struct EmptyPagePaint: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content
+                .frame(maxWidth: 420, maxHeight: 280)
+                .skinPanel { $0 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .skinnedPage()
+        }
     }
 }
 

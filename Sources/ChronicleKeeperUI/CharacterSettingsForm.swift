@@ -18,14 +18,14 @@ struct CharacterSettingsForm: View {
                 VStack(alignment: .leading, spacing: 10) { startingLevel; defaultTrack }
             }
             TextField("Character sheet link", text: binding(\.characterSheetLink),
-                      prompt: Text("https://… (Pathbuilder, Demiplane, Foundry, a PDF)"))
+                      prompt: linkPrompt)
+                .modifier(SkinnedField())
             if let sheet = DemiplanePortraitSource.sheetURL(from: record.settings.characterSheetURL) {
                 Button("Use Portrait from Demiplane") { usePortrait(from: sheet) }
                     .disabled(isReadingPortrait)
             }
             notesEditor
         }
-        .textFieldStyle(.roundedBorder)
         // Painted, the frame is as wide as the page's other sections.
         .frame(maxWidth: skin.id == .flat ? 520 : .infinity, alignment: .leading)
     }
@@ -64,10 +64,18 @@ struct CharacterSettingsForm: View {
                 .scrollContentBackground(.hidden)
                 .padding(6)
                 .frame(height: 140)
-                .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
-                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.separator) }
+                .skinFace(.field) {
+                    $0.background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+                        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.separator) }
+                }
                 .accessibilityLabel("Notes")
         }
+    }
+
+    /// The system's gray is lost on a painted field.
+    private var linkPrompt: Text {
+        let words = Text("https://… (Pathbuilder, Demiplane, Foundry, a PDF)")
+        return skin.id == .flat ? words : words.foregroundStyle(Color.primary.opacity(0.7))
     }
 
     private func usePortrait(from sheet: URL) {

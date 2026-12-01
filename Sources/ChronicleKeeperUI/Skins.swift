@@ -9,7 +9,8 @@ enum AppSkins {
 
     @MainActor static let art: SkinArt = Bundle.module.url(forResource: "SkinArt", withExtension: nil)
         .map { SkinArt(folder: $0) } ?? .none
-    @MainActor static let catalog = SkinCatalog()
+    @MainActor static let catalog = SkinCatalog(
+        tables: [SkinTable.parchment, .starship].map { table in SkinGroup.allCases.reduce(table) { $0.adding($1) } })
     /// Without the art there is nothing to choose.
     @MainActor static let isPaintable = !catalog.completeSkins(in: art).isEmpty
 }
@@ -85,8 +86,7 @@ private struct Edged: ViewModifier {
             content
         } else {
             content
-                .padding(.horizontal, 20).padding(.vertical, 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .skinEdgePadding(edge)
                 .skinEdge(edge) { $0 }
         }
     }
@@ -104,6 +104,10 @@ private struct SkinnedPage: ViewModifier {
                 .toolbarBackground(bar.ground.color, for: .navigationBar)
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbarColorScheme(.dark, for: .navigationBar)
+                #else
+                .toolbarBackground(bar.ground.color, for: .windowToolbar)
+                .toolbarBackground(.visible, for: .windowToolbar)
+                .toolbarColorScheme(.dark, for: .windowToolbar)
                 #endif
         } else {
             content
@@ -153,7 +157,7 @@ struct PageRoom: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(.vertical, 20)
-            .padding(.horizontal, skin.id != .flat && isCompact ? 0 : 20)
+            .padding(.horizontal, skin.id != .flat && isCompact ? 6 : 20)
     }
 }
 
@@ -182,7 +186,8 @@ struct GroupHeaderPaint: ViewModifier {
             content
         } else {
             content.padding(.horizontal, 10).padding(.vertical, 8)
-                .skinFace(isLocked ? .rowActed : .groupHeader) { $0 }
+                .skinFace(.groupHeader) { $0 }
+                .grayscale(isLocked ? 1 : 0)
         }
     }
 }

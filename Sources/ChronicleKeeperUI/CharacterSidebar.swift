@@ -81,10 +81,19 @@ private struct SkinnedCharacterRow: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(.vertical, skin.id == .flat ? 0 : 4)
-            .padding(.horizontal, skin.id == .flat ? 0 : 6)
+            .padding(.horizontal, room)
             .listRowInsets(skin.id == .flat ? nil : EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
             .skinListRow(isSelected ? .selected : .waiting) { $0 }
             .listRowSeparator(skin.id == .flat ? .automatic : .hidden)
+    }
+
+    /// Starship's plates are hexagons, whose points take more room than a stone's ends.
+    private var room: CGFloat {
+        switch skin.id {
+        case .flat: 0
+        case .starship: 18
+        default: 6
+        }
     }
 }
 

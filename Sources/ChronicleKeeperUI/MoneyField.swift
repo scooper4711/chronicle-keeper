@@ -28,7 +28,7 @@ private struct LedgerFigure: View {
     let isNegative: Bool
 
     var body: some View {
-        Text(text).monospacedDigit().lineLimit(1).modifier(FigureInk(isNegative: isNegative))
+        Text(text).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).modifier(FigureInk(isNegative: isNegative))
     }
 }
 

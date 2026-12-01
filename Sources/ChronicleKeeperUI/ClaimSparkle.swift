@@ -89,7 +89,7 @@ struct ClaimableRewardsList: View {
             Button("Claim on paizo.com") { openURL(OrganizedPlayEndpoints().boonsPage) }
                 .help("Opens the Boons tab of My Organized Play in your browser")
                 .accessibilityIdentifier("claim-on-paizo")
-            Text(ClaimText.howToClaim).font(.caption).foregroundStyle(.secondary)
+            Text(ClaimText.howToClaim).font(.caption).quiet()
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(.callout)
@@ -106,10 +106,10 @@ struct ClaimableRewardRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(reward.title)
                 ForEach(reward.offers) { offer in
-                    Text(description(of: offer)).font(.caption).foregroundStyle(.secondary)
+                    Text(description(of: offer)).font(.caption).quiet()
                 }
                 if reward.isChoice {
-                    Text(ClaimText.choiceNote).font(.caption).foregroundStyle(.secondary)
+                    Text(ClaimText.choiceNote).font(.caption).quiet()
                 }
                 Text(reward.reason).font(.caption)
             }
