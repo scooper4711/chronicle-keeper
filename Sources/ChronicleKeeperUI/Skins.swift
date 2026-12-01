@@ -192,7 +192,16 @@ struct LedgerTitleRoom: ViewModifier {
     @Environment(\.skin) private var skin
 
     func body(content: Content) -> some View {
-        content.padding(.horizontal, skin.id == .flat ? 6 : LedgerStripe.paintedRoom)
+        content.padding(.horizontal, room)
+    }
+
+    /// Starship's plate has a dark rim, so it is its teal that meets the stripes.
+    private var room: CGFloat {
+        switch skin.id {
+        case .flat: 6
+        case .starship: 0
+        default: LedgerStripe.paintedRoom
+        }
     }
 }
 
@@ -214,18 +223,12 @@ struct LedgerStripe: ViewModifier {
 }
 
 #if os(macOS)
-/// The Mac's Settings window.
-struct SettingsView: View {
-    var body: some View {
-        Form {
-            if AppSkins.isPaintable {
-                StylePicker()
-            } else {
-                Text("This build has no painted style.")
-            }
+/// Style in the Mac's View menu.
+struct StyleCommands: Commands {
+    var body: some Commands {
+        CommandGroup(after: .sidebar) {
+            StylePicker()
         }
-        .padding(20)
-        .frame(width: 320)
     }
 }
 #endif

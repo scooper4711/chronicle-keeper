@@ -31,11 +31,12 @@ public struct ChronicleKeeperApp: App {
         .commands {
             AccountCommands(session: session)
             AboutCommands(info: .chronicleKeeper)
+            #if os(macOS)
+            StyleCommands()
+            #endif
         }
         #if os(iOS)
         AboutWindow(info: .chronicleKeeper)
-        #else
-        Settings { SettingsView() }
         #endif
     }
 }
