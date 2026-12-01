@@ -24,7 +24,7 @@ struct CharacterSidebar: View {
                 }
             }
             if !roster.unmatchedSessions.isEmpty || !roster.unmatchedBoons.isEmpty {
-                Section("Not Matched") {
+                Section {
                     if !roster.unmatchedSessions.isEmpty {
                         unmatched("\(roster.unmatchedSessions.count) sessions belong to no character on your "
                                   + "Summary tab")
@@ -32,6 +32,8 @@ struct CharacterSidebar: View {
                     ForEach(roster.unmatchedBoons) { boon in
                         unmatched("Boon \(boon.name) for \(boon.characterName): no single character has that name")
                     }
+                } header: {
+                    Text("Not Matched").skinInk(on: .background)
                 }
             }
         }
@@ -43,6 +45,20 @@ struct CharacterSidebar: View {
         Label(text, systemImage: "questionmark.circle")
             .quiet()
             .font(.caption)
+            .modifier(UnmatchedPaint())
+    }
+}
+
+/// A row that belongs to no game lies on the list's own ground.
+private struct UnmatchedPaint: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content.skinInk(on: .background).listRowBackground(Color.clear)
+        }
     }
 }
 
@@ -80,7 +96,7 @@ private struct SkinnedCharacterRow: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .padding(.vertical, skin.id == .flat ? 0 : 4)
+            .padding(.vertical, skin.id == .flat ? 0 : 7)
             .padding(.horizontal, room)
             .listRowInsets(skin.id == .flat ? nil : EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
             .skinListRow(isSelected ? .selected : .waiting) { $0 }
@@ -151,13 +167,14 @@ struct CharacterRow: View {
 struct LevelSummary: View {
     let level: CharacterLevel
     var compact = false
+    @Environment(\.skin) private var skin
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Lv \(level.level) · \(XPText.of(level.xpIntoLevel))/\(XPText.of(level.xpPerLevel)) XP")
                 .font(compact ? .caption : .subheadline)
                 .monospacedDigit()
-            ProgressGauge(value: level.fractionIntoLevel, width: compact ? 160 : 260)
+            ProgressGauge(value: level.fractionIntoLevel, width: compact ? (skin.id == .flat ? 120 : 160) : 260)
                 .accessibilityLabel("Progress to level \(level.level + 1)")
         }
     }

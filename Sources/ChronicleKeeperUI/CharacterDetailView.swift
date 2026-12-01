@@ -242,7 +242,7 @@ struct ReputationGrid: View {
             }
             if summary.factions.isEmpty && summary.standing.isEmpty {
                 Text("paizo.com shows no reputation for this character yet.")
-                    .skinInk(on: .background)
+                    .quiet().skinInk(on: .background)
             }
         }
     }

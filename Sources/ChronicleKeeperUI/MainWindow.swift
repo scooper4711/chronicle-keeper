@@ -71,11 +71,8 @@ struct CharacterBrowser: View {
             .id(record.id)
             .skinned(for: record.campaign.skinGame)
         } else {
-            ContentUnavailableView(
-                "No Character Selected", systemImage: "person.crop.rectangle.stack",
-                description: Text(store.roster.characters.isEmpty
-                    ? "Refresh to read your characters from paizo.com." : "Pick a character in the sidebar."))
-            .modifier(EmptyPagePaint())
+            EmptyPage(message: store.roster.characters.isEmpty
+                ? "Refresh to read your characters from paizo.com." : "Pick a character in the sidebar.")
         }
     }
 
@@ -99,19 +96,29 @@ struct CharacterBrowser: View {
     }
 }
 
-/// What an empty page says, on a panel of its own: the system's colors are lost on a painted ground.
-private struct EmptyPagePaint: ViewModifier {
+/// What the page says with no character selected. Painted it is on a panel, in the panel's own inks: the system's grays
+/// are lost on a painted ground.
+private struct EmptyPage: View {
+    private static let title = "No Character Selected"
+    private static let symbol = "person.crop.rectangle.stack"
+
+    let message: String
     @Environment(\.skin) private var skin
 
-    func body(content: Content) -> some View {
+    var body: some View {
         if skin.id == .flat {
-            content
+            ContentUnavailableView(Self.title, systemImage: Self.symbol, description: Text(message))
         } else {
-            content
-                .frame(maxWidth: 420, maxHeight: 280)
-                .skinPanel { $0 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .skinnedPage()
+            VStack(spacing: 10) {
+                Image(systemName: Self.symbol).font(.largeTitle)
+                Text(Self.title).font(.title2.bold())
+                Text(message).font(.callout).quiet()
+            }
+            .multilineTextAlignment(.center)
+            .padding(32)
+            .skinPanel { $0 }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .skinnedPage()
         }
     }
 }

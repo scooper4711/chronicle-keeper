@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A painted look, parchment and wood for Pathfinder and starship metal for Starfinder. Style, in the Account menu on
+  iPhone and iPad and in the View menu on the Mac, switches between Painted and Flat
 - A gold and purchases ledger for each character, laid out as a spreadsheet, with amounts in gold pieces
 - Ledger groups have titles, and a picked item's price can be overridden; a name nothing matches is a custom item
   with its own price
@@ -37,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   level and gold, as a row marked "Unreported", and becomes the reported session when the GM reports it
 
 ### Changed
+- A character's starting level and default track share a row where both fit, with the starting level first
+- A long amount in the ledger shrinks to fit its column instead of being cut off
 - Requires macOS 15, iPadOS 18 or iOS 18
 - "Who Can Play…" has its own icon: a chronicle sheet under a magnifying glass
 
