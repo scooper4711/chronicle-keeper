@@ -34,6 +34,8 @@ public struct ChronicleKeeperApp: App {
         }
         #if os(iOS)
         AboutWindow(info: .chronicleKeeper)
+        #else
+        Settings { SettingsView() }
         #endif
     }
 }

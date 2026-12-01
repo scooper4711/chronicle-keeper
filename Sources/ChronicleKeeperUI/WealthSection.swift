@@ -154,8 +154,8 @@ struct LedgerGroupView: View {
             if !isFolded {
                 ForEach(Array(group.lines.enumerated()), id: \.element.id) { index, line in
                     row(for: line)
-                        .padding(.horizontal, 6).padding(.vertical, 5)
-                        .background((firstRow + index).isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.05))
+                        .padding(.vertical, 5)
+                        .modifier(LedgerStripe(isFilled: !(firstRow + index).isMultiple(of: 2)))
                         // A repeat no Replay covers is grayed out; its purchases' menus still move or remove them.
                         .opacity(group.isLocked ? 0.5 : 1)
                 }
@@ -257,7 +257,8 @@ struct GroupTitle: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 6).padding(.top, 8).padding(.bottom, 2)
+        .modifier(LedgerTitleRoom())
+        .padding(.top, 8).padding(.bottom, 2)
         .help(isFolded ? "Show this adventure's gold and purchases" : "Hide this adventure's gold and purchases")
         .accessibilityLabel(group.title)
         .accessibilityAddTraits(.isHeader)

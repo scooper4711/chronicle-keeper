@@ -186,3 +186,46 @@ struct GroupHeaderPaint: ViewModifier {
         }
     }
 }
+
+/// The room around a ledger group's title. Painted, its plate is as wide as the stripes under it.
+struct LedgerTitleRoom: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        content.padding(.horizontal, skin.id == .flat ? 6 : LedgerStripe.paintedRoom)
+    }
+}
+
+/// A ledger line's stripe. Its content is 6 points from the ledger's side in both styles, under the column titles.
+struct LedgerStripe: ViewModifier {
+    static let paintedRoom: CGFloat = 3
+
+    let isFilled: Bool
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 6 - room)
+            .background(isFilled ? Color.primary.opacity(0.05) : .clear)
+            .padding(.horizontal, room)
+    }
+
+    private var room: CGFloat { skin.id == .flat ? 0 : Self.paintedRoom }
+}
+
+#if os(macOS)
+/// The Mac's Settings window.
+struct SettingsView: View {
+    var body: some View {
+        Form {
+            if AppSkins.isPaintable {
+                StylePicker()
+            } else {
+                Text("This build has no painted style.")
+            }
+        }
+        .padding(20)
+        .frame(width: 320)
+    }
+}
+#endif

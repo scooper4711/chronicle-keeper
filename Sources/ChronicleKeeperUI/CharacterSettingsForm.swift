@@ -2,34 +2,20 @@ import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
 
-/// What the user adds about a character: default track, starting level, a character sheet link and notes.
+/// What the user adds about a character: starting level, default track, a character sheet link and notes.
 /// A refresh never touches these.
 struct CharacterSettingsForm: View {
     let record: CharacterRecord
     let store: CharacterStore
     @Environment(\.portraits) private var portraits
+    @Environment(\.skin) private var skin
     @State private var isReadingPortrait = false
 
     var body: some View {
         CollapsibleSection("Your Notes and Corrections", id: "notes", spacing: 10) {
-            // Labeled outside the picker: a menu picker on iOS shows only its value.
-            LabeledContent("Default track") {
-                Picker("Default track", selection: binding(\.defaultTrack)) {
-                    ForEach(Track.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                }
-                .labelsHidden()
-                .fixedSize()
-            }
-            .help("The track for sessions that don't show which track they were played on")
-            if startingLevels.count > 1 {
-                LabeledContent("Starting level") {
-                    Picker("Starting level", selection: binding(\.startingLevel)) {
-                        ForEach(startingLevels, id: \.self) { Text("Level \($0)").tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                .help("The level the character began play at; Paizo allows 1st, 3rd, 5th or 7th")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 24) { startingLevel.fixedSize(); defaultTrack.fixedSize() }
+                VStack(alignment: .leading, spacing: 10) { startingLevel; defaultTrack }
             }
             TextField("Character sheet link", text: binding(\.characterSheetLink),
                       prompt: Text("https://… (Pathbuilder, Demiplane, Foundry, a PDF)"))
@@ -40,7 +26,33 @@ struct CharacterSettingsForm: View {
             notesEditor
         }
         .textFieldStyle(.roundedBorder)
-        .frame(maxWidth: 520, alignment: .leading)
+        // Painted, the frame is as wide as the page's other sections.
+        .frame(maxWidth: skin.id == .flat ? 520 : .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var startingLevel: some View {
+        if startingLevels.count > 1 {
+            LabeledContent("Starting level") {
+                Picker("Starting level", selection: binding(\.startingLevel)) {
+                    ForEach(startingLevels, id: \.self) { Text("Level \($0)").tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            .help("The level the character began play at; Paizo allows 1st, 3rd, 5th or 7th")
+        }
+    }
+
+    /// Labeled outside the picker: a menu picker on iOS shows only its value.
+    private var defaultTrack: some View {
+        LabeledContent("Default track") {
+            Picker("Default track", selection: binding(\.defaultTrack)) {
+                ForEach(Track.allCases, id: \.self) { Text($0.displayName).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
+        }
+        .help("The track for sessions that don't show which track they were played on")
     }
 
     /// Several lines on every platform, where a growing text field opens at the height of one on the Mac.
