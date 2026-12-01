@@ -14,7 +14,7 @@ struct LegalityWarning: View {
 
     var body: some View {
         Button { isShowingWhy = true } label: {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Image(systemName: "exclamationmark.triangle.fill").alerting(.orange)
         }
         .buttonStyle(.borderless)
         .help(PurchaseLegality.warning(for: marks))
@@ -41,7 +41,7 @@ struct AccessCheck: View {
 
     var body: some View {
         Button { isShowingWhy = true } label: {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: "checkmark.circle.fill").skinInk(.primary) { $0.foregroundStyle(.green) }
         }
         .buttonStyle(.borderless)
         .help(explanation)

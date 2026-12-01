@@ -129,7 +129,7 @@ struct SheetWarningText: View {
         Label {
             Text(text).fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Image(systemName: "exclamationmark.triangle.fill").alerting(.orange)
         }
         .font(.callout)
     }

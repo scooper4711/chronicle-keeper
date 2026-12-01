@@ -12,7 +12,7 @@ struct ChronicleButton: View {
         // No label style here: the menu's own label is a symbol already, and a style would reach the items too.
         ChronicleMenu(sheet: sheet) { _ in
             if state.hasWarnings {
-                Image(systemName: state.symbol).foregroundStyle(.orange)
+                Image(systemName: state.symbol).alerting(.orange)
             } else {
                 Image(systemName: state.symbol)
             }
