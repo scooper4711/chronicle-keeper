@@ -162,9 +162,9 @@ extension View {
     /// the whole screen, so the page is large enough to check handwriting against; on the Mac it is a sheet.
     func sheetConfirmation(_ candidate: Binding<SheetCandidate?>, for sheet: SessionSheet) -> some View {
         #if os(iOS)
-        fullScreenCover(item: candidate) { SheetConfirmation(candidate: $0, sheet: sheet) }
+        fullScreenCover(item: candidate) { SheetConfirmation(candidate: $0, sheet: sheet).systemLook() }
         #else
-        self.sheet(item: candidate) { SheetConfirmation(candidate: $0, sheet: sheet) }
+        self.sheet(item: candidate) { SheetConfirmation(candidate: $0, sheet: sheet).systemLook() }
         #endif
     }
 }

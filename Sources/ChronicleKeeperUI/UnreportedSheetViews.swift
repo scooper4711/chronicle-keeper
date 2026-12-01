@@ -172,7 +172,9 @@ struct UnreportedRemoval: ViewModifier {
                 Text(UnreportedText.removalMessage(
                     purchases: sheet.purchasesAfter, canAttach: !candidates.isEmpty))
             }
-            .sheet(isPresented: $choosesAdventure) { AdventureChooser(sheet: sheet, candidates: candidates) }
+            .sheet(isPresented: $choosesAdventure) {
+                AdventureChooser(sheet: sheet, candidates: candidates).systemLook()
+            }
     }
 }
 

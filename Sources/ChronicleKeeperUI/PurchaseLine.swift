@@ -29,6 +29,7 @@ struct PurchaseLine: View {
         .draggable(LedgerDragItem(kind: .purchase, purchaseID: purchase.id).text)
         .sheet(isPresented: $isLinking) {
             AccessLinkPicker(purchase: purchase, record: context.record, store: context.store)
+                .systemLook()
         }
     }
 

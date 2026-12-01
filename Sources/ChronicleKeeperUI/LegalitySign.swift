@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The sign on a purchase that may not be Society legal. Hovering shows why on the Mac and with an iPad's pointer;
@@ -69,6 +70,7 @@ private struct LegalityPopover: View {
         .font(.callout)
         .frame(width: 300, alignment: .leading)
         .padding()
+        .skinPopover { $0 }
         .presentationCompactAdaptation(.popover)
     }
 }

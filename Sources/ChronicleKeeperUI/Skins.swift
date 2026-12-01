@@ -52,12 +52,46 @@ extension View {
     }
 }
 
+extension EnvironmentValues {
+    /// The device's color scheme, where a face inside may need the other one.
+    @Entry var systemColorScheme = ColorScheme.light
+}
+
+extension View {
+    /// The system's own look, for a sheet opened from inside a painted face: its ground is the system's, so the face's
+    /// ink and color scheme must not reach it. Flat is left as it is.
+    func systemLook() -> some View {
+        modifier(SystemLook())
+    }
+}
+
+private struct SystemLook: ViewModifier {
+    @Environment(\.skin) private var skin
+    @Environment(\.systemColorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content
+                .foregroundStyle(Color.primary)
+                .tint(nil)
+                .environment(\.skinInk, nil)
+                .environment(\.skin, .flat)
+                .environment(\.colorScheme, scheme)
+        }
+    }
+}
+
 private struct SkinScope: ViewModifier {
     let game: SkinGame
     @AppStorage(AppSkins.styleKey) private var style = AppSkins.standard
+    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
-        content.environment(\.skin, AppSkins.catalog.skin(style, for: game, art: AppSkins.art))
+        content
+            .environment(\.skin, AppSkins.catalog.skin(style, for: game, art: AppSkins.art))
+            .environment(\.systemColorScheme, scheme)
     }
 }
 

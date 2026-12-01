@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// A session's date in the adventures table. A date paizo.com didn't give is marked with an info symbol (the
@@ -28,6 +29,7 @@ struct SessionDateCell: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(width: 260)
                     .padding()
+                    .skinPopover { $0 }
                     .presentationCompactAdaptation(.popover)
             }
         } else {

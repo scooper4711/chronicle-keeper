@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The sign that free rewards are waiting on paizo.com (R3.9): a sparkle that says which in its help tag and, since
@@ -20,6 +21,7 @@ struct ClaimSparkle: View {
                         ClaimableRewardsList(rewards: rewards).padding()
                     }
                     .frame(minWidth: 320, idealWidth: 380, maxHeight: 420)
+                    .skinPopover { $0 }
                     .presentationCompactAdaptation(.sheet)
                 }
         }
