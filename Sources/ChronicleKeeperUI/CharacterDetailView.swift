@@ -260,7 +260,7 @@ struct ReputationTile: View {
     var body: some View {
         SkinStanding(SkinStandingWords(number: "\(value.value)", name: value.name, status: status),
                      position: position) {
-            FactionSymbol(faction: value.name, size: 34)
+            FactionSymbol(faction: value.name, size: 26) // the height tabletop-kit gives a standing's symbol
         } flat: {
             tile
         }
