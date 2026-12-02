@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage app run install dmg appstore icon artwork covers items simulator uitest archive clean
+.PHONY: build test lint coverage app run install dmg appstore icon artwork covers items simulator uitest ipad-install iphone-install archive clean
 
 build:
 	swift build
@@ -55,6 +55,14 @@ items:
 # Builds the iPad app and starts it in a simulator (see scripts/run-simulator.sh).
 simulator:
 	scripts/run-simulator.sh
+
+# Builds the app and installs it on a connected iPad or iPhone, then starts it (see scripts/install-device.sh).
+# IPAD or IPHONE names the device; without one, the first connected of that kind.
+ipad-install:
+	DEVICE_KIND=iPad DEVICE="$(IPAD)" scripts/install-device.sh
+
+iphone-install:
+	DEVICE_KIND=iPhone DEVICE="$(IPHONE)" scripts/install-device.sh
 
 # Runs the iPad UI tests in a simulator, against the demo account.
 uitest:
