@@ -33,10 +33,7 @@ struct AdventuresTable: View {
     var body: some View {
         CollapsibleSection(UnreportedText.adventuresTitle(of: record), id: "adventures") {
             AddChronicleMenu(record: record, store: store, isCompact: isCompact)
-            Picker("Sort", selection: $sort) {
-                ForEach(AdventureSort.allCases) { Text($0.displayName).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: isCompact ? 120 : 160)
+            SortChoice(sort: $sort, width: isCompact ? 120 : 160)
         } content: {
             if sessions.isEmpty {
                 Text("No sessions on paizo.com yet.").quiet()

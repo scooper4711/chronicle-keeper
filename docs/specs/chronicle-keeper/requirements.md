@@ -338,3 +338,6 @@ have none.
 - R12.7 Painted, the sections of a page are equally wide, and a ledger group's title is as wide as the rows under it.
 - R12.8 In both styles the starting level, where there is a choice, comes before the default track, on one row where
   both fit.
+- R12.9 Painted, the adventures' Date/Level choice is two painted buttons, the chosen one in the primary face; VoiceOver
+  reads each as a button, the chosen one selected, as it does the segmented control's. Flat keeps the system's
+  segmented control (chronicle-keeper#90).
