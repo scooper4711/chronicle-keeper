@@ -60,8 +60,10 @@ struct AdventuresTable: View {
         #endif
     }
 
+    /// Not lazy: a lazy stack's estimated height changes when the rows are reordered, and the section's painted frame,
+    /// sized by it, then had more or less room above the title than below it (chronicle-keeper#90).
     private var compactList: some View {
-        LazyVStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(sessions) { progress in
                 Divider()
                 CompactAdventureRow(cells: AdventureCells(progress: progress, record: record, store: store))
