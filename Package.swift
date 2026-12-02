@@ -22,9 +22,14 @@ let package = Package(
         ),
         .target(
             name: "ChronicleKeeperUI",
-            dependencies: ["ChronicleKeeperKit", .product(name: "AppNotices", package: "tabletop-kit")],
+            dependencies: [
+                "ChronicleKeeperKit", .product(name: "AppNotices", package: "tabletop-kit"),
+                .product(name: "PaintedSkins", package: "tabletop-kit"),
+                .product(name: "ArtPieces", package: "tabletop-kit")
+            ],
             resources: [
-                .copy("Resources/Factions"), .copy("Resources/ItemIcons"), .process("Resources/Symbols.xcassets")
+                .copy("Resources/Factions"), .copy("Resources/ItemIcons"), .copy("Resources/SkinArt"),
+                .process("Resources/Symbols.xcassets")
             ]
         ),
         // The macOS entry point; the app itself lives in ChronicleKeeperUI so the iPad app can share it.
