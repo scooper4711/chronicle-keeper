@@ -46,8 +46,8 @@ swift run -c release SkinArtImport --with edges,forms,levels,standings "$PACKS" 
     echo "Adding the artwork failed: SkinArtImport did not run." >&2
     exit 1
 }
-grep -v '^\[' "$SKIN_LOG" | grep -E "pieces of skin art|Missing" || true
-if [ -n "${REXARD_PACKS:-}" ] && grep -q "Missing" "$SKIN_LOG"; then
+grep -v '^\[' "$SKIN_LOG" | grep -E "pieces of skin art|^  Missing " || true
+if [ -n "${REXARD_PACKS:-}" ] && grep -q "^  Missing " "$SKIN_LOG"; then
     echo "Adding the artwork failed: pieces of the painted skins are missing from $PACKS." >&2
     exit 1
 fi
