@@ -11,13 +11,14 @@ struct CharacterDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            PageColumns(spacing: 24) {
                 CharacterHeader(record: record, store: store)
                     .edged(.subject)
                 if record.campaign.showsReputation {
                     ReputationGrid(summary: record.summary, claimable: store.claimableRewards(for: record.id))
                 }
                 AdventuresTable(record: record, store: store)
+            } secondary: {
                 if CampaignRules(campaign: record.campaign).hasLedger {
                     WealthSection(record: record, store: store)
                 }
