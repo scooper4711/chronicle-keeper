@@ -1,5 +1,6 @@
 import ChronicleKeeperKit
 import PhotosUI
+import PaintedSkins
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,6 +13,7 @@ struct CharacterDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 CharacterHeader(record: record, store: store)
+                    .edged(.subject)
                 if record.campaign.showsReputation {
                     ReputationGrid(summary: record.summary, claimable: store.claimableRewards(for: record.id))
                 }
@@ -24,9 +26,10 @@ struct CharacterDetailView: View {
                     store: store)
                 CharacterSettingsForm(record: record, store: store)
             }
-            .padding(20)
+            .modifier(PageRoom())
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .skinnedPage()
         .navigationTitle(record.name)
         .navigationDestination(for: SessionRoute.self) { route in
             SessionDetailView(characterID: record.id, route: route, store: store)
@@ -59,19 +62,22 @@ struct CharacterHeader: View {
             )
             .contextMenu { portraitMenu }
             VStack(alignment: .leading, spacing: 6) {
-                Text(record.name).font(.title.bold())
+                Text(record.name).font(.title.bold()).fixedSize(horizontal: false, vertical: true)
                 Text("\(record.campaign.displayName) · \(record.id)")
-                    .foregroundStyle(.secondary).monospacedDigit()
+                    .monospacedDigit().quiet()
                 LevelSummary(level: record.level)
                 if record.unreportedCount > 0 {
                     Label(UnreportedText.totalsNote(count: record.unreportedCount), systemImage: "clock")
-                        .font(.caption).foregroundStyle(Color.unreported)
+                        .font(.caption).alerting(.unreported)
                         .accessibilityIdentifier("unreported-totals")
                 }
                 if let sheet = record.settings.characterSheetURL {
                     Button("Open Character Sheet") { openURL(sheet) }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            SkinLevel(record.level.level) { EmptyView() }
+                .padding(.top, -18)
         }
         .fileImporter(isPresented: $choosesPortrait, allowedContentTypes: [.image]) { result in
             if case .success(let url) = result { savePortrait(from: url) }
@@ -176,8 +182,12 @@ struct PortraitButton<Choices: View>: View {
         #endif
     }
 
+    @Environment(\.skin) private var skin
+    /// Smaller where a painted frame and its edge need the room.
+    private var side: CGFloat { skin.id == .flat ? 96 : 80 }
+
     private var face: some View {
-        PortraitView(record: record, side: 96)
+        PortraitView(record: record, side: side)
             .overlay { if isHovered || isDropTarget { hint } }
     }
 
@@ -202,28 +212,37 @@ struct ReputationGrid: View {
     var claimable: [ClaimableReward] = []
 
     /// The statuses reputation earns in the character's campaign (R2.10); Fame and Total Reputation earn none.
+    @Environment(\.skin) private var skin
+    private var isPainted: Bool { skin.id != .flat }
+    /// Painted, three fit across a phone.
+    private var columns: [GridItem] {
+        isPainted ? [GridItem(.adaptive(minimum: 112))] : [GridItem(.adaptive(minimum: 150), alignment: .leading)]
+    }
     private var ladder: ReputationLadder { CampaignRules(campaign: summary.campaign).reputationLadder }
     /// Room for the status line where the campaign has statuses, on every tile so the grid stays even.
     private var tileHeight: CGFloat { ladder.isEmpty ? 120 : 136 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Reputation").font(.headline)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), alignment: .leading)], spacing: 12) {
-                ForEach(summary.factions, id: \.name) { value in
-                    ReputationTile(value: value, height: tileHeight, status: ladder.status(for: value.value))
+            Text("Reputation").font(.headline).skinInk(on: .background)
+                .padding(.leading, isPainted ? 20 : 0)
+            LazyVGrid(columns: columns, spacing: 12) {
+                ForEach(Array(summary.factions.enumerated()), id: \.element.name) { place, value in
+                    ReputationTile(value: value, height: tileHeight, status: ladder.status(for: value.value),
+                                   position: place)
                         .help(ladder.distanceToNextStatus(from: value.value))
                         .accessibilityHint(ladder.distanceToNextStatus(from: value.value))
                         .overlay(alignment: .topTrailing) {
                             ClaimSparkle(rewards: claimable.filter { $0.faction == value.name }).padding(8)
                         }
                 }
-                ForEach(summary.standing, id: \.name) { value in
-                    ReputationTile(value: value, height: tileHeight)
+                ForEach(Array(summary.standing.enumerated()), id: \.element.name) { place, value in
+                    ReputationTile(value: value, height: tileHeight, position: summary.factions.count + place)
                 }
             }
             if summary.factions.isEmpty && summary.standing.isEmpty {
-                Text("paizo.com shows no reputation for this character yet.").foregroundStyle(.secondary)
+                Text("paizo.com shows no reputation for this character yet.")
+                    .quiet().skinInk(on: .background)
             }
         }
     }
@@ -235,8 +254,19 @@ struct ReputationTile: View {
     let value: NamedValue
     let height: CGFloat
     var status = ""
+    /// Its place among the tiles: painted banners alternate in color.
+    var position = 0
 
     var body: some View {
+        SkinStanding(SkinStandingWords(number: "\(value.value)", name: value.name, status: status),
+                     position: position) {
+            FactionSymbol(faction: value.name, size: 34)
+        } flat: {
+            tile
+        }
+    }
+
+    private var tile: some View {
         VStack(spacing: 2) {
             Text("\(value.value)").font(.largeTitle.bold()).monospacedDigit()
             Text(value.name).font(.callout).multilineTextAlignment(.center)

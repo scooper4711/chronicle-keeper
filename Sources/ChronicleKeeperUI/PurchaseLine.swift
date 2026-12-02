@@ -29,6 +29,7 @@ struct PurchaseLine: View {
         .draggable(LedgerDragItem(kind: .purchase, purchaseID: purchase.id).text)
         .sheet(isPresented: $isLinking) {
             AccessLinkPicker(purchase: purchase, record: context.record, store: context.store)
+                .systemLook()
         }
     }
 
@@ -47,12 +48,12 @@ struct PurchaseLine: View {
                 sign
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(purchase.name + (purchase.quantity > 1 ? " ×\(purchase.quantity)" : ""))
-                        .foregroundStyle(isWarned ? Color.orange : Color.primary)
+                        .modifier(WarnedInk(isWarned: isWarned))
                         .help(isWarned ? PurchaseLegality.warning(for: marks) : "")
                         .accessibilityLabel(
                             purchase.name + (purchase.quantity > 1 ? ", \(purchase.quantity) of them" : ""))
                     // The item's level, which the level check goes by (R5.7).
-                    Text("Level \(purchase.level)").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    Text("Level \(purchase.level)").font(.caption).quiet().monospacedDigit()
                         .fixedSize()
                         .accessibilityIdentifier("purchase-level")
                 }
@@ -77,14 +78,14 @@ struct PurchaseLine: View {
             characterNumber: context.record.id, characterName: context.record.name, purchase: purchase)
         let note = context.links.conflictNote(for: use)
         if !note.isEmpty {
-            Text(note).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(.caption).alerting(.orange).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     /// Says when the Chronicle Sheet it is linked to is a duplicate credit's, which gives no access (R5.12).
     @ViewBuilder private var uncountedNote: some View {
         if let link = purchase.accessLink, !context.links.isCounted(link) {
-            Text(DuplicateText.uncountedLink(link)).font(.caption).foregroundStyle(.orange)
+            Text(DuplicateText.uncountedLink(link)).font(.caption).alerting(.orange)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -125,5 +126,14 @@ struct PurchaseLine: View {
 
     private func unlink() {
         context.store.unlink(purchase.id, of: context.record.id)
+    }
+}
+
+/// A marked purchase's name is in the warning's ink.
+private struct WarnedInk: ViewModifier {
+    let isWarned: Bool
+
+    func body(content: Content) -> some View {
+        if isWarned { content.alerting(.orange) } else { content }
     }
 }

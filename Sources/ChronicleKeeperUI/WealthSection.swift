@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The character's gold and purchases (R5): the balance, notes on what may be wrong with it, then the ledger,
@@ -40,7 +41,7 @@ struct WealthSection: View {
     private func balance(_ context: LedgerContext) -> some View {
         Text(context.format(context.ledger.balance))
             .font(.headline).monospacedDigit()
-            .foregroundStyle(context.ledger.balance < 0 ? Color.red : Color.primary)
+            .modifier(FigureInk(isNegative: context.ledger.balance < 0))
             .accessibilityLabel("Balance: \(context.format(context.ledger.balance))")
     }
 }
@@ -54,10 +55,10 @@ struct LedgerNotes: View {
         if ledger.isOverspent {
             Label("The balance drops below zero. Move a purchase to after a later adventure, or check the "
                   + "\(money) entered.", systemImage: "exclamationmark.triangle.fill")
-                .font(.callout).foregroundStyle(.red)
+                .font(.callout).alerting(.red)
         }
         if ledger.adventuresWithoutGold > 0 {
-            Text(missingText).font(.caption).foregroundStyle(.secondary)
+            Text(missingText).font(.caption).quiet()
         }
     }
 
@@ -153,8 +154,8 @@ struct LedgerGroupView: View {
             if !isFolded {
                 ForEach(Array(group.lines.enumerated()), id: \.element.id) { index, line in
                     row(for: line)
-                        .padding(.horizontal, 6).padding(.vertical, 5)
-                        .background((firstRow + index).isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.05))
+                        .padding(.vertical, 5)
+                        .modifier(LedgerStripe(isFilled: !(firstRow + index).isMultiple(of: 2)))
                         // A repeat no Replay covers is grayed out; its purchases' menus still move or remove them.
                         .opacity(group.isLocked ? 0.5 : 1)
                 }
@@ -238,24 +239,26 @@ struct GroupTitle: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "chevron.right")
-                        .font(.caption2.bold()).foregroundStyle(.secondary)
+                        .font(.caption2.bold()).quiet()
                         .rotationEffect(.degrees(isFolded ? 0 : 90))
                         .accessibilityHidden(true)
                     Text(group.title).font(.callout.bold()).multilineTextAlignment(.leading)
                     if case .session = group.place {
-                        Text("Level \(group.characterLevel)").font(.caption).foregroundStyle(.secondary)
+                        Text("Level \(group.characterLevel)").font(.caption).quiet()
                     }
                 }
                 if isFolded {
-                    Text(summary).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    Text(summary).font(.caption).quiet().monospacedDigit()
                         .padding(.leading, 16)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(GroupHeaderPaint(isLocked: group.isLocked))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 6).padding(.top, 8).padding(.bottom, 2)
+        .modifier(LedgerTitleRoom())
+        .padding(.top, 8).padding(.bottom, 2)
         .help(isFolded ? "Show this adventure's gold and purchases" : "Hide this adventure's gold and purchases")
         .accessibilityLabel(group.title)
         .accessibilityAddTraits(.isHeader)

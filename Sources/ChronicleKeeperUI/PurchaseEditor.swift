@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Adds or edits a purchase (R5.3). Typing a name lists up to eight items from the item data right under the field
@@ -17,6 +18,7 @@ struct PurchaseEditor: View {
     /// Matches for what was typed, worked out once per change of the name rather than on every redraw.
     @State private var suggestions: [PricedItem] = []
     @FocusState private var isNameFocused: Bool
+    @Environment(\.skin) private var skin
 
     init(
         initial: Purchase, currency: Currency, game: ItemGame?,
@@ -83,7 +85,7 @@ struct PurchaseEditor: View {
 
     private var nameField: some View {
         TextField("Item", text: $name, prompt: Text("Item name"))
-            .textFieldStyle(.roundedBorder)
+            .modifier(SkinnedField())
             .focused($isNameFocused)
             .onSubmit { suggestions.first.map(pick) }
             .onChange(of: name) { _, typed in
@@ -96,10 +98,11 @@ struct PurchaseEditor: View {
     /// "Qty", a short field and a stepper: typing suits 50 arrows, the stepper a second potion.
     private var quantityField: some View {
         HStack(spacing: 4) {
-            Text("Qty").foregroundStyle(.secondary)
+            Text("Qty").quiet()
             TextField("Quantity", value: $draft.quantity, format: .number)
-                .textFieldStyle(.roundedBorder).monospacedDigit().multilineTextAlignment(.trailing)
-                .frame(width: 48)
+                .monospacedDigit().multilineTextAlignment(.trailing)
+                .modifier(SkinnedField())
+                .frame(width: skin.id == .flat ? 48 : 60)
                 .onChange(of: draft.quantity) { _, typed in draft.quantity = Self.allowedQuantities.clamp(typed) }
                 .accessibilityLabel("Quantity")
             Stepper("Quantity", value: $draft.quantity, in: Self.allowedQuantities).labelsHidden()
@@ -111,7 +114,8 @@ struct PurchaseEditor: View {
 
     private var priceField: some View {
         TextField("Price each", text: $priceText, prompt: Text("Price each, e.g. 0.05 gp"))
-            .textFieldStyle(.roundedBorder).monospacedDigit()
+            .monospacedDigit()
+            .modifier(SkinnedField())
             .frame(minWidth: 110, maxWidth: 170)
             .accessibilityLabel("Price of one")
     }
@@ -160,10 +164,10 @@ struct PriceNote: View {
                 Button("Use \(Money.format(catalogPrice, in: currency))") { useCatalogPrice(catalogPrice) }
                     .buttonStyle(.borderless)
             }
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.caption).quiet()
         } else if isCustom {
             Text("Nothing in the item data matches: this is a custom item with your own price, level and rarity.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).quiet()
         }
     }
 }
@@ -192,10 +196,10 @@ struct ItemSuggestions: View {
             ItemIcon(itemID: item.id)
             Text(item.name)
             if item.rarity != .common {
-                Text(item.rarity.rawValue.capitalized).font(.caption).foregroundStyle(.orange)
+                Text(item.rarity.rawValue.capitalized).font(.caption).alerting(.orange)
             }
             Spacer()
-            Text("Level \(item.level)").font(.caption).foregroundStyle(.secondary)
+            Text("Level \(item.level)").font(.caption).quiet()
             Text(Money.format(item.price, in: currency) + (item.batchSize > 1 ? " for \(item.batchSize)" : ""))
                 .monospacedDigit().frame(minWidth: 90, alignment: .trailing)
         }

@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Every character, grouped by campaign.
@@ -11,14 +12,19 @@ struct CharacterSidebar: View {
     var body: some View {
         List(selection: $selection) {
             ForEach(roster.campaigns, id: \.self) { campaign in
-                Section(campaign.displayName) {
+                Section {
                     ForEach(roster.characters(in: campaign)) { record in
-                        CharacterRow(record: record, claimable: claimable[record.id] ?? []).tag(record.id)
+                        CharacterRow(record: record, claimable: claimable[record.id] ?? [])
+                            .modifier(SkinnedCharacterRow(isSelected: selection == record.id))
+                            .skinned(for: campaign.skinGame)
+                            .tag(record.id)
                     }
+                } header: {
+                    CampaignHeader(name: campaign.displayName).skinned(for: campaign.skinGame)
                 }
             }
             if !roster.unmatchedSessions.isEmpty || !roster.unmatchedBoons.isEmpty {
-                Section("Not Matched") {
+                Section {
                     if !roster.unmatchedSessions.isEmpty {
                         unmatched("\(roster.unmatchedSessions.count) sessions belong to no character on your "
                                   + "Summary tab")
@@ -26,16 +32,103 @@ struct CharacterSidebar: View {
                     ForEach(roster.unmatchedBoons) { boon in
                         unmatched("Boon \(boon.name) for \(boon.characterName): no single character has that name")
                     }
+                } header: {
+                    Text("Not Matched").skinInk(on: .background)
                 }
             }
         }
         .navigationTitle("Characters")
+        .modifier(SkinnedSidebar())
     }
 
     private func unmatched(_ text: String) -> some View {
         Label(text, systemImage: "questionmark.circle")
-            .foregroundStyle(.secondary)
+            .quiet()
             .font(.caption)
+            .modifier(UnmatchedPaint())
+    }
+}
+
+/// A row that belongs to no game lies on the list's own ground.
+private struct UnmatchedPaint: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content.skinInk(on: .background).listRowBackground(Color.clear)
+        }
+    }
+}
+
+/// A campaign over its characters, in its own game's skin.
+private struct CampaignHeader: View {
+    let name: String
+
+    var body: some View {
+        Text(name)
+            .modifier(HeaderRoom())
+            .skinFace(.listHeader) { $0 }
+    }
+}
+
+/// A painted header runs the list's width.
+private struct HeaderRoom: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content.font(.subheadline.bold())
+                .padding(.vertical, 6).padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .listRowInsets(EdgeInsets())
+        }
+    }
+}
+
+/// A character's row as its game paints it.
+private struct SkinnedCharacterRow: ViewModifier {
+    let isSelected: Bool
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, skin.id == .flat ? 0 : 7)
+            .padding(.horizontal, room)
+            .listRowInsets(skin.id == .flat ? nil : EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 16))
+            .skinListRow(isSelected ? .selected : .waiting) { $0 }
+            .listRowSeparator(skin.id == .flat ? .automatic : .hidden)
+    }
+
+    /// Starship's plates are hexagons, whose points take more room than a stone's ends.
+    private var room: CGFloat {
+        switch skin.id {
+        case .flat: 0
+        case .starship: 18
+        default: 6
+        }
+    }
+}
+
+/// The ground the two games' sections lie on.
+private struct SkinnedSidebar: ViewModifier {
+    @Environment(\.skin) private var skin
+
+    func body(content: Content) -> some View {
+        if skin.id == .flat {
+            content
+        } else {
+            content
+                #if os(iOS)
+                .listStyle(.plain)
+                .listSectionSpacing(0)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .skinnedPage()
+        }
     }
 }
 
@@ -61,7 +154,7 @@ struct CharacterRow: View {
                             isCompact: true, help: UnreportedText.totalsNote(count: record.unreportedCount))
                     }
                 }
-                Text(record.id).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                Text(record.id).font(.caption).quiet().monospacedDigit()
                 LevelSummary(level: record.level, compact: true)
             }
         }
@@ -74,15 +167,14 @@ struct CharacterRow: View {
 struct LevelSummary: View {
     let level: CharacterLevel
     var compact = false
+    @Environment(\.skin) private var skin
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Lv \(level.level) · \(XPText.of(level.xpIntoLevel))/\(XPText.of(level.xpPerLevel)) XP")
                 .font(compact ? .caption : .subheadline)
                 .monospacedDigit()
-            ProgressView(value: level.fractionIntoLevel)
-                .progressViewStyle(.linear)
-                .frame(maxWidth: compact ? 120 : 260)
+            ProgressGauge(value: level.fractionIntoLevel, width: compact ? (skin.id == .flat ? 120 : 160) : 260)
                 .accessibilityLabel("Progress to level \(level.level + 1)")
         }
     }

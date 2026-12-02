@@ -28,7 +28,7 @@ struct ChronicleSheetSection: View {
                 // A sheet attached in place of another gets its own pages.
                 ChroniclePages(file: file, library: sheet.store.chronicleLibrary) { preview = file }.id(file)
             } else {
-                Text(Self.invitation).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(Self.invitation).quiet().fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,15 +62,15 @@ struct ChroniclePages: View {
             case .loading:
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             case .downloading:
-                ProgressView { Text("Downloading the sheet from iCloud…").foregroundStyle(.secondary) }
+                ProgressView { Text("Downloading the sheet from iCloud…").quiet() }
                     .frame(maxWidth: .infinity, minHeight: 120)
             case .notOnDevice:
                 Text("The sheet hasn't arrived from iCloud yet. Check that this device is online and signed in to "
                     + "iCloud.")
-                    .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .quiet().fixedSize(horizontal: false, vertical: true)
                 Button("Try Again") { attempt += 1 }
             case .unreadable:
-                Text("The sheet can't be shown here.").foregroundStyle(.secondary)
+                Text("The sheet can't be shown here.").quiet()
                 Button("Open the Sheet", action: open)
             case .pages(let pages, let pageCount):
                 Button(action: open) { stack(of: pages) }
@@ -80,7 +80,7 @@ struct ChroniclePages: View {
                     .accessibilityIdentifier("chronicle-sheet-pages")
                 if pageCount > pages.count {
                     Text("Showing \(pages.count) of \(pageCount) pages. Open the sheet for the rest.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).quiet()
                 }
             }
         }

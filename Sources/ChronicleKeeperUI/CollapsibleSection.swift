@@ -30,6 +30,7 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
             }
             if !isCollapsed { content }
         }
+        .edged(.section)
     }
 
     private var toggle: some View {
@@ -38,7 +39,7 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "chevron.right")
-                    .font(.caption.bold()).foregroundStyle(.secondary)
+                    .font(.caption.bold()).quiet()
                     .rotationEffect(.degrees(isCollapsed ? 0 : 90))
                 Text(title).font(.headline)
             }

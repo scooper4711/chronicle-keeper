@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// The sign on a purchase that may not be Society legal. Hovering shows why on the Mac and with an iPad's pointer;
@@ -13,7 +14,7 @@ struct LegalityWarning: View {
 
     var body: some View {
         Button { isShowingWhy = true } label: {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Image(systemName: "exclamationmark.triangle.fill").alerting(.orange)
         }
         .buttonStyle(.borderless)
         .help(PurchaseLegality.warning(for: marks))
@@ -40,7 +41,7 @@ struct AccessCheck: View {
 
     var body: some View {
         Button { isShowingWhy = true } label: {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            Image(systemName: "checkmark.circle.fill").skinInk(.primary) { $0.foregroundStyle(.green) }
         }
         .buttonStyle(.borderless)
         .help(explanation)
@@ -69,6 +70,7 @@ private struct LegalityPopover: View {
         .font(.callout)
         .frame(width: 300, alignment: .leading)
         .padding()
+        .skinPopover { $0 }
         .presentationCompactAdaptation(.popover)
     }
 }

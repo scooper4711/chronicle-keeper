@@ -18,7 +18,7 @@ struct ItemIcon: View {
             if let image = ItemIcons.image(for: itemID) {
                 image.resizable().interpolation(.high).scaledToFit()
             } else {
-                Image(systemName: "shield.lefthalf.filled").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "shield.lefthalf.filled").font(.caption).quiet()
             }
         }
         .frame(width: size, height: size)

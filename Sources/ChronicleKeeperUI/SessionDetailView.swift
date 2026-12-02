@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 
 /// Where an adventure's title in the adventures table leads: that session's details.
@@ -27,16 +28,20 @@ struct SessionDetailView: View {
                     }
                     SessionHeader(
                         progress: progress, characterName: record.name, cover: store.cover(of: progress.session))
-                    Divider()
+                        .edged(.subject)
+                    SkinnedDivider()
                     SessionFacts(cells: AdventureCells(progress: progress, record: record, store: store))
-                    Divider()
+                        .edged(.note)
+                    SkinnedDivider()
                     ChronicleSheetSection(
                         sheet: SessionSheet(session: progress.session, record: record, store: store))
+                        .edged(.note)
                 }
-                .padding(20)
+                .modifier(PageRoom())
                 .frame(maxWidth: 700, alignment: .leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .skinnedPage()
             .navigationTitle(progress.session.adventure.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -49,6 +54,15 @@ struct SessionDetailView: View {
                 "Session Not Found", systemImage: "envelope.open",
                 description: Text("paizo.com no longer lists this session for this character."))
         }
+    }
+}
+
+/// A line between the parts, which a painted page doesn't need: each part is on a sheet of its own.
+private struct SkinnedDivider: View {
+    @Environment(\.skin) private var skin
+
+    var body: some View {
+        if skin.id == .flat { Divider() }
     }
 }
 
@@ -86,7 +100,7 @@ struct SessionHeader: View {
                 SessionDateCell(date: progress.date, eventName: session.eventName)
             }
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .quiet()
         }
     }
 }
@@ -150,9 +164,7 @@ struct SessionFacts: View {
         let perLevel = cells.record.level.xpPerLevel
         return VStack(alignment: .leading, spacing: 4) {
             Text(SessionFactText.progress(progress, perLevel: perLevel)).monospacedDigit()
-            ProgressView(value: min(progress.creditProgress / perLevel, 1))
-                .progressViewStyle(.linear)
-                .frame(maxWidth: 260)
+            ProgressGauge(value: min(progress.creditProgress / perLevel, 1), width: 260)
                 .accessibilityHidden(true)
         }
     }
@@ -172,10 +184,10 @@ struct SessionFact<Value: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(label).font(.caption.weight(.semibold)).quiet().textCase(.uppercase)
             value
             if !note.isEmpty {
-                Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(.callout).quiet().fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .contain)

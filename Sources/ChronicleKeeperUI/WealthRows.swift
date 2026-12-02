@@ -93,7 +93,7 @@ struct LedgerHeader: View {
         }
         .multilineTextAlignment(.trailing)
         .font(.caption.bold())
-        .foregroundStyle(.secondary)
+        .quiet()
         .padding(.horizontal, 6)
     }
 }
@@ -112,7 +112,7 @@ struct OpeningLine: View {
                     SheetFundsNote(
                         sheet: SessionSheet(session: progress.session, record: context.record, store: context.store))
                     if !progress.counts {
-                        Text(DuplicateText.goldNote).font(.caption).foregroundStyle(Color.duplicate)
+                        Text(DuplicateText.goldNote).font(.caption).alerting(.duplicate)
                             .accessibilityIdentifier("duplicate-gold-note")
                     }
                 }
@@ -169,7 +169,7 @@ struct SaleLine: View {
             HStack(spacing: 4) {
                 ItemIcon(itemID: purchase.itemID).opacity(0.6)
                 Text("Sold: \(purchase.name)" + (purchase.quantity > 1 ? " ×\(purchase.quantity)" : ""))
-                    .foregroundStyle(.secondary)
+                    .quiet()
             }
         } amount: {
             MoneyChangeText(amount: line.amount, context: context)
