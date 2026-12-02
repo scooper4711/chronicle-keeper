@@ -342,7 +342,10 @@ have none.
   reads each as a button, the chosen one selected, as it does the segmented control's. Flat keeps the system's
   segmented control (chronicle-keeper#90).
 - R12.10 A character's page at least 1,000 points wide (a 13-inch iPad in landscape, a smaller iPad in landscape with
-  the sidebar hidden, a wide Mac window) has two columns: the header, reputation and adventures; then the ledger, boons
-  and the notes, in three eighths of the width. Narrower, they follow one another in one column, in that order.
+  the sidebar hidden, a wide Mac window) has two columns, the second three eighths of the width: the header, the
+  adventures and the boons; the reputation banners, the ledger and the notes. Each column stacks its own sections,
+  so many banners leave no gap beside the header. Where one of a pair is missing, the other spans both columns: the
+  header of a Starfinder 2e character, which has no reputation, and the adventures of a character without a ledger.
+  Narrower, the sections follow one another in one column: header, banners, adventures, ledger, boons, notes.
   Changing between them keeps what each section holds, such as a purchase being typed. Both styles alike
   (chronicle-keeper#93).
