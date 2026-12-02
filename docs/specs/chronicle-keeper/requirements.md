@@ -151,9 +151,10 @@ adventures played, faction reputation, XP and level.
   - Every kind of adventure is held to it: intros and bounties too. The Repeatable tag, which they have always had,
     lets a player replay an adventure with another character; since 30 July 2026 every adventure can be replayed
     that way.
-  - One adventure is matched as "Who can play…?" matches it: the same product, or the same code ("6-08", "Quest
-    19", "Bounty 4"), or, where either has no code, the same words of its name. Other characters' sessions never
-    count against this one.
+  - One adventure is matched as "Who can play…?" matches it: the same code ("6-08", "Quest 19", "Bounty 4"), or,
+    where either has no code, the same words of its name. The product alone doesn't decide: one product can hold
+    several adventures, each with its own Chronicle, as the Beginner Box's Upper and Lower Dungeon do. Other
+    characters' sessions never count against this one.
   - **A Replay** (40 Achievement Points) lets the character earn the adventure's rewards normally, once: one
     Replay covers one session, so three credits for one adventure need two. paizo.com shows Replays only as a count
     in the point totals, so the user says which repeat a Replay covers ("Mark Replay Used" in its details), and can

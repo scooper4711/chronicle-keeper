@@ -188,3 +188,37 @@ struct DuplicateWealthTests {
         #expect(DuplicateText.uncountedLink(link).hasPrefix("Valeria Stonebrook's Chronicle Sheet for #6-08"))
     }
 }
+
+/// One product can hold several adventures, each with its own Chronicle (R2.12): the Beginner Box's two halves.
+struct OneProductTwoAdventuresTests {
+    private let box = "Pathfinder Beginner Box (Remastered Edition) - Pathfinder Beginner Box: Menace Under Otari"
+
+    private func session(_ title: String, day: Int) -> PlayedSession {
+        SessionFactory.session(
+            title: title,
+            points: SessionPoints(achievementPoints: 8, gmCredits: 1, campaign: .pathfinder2),
+            date: Date(timeIntervalSince1970: 1_780_000_000 + Double(day) * 86_400), sessionNumber: day,
+            productID: "btq026dl")
+    }
+
+    /// Stephen's Ryo Mousehunter: GM credit for the Upper Dungeon, then for the Lower Dungeon.
+    @Test func theBeginnerBoxsHalvesAreTwoAdventures() {
+        let record = DuplicateFactory.record([session("\(box) - Upper Dungeon", day: 1),
+                                              session("\(box) - Lower Dungeon", day: 2)])
+        #expect(record.sessions.allSatisfy { $0.duplicate == nil && $0.counts })
+    }
+
+    @Test func oneHalfTwiceIsARepeat() {
+        let record = DuplicateFactory.record([session("\(box) - Upper Dungeon", day: 1),
+                                              session("\(box) - Upper Dungeon", day: 2)])
+        #expect(record.sessions.filter { $0.duplicate != nil }.count == 1)
+    }
+
+    @Test func aRetitledScenarioIsStillOneAdventure() {
+        let first = SessionFactory.session(title: "#6-03: Godsrain in a Godless Land", productID: "same")
+            .adventureEntry
+        let second = SessionFactory.session(title: "#6-03: Godsrain in a Godless Land (Remastered)", productID: "same")
+            .adventureEntry
+        #expect(first.isSameAdventure(as: second))
+    }
+}
