@@ -36,12 +36,14 @@ enum SessionFactory {
         sessionNumber: Int = 1,
         eventCode: String = "1234",
         characterName: String = "Valeria Stonebrook",
-        playerNumber: String = "123456-2001"
+        playerNumber: String = "123456-2001",
+        productID: String? = nil
     ) -> PlayedSession {
         var fields = PlayedSessionFields()
         fields.date = date
-        // One product per title, as on paizo.com.
-        fields.adventure = AdventureReference(productID: "product \(title)", title: title, summary: summary)
+        // One product per title unless a test names one: the Beginner Box's two halves share a product.
+        fields.adventure = AdventureReference(
+            productID: productID ?? "product \(title)", title: title, summary: summary)
         fields.points = points
         fields.eventCode = eventCode
         fields.sessionNumber = sessionNumber

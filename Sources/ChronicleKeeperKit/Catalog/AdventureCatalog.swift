@@ -63,11 +63,11 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
         isSameAdventure(as: session.adventureEntry)
     }
 
-    /// The same product, or the same code in the same campaign, or the same name when either has no code: a
-    /// catalog numbers some adventures that the Sessions tab only names, such as "Intro: Year of Boundless Wonder".
+    /// The same code in the same campaign, or the same name when either has no code: a catalog numbers some
+    /// adventures that the Sessions tab only names, such as "Intro: Year of Boundless Wonder". A product alone doesn't
+    /// decide, as one can hold several adventures, each with its Chronicle: the Beginner Box's Upper and Lower Dungeon.
     public func isSameAdventure(as other: AdventureEntry) -> Bool {
         guard campaign == other.campaign else { return false }
-        if !productID.isEmpty, productID == other.productID { return true }
         if !code.isEmpty, !other.code.isEmpty { return code == other.code }
         return AdventureTitle.isSameKey(nameKey, other.nameKey)
     }
