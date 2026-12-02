@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   level and gold, as a row marked "Unreported", and becomes the reported session when the GM reports it
 
 ### Changed
+- Where a character's page is wide enough, as on an iPad in landscape or a wide Mac window, it has two columns:
+  adventures beside gold, then boons beside notes
 - A character's starting level and default track share a row where both fit, with the starting level first
 - A long amount in the ledger shrinks to fit its column instead of being cut off
 - Requires macOS 15, iPadOS 18 or iOS 18

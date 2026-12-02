@@ -11,15 +11,21 @@ struct CharacterDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            // Two columns when wide: the header, adventures and boons; the banners, ledger and notes. Without
+            // banners (Starfinder 2e) the header spans both; without a ledger, the adventures do.
+            PageColumnsLayout(spacing: 24) {
                 CharacterHeader(record: record, store: store)
                     .edged(.subject)
                 if record.campaign.showsReputation {
                     ReputationGrid(summary: record.summary, claimable: store.claimableRewards(for: record.id))
+                } else {
+                    Color.clear.frame(height: 0)
                 }
                 AdventuresTable(record: record, store: store)
                 if CampaignRules(campaign: record.campaign).hasLedger {
                     WealthSection(record: record, store: store)
+                } else {
+                    Color.clear.frame(height: 0)
                 }
                 BoonsSection(
                     boons: store.roster.boons(for: record.id), claimable: store.claimableRewards(for: record.id),
