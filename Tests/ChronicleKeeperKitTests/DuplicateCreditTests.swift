@@ -214,6 +214,14 @@ struct OneProductTwoAdventuresTests {
         #expect(record.sessions.filter { $0.duplicate != nil }.count == 1)
     }
 
+    @Test func whoCanPlayListsTheHalvesApart() {
+        let upper = session("\(box) - Upper Dungeon", day: 1)
+        let entries = AdventureCatalog(sessions: [upper, session("\(box) - Lower Dungeon", day: 2)]).entries
+        #expect(entries.count == 2)
+        let lower = try? #require(entries.first { $0.title.hasSuffix("Lower Dungeon") })
+        #expect(lower?.matches(upper) == false)
+    }
+
     @Test func aRetitledScenarioIsStillOneAdventure() {
         let first = SessionFactory.session(title: "#6-03: Godsrain in a Godless Land", productID: "same")
             .adventureEntry

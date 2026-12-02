@@ -32,7 +32,7 @@ enum DuplicateCredits {
         return marked
     }
 
-    /// The same product, code or name, as "Who can play…?" matches them (`AdventureEntry.isSameAdventure`).
+    /// The same code or name, as "Who can play…?" matches them (`AdventureEntry.isSameAdventure`).
     private static func isSameAdventure(_ first: SessionProgress, _ second: SessionProgress) -> Bool {
         first.session.adventureEntry.isSameAdventure(as: second.session.adventureEntry)
     }
