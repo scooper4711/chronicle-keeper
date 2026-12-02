@@ -1,7 +1,8 @@
 #!/bin/sh
 # Writes the Rexard art the app shows into the package's resources: the rosette beside Fame, the painted skins'
-# pieces (tabletop-kit's SkinArtImport) and the item icons (64-pixel HEIC copies of the pictures ItemIcons/item-icons.tsv names; see scripts/item-icons.py). The art is
-# licensed for use inside the app only, so it is never committed (.gitignore); without it the app draws symbols.
+# pieces (tabletop-kit's SkinArtImport) and the item icons (64-pixel HEIC copies of the pictures
+# ItemIcons/item-icons.tsv names; see scripts/item-icons.py). The art is licensed for use inside the app only, so it
+# is never committed (.gitignore); without it the app draws symbols and is Flat.
 #
 # REXARD_PACKS  folder holding the Rexard packs. When it is named, the art must be there, as a release requires.
 #               Otherwise the script looks in Artwork/rexard (the private submodule) and ../rexard-packs (the
@@ -40,7 +41,12 @@ echo "Added the Fame rosette from $PACKS"
 SKIN_ART="Sources/ChronicleKeeperUI/Resources/SkinArt"
 find "$SKIN_ART" -type f ! -name README.md -delete
 SKIN_LOG="$(mktemp)"
-swift run -c release SkinArtImport --with edges,forms,levels,standings "$PACKS" "$SKIN_ART" | tee "$SKIN_LOG"
+swift run -c release SkinArtImport --with edges,forms,levels,standings "$PACKS" "$SKIN_ART" > "$SKIN_LOG" 2>&1 || {
+    cat "$SKIN_LOG" >&2
+    echo "Adding the artwork failed: SkinArtImport did not run." >&2
+    exit 1
+}
+grep -v '^\[' "$SKIN_LOG" | grep -E "pieces of skin art|Missing" || true
 if [ -n "${REXARD_PACKS:-}" ] && grep -q "Missing" "$SKIN_LOG"; then
     echo "Adding the artwork failed: pieces of the painted skins are missing from $PACKS." >&2
     exit 1
