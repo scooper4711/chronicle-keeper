@@ -14,19 +14,16 @@ struct PageColumns<Primary: View, Secondary: View>: View {
         self.secondary = secondary()
     }
 
+    /// One tree of views whichever the layout, so crossing the width keeps every section's state: a purchase being
+    /// typed, an open popover or picker. Stacked, the two columns read as one, as the second is never empty.
     var body: some View {
-        Group {
-            if let split = Self.split(forWidth: width, spacing: spacing) {
-                HStack(alignment: .top, spacing: spacing) {
-                    column { primary }.frame(width: split.primary)
-                    column { secondary }.frame(width: split.secondary)
-                }
-            } else {
-                column {
-                    primary
-                    secondary
-                }
-            }
+        let split = Self.split(forWidth: width, spacing: spacing)
+        let layout = split == nil
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
+        layout {
+            column { primary }.frame(width: split?.primary, alignment: .leading)
+            column { secondary }.frame(width: split?.secondary, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

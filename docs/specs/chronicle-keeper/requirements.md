@@ -341,6 +341,8 @@ have none.
 - R12.9 Painted, the adventures' Date/Level choice is two painted buttons, the chosen one in the primary face; VoiceOver
   reads each as a button, the chosen one selected, as it does the segmented control's. Flat keeps the system's
   segmented control (chronicle-keeper#90).
-- R12.10 A character's page at least 1,000 points wide (a 13-inch iPad in landscape, a wide Mac window) has two
-  columns: the header, reputation and adventures; then the ledger, boons and the notes, in three eighths of the width.
-  Narrower, they follow one another in one column, in that order. Both styles alike (chronicle-keeper#93).
+- R12.10 A character's page at least 1,000 points wide (a 13-inch iPad in landscape, a smaller iPad in landscape with
+  the sidebar hidden, a wide Mac window) has two columns: the header, reputation and adventures; then the ledger, boons
+  and the notes, in three eighths of the width. Narrower, they follow one another in one column, in that order.
+  Changing between them keeps what each section holds, such as a purchase being typed. Both styles alike
+  (chronicle-keeper#93).
