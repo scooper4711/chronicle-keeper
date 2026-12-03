@@ -4,12 +4,14 @@ import XCTest
 /// photographing what they check.
 class DemoAppTestCase: XCTestCase {
     private(set) var app: XCUIApplication!
+    /// Launch arguments a test case adds to `-demo`, such as a text size.
+    var extraLaunchArguments: [String] { [] }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
-        app.launchArguments = ["-demo"]
+        app.launchArguments = ["-demo"] + extraLaunchArguments
         app.launch()
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].firstMatch.waitForExistence(timeout: 30),
                       "the demo characters did not load: \(app.debugDescription)")

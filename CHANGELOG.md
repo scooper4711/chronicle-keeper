@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A character whose ledger this version can't read is held back from syncing, with a prompt to update, and never
   overwrites the newer copy
 - Settings that can't be read are never saved over
+- At the largest text sizes, the bar at the foot of the window stays one or two lines instead of covering half
+  the screen
 - A chronicle sheet attached or a boon downloaded on another device shows without relaunching the app
 
 ## [1.1.0] - 2026-11-24
