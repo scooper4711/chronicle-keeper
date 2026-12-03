@@ -449,7 +449,12 @@ its menu is the table's `ChronicleMenu` with a different label. `chronicleFiles`
 brought to this device yet as attached (`hasFile` sees its placeholder), so before drawing, and before the menu's
 Open, `waitUntilOnDevice` starts the download and checks every quarter second until `isOnDevice` (the file is
 there and its `ubiquitousItemDownloadingStatus` isn't `.notDownloaded`). The section says it is downloading
-meanwhile, and after `ICloudDownload.longest` (a minute) offers to try again. Boons work the same way:
+meanwhile, and after `ICloudDownload.longest` (a minute) offers to try again. `locateChronicleFiles()` builds `chronicleFiles` at
+launch, when the library is known, after a refresh and after `applyRemote`, whose unreported sessions and sheet
+readings can name sheets this device hasn't placed. A sheet iCloud Drive brings or takes away while the app runs is
+seen by `ICloudDocumentsWatcher`, an `NSMetadataQuery` over the app's iCloud documents that `AccountSession` starts
+for an iCloud library: after a burst of changes (half a second) it looks again in the live store. The window also
+looks again whenever its scene becomes active (#19). Boons work the same way:
 `BoonFileButtons` shows a spinner while it brings a PDF down for Open or Print, and a crossed-out cloud if it
 doesn't arrive. Above the boons, "Ready to Claim" lists the free rewards that are waiting (R3.9,
 `ClaimableRewardsList`); `ClaimSparkle` is the same list behind a sparkle, in a popover (a sheet on the iPhone), on
