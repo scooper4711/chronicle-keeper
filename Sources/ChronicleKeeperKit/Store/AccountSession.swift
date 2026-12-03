@@ -21,7 +21,7 @@ public final class AccountSession {
     public let liveStore: CharacterStore
     /// Syncing of the user's data between their devices; nil when the build or iCloud doesn't allow it.
     public private(set) var sync: SettingsSync?
-    /// Looks for chronicle sheets again when iCloud Drive brings a change; nil without iCloud.
+    /// Looks for chronicle sheets and boons again when iCloud Drive brings a change; nil without iCloud.
     private var chronicleWatcher: ICloudDocumentsWatcher?
 
     /// The parts that reach paizo.com and the user's files.
@@ -69,7 +69,11 @@ public final class AccountSession {
         let library = await ChronicleLibrary.standard(localFolder: local)
         liveStore.useChronicleLibrary(library)
         guard library.isInICloud else { return }
-        let watcher = ICloudDocumentsWatcher { [liveStore] in liveStore.locateChronicleFiles() }
+        // A boon PDF another device saved is seen too: it is in the same iCloud documents.
+        let watcher = ICloudDocumentsWatcher { [liveStore] in
+            liveStore.locateChronicleFiles()
+            liveStore.locateBoonFiles()
+        }
         watcher.start()
         chronicleWatcher = watcher
     }
