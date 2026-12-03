@@ -5,13 +5,20 @@ import SwiftUI
 /// The sign-in screen until there is an account to show, then campaigns and characters beside the selected one.
 struct MainWindow: View {
     @Environment(AccountSession.self) private var session
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        if session.mode == .signedOut {
-            SignInView()
-        } else {
-            CharacterBrowser(store: session.store)
-                .id(ObjectIdentifier(session.store))
+        Group {
+            if session.mode == .signedOut {
+                SignInView()
+            } else {
+                CharacterBrowser(store: session.store)
+                    .id(ObjectIdentifier(session.store))
+            }
+        }
+        // iCloud Drive may have brought or taken sheets while the app was away (#19).
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { session.lookForChronicleFiles() }
         }
     }
 }

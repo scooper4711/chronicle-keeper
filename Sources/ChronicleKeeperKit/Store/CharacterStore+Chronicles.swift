@@ -32,8 +32,10 @@ extension CharacterStore {
     }
 
     /// Finds each session's sheet, and gives every sheet added ahead of its report to the session paizo.com now
-    /// lists for it (R1.15). Runs after loading, after a refresh and when the library is known.
-    func locateChronicleFiles() {
+    /// lists for it (R1.15). Runs after loading, after a refresh, after another device's settings arrive and when the
+    /// library is known; the app also runs it when iCloud Drive brings a change and when it comes back to the front
+    /// (#19).
+    public func locateChronicleFiles() {
         guard chronicleLibrary != nil else { return }
         chronicleFiles = locatedFiles()
         guard adoptReportedSheets() else { return }

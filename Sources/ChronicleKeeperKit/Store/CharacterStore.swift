@@ -217,6 +217,8 @@ public final class CharacterStore {
         guard !changes.isEmpty, unreadableSettings == nil else { return }
         settings.merge(changes) { _, remote in remote }
         saveSettings()
+        // Another device's unreported sessions and sheet readings can name sheets this one hasn't placed yet.
+        locateChronicleFiles()
     }
 
     private func saveSettings() {
