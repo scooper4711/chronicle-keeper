@@ -69,3 +69,19 @@ struct ICloudDocumentsWatcherTests {
         #expect(watcher.pending == nil)
     }
 }
+
+/// A sheet kept on another device ahead of its report arrives through syncing, its PDF through iCloud Drive (#19).
+@MainActor
+struct RemoteSheetAdoptionTests: UnreportedStoreTesting {
+    @Test func aSheetForAnAdventurePaizoListsIsFiledWhenItsSettingsArrive() async throws {
+        let library = library()
+        let pendingFile = ChronicleLibrary.pendingFile(characterNumber: valeria, id: "a")
+        try library.save(pdf, to: library.pendingURL(pendingFile))
+        let store = await store(AccountBox(), library: library)
+        let reading = UnreportedFactory.reading(code: "6-04") { $0.pendingFile = pendingFile }
+        store.applyRemote([valeria: UnreportedFactory.settings(["a": reading])])
+        let listed = SessionFactory.session()
+        #expect(try record(valeria, in: store).unreportedCount == 0)
+        #expect(store.chronicleFiles == [listed.id: library.fileURL(characterNumber: valeria, session: listed)])
+    }
+}

@@ -212,7 +212,8 @@ public final class CharacterStore {
     /// Every character's settings, as syncing sends them.
     public var allSettings: [String: CharacterSettings] { settings }
 
-    /// Takes settings merged from another device. Unlike `update`, this isn't reported as a local change.
+    /// Takes settings merged from another device. Unlike `update`, the merged settings aren't reported as a local
+    /// change; a sheet the look that follows files under its session is, as this device made that change.
     public func applyRemote(_ changes: [String: CharacterSettings]) {
         guard !changes.isEmpty, unreadableSettings == nil else { return }
         settings.merge(changes) { _, remote in remote }
