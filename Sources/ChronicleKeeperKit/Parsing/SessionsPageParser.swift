@@ -30,11 +30,10 @@ public enum SessionsPageParser {
         )
     }
 
-    /// Session rows have 13 cells, the fourth holding the points.
+    /// Session rows are the table's only rows of 13 cells. Their Points cell isn't checked: a session may earn
+    /// nothing, or points the app doesn't know, and is still a session that the page's total counts (#40).
     private static func isSessionRow(_ row: Element) -> Bool {
-        let cells = row.children().array().filter { $0.tagName() == "td" }
-        guard cells.count == 13, let points = try? cells[3].text() else { return false }
-        return points.contains("Achievement Points") || points.contains("GM Credits") || points.contains("Prestige")
+        row.children().array().filter { $0.tagName() == "td" }.count == 13
     }
 
     private static func range(in document: Document) throws -> PageRange? {
