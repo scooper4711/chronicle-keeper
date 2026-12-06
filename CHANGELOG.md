@@ -51,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - "Who can play…?" no longer offers a repeatable adventure to a character who already has it: Repeatable lets a
   player replay it with another character
+- Reading paizo.com no longer stops with "Paizo's website has changed" for an account with a session whose points
+  the app doesn't recognize
 - Typed amounts are read with the device's decimal mark
 - Items sold in batches are bought by the batch
 - An item bought and sold together is listed in order
