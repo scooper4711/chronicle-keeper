@@ -25,7 +25,8 @@ public enum AdventureFinder {
     }
 
     public static func eligibility(of character: CharacterRecord, for adventure: AdventureEntry) -> Eligibility {
-        if !adventure.isRepeatable, let played = character.sessions.first(where: { adventure.matches($0.session) }) {
+        // Repeatable lets the player replay with another character, never with this one (R2.12).
+        if let played = character.sessions.first(where: { adventure.matches($0.session) }) {
             return .alreadyPlayed(played.date)
         }
         if let range = adventure.levelRange, !range.contains(character.level.level) {

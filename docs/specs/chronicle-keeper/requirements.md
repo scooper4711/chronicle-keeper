@@ -85,6 +85,14 @@ adventures played, faction reputation, XP and level.
     adventure, and offers for that only the character's reported adventures that have no chronicle sheet.
     Deleting removes the row, the PDF, what was read and its gold; purchases made after it stay, in the ledger's
     last group (R5.8), which the app says first. Attaching keeps everything, as in R1.15.
+  - "Each character can only earn one copy of a Chronicle for any single adventure" (Guide to Organized Play,
+    "Replaying Adventures → Rules for Replaying", PFS2 and SFS2), GM credit included (R2.12), and paizo.com doesn't
+    enforce it. So a sheet of an adventure the character already has warns, under its scenario number, before it
+    is kept and afterward on its row: it names the session that has it ("paizo.com already lists …" or "This
+    character already has a chronicle sheet of …"), its day, and "GM credit" where it is one, and says a character
+    earns a Chronicle once unless a Replay covers the session. Of two unreported sheets of one adventure, the one
+    that counts later warns. Keeping it stays possible: the number may be misread, a Replay may cover it, or
+    paizo.com may move the session to another character. A duplicate that arrives by sync warns the same way.
 - **R1.15** When paizo.com lists the session, the sheet becomes that session's.
   - A character plays an adventure once for credit. So a sheet and a session of the same character with the same
     scenario number are the same session, whatever their dates, and a sheet never goes to a session with another
@@ -176,8 +184,9 @@ adventures played, faction reputation, XP and level.
 
 - **R3.1** Level and XP show in every overview.
 - **R3.2** "Who can play...?" lists the characters in an adventure's campaign who haven't played it and whose level
-  is in its range, with the rest shown dimmed and the reason. Repeatable adventures never count as played. A
-  chronicle sheet added ahead of its report counts as played (R1.14).
+  is in its range, with the rest shown dimmed and the reason. A character who has an adventure has played it, GM
+  credit included, even when it is tagged Repeatable: that tag lets the player replay it with another character
+  (R2.12). A chronicle sheet added ahead of its report counts as played (R1.14).
 - **R3.3** Each character has notes, a portrait and a character sheet link.
 - **R3.4** Boon PDFs can be opened, shared and printed.
 - **R3.5** A demo account with fictional data runs without a Paizo account or the network.
