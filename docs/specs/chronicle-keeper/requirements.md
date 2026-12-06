@@ -121,6 +121,10 @@ adventures played, faction reputation, XP and level.
   range, then applied as a batch, in the order the held sessions were earned (Guide to Organized Play, "Applying
   Credit": "Normally, Chronicles are applied as soon as they are issued" — held ones are the exception). A
   session played within or above its range is never held: it applies immediately, in full, in play order.
+  - paizo.com gives no time of day, and lists one day's sessions in the order the GMs reported them. So within a
+    day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
+    rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
+    convention isn't shown as held because it was reported after (#54).
 - **R2.7** A held session, once applied, is capped so it can't carry the character's level past that specific
   adventure's own highest level: "a character's level cannot exceed the level of any Chronicle applied to them,
   [so] any out-of-level Chronicles applied are lost." The lost portion, if any, is shown. A held session the
