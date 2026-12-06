@@ -29,9 +29,10 @@ public struct ProgressCalculator: Sendable {
     }
 
     /// Every session, newest first, each with the level it was credited at and where that fell in the order
-    /// credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest; sessions
-    /// on the same day keep the site's order (newest first), except that a date inferred from the event's last day
-    /// comes after the sessions really played that day, as the convention's Chronicles apply when it ends.
+    /// credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest, in the site's
+    /// order. Within a day, a date inferred from the event's last day comes after the sessions really played that
+    /// day, as the convention's Chronicles apply when it ends; then adventures for lower levels come first, then
+    /// the site's order (newest first). Held sessions of one day apply in that order too (#54).
     public func history(of sessions: [PlayedSession], settings: CharacterSettings) -> [SessionProgress] {
         let oldestFirst = sessions.enumerated()
             .map { (offset: $0.offset, progress: progress(of: $0.element, settings: settings)) }
