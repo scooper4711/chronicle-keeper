@@ -22,8 +22,10 @@ struct CharacterSheetRow: View {
             Text("Character Sheet").font(.subheadline).quiet()
             content
         }
+        // The drop highlight reaches past the row, which stays in line with the form's other fields.
         .padding(4)
         .background(isTargeted ? Color.accentColor.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
+        .padding(-4)
         .dropDestination(for: URL.self) { urls, _ in take(urls) } isTargeted: { isTargeted = $0 }
         .fileImporter(isPresented: $choosesFile, allowedContentTypes: [.pdf, .json]) { result in
             if case .success(let url) = result { propose(.file(url)) }
