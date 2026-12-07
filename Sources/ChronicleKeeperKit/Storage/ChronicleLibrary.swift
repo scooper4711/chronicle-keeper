@@ -72,6 +72,21 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
         }
     }
 
+    /// The sheets filed in each character's folder ("123456-2001/5235126#2.pdf"), by file name without ".pdf",
+    /// one for each folder that has one. The pending folder's sheets aren't among them.
+    public func filedSheets() -> [String: [URL]] {
+        var files: [String: [URL]] = [:]
+        for characterFolder in contents(of: folder).map({ folder.appendingPathComponent($0.lastPathComponent) })
+        where characterFolder.lastPathComponent != Self.pendingFolder {
+            for file in contents(of: characterFolder) {
+                guard let name = Self.pdfName(of: file), Self.isSessionFile(name) else { continue }
+                let stem = String(name.dropLast(".pdf".count))
+                files[stem, default: []].append(characterFolder.appendingPathComponent(name))
+            }
+        }
+        return files
+    }
+
     /// Moves a sheet 1.0.0 filed by name to where it goes now, and says where it is. One that isn't on this device
     /// yet stays where it is, as only iCloud can move it then; so does one that can't be moved.
     public func moveNamedFile(_ named: URL, to url: URL) -> URL {
@@ -161,14 +176,24 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
     /// A file named "event#session#name.pdf", or iCloud's ".event#session#name.pdf.icloud" for one, as the key and
     /// the PDF's own name.
     private static func namedFile(_ file: URL) -> (key: String, name: String)? {
+        guard let name = pdfName(of: file) else { return nil }
+        let parts = name.dropLast(".pdf".count).split(separator: "#", maxSplits: 2, omittingEmptySubsequences: false)
+        guard parts.count == 3 else { return nil }
+        return ("\(parts[0])#\(parts[1])", name)
+    }
+
+    /// "5235126#2.pdf": a session's key, with no character's name after it as 1.0.0 filed them.
+    private static func isSessionFile(_ name: String) -> Bool {
+        name.split(separator: "#", omittingEmptySubsequences: false).count == 2
+    }
+
+    /// The PDF's own name, also for iCloud's ".name.pdf.icloud" placeholder of one; nil for any other file.
+    private static func pdfName(of file: URL) -> String? {
         var name = file.lastPathComponent
         if name.hasPrefix("."), name.hasSuffix(".icloud") {
             name = String(name.dropFirst().dropLast(".icloud".count))
         }
-        guard name.hasSuffix(".pdf") else { return nil }
-        let parts = name.dropLast(".pdf".count).split(separator: "#", maxSplits: 2, omittingEmptySubsequences: false)
-        guard parts.count == 3 else { return nil }
-        return ("\(parts[0])#\(parts[1])", name)
+        return name.hasSuffix(".pdf") ? name : nil
     }
 }
 

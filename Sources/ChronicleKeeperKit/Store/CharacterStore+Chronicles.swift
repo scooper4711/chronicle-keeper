@@ -31,11 +31,12 @@ extension CharacterStore {
         forgetReading(of: session, characterNumber: characterNumber)
     }
 
-    /// Finds each session's sheet, and gives every sheet added ahead of its report to the session paizo.com now
-    /// lists for it (R1.15). Runs after loading, after a refresh, after another device's settings arrive and when the
-    /// library is known; the app also runs it when iCloud Drive brings a change and when it comes back to the front
-    /// (#19).
+    /// Finds each session's sheet, gives every sheet added ahead of its report to the session paizo.com now lists
+    /// for it (R1.15), and moves what the user kept for a session paizo.com moved to another character (#55). Runs
+    /// after loading, after a refresh, after another device's settings arrive and when the library is known; the app
+    /// also runs it when iCloud Drive brings a change and when it comes back to the front (#19).
     public func locateChronicleFiles() {
+        followMovedSessions()
         guard chronicleLibrary != nil else { return }
         chronicleFiles = locatedFiles()
         guard adoptReportedSheets() else { return }
@@ -46,7 +47,11 @@ extension CharacterStore {
     /// one 1.0.0 filed by the character's name, and one that waited in the pending folder for its session.
     func locatedFiles() -> [String: URL] {
         guard let library = chronicleLibrary else { return [:] }
-        let finder = SheetFileFinder(library: library, namedFiles: library.namedFiles())
+        let finder = SheetFileFinder(
+            library: library, namedFiles: library.namedFiles(), filedSheets: library.filedSheets(),
+            listed: Dictionary(roster.characters.map { record in
+                (DocumentFileName.of(record.id), Set(record.sessions.map(\.session.keyWithinCharacter)))
+            }) { first, _ in first })
         var files: [String: URL] = [:]
         for record in roster.characters {
             for session in record.sessions.map(\.session) {
@@ -62,15 +67,30 @@ private struct SheetFileFinder {
     let library: ChronicleLibrary
     /// The sheets 1.0.0 filed by character name, by session key.
     let namedFiles: [String: URL]
+    /// The sheets filed by character number, by file name (`ChronicleLibrary.filedSheets`).
+    let filedSheets: [String: [URL]]
+    /// The sessions each character folder's character lists, by the folder's name.
+    let listed: [String: Set<String>]
 
     func file(of session: PlayedSession, record: CharacterRecord) -> URL? {
         let url = library.fileURL(characterNumber: record.id, session: session)
         if library.hasFile(at: url) { return url }
         if let named = namedFiles[session.keyWithinCharacter] { return library.moveNamedFile(named, to: url) }
         let reading = record.settings.wealth.sheetReadings[session.keyWithinCharacter]
-        guard let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) else {
-            return nil
+        if let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) {
+            return library.adopt(pending, to: url)
         }
-        return library.adopt(pending, to: url)
+        return movedFile(of: session).map { library.adopt($0, to: url) }
+    }
+
+    /// The sheet of a session paizo.com moved here from another character (#55): filed under the session's key in
+    /// the folder of a character that no longer lists it. One player has one character in a session.
+    private func movedFile(of session: PlayedSession) -> URL? {
+        guard session.isReported else { return nil }
+        let key = session.keyWithinCharacter
+        return filedSheets[DocumentFileName.of(key)]?.first { file in
+            let folder = file.deletingLastPathComponent().lastPathComponent
+            return listed[folder]?.contains(key) != true
+        }
     }
 }

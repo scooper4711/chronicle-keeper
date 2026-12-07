@@ -73,6 +73,11 @@ final class AccountBox: @unchecked Sendable {
         lock.withLock { snapshot = Self.account(snapshot.sessions + sessions) }
     }
 
+    /// paizo.com's list from now on, as after a corrected report.
+    func replace(_ sessions: [PlayedSession]) {
+        lock.withLock { snapshot = Self.account(sessions) }
+    }
+
     private static func account(_ sessions: [PlayedSession]) -> AccountSnapshot {
         AccountSnapshot(
             characters: UnreportedFactory.characters, sessions: sessions,

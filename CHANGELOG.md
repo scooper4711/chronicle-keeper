@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Who Can Play…" has its own icon: a chronicle sheet under a magnifying glass
 
 ### Fixed
+- A session paizo.com moves to another character takes its chronicle sheet, gold and correction along
 - Typed amounts are read with the device's decimal mark
 - Items sold in batches are bought by the batch
 - An item bought and sold together is listed in order
