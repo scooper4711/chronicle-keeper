@@ -26,6 +26,10 @@ jobs:
           # scripts/version.sh counts every commit for the build number.
           fetch-depth: 0
 
+      # Dependabot updates only the package's Package.resolved; the iPad app builds from the Xcode project's copy.
+      - name: Check that both Package.resolved files agree
+        run: scripts/check-package-resolved.sh
+
       - name: Fetch artwork
         env:
           ARTWORK_SSH_KEY: ${{ secrets.ARTWORK_SSH_KEY }}
