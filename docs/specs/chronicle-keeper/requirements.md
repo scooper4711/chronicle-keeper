@@ -112,6 +112,9 @@ adventures played, faction reputation, XP and level.
   - A session that already has a sheet on the new character keeps it, and the old one stays where it was.
   - Purchases bought or sold after the session stay in the old character's ledger, listed last (R5.8).
   - A session no character lists any more (stricken) keeps everything where it was.
+  - Only a device that has just read paizo.com moves anything, as another device's list may be older; the PDF
+    follows what was read from it, which syncs, so a device that hasn't refreshed never moves it back. A sheet
+    with nothing read from it keeps its PDF where it was.
 
 ## 2. Progress
 

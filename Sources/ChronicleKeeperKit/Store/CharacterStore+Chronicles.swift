@@ -31,12 +31,11 @@ extension CharacterStore {
         forgetReading(of: session, characterNumber: characterNumber)
     }
 
-    /// Finds each session's sheet, gives every sheet added ahead of its report to the session paizo.com now lists
-    /// for it (R1.15), and moves what the user kept for a session paizo.com moved to another character (#55). Runs
-    /// after loading, after a refresh, after another device's settings arrive and when the library is known; the app
-    /// also runs it when iCloud Drive brings a change and when it comes back to the front (#19).
+    /// Finds each session's sheet, and gives every sheet added ahead of its report to the session paizo.com now
+    /// lists for it (R1.15). Runs after loading, after a refresh, after another device's settings arrive and when the
+    /// library is known; the app also runs it when iCloud Drive brings a change and when it comes back to the front
+    /// (#19).
     public func locateChronicleFiles() {
-        followMovedSessions()
         guard chronicleLibrary != nil else { return }
         chronicleFiles = locatedFiles()
         guard adoptReportedSheets() else { return }
@@ -49,8 +48,8 @@ extension CharacterStore {
         guard let library = chronicleLibrary else { return [:] }
         let finder = SheetFileFinder(
             library: library, namedFiles: library.namedFiles(), filedSheets: library.filedSheets(),
-            listed: Dictionary(roster.characters.map { record in
-                (DocumentFileName.of(record.id), Set(record.sessions.map(\.session.keyWithinCharacter)))
+            readings: Dictionary(roster.characters.map { record in
+                (DocumentFileName.of(record.id), Set(record.settings.wealth.sheetReadings.keys))
             }) { first, _ in first })
         var files: [String: URL] = [:]
         for record in roster.characters {
@@ -69,8 +68,9 @@ private struct SheetFileFinder {
     let namedFiles: [String: URL]
     /// The sheets filed by character number, by file name (`ChronicleLibrary.filedSheets`).
     let filedSheets: [String: [URL]]
-    /// The sessions each character folder's character lists, by the folder's name.
-    let listed: [String: Set<String>]
+    /// The keys each character folder's character has a reading for, by the folder's name: synced data, which
+    /// every device agrees on, where the roster may be older on one of them.
+    let readings: [String: Set<String>]
 
     func file(of session: PlayedSession, record: CharacterRecord) -> URL? {
         let url = library.fileURL(characterNumber: record.id, session: session)
@@ -80,17 +80,18 @@ private struct SheetFileFinder {
         if let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) {
             return library.adopt(pending, to: url)
         }
-        return movedFile(of: session).map { library.adopt($0, to: url) }
+        return movedFile(of: session, record: record).map { library.adopt($0, to: url) }
     }
 
-    /// The sheet of a session paizo.com moved here from another character (#55): filed under the session's key in
-    /// the folder of a character that no longer lists it. One player has one character in a session.
-    private func movedFile(of session: PlayedSession) -> URL? {
-        guard session.isReported else { return nil }
+    /// The sheet of a session paizo.com moved here from another character (#55). Its reading came along
+    /// (`followMovedSessions`), so the PDF follows the reading: filed under the session's key in the folder of a
+    /// character that has no reading for it. One player has one character in a session.
+    private func movedFile(of session: PlayedSession, record: CharacterRecord) -> URL? {
         let key = session.keyWithinCharacter
+        guard session.isReported, record.settings.wealth.sheetReadings[key] != nil else { return nil }
         return filedSheets[DocumentFileName.of(key)]?.first { file in
             let folder = file.deletingLastPathComponent().lastPathComponent
-            return listed[folder]?.contains(key) != true
+            return readings[folder]?.contains(key) != true
         }
     }
 }

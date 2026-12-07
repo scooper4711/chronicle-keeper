@@ -84,6 +84,25 @@ struct MovedSessionTests: UnreportedStoreTesting {
         #expect(store.settings(for: valeria).wealth.sheetReadings[sessionKey]?.xp == 4)
     }
 
+    /// Another device moved the data to Pip and synced it, but this one hasn't read paizo.com since: its roster
+    /// still lists the session for Valeria. Nothing moves back, neither the data nor the PDF.
+    @Test func aDeviceWithAnOlderRosterMovesNothingBack() async throws {
+        let library = library()
+        let (store, _) = try await storeWithValeriasSession(library: library)
+        let moved = library.folder.appendingPathComponent("123456-2002/777#2.pdf")
+        try FileManager.default.createDirectory(
+            at: moved.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.moveItem(
+            at: library.folder.appendingPathComponent("123456-2001/777#2.pdf"), to: moved)
+        store.update(valeria) { _ = $0.takeSession(sessionKey) }
+        store.update(pip) { $0.wealth.sheetReadings[sessionKey] = UnreportedFactory.reading(code: "6-05") }
+        store.locateChronicleFiles()
+        #expect(store.settings(for: valeria).wealth.sheetReadings[sessionKey] == nil)
+        #expect(store.settings(for: pip).wealth.sheetReadings[sessionKey] != nil)
+        #expect(library.hasFile(at: moved))
+        #expect(store.chronicleFiles[valeriasSession.id] == nil)
+    }
+
     @Test func aSessionNobodyListsAnyMoreStaysWhereItWas() async throws {
         let (store, account) = try await storeWithValeriasSession(library: library())
         account.replace([SessionFactory.session()])
