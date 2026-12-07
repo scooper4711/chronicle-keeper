@@ -53,5 +53,14 @@ public enum DemoChronicles {
                     + "Demo chronicle: not a real Organized Play document.")
             try library.save(sheet, to: library.fileURL(characterNumber: record.id, session: session))
         }
+        try addCharacterSheet(to: library)
+    }
+
+    /// Morrow Ashgrove's character sheet is a PDF (R3.3), so the demo shows a sheet kept as a file.
+    static func addCharacterSheet(to library: ChronicleLibrary) throws {
+        let number = "\(DemoAccount.playerNumber)-2003"
+        let page = DemoBoons.page(
+            "Character Sheet\n\nMorrow Ashgrove\n\nDemo character sheet: not a real character.")
+        try library.saveCharacterSheet(page, named: "Morrow Ashgrove.pdf", characterNumber: number)
     }
 }

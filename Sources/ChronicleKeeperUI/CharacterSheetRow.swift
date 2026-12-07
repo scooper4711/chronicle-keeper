@@ -152,8 +152,12 @@ struct CharacterSheetRow: View {
     private func apply(_ change: CharacterSheetChange) {
         switch change {
         case .file(let url):
-            guard let data = PickedFile.data(at: url) else { return }
-            store.attachCharacterSheet(data, named: url.lastPathComponent, characterNumber: record.id)
+            do {
+                let data = try PickedFile.data(at: url)
+                store.attachCharacterSheet(data, named: url.lastPathComponent, characterNumber: record.id)
+            } catch {
+                store.reportFailure(error)
+            }
         case .link(let link):
             store.useCharacterSheetLink(link, characterNumber: record.id)
         case .remove:
@@ -243,12 +247,30 @@ enum CharacterSheetText {
     }
 }
 
-/// A file the user picked or dropped, read while the app may: nil when it can't be read.
+/// A file the user picked or dropped, read while the app may. The read is coordinated, so a file in iCloud Drive
+/// that isn't on this device yet is brought down first.
 enum PickedFile {
-    static func data(at url: URL) -> Data? {
-        guard url.isFileURL else { return nil }
+    static func data(at url: URL) throws -> Data {
         let accessing = url.startAccessingSecurityScopedResource()
         defer { if accessing { url.stopAccessingSecurityScopedResource() } }
-        return try? Data(contentsOf: url)
+        var coordinationError: NSError?
+        var result: Result<Data, Error> = .failure(PickedFileError(name: url.lastPathComponent))
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { readable in
+            result = Result { try Data(contentsOf: readable) }
+        }
+        guard coordinationError == nil, case .success(let data) = result else {
+            throw PickedFileError(name: url.lastPathComponent)
+        }
+        return data
+    }
+}
+
+/// A picked file that couldn't be read: one the app wasn't let open, or that iCloud couldn't bring down.
+struct PickedFileError: LocalizedError {
+    let name: String
+
+    var errorDescription: String? {
+        "Reading the character sheet \(name) failed: the file couldn't be opened. If it is in iCloud Drive, "
+            + "download it in Files and try again."
     }
 }
