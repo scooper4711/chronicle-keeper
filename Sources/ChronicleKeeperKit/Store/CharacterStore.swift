@@ -18,6 +18,8 @@ public final class CharacterStore {
     public internal(set) var boonDownloads: BoonDownloads?
     /// Each session's chronicle PDF that is in the chronicle library, keyed by the session's own ID.
     public internal(set) var chronicleFiles: [String: URL] = [:]
+    /// Each character's sheet kept as a file (R3.3), by character number; a character with a link has none.
+    public internal(set) var characterSheetFiles: [String: CharacterSheetFile] = [:]
     /// Where chronicle PDFs are kept; nil until the app has looked up iCloud.
     public internal(set) var chronicleLibrary: ChronicleLibrary?
     /// Reads chronicle sheets (R1.10); tests give it a stand-in for text recognition.
@@ -188,6 +190,7 @@ public final class CharacterStore {
         boonFiles = [:]
         unavailableBoons = []
         chronicleFiles = [:]
+        characterSheetFiles = [:]
         rebuild()
         findClaimableRewards()
     }

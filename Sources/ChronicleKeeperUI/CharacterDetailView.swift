@@ -52,7 +52,6 @@ struct CharacterHeader: View {
     let record: CharacterRecord
     let store: CharacterStore
     @Environment(\.portraits) private var portraits
-    @Environment(\.openURL) private var openURL
     @State private var choosesPortrait = false
     @State private var choosesPhoto = false
     @State private var photo: PhotosPickerItem?
@@ -77,8 +76,8 @@ struct CharacterHeader: View {
                         .font(.caption).alerting(.unreported)
                         .accessibilityIdentifier("unreported-totals")
                 }
-                if let sheet = record.settings.characterSheetURL {
-                    Button("Open Character Sheet") { openURL(sheet) }
+                if let sheet = CharacterSheet.of(record, in: store) {
+                    CharacterSheetOpenButton(sheet: sheet, store: store, title: sheet.headerTitle)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

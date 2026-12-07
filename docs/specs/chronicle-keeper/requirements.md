@@ -187,7 +187,20 @@ adventures played, faction reputation, XP and level.
   is in its range, with the rest shown dimmed and the reason. A character who has an adventure has played it, GM
   credit included, even when it is tagged Repeatable: that tag lets the player replay it with another character
   (R2.12). A chronicle sheet added ahead of its report counts as played (R1.14).
-- **R3.3** Each character has notes, a portrait and a character sheet link.
+- **R3.3** Each character has notes, a portrait and a character sheet. Chronicle Keeper is the record: it never takes
+  its data from the sheet.
+  - The sheet is one **Character Sheet** row that holds a link or a file, whichever was given last (#82). Empty, it
+    takes a pasted link ("Pathbuilder or Demiplane link") or **Choose File…**: a PDF, or a Foundry export in JSON.
+    A link or a file can be dropped on it.
+  - A link shows its site's name, **Open**, and a ⋯ menu (Edit Link, Choose File Instead…, Remove). A file shows its
+    name, kind and the day it was added, since a file is a snapshot; **Open** shows a PDF in the app's viewer, and
+    a Foundry export, which nothing on an iPhone can usefully show, has **Share** instead. Its ⋯ menu has
+    Replace…, Share and Remove…. Replacing or removing a file asks first. The header's button does the same as
+    the row's.
+  - The file is kept in iCloud Drive beside the chronicle sheets (`<character number>/Character Sheet/<its
+    name>`), and the file itself is the record: nothing about it is in the character's settings, so a device on
+    an older version, which saves those without knowing of it, can't erase it. Existing links stay as they are,
+    and the Demiplane portrait keeps working.
 - **R3.4** Boon PDFs can be opened, shared and printed.
 - **R3.5** A demo account with fictional data runs without a Paizo account or the network.
 - **R3.6** An adventure in a character's table opens that session's details, laid out like a message: the
