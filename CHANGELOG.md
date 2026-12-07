@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A character's sheet can be a file as well as a link: a PDF, which opens in the app, or a Foundry export, which
+  can be shared. Choose it or drop it on the Character Sheet row
 - Adding a chronicle sheet of an adventure the character already has warns, naming the session that has it and its
   day, since a character earns each Chronicle once unless a Replay covers the session
 - A painted look, parchment and wood for Pathfinder and starship metal for Starfinder. Style, in the Account menu on

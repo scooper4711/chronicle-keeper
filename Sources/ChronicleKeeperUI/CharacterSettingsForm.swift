@@ -2,7 +2,7 @@ import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
 
-/// What the user adds about a character: starting level, default track, a character sheet link and notes.
+/// What the user adds about a character: starting level, default track, a character sheet and notes.
 /// A refresh never touches these.
 struct CharacterSettingsForm: View {
     let record: CharacterRecord
@@ -17,9 +17,7 @@ struct CharacterSettingsForm: View {
                 HStack(spacing: 24) { startingLevel.fixedSize(); defaultTrack.fixedSize() }
                 VStack(alignment: .leading, spacing: 10) { startingLevel; defaultTrack }
             }
-            TextField("Character sheet link", text: binding(\.characterSheetLink),
-                      prompt: linkPrompt)
-                .modifier(SkinnedField())
+            CharacterSheetRow(record: record, store: store)
             if let sheet = DemiplanePortraitSource.sheetURL(from: record.settings.characterSheetURL) {
                 Button("Use Portrait from Demiplane") { usePortrait(from: sheet) }
                     .disabled(isReadingPortrait)
@@ -70,12 +68,6 @@ struct CharacterSettingsForm: View {
                 }
                 .accessibilityLabel("Notes")
         }
-    }
-
-    /// The system's gray is lost on a painted field.
-    private var linkPrompt: Text {
-        let words = Text("https://… (Pathbuilder, Demiplane, Foundry, a PDF)")
-        return skin.id == .flat ? words : words.foregroundStyle(Color.primary.opacity(0.7))
     }
 
     private func usePortrait(from sheet: URL) {

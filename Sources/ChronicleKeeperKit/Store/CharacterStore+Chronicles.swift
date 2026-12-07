@@ -37,6 +37,7 @@ extension CharacterStore {
     /// (#19).
     public func locateChronicleFiles() {
         guard chronicleLibrary != nil else { return }
+        characterSheetFiles = locatedCharacterSheets()
         chronicleFiles = locatedFiles()
         guard adoptReportedSheets() else { return }
         chronicleFiles = locatedFiles()
