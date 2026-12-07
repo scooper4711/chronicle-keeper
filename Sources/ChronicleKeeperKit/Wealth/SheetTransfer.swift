@@ -2,9 +2,9 @@ import Foundation
 
 /// What the user keeps for a chronicle sheet's session, lifted out of a character's settings to be filed under
 /// another session (R1.15): what was read, the gold it gave, the correction to its track or XP, and whether a
-/// Replay covers it (R2.12).
+/// Replay covers it (R2.12). A session paizo.com moved to another character (#55) may have gold and no sheet.
 struct SheetTransfer: Hashable, Sendable {
-    var reading: SheetReading
+    var reading: SheetReading?
     var earned: Int?
     var override: SessionOverride?
     var replay: Bool?
@@ -20,14 +20,34 @@ extension CharacterSettings {
             override: overrides.removeValue(forKey: key), replay: wealth.replays.removeValue(forKey: key))
     }
 
+    /// Takes out everything filed under a reported session's key, sheet or not, for a session paizo.com moved to
+    /// another character (#55); nil when nothing is filed there. The correction goes under both its names
+    /// (`setOverride`), so both leave.
+    mutating func takeSession(_ key: String) -> SheetTransfer? {
+        let override = overrides.removeValue(forKey: key)
+        for name in overrides.keys where name.hasPrefix(key + "#") { overrides[name] = nil }
+        let transfer = SheetTransfer(
+            reading: wealth.sheetReadings.removeValue(forKey: key), earned: wealth.earned.removeValue(forKey: key),
+            override: override, replay: wealth.replays.removeValue(forKey: key))
+        return transfer == SheetTransfer() ? nil : transfer
+    }
+
+    /// The reported sessions' keys the user kept something for: a sheet, gold, a correction or a Replay.
+    var reportedSessionKeys: Set<String> {
+        let keys = Set(wealth.sheetReadings.keys).union(wealth.earned.keys).union(overrides.keys)
+            .union(wealth.replays.keys)
+        return keys.filter { UnreportedSheet.id(ofKey: $0) == nil }
+    }
+
     /// Files a sheet under a reported session. What the session has of its own stays: gold the user typed for it
     /// and a correction they made to it, which the sheet's warnings then compare with (R1.12).
     mutating func file(_ transfer: SheetTransfer, under session: PlayedSession) {
         let key = session.keyWithinCharacter
-        var reading = transfer.reading
-        // paizo.com says what the adventure is and when it was played from here on.
-        (reading.title, reading.levels, reading.playedOn, reading.addedAt) = (nil, nil, nil, nil)
-        wealth.sheetReadings[key] = reading
+        if var reading = transfer.reading {
+            // paizo.com says what the adventure is and when it was played from here on.
+            (reading.title, reading.levels, reading.playedOn, reading.addedAt) = (nil, nil, nil, nil)
+            wealth.sheetReadings[key] = reading
+        }
         if wealth.earned[key] == nil { wealth.earned[key] = transfer.earned }
         if wealth.replays[key] == nil { wealth.replays[key] = transfer.replay }
         if override(for: session) == nil, let correction = transfer.override { setOverride(correction, for: session) }
@@ -37,7 +57,7 @@ extension CharacterSettings {
     /// sold after it. `pendingFile` is where the PDF was filed, for the file to follow.
     mutating func adopt(_ key: String, as session: PlayedSession, pendingFile: String) {
         guard var transfer = takeSheet(key) else { return }
-        transfer.reading.pendingFile = pendingFile
+        transfer.reading?.pendingFile = pendingFile
         file(transfer, under: session)
         wealth.movePurchases(from: key, to: session.keyWithinCharacter)
     }

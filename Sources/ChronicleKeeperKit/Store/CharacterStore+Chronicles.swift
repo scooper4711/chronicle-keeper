@@ -46,7 +46,11 @@ extension CharacterStore {
     /// one 1.0.0 filed by the character's name, and one that waited in the pending folder for its session.
     func locatedFiles() -> [String: URL] {
         guard let library = chronicleLibrary else { return [:] }
-        let finder = SheetFileFinder(library: library, namedFiles: library.namedFiles())
+        let finder = SheetFileFinder(
+            library: library, namedFiles: library.namedFiles(), filedSheets: library.filedSheets(),
+            readings: Dictionary(roster.characters.map { record in
+                (DocumentFileName.of(record.id), Set(record.settings.wealth.sheetReadings.keys))
+            }) { first, _ in first })
         var files: [String: URL] = [:]
         for record in roster.characters {
             for session in record.sessions.map(\.session) {
@@ -62,15 +66,32 @@ private struct SheetFileFinder {
     let library: ChronicleLibrary
     /// The sheets 1.0.0 filed by character name, by session key.
     let namedFiles: [String: URL]
+    /// The sheets filed by character number, by file name (`ChronicleLibrary.filedSheets`).
+    let filedSheets: [String: [URL]]
+    /// The keys each character folder's character has a reading for, by the folder's name: synced data, which
+    /// every device agrees on, where the roster may be older on one of them.
+    let readings: [String: Set<String>]
 
     func file(of session: PlayedSession, record: CharacterRecord) -> URL? {
         let url = library.fileURL(characterNumber: record.id, session: session)
         if library.hasFile(at: url) { return url }
         if let named = namedFiles[session.keyWithinCharacter] { return library.moveNamedFile(named, to: url) }
         let reading = record.settings.wealth.sheetReadings[session.keyWithinCharacter]
-        guard let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) else {
-            return nil
+        if let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) {
+            return library.adopt(pending, to: url)
         }
-        return library.adopt(pending, to: url)
+        return movedFile(of: session, record: record).map { library.adopt($0, to: url) }
+    }
+
+    /// The sheet of a session paizo.com moved here from another character (#55). Its reading came along
+    /// (`followMovedSessions`), so the PDF follows the reading: filed under the session's key in the folder of a
+    /// character that has no reading for it. One player has one character in a session.
+    private func movedFile(of session: PlayedSession, record: CharacterRecord) -> URL? {
+        let key = session.keyWithinCharacter
+        guard session.isReported, record.settings.wealth.sheetReadings[key] != nil else { return nil }
+        return filedSheets[DocumentFileName.of(key)]?.first { file in
+            let folder = file.deletingLastPathComponent().lastPathComponent
+            return readings[folder]?.contains(key) != true
+        }
     }
 }

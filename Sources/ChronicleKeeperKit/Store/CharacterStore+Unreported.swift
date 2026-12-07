@@ -77,14 +77,14 @@ extension CharacterStore {
             var taken: SheetTransfer?
             update(match.from) { taken = $0.takeSheet(key) }
             guard var transfer = taken else { return }
-            transfer.reading.pendingFile = pendingFile
+            transfer.reading?.pendingFile = pendingFile
             update(match.to) { $0.file(transfer, under: match.session) }
         }
         relink(match)
     }
 
     /// Points every purchase linked to the sheet, on any character, at the session it now belongs to (R5.10).
-    private func relink(_ match: PendingSheetMatcher.Match) {
+    func relink(_ match: PendingSheetMatcher.Match) {
         guard let owner = roster.characters.first(where: { $0.id == match.to }) else { return }
         let old = AccessLink.chronicleID(characterNumber: match.from, sessionKey: match.sheet.keyWithinCharacter)
         let link = AccessLink(session: match.session, of: owner)

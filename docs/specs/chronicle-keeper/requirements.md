@@ -112,6 +112,17 @@ adventures played, faction reputation, XP and level.
     to move the sheet to that character or to keep waiting for a corrected report. Moved, the sheet, what was
     read, its gold and its correction go to that character's session; the purchases made after it are the first
     character's own and stay in that ledger's last group.
+- **R1.16** paizo.com corrects a session reported for the wrong character by moving it to the right one. What the
+  user kept for the session follows it to one of their characters that now lists it: the chronicle sheet's PDF, what
+  was read from it, its gold, its correction and its Replay, and purchases linked to its sheet point at it there.
+  One player has one character in a session, so its event and session number alone say it is the same session
+  (#55).
+  - A session that already has a sheet on the new character keeps it, and the old one stays where it was.
+  - Purchases bought or sold after the session stay in the old character's ledger, listed last (R5.8).
+  - A session no character lists any more (stricken) keeps everything where it was.
+  - Only a device that has just read paizo.com moves anything, as another device's list may be older; the PDF
+    follows what was read from it, which syncs, so a device that hasn't refreshed never moves it back. A sheet
+    with nothing read from it keeps its PDF where it was.
 
 ## 2. Progress
 

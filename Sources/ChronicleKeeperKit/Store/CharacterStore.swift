@@ -112,6 +112,8 @@ public final class CharacterStore {
             lastRefresh = fresh.fetchedAt
             errorMessage = nil
             rebuild()
+            // Only a roster just read from paizo.com says a session moved: another device's may be older (#55).
+            followMovedSessions()
             locateChronicleFiles()
             findClaimableRewards()
         } catch {
