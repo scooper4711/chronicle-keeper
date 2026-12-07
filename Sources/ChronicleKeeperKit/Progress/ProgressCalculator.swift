@@ -29,9 +29,10 @@ public struct ProgressCalculator: Sendable {
     }
 
     /// Every session, newest first, each with the level it was credited at and where that fell in the order
-    /// credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest; sessions
-    /// on the same day keep the site's order (newest first), except that a date inferred from the event's last day
-    /// comes after the sessions really played that day, as the convention's Chronicles apply when it ends.
+    /// credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest, in the site's
+    /// order. Within a day, a date inferred from the event's last day comes after the sessions really played that
+    /// day, as the convention's Chronicles apply when it ends; then adventures for lower levels come first, then
+    /// the site's order (newest first). Held sessions of one day apply in that order too (#54).
     public func history(of sessions: [PlayedSession], settings: CharacterSettings) -> [SessionProgress] {
         let oldestFirst = sessions.enumerated()
             .map { (offset: $0.offset, progress: progress(of: $0.element, settings: settings)) }
@@ -44,14 +45,24 @@ public struct ProgressCalculator: Sendable {
         return applier.apply(to: marked).reversed()
     }
 
-    /// `offset` is the session's place in the site's list, which is newest first.
+    /// `offset` is the session's place in the site's list, which is newest first. paizo.com gives no time of day,
+    /// and lists one day's sessions in the order they were reported, not played (#54). So within a day an
+    /// adventure for lower levels counts first: a level only rises during a day, so that order holds back no
+    /// session another order would apply (R2.6). The site's order decides the rest.
     private static func isEarlier(
         _ first: (offset: Int, progress: SessionProgress), than second: (offset: Int, progress: SessionProgress)
     ) -> Bool {
         let (one, two) = (first.progress.date, second.progress.date)
         if one.day != two.day { return (one.day ?? .distantPast) < (two.day ?? .distantPast) }
         if one.isInferred != two.isInferred { return two.isInferred }
+        let (low, high) = (lowestLevel(of: first.progress), lowestLevel(of: second.progress))
+        if one.day != nil, low != high { return low < high }
         return first.offset > second.offset
+    }
+
+    /// An adventure without a known range sorts as level 1: it is never held.
+    private static func lowestLevel(of progress: SessionProgress) -> Int {
+        AdventureClassifier.levelRange(of: progress.session.adventure)?.lowest ?? 1
     }
 
     /// The level a character reaches with this much XP, counting up from the level they began play at.

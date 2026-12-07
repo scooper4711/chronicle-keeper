@@ -46,6 +46,18 @@ public enum DuplicateText {
         "\(link.sourceDescription) is a repeat without a Replay, so it gives no access. Link the first copy instead."
     }
 
+    /// The warning before a sheet of an adventure the character already has is kept (R1.14): which session has it,
+    /// and when.
+    public static func alreadyEarned(_ earlier: SessionProgress) -> String {
+        let title = earlier.session.adventure.title
+        let when = earlier.session.isGameMaster ? "GM credit, \(day(earlier.date))" : "played \(day(earlier.date))"
+        let which = earlier.isReported
+            ? "paizo.com already lists \(title) for this character (\(when))."
+            : "This character already has a chronicle sheet of \(title) (\(when)), not reported yet."
+        return which + " A character can earn an adventure's Chronicle only once, unless a Replay covers this "
+            + "session, so check the scenario number."
+    }
+
     private static func day(_ date: SessionDate) -> String {
         date.day.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "an undated session"
     }

@@ -86,7 +86,8 @@ struct RosterAndFinderTests {
         #expect(AdventureFinder.eligibility(of: record, for: adventure) == .outsideLevels(level: 6, range: range))
     }
 
-    @Test func repeatableAdventuresStayEligible() throws {
+    /// Repeatable lets a player replay with another character, never with the one who has it (R2.12, #65).
+    @Test func aRepeatableAdventureTheCharacterHasCountsAsPlayed() throws {
         let roster = try roster()
         let bountySession = try #require(
             roster.characters.flatMap(\.sessions).first { $0.kind == .bounty }
@@ -94,9 +95,7 @@ struct RosterAndFinderTests {
         var adventure = AdventureEntry(reference: bountySession.session.adventure, campaign: .pathfinder2)
         adventure.isRepeatable = true
         let player = try #require(roster.characters.first { $0.sessions.contains(bountySession) })
-        if case .alreadyPlayed = AdventureFinder.eligibility(of: player, for: adventure) {
-            Issue.record("a repeatable adventure should not count as played")
-        }
+        #expect(AdventureFinder.eligibility(of: player, for: adventure) == .alreadyPlayed(bountySession.date))
     }
 
     // MARK: - Published adventures
@@ -177,18 +176,16 @@ struct RosterAndFinderTests {
         #expect(!AdventureTitle.isSameName(first, second))
     }
 
-    @Test func aPublishedRepeatableAdventureNeverCountsAsPlayed() throws {
+    /// Repeatable or not, a published adventure the character has counts as played (R2.12, #65).
+    @Test(arguments: [false, true])
+    func aPublishedAdventureTheCharacterPlayedCountsAsPlayed(isRepeatable: Bool) throws {
         let roster = try roster()
         let record = try #require(roster.characters.first { record in
             record.sessions.contains { AdventureClassifier.code(of: $0.session.adventure) == "6-04" }
         })
-        let once = published("#6-04: An Enkindled Carnival")
-        let again = published("#6-04: An Enkindled Carnival", isRepeatable: true)
-        if case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: once) {} else {
+        let adventure = published("#6-04: An Enkindled Carnival", isRepeatable: isRepeatable)
+        if case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: adventure) {} else {
             Issue.record("a published adventure the character played should count as played")
-        }
-        if case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: again) {
-            Issue.record("a repeatable adventure should not count as played")
         }
     }
 }
