@@ -39,7 +39,9 @@ class DemoAppTestCase: XCTestCase {
         }
     }
 
-    /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set.
+    /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set, then turns the device back
+    /// to portrait, where the test goes on: a 13-inch iPad lays a page out in two columns only in landscape (#97).
+    /// A turn can still close a popover, so the test opens it again (`reopen`).
     @MainActor
     func saveScreenshots(_ name: String) {
         guard let folder = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !folder.isEmpty else { return }
@@ -50,5 +52,16 @@ class DemoAppTestCase: XCTestCase {
             let url = URL(fileURLWithPath: folder).appendingPathComponent("\(device)-\(name)-\(label).png")
             try? XCUIScreen.main.screenshot().pngRepresentation.write(to: url)
         }
+        XCUIDevice.shared.orientation = .portrait
+        sleep(1)
+    }
+
+    /// Opens again what a turn of the device closed: waits for `content`, and taps `opener` once more, scrolled
+    /// into view, when it doesn't come.
+    @MainActor
+    func reopen(_ content: XCUIElement, with opener: XCUIElement) {
+        guard !content.waitForExistence(timeout: 2) else { return }
+        scrollIntoView(opener)
+        opener.tap()
     }
 }

@@ -69,7 +69,8 @@ struct PageColumnsLayout: Layout {
     /// The columns' widths, or nil below `minimumWidth`. The second column gets three eighths, as the banners, the
     /// ledger and the notes need less room than the header, the adventures and the boons.
     static func split(forWidth width: CGFloat, spacing: CGFloat) -> (primary: CGFloat, secondary: CGFloat)? {
-        guard width >= minimumWidth else { return nil }
+        // An unbounded proposal would give infinite and NaN widths.
+        guard width.isFinite, width >= minimumWidth else { return nil }
         let secondary = ((width - spacing) * 3 / 8).rounded(.down)
         return (width - spacing - secondary, secondary)
     }
