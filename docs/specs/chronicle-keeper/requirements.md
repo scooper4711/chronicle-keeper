@@ -112,6 +112,17 @@ adventures played, faction reputation, XP and level.
     to move the sheet to that character or to keep waiting for a corrected report. Moved, the sheet, what was
     read, its gold and its correction go to that character's session; the purchases made after it are the first
     character's own and stay in that ledger's last group.
+- **R1.16** paizo.com corrects a session reported for the wrong character by moving it to the right one. What the
+  user kept for the session follows it to one of their characters that now lists it: the chronicle sheet's PDF, what
+  was read from it, its gold, its correction and its Replay, and purchases linked to its sheet point at it there.
+  One player has one character in a session, so its event and session number alone say it is the same session
+  (#55).
+  - A session that already has a sheet on the new character keeps it, and the old one stays where it was.
+  - Purchases bought or sold after the session stay in the old character's ledger, listed last (R5.8).
+  - A session no character lists any more (stricken) keeps everything where it was.
+  - Only a device that has just read paizo.com moves anything, as another device's list may be older; the PDF
+    follows what was read from it, which syncs, so a device that hasn't refreshed never moves it back. A sheet
+    with nothing read from it keeps its PDF where it was.
 
 ## 2. Progress
 
@@ -129,6 +140,11 @@ adventures played, faction reputation, XP and level.
   range, then applied as a batch, in the order the held sessions were earned (Guide to Organized Play, "Applying
   Credit": "Normally, Chronicles are applied as soon as they are issued" — held ones are the exception). A
   session played within or above its range is never held: it applies immediately, in full, in play order.
+  - paizo.com gives no time of day, and lists one day's sessions in the order the GMs reported them. So within a
+    day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
+    rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
+    convention isn't shown as held because it was reported after (#54). A day's held sessions apply in that order
+    too, so of a batch the lower adventure's cap (R2.7) is met first.
 - **R2.7** A held session, once applied, is capped so it can't carry the character's level past that specific
   adventure's own highest level: "a character's level cannot exceed the level of any Chronicle applied to them,
   [so] any out-of-level Chronicles applied are lost." The lost portion, if any, is shown. A held session the

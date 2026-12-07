@@ -59,8 +59,7 @@ final class LedgerUITests: DemoAppTestCase {
         let link = app.buttons["Link a Boon or Chronicle Sheet…"].firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("legality-warning")
-        // Turning the device can close the popover.
-        if !link.exists { warning.tap() }
+        reopen(link, with: warning)
         link.tap()
         let boon = app.buttons["Lantern Fair Keepsake"].firstMatch
         XCTAssertTrue(boon.waitForExistence(timeout: 5), "Pip's boon was not offered: \(app.debugDescription)")
@@ -74,7 +73,7 @@ final class LedgerUITests: DemoAppTestCase {
         let unlink = app.buttons["Unlink"].firstMatch
         XCTAssertTrue(unlink.waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("legality-check")
-        if !unlink.exists { check.tap() }
+        reopen(unlink, with: check)
         unlink.tap()
         XCTAssertTrue(warning.waitForExistence(timeout: 5), app.debugDescription)
     }

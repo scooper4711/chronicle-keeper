@@ -51,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Who Can Play…" has its own icon: a chronicle sheet under a magnifying glass
 
 ### Fixed
+- A session paizo.com moves to another character takes its chronicle sheet, gold and correction along
+- A session played before a level-up on the same day, but reported after it, no longer shows as played below its
+  adventure's levels
 - "Who can play…?" no longer offers a repeatable adventure to a character who already has it: Repeatable lets a
   player replay it with another character
 - Reading paizo.com no longer stops with "Paizo's website has changed" for an account with a session whose points
