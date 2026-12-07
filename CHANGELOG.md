@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Adding a chronicle sheet of an adventure the character already has warns, naming the session that has it and its
+  day, since a character earns each Chronicle once unless a Replay covers the session
 - A painted look, parchment and wood for Pathfinder and starship metal for Starfinder. Style, in the Account menu on
   iPhone and iPad and in the View menu on the Mac, switches between Painted and Flat
 - A gold and purchases ledger for each character, laid out as a spreadsheet, with amounts in gold pieces
@@ -49,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A session played before a level-up on the same day, but reported after it, no longer shows as played below its
   adventure's levels
+- "Who can play…?" no longer offers a repeatable adventure to a character who already has it: Repeatable lets a
+  player replay it with another character
+- Reading paizo.com no longer stops with "Paizo's website has changed" for an account with a session whose points
+  the app doesn't recognize
 - Typed amounts are read with the device's decimal mark
 - Items sold in batches are bought by the batch
 - An item bought and sold together is listed in order

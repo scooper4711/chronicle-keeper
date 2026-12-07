@@ -180,6 +180,53 @@ struct SheetCheckerTests {
         let warning = try #require(checker.warnings(for: sheet).first)
         #expect(warning.kind == .adventure)
         #expect(warning.id == "adventure:listed:6-04")
-        #expect(warning.message.hasPrefix("paizo.com already lists #6-04: An Enkindled Carnival for this character."))
+        #expect(warning.message.hasPrefix("paizo.com already lists #6-04: An Enkindled Carnival for this character "
+            + "(played "))
+        #expect(warning.message.hasSuffix("unless a Replay covers this session, so check the scenario number."))
+    }
+
+    // MARK: - A chronicle the character already has (#65)
+
+    /// Valeria with these sheets and sessions, and the session of the sheet with ID `id`.
+    private func duplicate(
+        _ id: String, sheets: [String: SheetReading], sessions: [PlayedSession] = []
+    ) throws -> [SheetMismatch] {
+        let roster = UnreportedFactory.roster(sheets: sheets, sessions: sessions)
+        let record = roster.characters[0]
+        let sheet = try #require(record.sessions.first { $0.session.unreportedID == id })
+        return SheetChecker(record: record, roster: roster).warnings(for: sheet.session)
+    }
+
+    @Test func aSheetOfANewAdventureRaisesNothing() throws {
+        #expect(try duplicate("a", sheets: ["a": UnreportedFactory.reading(code: "6-05")]).isEmpty)
+    }
+
+    @Test func aSheetOfAnAdventureTheCharacterHadGMCreditForSaysSo() throws {
+        let credit = SessionFactory.session(
+            title: "PFS(2ed) #6-05: Another Tale - [Some Con]",
+            points: SessionPoints(achievementPoints: 4, gmCredits: 1, campaign: .pathfinder2))
+        let warnings = try duplicate("a", sheets: ["a": UnreportedFactory.reading(code: "6-05")], sessions: [credit])
+        let warning = try #require(warnings.first)
+        #expect(warning.id == "adventure:listed:6-05")
+        #expect(warning.message.contains("for this character (GM credit, "))
+    }
+
+    @Test func aSecondUnreportedSheetOfOneAdventureNamesTheFirst() throws {
+        let first = UnreportedFactory.reading(code: "6-05") { $0.playedOn = "2026-05-01" }
+        let second = UnreportedFactory.reading(code: "6-05") { $0.playedOn = "2026-06-01" }
+        let sheets = ["first": first, "second": second]
+        let warning = try #require(try duplicate("second", sheets: sheets).first)
+        #expect(warning.id == "adventure:added:6-05")
+        #expect(warning.message.hasPrefix("This character already has a chronicle sheet of #6-05 (played "))
+        #expect(try duplicate("first", sheets: sheets).isEmpty)
+    }
+
+    @Test func aSheetNotKeptYetIsComparedWithEveryOtherSheet() throws {
+        let roster = UnreportedFactory.roster(sheets: ["kept": UnreportedFactory.reading(code: "6-05")])
+        let record = roster.characters[0]
+        let fresh = UnreportedSheet.session(id: "new", reading: SheetReading(), for: record.summary)
+        let mismatches = SheetChecker(record: record, roster: roster)
+            .mismatches(of: UnreportedFactory.reading(code: "6-05"), with: fresh)
+        #expect(mismatches.map(\.id) == ["adventure:added:6-05"])
     }
 }

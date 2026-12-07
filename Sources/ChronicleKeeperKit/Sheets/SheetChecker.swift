@@ -75,7 +75,7 @@ public struct SheetChecker: Sendable {
 
     /// A session whose title has no code can't be compared.
     private func adventure(_ reading: SheetReading, _ session: PlayedSession) -> SheetMismatch? {
-        guard session.isReported else { return alreadyReported(reading) }
+        guard session.isReported else { return alreadyEarned(reading, session) }
         guard let code = reading.code, let reported = AdventureClassifier.code(of: session.adventure),
               code != reported else { return nil }
         return SheetMismatch(
@@ -83,17 +83,25 @@ public struct SheetChecker: Sendable {
             message: "The sheet is for \(code). This session is \(session.adventure.title).")
     }
 
-    /// A sheet added ahead of its report goes to the session paizo.com lists for its adventure (R1.15). One that
-    /// is still waiting beside such a session means that session has a sheet already, or that the number is wrong:
-    /// a character plays an adventure once for credit.
-    private func alreadyReported(_ reading: SheetReading) -> SheetMismatch? {
-        guard let code = reading.code, let listed = record.sessions.first(where: { progress in
-            progress.isReported && AdventureClassifier.code(of: progress.session.adventure) == code
-        }) else { return nil }
-        return SheetMismatch(
-            .adventure, value: "listed:\(code)",
-            message: "paizo.com already lists \(listed.session.adventure.title) for this character. A character "
-                + "plays an adventure once for credit, so check the scenario number.")
+    /// A character earns an adventure's Chronicle once, GM credit included (R2.12). So a sheet added ahead of its
+    /// report warns when the character already has a session of its adventure: one paizo.com lists, or another
+    /// sheet added ahead of its report that counts first. Keeping it stays possible: the number may be misread, a
+    /// Replay may cover the session, or paizo.com may move it to another character (R1.14).
+    private func alreadyEarned(_ reading: SheetReading, _ session: PlayedSession) -> SheetMismatch? {
+        guard let code = reading.code, let earlier = earlierCopy(of: code, besides: session) else { return nil }
+        let place = earlier.isReported ? "listed" : "added"
+        return SheetMismatch(.adventure, value: "\(place):\(code)", message: DuplicateText.alreadyEarned(earlier))
+    }
+
+    /// A session paizo.com lists comes first. Of two sheets that wait for their report, only the one that counts
+    /// later warns, in R2.12's order; a sheet not kept yet is the later one.
+    private func earlierCopy(of code: String, besides session: PlayedSession) -> SessionProgress? {
+        let others = record.sessions.filter { progress in
+            progress.id != session.id && AdventureClassifier.code(of: progress.session.adventure) == code
+        }
+        if let listed = others.first(where: \.isReported) { return listed }
+        guard let own = record.sessions.first(where: { $0.id == session.id }) else { return others.first }
+        return own.duplicate.flatMap { duplicate in others.first { $0.id == duplicate.earlierSessionID } }
     }
 
     /// XP the adventure can't give isn't counted (R2.11), and the warning says so. Otherwise the sheet's XP is
