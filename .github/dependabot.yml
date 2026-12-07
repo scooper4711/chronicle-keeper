@@ -1,0 +1,46 @@
+version: 2
+# The suite staggers the days so the Mac mini doesn't get every repo's PRs at once (suite CLAUDE.md, "Dependabot").
+updates:
+  - package-ecosystem: swift
+    directory: /
+    schedule:
+      interval: weekly
+      day: thursday
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
+    # A kit bump is its own PR, which also pins appstore.yml to the kit's commit; Dependabot can't do that.
+    ignore:
+      - dependency-name: "github.com/scooper4711/tabletop-kit"
+    groups:
+      swift-minor-patch:
+        update-types:
+          - minor
+          - patch
+        patterns:
+          - "*"
+      # Security updates aren't taken by the version-update groups above; group them too.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: thursday
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions-minor-patch:
+        update-types:
+          - minor
+          - patch
+        patterns:
+          - "*"
+      # Security updates aren't taken by the version-update groups above; group them too.
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
