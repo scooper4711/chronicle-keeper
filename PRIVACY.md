@@ -1,6 +1,6 @@
 # Chronicle Keeper Privacy Policy
 
-Effective December 5, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
+Effective December 8, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
 
 **Chronicle Keeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and
 no third-party code that reports anything. The only things it sends anywhere but paizo.com are the names of
@@ -10,18 +10,21 @@ looked up (see "Network").
 ## Your Paizo account
 
 Chronicle Keeper signs in to paizo.com with the email address and password you give it, to read your characters,
-the adventures they have played and your boons. Your email address and password are kept in the Keychain on your
+the adventures they have played, your boons and your Organized Play ID card. Your email address and password are kept in the Keychain on your
 device and go only to Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what
 any sign-in and page request tells it, under Paizo's own privacy policy; the developer sees none of it. Every
 request names the app and its project page, so Paizo can tell the traffic apart; it carries no email address.
 
-Signing out removes your email address and password from the Keychain. The demo account needs no Paizo account and
+Signing out removes your email address and password from the Keychain, and your ID card from your device. The demo account needs no Paizo account and
 contacts no one.
 
 ## What stays on your device
 
 - **Your characters and adventures**, read from paizo.com, are saved on your device.
 - **Your own notes, tracks, starting levels, character sheet links and portraits** are saved on your device.
+- **Your Organized Play ID card**, the PDF paizo.com hands out with your name, email address, Organized Play role
+  and player number, is downloaded on each refresh and saved on this device only, until you sign out. Clicking it
+  copies your player number to the clipboard on your device.
 - **Your boon PDFs** are saved on your device, or in your iCloud Drive when you use a build with iCloud turned on.
 - **Your settings**, such as the view you last used, are saved on your device.
 
