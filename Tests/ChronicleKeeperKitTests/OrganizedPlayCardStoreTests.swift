@@ -61,3 +61,54 @@ struct OrganizedPlayCardStoreTests {
         #expect(try repository.loadSnapshot() == nil)
     }
 }
+
+/// Signs the store out while it is asked for the card, as a user can while a refresh downloads it.
+private final class SigningOutCardSource: OrganizedPlayCardSource, @unchecked Sendable {
+    weak var store: CharacterStore?
+
+    func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? {
+        await MainActor.run { store?.signOut() }
+        return Data("%PDF card".utf8)
+    }
+}
+
+/// Holds the store a fetch signs out, which exists only once the fetch is given to it.
+private final class StoreBox: @unchecked Sendable {
+    weak var store: CharacterStore?
+}
+
+@MainActor
+struct SignOutDuringRefreshTests {
+    private func folder() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("sign-out-\(UUID().uuidString)")
+    }
+
+    @Test func aCardThatArrivesAfterSigningOutIsNotKept() async throws {
+        let repository = FileCharacterRepository(folder: folder())
+        var snapshot = SnapshotFactory.snapshot()
+        snapshot.card = OrganizedPlayCardLink(title: "Organized Play", downloadURL: URL(fileURLWithPath: "/card.pdf"))
+        let fetched = snapshot
+        let store = CharacterStore(repository: repository) { fetched }
+        let source = SigningOutCardSource()
+        source.store = store
+        store.useCardSource(source)
+        await store.refresh()
+        #expect(store.cardPDF == nil)
+        #expect(try repository.loadCard() == nil)
+        #expect(try repository.loadSnapshot() == nil)
+    }
+
+    @Test func anAccountReadWhileSigningOutIsNotSaved() async throws {
+        let repository = FileCharacterRepository(folder: folder())
+        let box = StoreBox()
+        let store = CharacterStore(repository: repository) {
+            await MainActor.run { box.store?.signOut() }
+            return SnapshotFactory.snapshot()
+        }
+        box.store = store
+        await store.refresh()
+        #expect(try repository.loadSnapshot() == nil)
+        #expect(store.roster.characters.isEmpty)
+        #expect(store.lastRefresh == nil)
+    }
+}

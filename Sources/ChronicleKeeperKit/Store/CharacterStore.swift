@@ -30,6 +30,9 @@ public final class CharacterStore {
     /// What the card's button calls it: "Venture-Captain", "Organized Play"; nil before a refresh has read one.
     public var cardTitle: String? { snapshot?.card?.title }
     var cardSource: OrganizedPlayCardSource?
+    /// Grows with each sign-out, so work that was waiting on the network when the user signed out saves nothing of
+    /// the account it read: the files it would write are the ones signing out removed.
+    var signOuts = 0
 
     /// What each character may claim of the free rewards, by character number (see `CharacterStore+Rewards`).
     public internal(set) var claimableRewards: [String: [ClaimableReward]] = [:]
@@ -113,8 +116,10 @@ public final class CharacterStore {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
+        let signOutsBefore = signOuts
         do {
             var fresh = try await fetchAccount()
+            guard signOuts == signOutsBefore else { return }
             fresh.covers = snapshot?.covers ?? [:]
             try repository.saveSnapshot(fresh)
             snapshot = fresh
@@ -189,6 +194,7 @@ public final class CharacterStore {
 
     /// Forgets the site data (the user's settings stay).
     public func signOut() {
+        signOuts += 1
         coverPass?.cancel()
         coverPass = nil
         namingPass?.cancel()

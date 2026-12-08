@@ -24,7 +24,7 @@ contacts no one.
 - **Your own notes, tracks, starting levels, character sheet links and portraits** are saved on your device.
 - **Your Organized Play ID card**, the PDF paizo.com hands out with your name, email address, Organized Play role
   and player number, is downloaded on each refresh and saved on this device only, until you sign out. Clicking it
-  copies your player number to the clipboard on your device.
+  copies your player number to the clipboard.
 - **Your boon PDFs** are saved on your device, or in your iCloud Drive when you use a build with iCloud turned on.
 - **Your settings**, such as the view you last used, are saved on your device.
 
