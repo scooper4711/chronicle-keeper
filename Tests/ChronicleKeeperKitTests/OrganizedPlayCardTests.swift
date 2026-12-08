@@ -3,6 +3,9 @@ import Foundation
 import PDFKit
 import Testing
 @testable import ChronicleKeeperKit
+#if os(macOS)
+import AppKit
+#endif
 
 /// A Letter page like paizo.com's: a card's worth of ink in the top left corner, with the card's bottom left blank.
 func letterPageWithCard(ink: CGRect) throws -> Data {
@@ -100,3 +103,18 @@ struct OrganizedPlayCardTextTests {
         #expect(pasteboard.copied.isEmpty)
     }
 }
+
+#if os(macOS)
+@MainActor
+@Suite(.enabled(if: CGSessionCopyCurrentDictionary() != nil, "The pasteboard needs a desktop session"))
+struct SystemTextPasteboardTests {
+    @Test func copyReplacesWhatAPasteboardHeld() {
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("chronicle-keeper-tests-\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.copy("old")
+        pasteboard.copy("123456")
+        #expect(pasteboard.string(forType: .string) == "123456")
+        #expect(pasteboard.pasteboardItems?.count == 1)
+    }
+}
+#endif
