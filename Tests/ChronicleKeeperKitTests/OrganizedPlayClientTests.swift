@@ -53,9 +53,20 @@ struct OrganizedPlayClientTests {
         #expect(snapshot.characters.count == 9)
         #expect(snapshot.sessions.count == 77)
         #expect(snapshot.boons.count == 5)
+        #expect(snapshot.card?.title == "Venture-Captain")
+        #expect(snapshot.card?.downloadURL.query == "file=OrgPlayIDCard.pdf")
         let pager = try #require(stub.sentRequests.first { $0.url?.path.contains("/ajax/") == true })
         #expect(pager.url?.query?.hasPrefix("_u=auc_") == true)
         #expect(pager.value(forHTTPHeaderField: "X-Requested-With") == "XMLHttpRequest")
+    }
+
+    @Test func downloadsTheIDCardTheSummaryLinksTo() async throws {
+        let stub = try signedInStub()
+        let card = Data("%PDF-1.4 a card".utf8)
+        stub.on("downloadOrgPlayCard") { HTTPResponse(data: card) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account))
+        let link = try #require(try await client.fetchAccount().card)
+        #expect(try await client.cardPDF(from: link) == card)
     }
 
     @Test func signsInWhenAPageAsksForAPassword() async throws {

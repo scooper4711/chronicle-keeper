@@ -6,6 +6,8 @@ public struct AccountSnapshot: Codable, Sendable {
     public let sessions: [PlayedSession]
     public let boons: [Boon]
     public let fetchedAt: Date
+    /// The Summary tab's button for the player's ID card; nil in a snapshot saved before the app read it.
+    public var card: OrganizedPlayCardLink?
     /// Where each adventure's cover is, by `AdventureEntry.id`. Not from paizo.com: `CoverFinder` looks them up
     /// once the account is read, and a refresh carries them over.
     public var covers: [String: URL] = [:]
@@ -17,7 +19,7 @@ public struct AccountSnapshot: Codable, Sendable {
         self.fetchedAt = fetchedAt
     }
 
-    private enum CodingKeys: String, CodingKey { case characters, sessions, boons, fetchedAt, covers }
+    private enum CodingKeys: String, CodingKey { case characters, sessions, boons, fetchedAt, card, covers }
 
     /// Reads a snapshot saved before the app read boons or looked up covers as having none.
     public init(from decoder: Decoder) throws {
@@ -27,6 +29,7 @@ public struct AccountSnapshot: Codable, Sendable {
             sessions: try values.decode([PlayedSession].self, forKey: .sessions),
             boons: try values.decodeIfPresent([Boon].self, forKey: .boons) ?? [],
             fetchedAt: try values.decode(Date.self, forKey: .fetchedAt))
+        card = try values.decodeIfPresent(OrganizedPlayCardLink.self, forKey: .card)
         covers = try values.decodeIfPresent([String: URL].self, forKey: .covers) ?? [:]
     }
 }
@@ -67,20 +70,33 @@ public actor OrganizedPlayClient {
         let sessions = try await allSessions()
         let boonsPage = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
         let boons = try BoonsPageParser.boons(in: boonsPage, base: endpoints.base)
-        return AccountSnapshot(characters: characters, sessions: sessions, boons: boons, fetchedAt: Date())
+        var snapshot = AccountSnapshot(characters: characters, sessions: sessions, boons: boons, fetchedAt: Date())
+        snapshot.card = try SummaryPageParser.cardLink(in: summary, base: endpoints.base)
+        return snapshot
     }
 
     // MARK: - Boons
 
     /// Downloads a boon's PDF, signing in first when paizo.com asks for it.
     public func pdf(for boon: Boon) async throws -> Data? {
-        let operation = "Downloading the boon \(boon.name)"
-        let response = try await get(boon.downloadURL, operation: operation)
+        try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)")
+    }
+
+    // MARK: - ID card
+
+    /// Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it.
+    public func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? {
+        try await signedInPDF(link.downloadURL, operation: "Downloading your \(link.title) card")
+    }
+
+    /// A PDF, signing in first when paizo.com asks for it; nil when the site answers with a page instead.
+    private func signedInPDF(_ url: URL, operation: String) async throws -> Data? {
+        let response = try await get(url, operation: operation)
         guard !Self.isPDF(response.data), SignInFormParser.isSignInPage(response.text) else {
             return Self.isPDF(response.data) ? response.data : nil
         }
         let reply = try await submitSignIn(try storedAccount())
-        let retry = try await get(boon.downloadURL, operation: operation)
+        let retry = try await get(url, operation: operation)
         if Self.isPDF(retry.data) { return retry.data }
         try SignInReply.check(reply: reply, accountPage: retry.text)
         return nil
@@ -163,4 +179,4 @@ public actor OrganizedPlayClient {
     }
 }
 
-extension OrganizedPlayClient: BoonSource, RewardCatalogSource {}
+extension OrganizedPlayClient: BoonSource, RewardCatalogSource, OrganizedPlayCardSource {}
