@@ -24,6 +24,13 @@ paizo.com is an old WebObjects site.
   one reward per row with a Purchase button in the last cell, whether or not a character is chosen. Only the four
   free lists are read (R1.9): `Chronicle Boons - PFS(2ed)`, `Game Rewards - PFS(2ed)`, `Chronicle Boons - SFS` and
   `Game Rewards - SFS`. The selects and every Purchase button share one form, which the app never submits (R9.1).
+- **ID card** (R1.17): the Summary tab has a link `wa/downloadOrgPlayCard?file=OrgPlayIDCard.pdf` whose text is
+  "Download Your <title> Card". A plain GET with the session answers with a Letter page (made by iText) with the
+  card in its top left corner: a 270 × 162 pt bleed box at (54, 622) holding a 3.5 × 2 inch card at (63, 631, 252,
+  144). `OrganizedPlayCardTrimmer` doesn't rely on those numbers: it draws the page in gray at 2 pixels a point,
+  takes the box around every pixel darker than 245, and makes it as tall as a 3.5:2 card from its top edge, since
+  the card's bottom is white. The PDF keeps its text and pictures; only its media and crop boxes change. The trimmed
+  card is `card.pdf` beside `account.json`, on this device only: every device reads its own on its next refresh.
 
 ## Kit
 
@@ -493,7 +500,8 @@ where `VNDocumentCameraViewController.isSupported` is false, such as the Simulat
 
 ### The toolbar and the app's own symbols
 
-The main window's toolbar has "Who Can Play…" and Refresh. "Who Can Play…" has the app's own symbol: a chronicle
+The main window's toolbar has "Who Can Play…", "Show Your Organized Play ID" (`person.text.rectangle`, R1.17)
+and Refresh. "Who Can Play…" has the app's own symbol: a chronicle
 sheet beside a magnifying glass with a person in it. No system symbol says "which of my characters can play
 this", and the one used before (`person.2.badge.gearshape`) read as account settings.
 

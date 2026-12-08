@@ -29,6 +29,7 @@ struct CharacterBrowser: View {
     @Environment(AccountSession.self) private var session
     @State private var selection: CharacterRecord.ID?
     @State private var showsFinder = false
+    @State private var showsCard = false
 
     var body: some View {
         // A stack, not a safe area inset: a split view's columns don't all make room for an inset, which hid the
@@ -40,6 +41,11 @@ struct CharacterBrowser: View {
         .background { BarGround().ignoresSafeArea() }
         .sheet(isPresented: $showsFinder) {
             AdventureFinderView(store: store, search: session.adventureSearch) { selection = $0 }
+        }
+        .sheet(isPresented: $showsCard) {
+            if let card = store.cardPDF {
+                OrganizedPlayCardSheet(pdf: card, title: store.cardTitle ?? "Organized Play")
+            }
         }
         .skinned(for: selectedGame)
         .focusedSceneValue(\.showsFinder, $showsFinder)
@@ -78,7 +84,7 @@ struct CharacterBrowser: View {
             .id(record.id)
             .skinned(for: record.campaign.skinGame)
         } else {
-            EmptyPage(message: store.roster.characters.isEmpty
+            EmptyPage(card: store.cardPDF, message: store.roster.characters.isEmpty
                 ? "Refresh to read your characters from paizo.com." : "Pick a character in the sidebar.")
         }
     }
@@ -91,6 +97,11 @@ struct CharacterBrowser: View {
                 Label { Text("Who Can Play…") } icon: { Image("who.can.play", bundle: .module) }
             }
             .help("Find the characters who can still play an adventure")
+            Button { showsCard = true } label: {
+                Label("Show Your Organized Play ID", systemImage: "person.text.rectangle")
+            }
+            .help("Show your Organized Play ID card, as paizo.com hands it out")
+            .disabled(store.cardPDF == nil)
             Button { Task { await store.refresh() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                 .help("Read your characters and sessions from paizo.com again")
                 .disabled(!session.canRefresh)
@@ -103,21 +114,36 @@ struct CharacterBrowser: View {
     }
 }
 
-/// What the page says with no character selected. Painted it is on a panel, in the panel's own inks: the system's grays
-/// are lost on a painted ground.
+/// What the page says with no character selected, below the player's ID card once there is one. Painted it is on a
+/// panel, in the panel's own inks: the system's grays are lost on a painted ground.
 private struct EmptyPage: View {
     private static let title = "No Character Selected"
     private static let symbol = "person.crop.rectangle.stack"
 
+    /// The player's ID card, shown in place of the symbol once a refresh has read it.
+    let card: Data?
     let message: String
     @Environment(\.skin) private var skin
 
     var body: some View {
         if skin.id == .flat {
-            ContentUnavailableView(Self.title, systemImage: Self.symbol, description: Text(message))
+            ContentUnavailableView {
+                if let card {
+                    OrganizedPlayCardView(pdf: card).frame(maxWidth: 420).padding(.bottom, 12)
+                    Text(Self.title)
+                } else {
+                    Label(Self.title, systemImage: Self.symbol)
+                }
+            } description: {
+                Text(message)
+            }
         } else {
             VStack(spacing: 10) {
-                Image(systemName: Self.symbol).font(.largeTitle)
+                if let card {
+                    OrganizedPlayCardView(pdf: card).frame(maxWidth: 420).padding(.bottom, 12)
+                } else {
+                    Image(systemName: Self.symbol).font(.largeTitle)
+                }
                 Text(Self.title).font(.title2.bold())
                 Text(message).font(.callout).quiet()
             }
