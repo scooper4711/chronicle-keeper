@@ -43,6 +43,7 @@ public final class AccountSession {
         let client = live.client
         liveStore = CharacterStore(repository: live.repository) { try await client.fetchAccount() }
         liveStore.useRewardSource(client)
+        liveStore.useCardSource(client)
         store = liveStore
         store.load()
     }

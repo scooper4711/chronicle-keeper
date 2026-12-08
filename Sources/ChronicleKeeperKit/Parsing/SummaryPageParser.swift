@@ -8,6 +8,21 @@ public enum SummaryPageParser {
         return try document.select("tr").array().compactMap(character(in:))
     }
 
+    /// The "Download Your Venture-Captain Card" button, or nil when the page has none. A button whose text doesn't
+    /// read that way is still the card's: the address is what counts.
+    public static func cardLink(in html: String, base: URL) throws -> OrganizedPlayCardLink? {
+        let document = try parseDocument(html, operation: "Reading the Summary page")
+        guard let link = try document.select("a[href*=downloadOrgPlayCard]").first(),
+              let url = URL(string: try link.attr("href"), relativeTo: base)?.absoluteURL else { return nil }
+        return OrganizedPlayCardLink(title: cardTitle(try link.text()), downloadURL: url)
+    }
+
+    /// "Venture-Captain" of "Download Your Venture-Captain Card".
+    private static func cardTitle(_ text: String) -> String {
+        guard let match = text.firstMatch(of: /^Download Your\s+(.+?)\s+Card$/) else { return "Organized Play" }
+        return String(match.1)
+    }
+
     private static func character(in row: Element) throws -> CharacterSummary? {
         let cells = row.children().array().filter { $0.tagName() == "td" }
         guard cells.count >= 4 else { return nil }

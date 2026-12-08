@@ -123,6 +123,15 @@ adventures played, faction reputation, XP and level.
   - Only a device that has just read paizo.com moves anything, as another device's list may be older; the PDF
     follows what was read from it, which syncs, so a device that hasn't refreshed never moves it back. A sheet
     with nothing read from it keeps its PDF where it was.
+- **R1.17** Each refresh downloads the player's Organized Play ID card, the PDF behind the Summary tab's "Download
+  Your … Card" button (its title is the player's role: Venture-Captain, or just Organized Play), and trims the page
+  down to the card (chronicle-keeper#117).
+  - A toolbar button beside Refresh, "Show Your Organized Play ID", shows the card; it is disabled until a refresh
+    has read one.
+  - The page with no character selected shows the card above "No Character Selected" and its message.
+  - Clicking or tapping the card copies the player's Organized Play number (its "ID #" line) and says so on the
+    card for two seconds; VoiceOver announces it.
+  - The card is site data: signing out forgets it. A card that can't be downloaded keeps the one read before.
 
 ## 2. Progress
 
