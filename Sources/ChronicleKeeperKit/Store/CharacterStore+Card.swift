@@ -1,0 +1,27 @@
+import Foundation
+
+/// The player's Organized Play ID card: downloaded on each refresh, trimmed to the card and kept with the account.
+extension CharacterStore {
+    /// Starts downloading the card on each refresh, from paizo.com or a stand-in.
+    public func useCardSource(_ source: OrganizedPlayCardSource) {
+        cardSource = source
+    }
+
+    func loadCard() {
+        cardPDF = attempt { try repository.loadCard() } ?? nil
+    }
+
+    /// Downloads the card the refresh found, trims it and keeps it. The card kept before stays when the Summary tab
+    /// has no button or the site hands over no PDF.
+    func downloadCard() async {
+        guard let source = cardSource, let link = snapshot?.card else { return }
+        do {
+            guard let pdf = try await source.cardPDF(from: link) else { return }
+            let card = OrganizedPlayCardTrimmer.trim(pdf)
+            try repository.saveCard(card)
+            cardPDF = card
+        } catch {
+            errorMessage = FailureMessage.text(for: error)
+        }
+    }
+}

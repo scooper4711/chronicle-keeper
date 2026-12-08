@@ -1,0 +1,63 @@
+import Foundation
+import Testing
+@testable import ChronicleKeeperKit
+
+/// Hands out the same PDF each time, or nothing.
+private struct FixedCardSource: OrganizedPlayCardSource {
+    let pdf: Data?
+
+    func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? { pdf }
+}
+
+@MainActor
+struct OrganizedPlayCardStoreTests {
+    private func store(repository: CharacterRepository, hasCard: Bool = true) -> CharacterStore {
+        var snapshot = SnapshotFactory.snapshot()
+        snapshot.card = hasCard
+            ? OrganizedPlayCardLink(title: "Venture-Captain", downloadURL: URL(fileURLWithPath: "/card.pdf")) : nil
+        let fetched = snapshot
+        return CharacterStore(repository: repository) { fetched }
+    }
+
+    @Test func aRefreshKeepsTheTrimmedCard() async throws {
+        let repository = InMemoryCharacterRepository()
+        let store = store(repository: repository)
+        let pdf = try letterPageWithCard(ink: CGRect(x: 63, y: 640, width: 252, height: 135))
+        store.useCardSource(FixedCardSource(pdf: pdf))
+        await store.refresh()
+        let card = try #require(store.cardPDF)
+        #expect(card != pdf)
+        #expect(try repository.loadCard() == card)
+        #expect(store.cardTitle == "Venture-Captain")
+    }
+
+    @Test func aCardKeptBeforeStaysWhenTheSiteHandsOverNone() async throws {
+        let repository = InMemoryCharacterRepository()
+        try repository.saveCard(Data("%PDF kept".utf8))
+        let store = store(repository: repository)
+        store.load()
+        store.useCardSource(FixedCardSource(pdf: nil))
+        await store.refresh()
+        #expect(store.cardPDF == Data("%PDF kept".utf8))
+    }
+
+    @Test func aSummaryWithoutTheButtonAsksForNoCard() async throws {
+        let store = store(repository: InMemoryCharacterRepository(), hasCard: false)
+        store.useCardSource(FixedCardSource(pdf: Data("%PDF".utf8)))
+        await store.refresh()
+        #expect(store.cardPDF == nil)
+    }
+
+    @Test func signingOutForgetsTheCard() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("card-\(UUID().uuidString)")
+        let repository = FileCharacterRepository(folder: folder)
+        let store = store(repository: repository)
+        store.useCardSource(FixedCardSource(pdf: Data("%PDF card".utf8)))
+        await store.refresh()
+        #expect(try repository.loadCard() == Data("%PDF card".utf8))
+        store.signOut()
+        #expect(store.cardPDF == nil)
+        #expect(try repository.loadCard() == nil)
+        #expect(try repository.loadSnapshot() == nil)
+    }
+}

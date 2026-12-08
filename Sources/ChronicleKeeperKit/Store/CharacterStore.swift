@@ -25,6 +25,12 @@ public final class CharacterStore {
     /// Reads chronicle sheets (R1.10); tests give it a stand-in for text recognition.
     public var sheetReader = SheetReader()
 
+    /// The player's Organized Play ID card, trimmed to the card; nil before a refresh has read one.
+    public internal(set) var cardPDF: Data?
+    /// What the card's button calls it: "Venture-Captain", "Organized Play"; nil before a refresh has read one.
+    public var cardTitle: String? { snapshot?.card?.title }
+    var cardSource: OrganizedPlayCardSource?
+
     /// What each character may claim of the free rewards, by character number (see `CharacterStore+Rewards`).
     public internal(set) var claimableRewards: [String: [ClaimableReward]] = [:]
     var rewardSource: RewardCatalogSource?
@@ -68,6 +74,7 @@ public final class CharacterStore {
         rebuild()
         locateChronicleFiles()
         loadRewardCatalog()
+        loadCard()
     }
 
     private func loadSnapshot() {
@@ -122,6 +129,7 @@ public final class CharacterStore {
             errorMessage = FailureMessage.text(for: error)
             return
         }
+        await downloadCard()
         await downloadMissingBoons()
     }
 
@@ -193,6 +201,7 @@ public final class CharacterStore {
         unavailableBoons = []
         chronicleFiles = [:]
         characterSheetFiles = [:]
+        cardPDF = nil
         rebuild()
         findClaimableRewards()
     }

@@ -14,6 +14,10 @@ public protocol CharacterRepository: Sendable {
     /// The free reward lists as last read, or nil before the first reading.
     func loadRewardCatalog() throws -> RewardCatalog?
     func saveRewardCatalog(_ catalog: RewardCatalog) throws
+    /// The player's Organized Play ID card, trimmed, or nil before the first refresh that read one. It is site data:
+    /// `deleteSnapshot` forgets it too.
+    func loadCard() throws -> Data?
+    func saveCard(_ pdf: Data) throws
     /// The folder the files are in; nil for a repository that keeps nothing on disk.
     var folder: URL? { get }
 }
@@ -26,9 +30,9 @@ public struct RepositoryError: Error, Equatable, LocalizedError {
     public var errorDescription: String? { "\(operation) failed: \(failure)" }
 }
 
-/// Keeps JSON files in one folder: `account.json` (site data, replaced on every refresh), and `settings.json` and
-/// `wealth.json` (user data), so a refresh never touches the user's edits. The ledger has a file of its own so an
-/// older version, which rewrites `settings.json` with only the fields it knows, leaves it alone.
+/// Keeps files in one folder: `account.json` and the ID card's `card.pdf` (site data, replaced on every refresh), and
+/// `settings.json` and `wealth.json` (user data), so a refresh never touches the user's edits. The ledger has a file
+/// of its own so an older version, which rewrites `settings.json` with only the fields it knows, leaves it alone.
 public struct FileCharacterRepository: CharacterRepository {
     public let directory: URL
     public var folder: URL? { directory }
@@ -75,13 +79,34 @@ public struct FileCharacterRepository: CharacterRepository {
         try write(catalog, to: "rewards.json", operation: "Saving the reward lists")
     }
 
-    public func deleteSnapshot() throws {
-        let file = directory.appendingPathComponent("account.json")
-        guard FileManager.default.fileExists(atPath: file.path) else { return }
-        do { try FileManager.default.removeItem(at: file) } catch {
-            throw RepositoryError(operation: "Forgetting the account", failure: error.localizedDescription)
+    public func loadCard() throws -> Data? {
+        let file = directory.appendingPathComponent(Self.cardFile)
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        do { return try Data(contentsOf: file) } catch {
+            throw RepositoryError(operation: "Loading your ID card", failure: error.localizedDescription)
         }
     }
+
+    public func saveCard(_ pdf: Data) throws {
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try pdf.write(to: directory.appendingPathComponent(Self.cardFile), options: .atomic)
+        } catch {
+            throw RepositoryError(operation: "Saving your ID card", failure: error.localizedDescription)
+        }
+    }
+
+    public func deleteSnapshot() throws {
+        for name in ["account.json", Self.cardFile] {
+            let file = directory.appendingPathComponent(name)
+            guard FileManager.default.fileExists(atPath: file.path) else { continue }
+            do { try FileManager.default.removeItem(at: file) } catch {
+                throw RepositoryError(operation: "Forgetting the account", failure: error.localizedDescription)
+            }
+        }
+    }
+
+    private static let cardFile = "card.pdf"
 
     private func read<Value: Decodable>(_ type: Value.Type, from name: String, operation: String) throws -> Value? {
         let file = directory.appendingPathComponent(name)
@@ -123,6 +148,7 @@ public final class InMemoryCharacterRepository: CharacterRepository, @unchecked 
     private var snapshot: AccountSnapshot?
     private var settings: [String: CharacterSettings]
     private var rewards: RewardCatalog?
+    private var card: Data?
 
     /// A repository holding these settings to start with, as the demo account's ledgers.
     public init(settings: [String: CharacterSettings] = [:]) {
@@ -135,8 +161,15 @@ public final class InMemoryCharacterRepository: CharacterRepository, @unchecked 
     public func saveSettings(_ settings: [String: CharacterSettings]) throws {
         lock.withLock { self.settings = settings }
     }
-    public func deleteSnapshot() throws { lock.withLock { snapshot = nil } }
+    public func deleteSnapshot() throws {
+        lock.withLock {
+            snapshot = nil
+            card = nil
+        }
+    }
     public func loadRewardCatalog() throws -> RewardCatalog? { lock.withLock { rewards } }
     public func saveRewardCatalog(_ catalog: RewardCatalog) throws { lock.withLock { rewards = catalog } }
+    public func loadCard() throws -> Data? { lock.withLock { card } }
+    public func saveCard(_ pdf: Data) throws { lock.withLock { card = pdf } }
     public var folder: URL? { nil }
 }
