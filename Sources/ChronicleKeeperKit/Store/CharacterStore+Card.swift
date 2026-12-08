@@ -17,7 +17,8 @@ extension CharacterStore {
         guard let source = cardSource, let link = snapshot?.card else { return }
         do {
             guard let pdf = try await source.cardPDF(from: link) else { return }
-            let card = OrganizedPlayCardTrimmer.trim(pdf)
+            // Drawing and scanning the page takes a moment: off the main actor, so the window doesn't stall.
+            let card = await Task.detached { OrganizedPlayCardTrimmer.trim(pdf) }.value
             try repository.saveCard(card)
             cardPDF = card
         } catch {

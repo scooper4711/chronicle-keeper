@@ -96,13 +96,17 @@ public struct FileCharacterRepository: CharacterRepository {
         }
     }
 
+    /// Removes every file of site data it can, then reports the first it couldn't: one stuck file mustn't keep the
+    /// card, with the player's name and email address, behind.
     public func deleteSnapshot() throws {
+        var failure: Error?
         for name in ["account.json", Self.cardFile] {
             let file = directory.appendingPathComponent(name)
             guard FileManager.default.fileExists(atPath: file.path) else { continue }
-            do { try FileManager.default.removeItem(at: file) } catch {
-                throw RepositoryError(operation: "Forgetting the account", failure: error.localizedDescription)
-            }
+            do { try FileManager.default.removeItem(at: file) } catch { failure = failure ?? error }
+        }
+        if let failure {
+            throw RepositoryError(operation: "Forgetting the account", failure: failure.localizedDescription)
         }
     }
 

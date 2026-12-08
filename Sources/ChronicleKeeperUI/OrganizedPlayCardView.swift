@@ -11,13 +11,19 @@ struct OrganizedPlayCardView: View {
     @State private var hideNote: Task<Void, Never>?
 
     var body: some View {
-        Button(action: copyID) { card }
-            .buttonStyle(.plain)
-            .disabled(picture?.playerID == nil)
-            .help("Click to copy your Organized Play ID")
-            .accessibilityHint("Copies your Organized Play ID")
-            .overlay(alignment: .bottom) { note }
-            .task(id: pdf) { picture = CardPicture(pdf: pdf) }
+        Group {
+            // A card with no number to copy is only a picture: a disabled button would draw it pale.
+            if picture?.playerID != nil {
+                Button(action: copyID) { card }
+                    .buttonStyle(.plain)
+                    .help("Click to copy your Organized Play ID")
+                    .accessibilityHint("Copies your Organized Play ID")
+            } else {
+                card
+            }
+        }
+        .overlay(alignment: .bottom) { note }
+        .task(id: pdf) { picture = CardPicture(pdf: pdf) }
     }
 
     private var card: some View {
@@ -38,11 +44,17 @@ struct OrganizedPlayCardView: View {
 
     @ViewBuilder private var note: some View {
         if let copiedID {
-            Label("Copied your ID, \(copiedID)", systemImage: "checkmark.circle.fill")
-                .font(.callout.weight(.medium))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(.thinMaterial, in: .capsule)
+            // A stack, not a Label: the empty page's ContentUnavailableView styles labels as a large icon over a title.
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Text("Copied your ID, \(copiedID)")
+            }
+            .font(.callout.weight(.medium))
+            .foregroundStyle(.primary)
+            .fixedSize()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.regularMaterial, in: .rect(cornerRadius: 6))
                 .padding(.bottom, 10)
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 .accessibilityHidden(true)

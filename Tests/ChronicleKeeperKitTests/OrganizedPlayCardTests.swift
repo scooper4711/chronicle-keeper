@@ -8,9 +8,9 @@ import AppKit
 #endif
 
 /// A Letter page like paizo.com's: a card's worth of ink in the top left corner, with the card's bottom left blank.
-func letterPageWithCard(ink: CGRect) throws -> Data {
+func letterPageWithCard(ink: CGRect, origin: CGPoint = .zero) throws -> Data {
     let data = NSMutableData()
-    var page = CGRect(x: 0, y: 0, width: 612, height: 792)
+    var page = CGRect(origin: origin, size: CGSize(width: 612, height: 792))
     let consumer = try #require(CGDataConsumer(data: data))
     let context = try #require(CGContext(consumer: consumer, mediaBox: &page, nil))
     context.beginPDFPage(nil)
@@ -31,6 +31,15 @@ struct OrganizedPlayCardTrimmerTests {
         #expect(abs(box.maxY - 775) < 1)
         #expect(abs(box.width - 252) < 1)
         #expect(abs(box.height - 144) < 1)
+    }
+
+    @Test func findsTheCardOnAPageWhoseBoxDoesNotStartAtZero() throws {
+        let ink = CGRect(x: 163, y: 840, width: 252, height: 135)
+        let pdf = try letterPageWithCard(ink: ink, origin: CGPoint(x: 100, y: 200))
+        let page = try #require(PDFDocument(data: OrganizedPlayCardTrimmer.trim(pdf))?.page(at: 0))
+        let box = page.bounds(for: .cropBox)
+        #expect(abs(box.minX - 163) < 1)
+        #expect(abs(box.maxY - 975) < 1)
     }
 
     @Test func keepsInkTallerThanACard() {

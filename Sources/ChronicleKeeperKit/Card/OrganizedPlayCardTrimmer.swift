@@ -57,7 +57,7 @@ private struct GrayPicture {
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         context.scaleBy(x: scale, y: scale)
-        context.translateBy(x: -box.minX, y: -box.minY)
+        // PDFKit draws the box with its origin at the context's, so the box needs no moving here.
         page.draw(with: .mediaBox, to: context)
         guard let data = context.data else { return nil }
         // A bitmap context's memory starts at its top row.
