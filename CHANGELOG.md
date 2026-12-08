@@ -15,6 +15,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can be shared. Choose it or drop it on the Character Sheet row
 - Adding a chronicle sheet of an adventure the character already has warns, naming the session that has it and its
   day, since a character earns each Chronicle once unless a Replay covers the session
+
+### Fixed
+- A session paizo.com moves to another character takes its chronicle sheet, gold and correction along
+- A session played before a level-up on the same day, but reported after it, no longer shows as played below its
+  adventure's levels
+- "Who can play…?" no longer offers a repeatable adventure to a character who already has it: Repeatable lets a
+  player replay it with another character
+- Reading paizo.com no longer stops with "Paizo's website has changed" for an account with a session whose points
+  the app doesn't recognize
+
+## [1.2.0] - 2026-12-08
+
+### Added
 - A painted look, parchment and wood for Pathfinder and starship metal for Starfinder. Style, in the Account menu on
   iPhone and iPad and in the View menu on the Mac, switches between Painted and Flat
 - A gold and purchases ledger for each character, laid out as a spreadsheet, with amounts in gold pieces
@@ -54,13 +67,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Who Can Play…" has its own icon: a chronicle sheet under a magnifying glass
 
 ### Fixed
-- A session paizo.com moves to another character takes its chronicle sheet, gold and correction along
-- A session played before a level-up on the same day, but reported after it, no longer shows as played below its
-  adventure's levels
-- "Who can play…?" no longer offers a repeatable adventure to a character who already has it: Repeatable lets a
-  player replay it with another character
-- Reading paizo.com no longer stops with "Paizo's website has changed" for an account with a session whose points
-  the app doesn't recognize
 - Typed amounts are read with the device's decimal mark
 - Items sold in batches are bought by the batch
 - An item bought and sold together is listed in order
@@ -70,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - At the largest text sizes, the bar at the foot of the window stays one or two lines instead of covering half
   the screen
 - A chronicle sheet attached or a boon downloaded on another device shows without relaunching the app
+
+[1.2.0]: https://github.com/scooper4711/chronicle-keeper/releases/tag/v1.2.0
 
 ## [1.1.0] - 2026-11-24
 
