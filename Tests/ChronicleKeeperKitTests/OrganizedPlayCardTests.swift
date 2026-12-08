@@ -70,3 +70,33 @@ struct OrganizedPlayCardLinkTests {
         #expect(try SummaryPageParser.cardLink(in: "<p>Nothing here</p>", base: base) == nil)
     }
 }
+
+/// Keeps what was copied, in place of the system pasteboard.
+@MainActor
+private final class MemoryTextPasteboard: TextPasteboard {
+    var copied: [String] = []
+
+    func copy(_ text: String) { copied.append(text) }
+}
+
+@MainActor
+struct OrganizedPlayCardTextTests {
+    private let cardText = "A. Player\nVenture-Lieutenant – Absalom\nplayer@example.com\nID #123456"
+
+    @Test func readsThePlayersNumber() {
+        #expect(OrganizedPlayCardText.playerID(in: cardText) == "123456")
+        #expect(OrganizedPlayCardText.playerID(in: "ID# 7") == "7")
+    }
+
+    @Test func copiesThePlayersNumber() {
+        let pasteboard = MemoryTextPasteboard()
+        #expect(OrganizedPlayCardText.copyPlayerID(in: cardText, to: pasteboard) == "123456")
+        #expect(pasteboard.copied == ["123456"])
+    }
+
+    @Test func aCardWithoutANumberCopiesNothing() {
+        let pasteboard = MemoryTextPasteboard()
+        #expect(OrganizedPlayCardText.copyPlayerID(in: "Organized Play", to: pasteboard) == nil)
+        #expect(pasteboard.copied.isEmpty)
+    }
+}

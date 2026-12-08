@@ -129,6 +129,8 @@ adventures played, faction reputation, XP and level.
   - A toolbar button beside Refresh, "Show Your Organized Play ID", shows the card; it is disabled until a refresh
     has read one.
   - The page with no character selected shows the card above "No Character Selected" and its message.
+  - Clicking or tapping the card copies the player's Organized Play number (its "ID #" line) and says so on the
+    card for two seconds; VoiceOver announces it.
   - The card is site data: signing out forgets it. A card that can't be downloaded keeps the one read before.
 
 ## 2. Progress
