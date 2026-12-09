@@ -47,17 +47,24 @@ public actor OrganizedPlayClient {
     private let http: HTTPClient
     private let credentials: CredentialStore
     private let endpoints: OrganizedPlayEndpoints
+    /// Told of each request coming and each answer, for a refresh's progress bar (R1.18).
+    private let tally: RequestTally?
     /// A guard against a pager that never ends.
     private let maximumPages = 200
 
-    public init(http: HTTPClient, credentials: CredentialStore, endpoints: OrganizedPlayEndpoints = .init()) {
+    public init(
+        http: HTTPClient, credentials: CredentialStore, endpoints: OrganizedPlayEndpoints = .init(),
+        tally: RequestTally? = nil
+    ) {
         self.http = http
         self.credentials = credentials
         self.endpoints = endpoints
+        self.tally = tally
     }
 
     /// Signs in with new credentials and keeps them only when paizo.com accepts them.
     public func signIn(_ account: Credentials) async throws {
+        await tally?.expect(3)
         let reply = try await submitSignIn(account)
         let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in")
         try SignInReply.check(reply: reply, accountPage: check.text)
@@ -65,6 +72,8 @@ public actor OrganizedPlayClient {
     }
 
     public func fetchAccount() async throws -> AccountSnapshot {
+        // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
+        await tally?.expect(3)
         let summary = try await signedInPage(endpoints.summaryPage, operation: "Reading the Summary tab")
         let characters = try SummaryPageParser.characters(in: summary)
         let sessions = try await allSessions()
@@ -79,14 +88,16 @@ public actor OrganizedPlayClient {
 
     /// Downloads a boon's PDF, signing in first when paizo.com asks for it.
     public func pdf(for boon: Boon) async throws -> Data? {
-        try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)")
+        await tally?.expect(1)
+        return try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)")
     }
 
     // MARK: - ID card
 
     /// Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it.
     public func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? {
-        try await signedInPDF(link.downloadURL, operation: "Downloading your \(link.title) card")
+        await tally?.expect(1)
+        return try await signedInPDF(link.downloadURL, operation: "Downloading your \(link.title) card")
     }
 
     /// A PDF, signing in first when paizo.com asks for it; nil when the site answers with a page instead.
@@ -95,6 +106,7 @@ public actor OrganizedPlayClient {
         guard !Self.isPDF(response.data), SignInFormParser.isSignInPage(response.text) else {
             return Self.isPDF(response.data) ? response.data : nil
         }
+        await tally?.expect(3)
         let reply = try await submitSignIn(try storedAccount())
         let retry = try await get(url, operation: operation)
         if Self.isPDF(retry.data) { return retry.data }
@@ -111,9 +123,12 @@ public actor OrganizedPlayClient {
     /// Opens each list of free rewards on the Boons tab, as the page's own "click to expand" does, and reads it.
     /// Nothing is chosen or bought: each is a request for the list.
     public func rewardCatalog() async throws -> RewardCatalog {
+        await tally?.expect(1)
         let page = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
         var offers: [RewardOffer] = []
-        for list in try RewardListParser.links(in: page) {
+        let lists = try RewardListParser.links(in: page)
+        await tally?.expect(lists.count)
+        for list in lists {
             let url = endpoints.ajaxUpdate(path: list.link.path, containerID: list.link.containerID)
             let response = try await get(url, operation: "Reading the list of \(list.title)", ajax: true)
             offers += try RewardListParser.offers(in: response.text, list: list.title)
@@ -129,7 +144,13 @@ public actor OrganizedPlayClient {
         var sessions = page.sessions
         let expectedTotal = page.range?.total
         var pagesRead = 1
+        var pagesExpected = 1 + Self.pagesAfter(page.range, maximum: maximumPages - 1)
+        await tally?.expect(pagesExpected - 1)
         while let next = page.nextPage, page.range?.isLastPage == false, pagesRead < maximumPages {
+            if pagesRead >= pagesExpected {
+                pagesExpected += 1
+                await tally?.expect(1)
+            }
             let url = endpoints.ajaxUpdate(path: next.path, containerID: next.containerID)
             let operation = "Reading page \(pagesRead + 1) of the Sessions tab"
             let response = try await get(url, operation: operation, ajax: true)
@@ -139,6 +160,13 @@ public actor OrganizedPlayClient {
         }
         try checkComplete(sessions, total: expectedTotal)
         return sessions
+    }
+
+    /// How many pages follow the one read, by its range ("1 to 50 of 186"), at most `maximum`.
+    static func pagesAfter(_ range: PageRange?, maximum: Int) -> Int {
+        guard let range, range.last < range.total else { return 0 }
+        let size = max(1, range.last - range.first + 1)
+        return min(maximum, (range.total - range.last + size - 1) / size)
     }
 
     private func checkComplete(_ sessions: [PlayedSession], total: Int?) throws {
@@ -152,6 +180,7 @@ public actor OrganizedPlayClient {
     private func signedInPage(_ url: URL, operation: String) async throws -> String {
         let response = try await get(url, operation: operation)
         guard SignInFormParser.isSignInPage(response.text) else { return response.text }
+        await tally?.expect(3)
         let reply = try await submitSignIn(try storedAccount())
         let retry = try await get(url, operation: operation)
         try SignInReply.check(reply: reply, accountPage: retry.text)
@@ -170,12 +199,19 @@ public actor OrganizedPlayClient {
         let form = try SignInFormParser.form(in: page.text)
         let url = endpoints.ajaxUpdate(path: form.ajaxActionPath, containerID: form.containerID)
         let request = URLRequest.postAjaxForm(url, fields: form.fields(for: account))
-        return try await http.send(request).validated(operation: "Signing in").text
+        return try await answer(to: request).validated(operation: "Signing in").text
     }
 
     private func get(_ url: URL, operation: String, ajax: Bool = false) async throws -> HTTPResponse {
         let request = ajax ? URLRequest.ajaxGet(url) : URLRequest(url: url)
-        return try await http.send(request).validated(operation: operation)
+        return try await answer(to: request).validated(operation: operation)
+    }
+
+    /// paizo.com's answer, counted for the progress bar whatever its status.
+    private func answer(to request: URLRequest) async throws -> HTTPResponse {
+        let response = try await http.send(request)
+        await tally?.received()
+        return response
     }
 }
 
