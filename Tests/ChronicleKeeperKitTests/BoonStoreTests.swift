@@ -53,6 +53,25 @@ private final class GatedBoonSource: BoonSource, @unchecked Sendable {
     }
 }
 
+/// The Boons tab's list: `first` on the first read, `later` on every read after it.
+private final class BoonListReads: @unchecked Sendable {
+    private let lock = NSLock()
+    private let first: [Boon], later: [Boon]
+    private var reads = 0
+
+    init(first: [Boon], later: [Boon]) {
+        self.first = first
+        self.later = later
+    }
+
+    func next() -> [Boon] {
+        lock.withLock {
+            reads += 1
+            return reads == 1 ? first : later
+        }
+    }
+}
+
 @MainActor
 struct BoonStoreTests {
     private func boon(_ name: String, reward: String) -> Boon {
@@ -111,6 +130,25 @@ struct BoonStoreTests {
         await store.refresh()
         source.open()
         await store.waitForBoons()
+        #expect(source.requests == 2)
+    }
+
+    /// The run under way works from the boons it started with: one a refresh brings meanwhile waits for it to end.
+    @Test func aBoonARefreshBringsDuringTheDownloadsFollowsThem() async throws {
+        let first = [boon("Wayfinder", reward: "r1")], later = first + [boon("Map", reward: "r2")]
+        let plain = SnapshotFactory.snapshot()
+        let reads = BoonListReads(first: first, later: later)
+        let store = CharacterStore(repository: InMemoryCharacterRepository()) {
+            AccountSnapshot(characters: plain.characters, sessions: plain.sessions, boons: reads.next(),
+                            fetchedAt: plain.fetchedAt)
+        }
+        let source = GatedBoonSource()
+        store.boonDownloads = BoonDownloads(library: BoonLibrary(folder: temporaryBoonFolder()), source: source)
+        await store.refresh()
+        await store.refresh()
+        source.open()
+        while store.isDownloadingBoons { await store.waitForBoons() }
+        #expect(store.boonFiles.keys.sorted() == ["c1/r1", "c1/r2"])
         #expect(source.requests == 2)
     }
 

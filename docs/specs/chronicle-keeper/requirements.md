@@ -24,7 +24,8 @@ adventures played, faction reputation, XP and level.
   more than one, is reported.
   - The PDFs download after the refresh, which ends once the account and the card are read: a new user may have
     hundreds (chronicle-keeper#125). The status bar counts them ("Downloading boons: 12 of 100"). One run at a
-    time: a refresh during it starts no second one, and signing out stops it and keeps nothing more.
+    time: a refresh during it starts no second one, but the run looks again when it ends, for boons the refresh
+    brought. A failure stops the run and shows in the status bar; signing out stops it and keeps nothing more.
 - **R1.8** The user can attach their own chronicle sheet PDF to any session, or scan a paper one on the iPhone or
   iPad, replacing what was there before. Before a scan is saved, the user sees each page as it will be saved and
   can rotate, crop or rescan it, and then confirms the page and what was read from it on one screen (R1.11); the

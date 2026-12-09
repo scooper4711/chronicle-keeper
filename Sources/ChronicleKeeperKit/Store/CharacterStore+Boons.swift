@@ -23,18 +23,28 @@ extension CharacterStore {
     }
 
     /// Starts downloading the missing boons, one after another, without holding up whoever asked: a new user may have
-    /// hundreds (R1.7). One run at a time; a refresh during it adds nothing, and the next refresh finds what's left.
+    /// hundreds (R1.7). One run at a time: asked during one, it has the run look again when it ends, since a refresh
+    /// may have brought boons the run didn't know of.
     func startBoonDownloads() {
-        guard let downloads = boonDownloads, boonFetch == nil else { return }
+        guard let downloads = boonDownloads else { return }
+        guard boonFetch == nil else {
+            boonsToRecheck = true
+            return
+        }
         let missing = missingBoons(snapshot?.boons ?? [], in: downloads.library)
         guard !missing.isEmpty else { return }
         let signOutsBefore = signOuts
         boonDownload = BoonDownloadCount(done: 0, total: missing.count)
         boonFetch = Task {
-            await download(missing, with: downloads, signOutsBefore: signOutsBefore)
+            let finished = await download(missing, with: downloads, signOutsBefore: signOutsBefore)
             guard signOuts == signOutsBefore else { return }
             boonFetch = nil
             boonDownload = nil
+            // Only after a run that got through: one that failed leaves the rest to the next refresh.
+            if boonsToRecheck, finished {
+                boonsToRecheck = false
+                startBoonDownloads()
+            }
         }
     }
 
@@ -48,29 +58,33 @@ extension CharacterStore {
         boonFetch?.cancel()
         boonFetch = nil
         boonDownload = nil
+        boonsToRecheck = false
     }
 
-    /// Downloads the boons in turn. The first failure stops them and says why; signing out stops them quietly and
-    /// keeps nothing more.
-    private func download(_ missing: [(Boon, URL)], with downloads: BoonDownloads, signOutsBefore: Int) async {
+    /// Downloads the boons in turn, and says whether it got through them all. The first failure stops them and says
+    /// why; signing out stops them quietly and keeps nothing more.
+    private func download(
+        _ missing: [(Boon, URL)], with downloads: BoonDownloads, signOutsBefore: Int
+    ) async -> Bool {
         for (boon, url) in missing {
-            guard !Task.isCancelled, signOuts == signOutsBefore else { return }
+            guard !Task.isCancelled, signOuts == signOutsBefore else { return false }
             do {
                 guard let data = try await downloads.source.pdf(for: boon) else {
                     if signOuts == signOutsBefore { unavailableBoons.insert(boon.id) }
                     boonDownload?.done += 1
                     continue
                 }
-                guard signOuts == signOutsBefore else { return }
+                guard signOuts == signOutsBefore else { return false }
                 try downloads.library.save(data, to: url)
                 boonFiles[boon.id] = url
                 unavailableBoons.remove(boon.id)
                 boonDownload?.done += 1
             } catch {
                 if signOuts == signOutsBefore, !Task.isCancelled { errorMessage = FailureMessage.text(for: error) }
-                return
+                return false
             }
         }
+        return true
     }
 
     private func missingBoons(_ boons: [Boon], in library: BoonLibrary) -> [(Boon, URL)] {

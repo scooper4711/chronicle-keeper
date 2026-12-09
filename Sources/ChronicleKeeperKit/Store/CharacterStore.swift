@@ -17,6 +17,8 @@ public final class CharacterStore {
     public internal(set) var boonDownload: BoonDownloadCount?
     /// The boon downloads under way, after a refresh and apart from it, which signing out stops.
     var boonFetch: Task<Void, Never>?
+    /// A refresh came during the boon downloads, so the run looks for boons that are still missing when it ends.
+    var boonsToRecheck = false
     public var isDownloadingBoons: Bool { boonFetch != nil }
     /// Where boon PDFs are kept and where they come from; nil until the app has looked up iCloud.
     public internal(set) var boonDownloads: BoonDownloads?
