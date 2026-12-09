@@ -29,12 +29,12 @@ enum SheetNumber {
         return copperTimesHundred.isMultiple(of: 100) ? copperTimesHundred / 100 : nil
     }
 
-    /// The runs of digits in a line, left to right: "2409341• 2702" is 2409341 and 2702.
+    /// The runs of digits in a line, left to right: "123456• 2001" is 123456 and 2001.
     static func digitRuns(in text: String) -> [String] {
         text.split { !$0.isASCII || !$0.isNumber }.map(String.init)
     }
 
-    /// An event code as paizo.com gives it, without the separators a GM or a program adds: "8,538,127".
+    /// An event code as paizo.com gives it, without the separators a GM or a program adds: "1,234,567".
     static func eventCode(_ text: String) -> String? {
         let cleaned = text.filter { !" ,.".contains($0) }
         return cleaned.count >= 3 && cleaned.allSatisfy { $0.isASCII && $0.isNumber } ? cleaned : nil

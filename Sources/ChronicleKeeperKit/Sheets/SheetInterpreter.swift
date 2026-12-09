@@ -77,7 +77,7 @@ private struct SheetLines {
     }
 
     /// The Organized Play number and the character's own part, from the two boxes side by side above their labels.
-    /// Recognition may give both as one line ("2409341• 2702"), and most Pathfinder sheets print the character
+    /// Recognition may give both as one line ("123456• 2001"), and most Pathfinder sheets print the character
     /// part's leading "2" themselves, beside the three digits the player writes.
     var characterNumber: (player: String?, part: String?) {
         guard let player = single(.organizedPlayNumber) else { return (nil, nil) }
