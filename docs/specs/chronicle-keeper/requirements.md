@@ -22,6 +22,10 @@ adventures played, faction reputation, XP and level.
 - **R1.7** The Boons tab is read for each character's boons, and every boon PDF is downloaded once. A boon that
   can't be downloaded yet is shown as not available yet, not as an error. A boon that matches no character, or
   more than one, is reported.
+  - The PDFs download after the refresh, which ends once the account and the card are read: a new user may have
+    hundreds (chronicle-keeper#125). The status bar counts them ("Downloading boons: 12 of 100"). One run at a
+    time: a refresh during it starts no second one, but the run looks again when it ends, for boons the refresh
+    brought. A failure stops the run and shows in the status bar; signing out stops it and keeps nothing more.
 - **R1.8** The user can attach their own chronicle sheet PDF to any session, or scan a paper one on the iPhone or
   iPad, replacing what was there before. Before a scan is saved, the user sees each page as it will be saved and
   can rotate, crop or rescan it, and then confirms the page and what was read from it on one screen (R1.11); the
@@ -136,8 +140,8 @@ adventures played, faction reputation, XP and level.
     there is none yet or when the user asks (chronicle-keeper#125).
 - **R1.18** While a refresh reads paizo.com, the status bar shows a progress bar, which moves forward as each answer
   comes back (chronicle-keeper#125). The requests expected grow as the reader learns of them (a further page of
-  sessions, a sign-in, the card), so the bar can step back a little when it does. The boons to download are
-  expected all at once, before the first, so the bar moves through them. The demo shows a spinner.
+  sessions, a sign-in, the card), so the bar can step back a little when it does. Boon PDFs aren't in it: they have
+  their own count after the refresh (R1.7). The demo shows a spinner.
 
 ## 2. Progress
 

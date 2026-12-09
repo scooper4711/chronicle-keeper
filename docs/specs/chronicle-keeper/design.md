@@ -41,9 +41,11 @@ paizo.com is an old WebObjects site.
   - `RefreshProgress` (R1.18) is the client's `RequestTally`: the client says how many requests are coming as it
     learns of them (three for the Summary, the first Sessions page and the Boons tab; the rest of the pages from
     the first page's "1 to 50 of 77"; three for a sign-in; one for the card) and counts each answer,
-    whatever its status. The store expects every missing boon at once, before the first download, since that is
-    the long part of a new user's first refresh. It resets it at the start of each refresh, and the status bar
-    draws it.
+    whatever its status, except boon PDFs (`counted: false`). The store resets it at the start of each refresh,
+    and the status bar draws it.
+  - Boon PDFs download in `boonFetch`, a task the refresh starts and doesn't wait for (R1.7), with
+    `BoonDownloadCount` for the status bar. It checks the `signOuts` counter before saving each one, and signing out
+    cancels it.
 - `Parsing/`: parsers for the sign-in page, Summary, Sessions (`SessionRowParser`, `PointsParser`), Boons;
   `AdventureClassifier` (kind, level range, code).
 - `Rules/CampaignRules`: XP and reputation per kind and edition, XP per level (second edition 12, first edition 3),
