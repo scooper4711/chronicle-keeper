@@ -1,42 +1,76 @@
 import Foundation
 
+/// How far the boon downloads have come, for the status bar.
+public struct BoonDownloadCount: Equatable, Sendable {
+    public internal(set) var done: Int
+    public let total: Int
+}
+
 /// Boon PDFs: finding the ones in the library and downloading the rest.
 extension CharacterStore {
-    /// Starts keeping boon PDFs, and finds the ones already in the library.
+    /// Starts keeping boon PDFs, finds the ones already in the library, and downloads the rest.
     public func useBoonDownloads(_ downloads: BoonDownloads) async {
         boonDownloads = downloads
         locateBoonFiles()
         if lastRefresh != nil { await downloadMissingBoons() }
     }
 
-    /// Downloads each boon whose PDF isn't in the library yet: one another device already saved to iCloud Drive
-    /// counts as there.
+    /// Downloads each boon whose PDF isn't in the library yet, and waits for them: one another device already
+    /// saved to iCloud Drive counts as there.
     public func downloadMissingBoons() async {
-        guard let downloads = boonDownloads, !isDownloadingBoons else { return }
-        isDownloadingBoons = true
-        defer { isDownloadingBoons = false }
-        let boons = snapshot?.boons ?? []
-        let missing = missingBoons(boons, in: downloads.library)
-        // All of them at once, so the progress bar moves through the downloads instead of staying nearly full (R1.18).
-        refreshProgress?.expect(missing.count)
-        for (boon, url) in missing {
-            do {
-                try await download(boon, to: url, with: downloads)
-            } catch {
-                errorMessage = FailureMessage.text(for: error)
-                return
-            }
+        startBoonDownloads()
+        await waitForBoons()
+    }
+
+    /// Starts downloading the missing boons, one after another, without holding up whoever asked: a new user may have
+    /// hundreds (R1.7). One run at a time; a refresh during it adds nothing, and the next refresh finds what's left.
+    func startBoonDownloads() {
+        guard let downloads = boonDownloads, boonFetch == nil else { return }
+        let missing = missingBoons(snapshot?.boons ?? [], in: downloads.library)
+        guard !missing.isEmpty else { return }
+        let signOutsBefore = signOuts
+        boonDownload = BoonDownloadCount(done: 0, total: missing.count)
+        boonFetch = Task {
+            await download(missing, with: downloads, signOutsBefore: signOutsBefore)
+            guard signOuts == signOutsBefore else { return }
+            boonFetch = nil
+            boonDownload = nil
         }
     }
 
-    private func download(_ boon: Boon, to url: URL, with downloads: BoonDownloads) async throws {
-        guard let data = try await downloads.source.pdf(for: boon) else {
-            unavailableBoons.insert(boon.id)
-            return
+    /// Waits for the boon downloads under way, if there are any.
+    public func waitForBoons() async {
+        await boonFetch?.value
+    }
+
+    /// Stops the boon downloads, as when signing out.
+    func stopBoonDownloads() {
+        boonFetch?.cancel()
+        boonFetch = nil
+        boonDownload = nil
+    }
+
+    /// Downloads the boons in turn. The first failure stops them and says why; signing out stops them quietly and
+    /// keeps nothing more.
+    private func download(_ missing: [(Boon, URL)], with downloads: BoonDownloads, signOutsBefore: Int) async {
+        for (boon, url) in missing {
+            guard !Task.isCancelled, signOuts == signOutsBefore else { return }
+            do {
+                guard let data = try await downloads.source.pdf(for: boon) else {
+                    if signOuts == signOutsBefore { unavailableBoons.insert(boon.id) }
+                    boonDownload?.done += 1
+                    continue
+                }
+                guard signOuts == signOutsBefore else { return }
+                try downloads.library.save(data, to: url)
+                boonFiles[boon.id] = url
+                unavailableBoons.remove(boon.id)
+                boonDownload?.done += 1
+            } catch {
+                if signOuts == signOutsBefore, !Task.isCancelled { errorMessage = FailureMessage.text(for: error) }
+                return
+            }
         }
-        try downloads.library.save(data, to: url)
-        boonFiles[boon.id] = url
-        unavailableBoons.remove(boon.id)
     }
 
     private func missingBoons(_ boons: [Boon], in library: BoonLibrary) -> [(Boon, URL)] {

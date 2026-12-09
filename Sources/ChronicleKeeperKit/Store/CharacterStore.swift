@@ -13,7 +13,11 @@ public final class CharacterStore {
     public internal(set) var boonFiles: [Boon.ID: URL] = [:]
     /// Boons paizo.com wouldn't hand over as a PDF yet.
     public internal(set) var unavailableBoons: Set<Boon.ID> = []
-    public internal(set) var isDownloadingBoons = false
+    /// How far the boon downloads have come; nil when none are under way (R1.7).
+    public internal(set) var boonDownload: BoonDownloadCount?
+    /// The boon downloads under way, after a refresh and apart from it, which signing out stops.
+    var boonFetch: Task<Void, Never>?
+    public var isDownloadingBoons: Bool { boonFetch != nil }
     /// Where boon PDFs are kept and where they come from; nil until the app has looked up iCloud.
     public internal(set) var boonDownloads: BoonDownloads?
     /// Each session's chronicle PDF that is in the chronicle library, keyed by the session's own ID.
@@ -138,7 +142,8 @@ public final class CharacterStore {
             return
         }
         await downloadCard()
-        await downloadMissingBoons()
+        // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
+        startBoonDownloads()
     }
 
     /// Starts looking covers up, beginning with the adventures of the account that is already saved, and waits for
@@ -203,6 +208,7 @@ public final class CharacterStore {
         namingPass?.cancel()
         namingPass = nil
         stopRewardFetch()
+        stopBoonDownloads()
         do { try repository.deleteSnapshot() } catch { errorMessage = error.localizedDescription }
         snapshot = nil
         lastRefresh = nil

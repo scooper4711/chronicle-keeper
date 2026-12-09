@@ -87,9 +87,9 @@ public actor OrganizedPlayClient {
     // MARK: - Boons
 
     /// Downloads a boon's PDF, signing in first when paizo.com asks for it.
-    /// The store expects every missing boon at once, before the first download, so this expects none (R1.18).
+    /// Boons download after the refresh, with their own count (R1.7), so the refresh's bar doesn't count them.
     public func pdf(for boon: Boon) async throws -> Data? {
-        try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)")
+        try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)", counted: false)
     }
 
     // MARK: - ID card
@@ -101,14 +101,15 @@ public actor OrganizedPlayClient {
     }
 
     /// A PDF, signing in first when paizo.com asks for it; nil when the site answers with a page instead.
-    private func signedInPDF(_ url: URL, operation: String) async throws -> Data? {
-        let response = try await get(url, operation: operation)
+    /// `counted` says whether the refresh's progress bar counts its requests.
+    private func signedInPDF(_ url: URL, operation: String, counted: Bool = true) async throws -> Data? {
+        let response = try await get(url, operation: operation, counted: counted)
         guard !Self.isPDF(response.data), SignInFormParser.isSignInPage(response.text) else {
             return Self.isPDF(response.data) ? response.data : nil
         }
-        await tally?.expect(3)
-        let reply = try await submitSignIn(try storedAccount())
-        let retry = try await get(url, operation: operation)
+        if counted { await tally?.expect(3) }
+        let reply = try await submitSignIn(try storedAccount(), counted: counted)
+        let retry = try await get(url, operation: operation, counted: counted)
         if Self.isPDF(retry.data) { return retry.data }
         try SignInReply.check(reply: reply, accountPage: retry.text)
         return nil
@@ -193,24 +194,26 @@ public actor OrganizedPlayClient {
     }
 
     /// Submits the sign-in form and returns paizo.com's answer.
-    private func submitSignIn(_ account: Credentials) async throws -> String {
-        let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page")
+    private func submitSignIn(_ account: Credentials, counted: Bool = true) async throws -> String {
+        let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page", counted: counted)
         try SignInReply.checkSupported(signInPage: page.text)
         let form = try SignInFormParser.form(in: page.text)
         let url = endpoints.ajaxUpdate(path: form.ajaxActionPath, containerID: form.containerID)
         let request = URLRequest.postAjaxForm(url, fields: form.fields(for: account))
-        return try await answer(to: request).validated(operation: "Signing in").text
+        return try await answer(to: request, counted: counted).validated(operation: "Signing in").text
     }
 
-    private func get(_ url: URL, operation: String, ajax: Bool = false) async throws -> HTTPResponse {
+    private func get(
+        _ url: URL, operation: String, ajax: Bool = false, counted: Bool = true
+    ) async throws -> HTTPResponse {
         let request = ajax ? URLRequest.ajaxGet(url) : URLRequest(url: url)
-        return try await answer(to: request).validated(operation: operation)
+        return try await answer(to: request, counted: counted).validated(operation: operation)
     }
 
-    /// paizo.com's answer, counted for the progress bar whatever its status.
-    private func answer(to request: URLRequest) async throws -> HTTPResponse {
+    /// paizo.com's answer, counted for the progress bar whatever its status, unless it isn't to be.
+    private func answer(to request: URLRequest, counted: Bool) async throws -> HTTPResponse {
         let response = try await http.send(request)
-        await tally?.received()
+        if counted { await tally?.received() }
         return response
     }
 }

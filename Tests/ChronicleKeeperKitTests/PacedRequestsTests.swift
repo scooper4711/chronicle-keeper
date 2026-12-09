@@ -162,6 +162,18 @@ struct RefreshProgressCountTests {
         #expect(progress.expected == 1 && progress.answered == 1)
     }
 
+    @Test func boonPDFsAreLeftToTheirOwnCount() async throws {
+        let stub = try stub()
+        stub.on("boonDownload") { HTTPResponse(data: Data("%PDF boon".utf8)) }
+        let progress = RefreshProgress()
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(), tally: progress)
+        var fields = BoonFields()
+        fields.name = "Wayfinder"
+        fields.downloadURL = URL(string: "https://paizo.com/boonDownload")!
+        _ = try await client.pdf(for: Boon(fields: fields))
+        #expect(progress.expected == 0 && progress.answered == 0)
+    }
+
     @Test(arguments: [
         (PageRange(first: 1, last: 50, total: 200), 3),
         (PageRange(first: 1, last: 50, total: 50), 0),

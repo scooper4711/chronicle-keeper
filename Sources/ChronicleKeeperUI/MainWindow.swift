@@ -215,6 +215,11 @@ private struct StatusText: View {
                 Text(error)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
+            } else if let count = store.boonDownload {
+                ProgressView(value: Double(count.done), total: Double(max(count.total, 1)))
+                    .frame(width: 120)
+                    .accessibilityLabel("Downloading boons")
+                Text("Downloading boons: \(count.done) of \(count.total)").lineLimit(1)
             } else if let date = store.lastRefresh {
                 Text("Read \(date, format: .relative(presentation: .named))").lineLimit(1)
             }
