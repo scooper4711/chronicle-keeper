@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A progress bar while a refresh reads paizo.com, which moves forward as each page comes back
 - Your Organized Play ID card, downloaded from paizo.com on each refresh and trimmed to the card. The toolbar's
   Show Your Organized Play ID button shows it, and so does the page with no character selected. Click or tap the
   card to copy your Organized Play ID
@@ -15,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can be shared. Choose it or drop it on the Character Sheet row
 - Adding a chronicle sheet of an adventure the character already has warns, naming the session that has it and its
   day, since a character earns each Chronicle once unless a Replay covers the session
+
+### Changed
+- Chronicle Keeper now waits half a second between its requests to paizo.com, to go easier on the site
 
 ### Fixed
 - A session paizo.com moves to another character takes its chronicle sheet, gold and correction along

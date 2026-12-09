@@ -30,6 +30,8 @@ public final class CharacterStore {
     /// What the card's button calls it: "Venture-Captain", "Organized Play"; nil before a refresh has read one.
     public var cardTitle: String? { snapshot?.card?.title }
     var cardSource: OrganizedPlayCardSource?
+    /// How far a refresh has read paizo.com (R1.18); nil for an account that reads nothing, such as the demo.
+    public internal(set) var refreshProgress: RefreshProgress?
     /// Grows with each sign-out, so work that was waiting on the network when the user signed out saves nothing of
     /// the account it read: the files it would write are the ones signing out removed.
     var signOuts = 0
@@ -116,6 +118,7 @@ public final class CharacterStore {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
+        refreshProgress?.reset()
         let signOutsBefore = signOuts
         do {
             var fresh = try await fetchAccount()

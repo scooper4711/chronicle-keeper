@@ -29,11 +29,17 @@ public final class AccountSession {
         public let client: OrganizedPlayClient
         public let credentials: CredentialStore
         public let repository: CharacterRepository
+        /// What the client tells of each refresh's requests, for the progress bar; nil where nobody shows one.
+        public let progress: RefreshProgress?
 
-        public init(client: OrganizedPlayClient, credentials: CredentialStore, repository: CharacterRepository) {
+        public init(
+            client: OrganizedPlayClient, credentials: CredentialStore, repository: CharacterRepository,
+            progress: RefreshProgress? = nil
+        ) {
             self.client = client
             self.credentials = credentials
             self.repository = repository
+            self.progress = progress
         }
     }
 
@@ -44,6 +50,7 @@ public final class AccountSession {
         liveStore = CharacterStore(repository: live.repository) { try await client.fetchAccount() }
         liveStore.useRewardSource(client)
         liveStore.useCardSource(client)
+        liveStore.refreshProgress = live.progress
         store = liveStore
         store.load()
     }

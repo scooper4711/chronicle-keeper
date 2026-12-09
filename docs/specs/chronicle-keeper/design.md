@@ -35,8 +35,15 @@ paizo.com is an old WebObjects site.
 ## Kit
 
 - `Networking/`: `HTTPClient` and `URLSessionHTTPClient` (the only `URLSession`; sets the user agent, R9.4),
-  `OrganizedPlayClient` (actor: sign-in, paging with a total check, PDFs), `KeychainCredentialStore`,
-  `FailureMessage` and `SignInReply` (R1.6).
+  `PacedHTTPClient` in front of it for paizo.com (R9.7: a `RequestGate` actor lets one request through at a time,
+  in order, half a second after the last answer), `OrganizedPlayClient` (actor: sign-in, paging with a total check,
+  PDFs), `KeychainCredentialStore`, `FailureMessage` and `SignInReply` (R1.6).
+  - `RefreshProgress` (R1.18) is the client's `RequestTally`: the client says how many requests are coming as it
+    learns of them (three for the Summary, the first Sessions page and the Boons tab; the rest of the pages from
+    the first page's "1 to 50 of 77"; three for a sign-in; one for the card) and counts each answer,
+    whatever its status. The store expects every missing boon at once, before the first download, since that is
+    the long part of a new user's first refresh. It resets it at the start of each refresh, and the status bar
+    draws it.
 - `Parsing/`: parsers for the sign-in page, Summary, Sessions (`SessionRowParser`, `PointsParser`), Boons;
   `AdventureClassifier` (kind, level range, code).
 - `Rules/CampaignRules`: XP and reputation per kind and edition, XP per level (second edition 12, first edition 3),

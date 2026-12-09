@@ -31,6 +31,19 @@ struct OrganizedPlayCardStoreTests {
         #expect(store.cardTitle == "Venture-Captain")
     }
 
+    /// Titles change ("Venture-Agent" to "Venture-Captain"), so a refresh fetches the card again even with one saved.
+    @Test func aRefreshReplacesACardKeptBefore() async throws {
+        let repository = InMemoryCharacterRepository()
+        try repository.saveCard(Data("%PDF kept".utf8))
+        let store = store(repository: repository)
+        store.load()
+        let pdf = try letterPageWithCard(ink: CGRect(x: 63, y: 640, width: 252, height: 135))
+        store.useCardSource(FixedCardSource(pdf: pdf))
+        await store.refresh()
+        #expect(store.cardPDF != Data("%PDF kept".utf8))
+        #expect(try repository.loadCard() == store.cardPDF)
+    }
+
     @Test func aCardKeptBeforeStaysWhenTheSiteHandsOverNone() async throws {
         let repository = InMemoryCharacterRepository()
         try repository.saveCard(Data("%PDF kept".utf8))

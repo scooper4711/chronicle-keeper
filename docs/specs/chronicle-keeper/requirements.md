@@ -125,13 +125,19 @@ adventures played, faction reputation, XP and level.
     with nothing read from it keeps its PDF where it was.
 - **R1.17** Each refresh downloads the player's Organized Play ID card, the PDF behind the Summary tab's "Download
   Your … Card" button (its title is the player's role: Venture-Captain, or just Organized Play), and trims the page
-  down to the card (chronicle-keeper#117).
+  down to the card (chronicle-keeper#117). It does so even with a card saved, since titles change.
   - A toolbar button beside Refresh, "Show Your Organized Play ID", shows the card; it is disabled until a refresh
     has read one.
   - The page with no character selected shows the card above "No Character Selected" and its message.
   - Clicking or tapping the card copies the player's Organized Play number (its "ID #" line) and says so on the
     card for two seconds; VoiceOver announces it.
   - The card is site data: signing out forgets it. A card that can't be downloaded keeps the one read before.
+  - Only the first refresh after signing in runs by itself; every other is the user's, so the card is fetched when
+    there is none yet or when the user asks (chronicle-keeper#125).
+- **R1.18** While a refresh reads paizo.com, the status bar shows a progress bar, which moves forward as each answer
+  comes back (chronicle-keeper#125). The requests expected grow as the reader learns of them (a further page of
+  sessions, a sign-in, the card), so the bar can step back a little when it does. The boons to download are
+  expected all at once, before the first, so the bar moves through them. The demo shows a spinner.
 
 ## 2. Progress
 
@@ -369,6 +375,9 @@ have none.
   `ChronicleKeeper/<version> (+https://github.com/scooper4711/chronicle-keeper)`, so Paizo can tell the traffic
   apart and block it if it has to. No email address goes in the header.
 - **R9.5** The repository holds no real account data; fixtures are sanitized.
+- **R9.7** Requests to paizo.com go one at a time, each at least half a second after the last answer
+  (chronicle-keeper#125). Its Organized Play pages run on an old server, and a refresh, or a new user's first with
+  every boon to download, is many requests in a row.
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
   ships: the ORC License's attribution notice or the Open Game License's Section 15. An import that meets a
   source it can't attribute fails, so no item ships without its book's notice.

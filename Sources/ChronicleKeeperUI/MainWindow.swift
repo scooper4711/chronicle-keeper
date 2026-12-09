@@ -207,7 +207,7 @@ private struct StatusText: View {
     var body: some View {
         HStack(spacing: 8) {
             if store.isRefreshing {
-                ProgressView().controlSize(.small)
+                RefreshProgressView(progress: store.refreshProgress)
                 Text("Reading paizo.com…").lineLimit(1)
             } else if let error = store.errorMessage {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -237,6 +237,23 @@ private struct DemoControls: View {
                     .lineLimit(1)
                     .accessibilityShowsLargeContentViewer()
             }
+        }
+    }
+}
+
+/// A refresh's progress (R1.18): a bar that fills as paizo.com's answers come back, or a spinner before the first
+/// request is known and for an account that reads nothing.
+private struct RefreshProgressView: View {
+    let progress: RefreshProgress?
+
+    var body: some View {
+        if let progress, progress.expected > 0 {
+            ProgressView(value: progress.fraction)
+                .frame(width: 120)
+                .accessibilityLabel("Reading paizo.com")
+                .accessibilityValue("\(progress.answered) of \(progress.expected) requests")
+        } else {
+            ProgressView().controlSize(.small)
         }
     }
 }

@@ -71,9 +71,12 @@ extension AccountSession.LiveAccount {
         let repository: CharacterRepository = (try? FileCharacterRepository.standard())
             ?? FileCharacterRepository(folder: FileManager.default.temporaryDirectory
                 .appendingPathComponent("Chronicle Keeper", isDirectory: true))
+        let progress = RefreshProgress()
+        // paizo.com gets a pause between one answer and the next request (R9.7).
+        let http = PacedHTTPClient(URLSessionHTTPClient())
         return AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: URLSessionHTTPClient(), credentials: credentials),
-            credentials: credentials, repository: repository)
+            client: OrganizedPlayClient(http: http, credentials: credentials, tally: progress),
+            credentials: credentials, repository: repository, progress: progress)
     }
 }
 
