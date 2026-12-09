@@ -258,8 +258,10 @@ adventures played, faction reputation, XP and level.
   adventure without a number (a standalone adventure, an Adventure Path volume, an intro) gets its cover from a
   table the app ships with, and is never asked for. A catalog that can't be reached leaves the account as it is,
   without a message. Warhorn is sent the text typed into "Who can play...?" and the numbers of the adventures in
-  the sessions and in the chronicle sheets added ahead of their report (R1.14), and nothing that says whose they
-  are: no title, and never the event a session was played at.
+  the sessions and in the chronicle sheets added ahead of their report (R1.14), and nothing else from the account:
+  no title, email address, player number, character or date, and never the event a session was played at. Like
+  every website, Warhorn sees the device's internet address, so the privacy policy promises only what is left out
+  (chronicle-keeper#105).
 - **R3.9** The app signals each free reward a character may claim on paizo.com and hasn't yet.
   - A Chronicle Boon is one when the character has a session of the adventure it names (as player or as Game
     Master with credit), by its number or else by its title. A Game Reward is one when the character has the
