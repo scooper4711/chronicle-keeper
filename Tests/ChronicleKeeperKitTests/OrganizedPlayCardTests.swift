@@ -22,24 +22,29 @@ func letterPageWithCard(ink: CGRect, origin: CGPoint = .zero) throws -> Data {
 }
 
 struct OrganizedPlayCardTrimmerTests {
-    @Test func trimsTheLetterPageToACardAsTallAsItsShape() throws {
-        let ink = CGRect(x: 63, y: 640, width: 252, height: 135)
-        let trimmed = OrganizedPlayCardTrimmer.trim(try letterPageWithCard(ink: ink))
-        let page = try #require(PDFDocument(data: trimmed)?.page(at: 0))
-        let box = page.bounds(for: .cropBox)
-        #expect(abs(box.minX - 63) < 1)
-        #expect(abs(box.maxY - 775) < 1)
+    /// Checks that the trimmed page is a 252 × 144 card holding all of the ink, flush with its left and top edges.
+    /// It measures the ink against the page's own box, not the Letter page's coordinates: PDFKit on macOS 26
+    /// renumbers a cropped page's box to start at 0,0, newer keeps where it was on the Letter page.
+    private func expectCard(_ pdf: Data, ink: CGRect) throws {
+        let page = try #require(PDFDocument(data: OrganizedPlayCardTrimmer.trim(pdf))?.page(at: 0))
+        let box = page.bounds(for: .mediaBox)
+        let found = try #require(OrganizedPlayCardTrimmer.inkBounds(of: page))
         #expect(abs(box.width - 252) < 1)
         #expect(abs(box.height - 144) < 1)
+        #expect(abs(found.minX - box.minX) < 1)
+        #expect(abs(box.maxY - found.maxY) < 1)
+        #expect(abs(found.width - ink.width) < 1)
+        #expect(abs(found.height - ink.height) < 1)
+    }
+
+    @Test func trimsTheLetterPageToACardAsTallAsItsShape() throws {
+        let ink = CGRect(x: 63, y: 640, width: 252, height: 135)
+        try expectCard(try letterPageWithCard(ink: ink), ink: ink)
     }
 
     @Test func findsTheCardOnAPageWhoseBoxDoesNotStartAtZero() throws {
         let ink = CGRect(x: 163, y: 840, width: 252, height: 135)
-        let pdf = try letterPageWithCard(ink: ink, origin: CGPoint(x: 100, y: 200))
-        let page = try #require(PDFDocument(data: OrganizedPlayCardTrimmer.trim(pdf))?.page(at: 0))
-        let box = page.bounds(for: .cropBox)
-        #expect(abs(box.minX - 163) < 1)
-        #expect(abs(box.maxY - 975) < 1)
+        try expectCard(try letterPageWithCard(ink: ink, origin: CGPoint(x: 100, y: 200)), ink: ink)
     }
 
     @Test func keepsInkTallerThanACard() {
