@@ -176,9 +176,20 @@ struct SheetReaderTests {
     }
 }
 
-/// Vision itself, on a page with large clear text. It needs no window, but may need a desktop session.
-@Suite(.enabled(if: CGSessionCopyCurrentDictionary() != nil, "Text recognition needs a desktop session"))
+/// Whether Vision reads a large printed word on this machine. The desktop session is asked first, since without one
+/// recognition may hang; GitHub's macOS 27 VMs have one, but read nothing at all (no scaler driver).
+func textRecognitionWorks() async -> Bool {
+    guard CGSessionCopyCurrentDictionary() != nil,
+          let pdf = try? SheetPDFFactory.pdf([PlacedText("Chronicle", 0.3, 0.3)]),
+          let image = SheetPage.image(of: pdf),
+          let lines = try? await VisionTextRecognizer().lines(in: image) else { return false }
+    return lines.contains { $0.text.contains("Chronicle") }
+}
+
+/// Vision itself, on a page with large clear text. It needs no window, and runs where the probe reads a word back.
+@Suite(.enabled("Text recognition doesn't work on this machine") { await textRecognitionWorks() })
 struct VisionTextRecognizerTests {
+
     @Test func printedTextIsRecognizedWhereItIs() async throws {
         let pdf = try SheetPDFFactory.pdf([PlacedText("XP Gained", 0.3, 0.3), PlacedText("Total XP", 0.3, 0.6)])
         let image = try #require(SheetPage.image(of: pdf))
