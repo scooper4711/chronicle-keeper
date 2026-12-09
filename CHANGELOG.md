@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   soon as your characters and sessions are read
 
 ### Fixed
+- When paizo.com is down and sends an error page instead of its sign-in page, Chronicle Keeper says the site may
+  be down and to try again later, instead of "Paizo's website has changed"
 - A session paizo.com moves to another character takes its chronicle sheet, gold and correction along
 - A session played before a level-up on the same day, but reported after it, no longer shows as played below its
   adventure's levels

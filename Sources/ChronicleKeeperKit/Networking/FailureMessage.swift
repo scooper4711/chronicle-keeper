@@ -14,6 +14,9 @@ public enum FailureMessage {
         switch error {
         case OrganizedPlayError.http(let operation, let status) where status >= 500:
             return "\(operation) failed: paizo.com isn't working right now (HTTP \(status)). Try again later."
+        case OrganizedPlayError.signInPageMissing:
+            return "paizo.com sent a page without its sign-in form, so it may be down. Try again later. If this "
+                + "keeps happening, Paizo's website may have changed. " + remedy
         case OrganizedPlayError.signInRejected(let paizoSays) where paizoSays.isEmpty:
             return "paizo.com didn't accept the email address and password. If they are right, Paizo's sign-in may "
                 + "have changed. " + remedy

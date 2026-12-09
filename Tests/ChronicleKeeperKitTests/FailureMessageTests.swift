@@ -42,6 +42,14 @@ struct FailureMessageTests {
         #expect(FailureMessage.text(for: URLError(.badURL)) == URLError(.badURL).localizedDescription)
     }
 
+    /// An outage's error page, sent with an OK status, isn't announced as a changed site (#128).
+    @Test func aPageWithoutTheSignInFormSaysTheSiteMayBeDown() {
+        let text = FailureMessage.text(for: OrganizedPlayError.signInPageMissing)
+        #expect(text.contains("may be down. Try again later"))
+        #expect(text.hasSuffix(FailureMessage.remedy))
+        #expect(!FailureMessage.isSiteChange(OrganizedPlayError.signInPageMissing))
+    }
+
     @Test func serverErrorsSayToTryLater() {
         let text = FailureMessage.text(for: OrganizedPlayError.http(operation: "Reading the Summary tab", status: 503))
         #expect(text.contains("Try again later"))
