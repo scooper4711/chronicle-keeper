@@ -87,9 +87,9 @@ public actor OrganizedPlayClient {
     // MARK: - Boons
 
     /// Downloads a boon's PDF, signing in first when paizo.com asks for it.
+    /// The store expects every missing boon at once, before the first download, so this expects none (R1.18).
     public func pdf(for boon: Boon) async throws -> Data? {
-        await tally?.expect(1)
-        return try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)")
+        try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)")
     }
 
     // MARK: - ID card

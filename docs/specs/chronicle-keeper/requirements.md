@@ -136,7 +136,8 @@ adventures played, faction reputation, XP and level.
     there is none yet or when the user asks (chronicle-keeper#125).
 - **R1.18** While a refresh reads paizo.com, the status bar shows a progress bar, which moves forward as each answer
   comes back (chronicle-keeper#125). The requests expected grow as the reader learns of them (a further page of
-  sessions, a sign-in, the card, a boon), so the bar can step back a little when it does. The demo shows a spinner.
+  sessions, a sign-in, the card), so the bar can step back a little when it does. The boons to download are
+  expected all at once, before the first, so the bar moves through them. The demo shows a spinner.
 
 ## 2. Progress
 

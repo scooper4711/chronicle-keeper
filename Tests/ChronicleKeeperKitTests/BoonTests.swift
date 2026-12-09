@@ -126,6 +126,24 @@ private final class CountingBoonSource: BoonSource, @unchecked Sendable {
     }
 }
 
+/// Notes how many requests the progress bar expected when it was first asked for a boon.
+private final class ProgressReadingBoonSource: BoonSource, @unchecked Sendable {
+    private let progress: RefreshProgress
+    private let lock = NSLock()
+    private var firstExpected: Int?
+    var expectedAtFirstAsk: Int? { lock.withLock { firstExpected } }
+
+    init(progress: RefreshProgress) {
+        self.progress = progress
+    }
+
+    func pdf(for boon: Boon) async throws -> Data? {
+        let expected = await progress.expected
+        lock.withLock { firstExpected = firstExpected ?? expected }
+        return pdfBytes
+    }
+}
+
 @MainActor
 struct BoonStoreTests {
     private func boon(_ name: String, reward: String) -> Boon {
@@ -154,6 +172,19 @@ struct BoonStoreTests {
         #expect(store.roster.boons(for: "123456-2001").count == 2)
         await store.refresh()
         #expect(source.requests.filter { $0 == "c1/r1" }.count == 1)
+    }
+
+    /// A new user's first refresh downloads every boon, the long part: the bar has to know of them all up front.
+    @Test func theProgressBarExpectsEveryMissingBoonBeforeTheFirstDownload() async throws {
+        let boons = [boon("Wayfinder", reward: "r1"), boon("Map", reward: "r2"), boon("Lantern", reward: "r3")]
+        let store = store(boons: boons)
+        let progress = RefreshProgress()
+        store.refreshProgress = progress
+        let source = ProgressReadingBoonSource(progress: progress)
+        await store.useBoonDownloads(BoonDownloads(library: BoonLibrary(folder: temporaryFolder()), source: source))
+        await store.refresh()
+        #expect(source.expectedAtFirstAsk == 3)
+        #expect(store.boonFiles.count == 3)
     }
 
     @Test func aPDFAlreadyInTheLibraryIsNotDownloaded() async throws {

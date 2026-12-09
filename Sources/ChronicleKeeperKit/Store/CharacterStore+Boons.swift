@@ -16,7 +16,10 @@ extension CharacterStore {
         isDownloadingBoons = true
         defer { isDownloadingBoons = false }
         let boons = snapshot?.boons ?? []
-        for (boon, url) in missingBoons(boons, in: downloads.library) {
+        let missing = missingBoons(boons, in: downloads.library)
+        // All of them at once, so the progress bar moves through the downloads instead of staying nearly full (R1.18).
+        refreshProgress?.expect(missing.count)
+        for (boon, url) in missing {
             do {
                 try await download(boon, to: url, with: downloads)
             } catch {
