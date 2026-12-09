@@ -14,6 +14,14 @@ struct PortVectorsTests {
     @Test func eachCharactersResultsMatchTheVectors() throws {
         let characters = PortVectors.characters()
         #expect(characters.count == 8)
+        // A renumbered or dropped character mustn't leave its old file behind for the port to look for.
+        let folder = Self.folder.appending(path: "characters")
+        if Self.writes {
+            try? FileManager.default.removeItem(at: folder)
+        } else {
+            let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            #expect(Set(files) == Set(characters.keys.map { "\($0).json" }))
+        }
         for (number, vector) in characters {
             try check(vector, file: "characters/\(number).json")
         }
