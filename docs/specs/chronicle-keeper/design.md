@@ -15,7 +15,10 @@ paizo.com is an old WebObjects site.
 - **Sessions tab**: 13-cell rows `Date | GM | Scenario | Points | EventCode | EventName | Session# | Player# |
   Character | Faction | Rep | Notes | Edit`, 50 per page, newest first; the "next >" link is session-bound and is
   taken from the page just loaded. Player rows carry the character number; GM-credit rows carry only the player
-  number. The natural key is event code + session number + character.
+  number, and "GM <n>" in Rep. Every 13-cell row is a session, whatever its Points cell says: the cell is empty on
+  some rows (a first-edition player's, and some second-edition ones), which then read as no points, so the session
+  is matched by its character number alone (chronicle-keeper#40). The natural key is event code + session number +
+  character.
 - **Boons tab**: a plain table after "Boons you have purchased:"; each row has a `downloadBoonPDF` link taking
   opaque character and reward IDs. A response that doesn't start with `%PDF` means not available yet.
   Above it, one block per point type: a character `select` and a link "Rewards purchaseable with <point type>
