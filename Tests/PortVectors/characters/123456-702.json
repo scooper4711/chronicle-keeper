@@ -1,0 +1,74 @@
+{
+  "boons" : [
+
+  ],
+  "campaign" : "SFS2",
+  "claimableRewards" : [
+
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 1,
+    "balance" : 1500,
+    "currency" : "credits",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          }
+        ],
+        "place" : "start"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "90011#11",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 4,
+    "xpIntoLevel" : 4,
+    "xpPerLevel" : 12
+  },
+  "name" : "Captain Oreth Vane",
+  "number" : "123456-702",
+  "sessions" : [
+    {
+      "adventure" : "SFS2 #1-03: Static on the Drift",
+      "applyOrder" : 1,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 0,
+      "date" : "2026-08-20",
+      "dateIsInferred" : false,
+      "id" : "90011#11#Captain Oreth Vane",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90011#11",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 4,
+      "track" : "normal",
+      "trackSource" : "characterDefault",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    }
+  ]
+}

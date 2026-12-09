@@ -1,0 +1,90 @@
+[
+  {
+    "adventure" : "#6-02: The Lantern Fair",
+    "campaign" : "PFS2",
+    "candidates" : [
+      {
+        "eligibility" : "eligible",
+        "level" : 1,
+        "name" : "Morrow Ashgrove",
+        "number" : "123456-2003"
+      },
+      {
+        "eligibility" : "eligible",
+        "level" : 1,
+        "name" : "Zenobia Everbright",
+        "number" : "123456-2004"
+      },
+      {
+        "eligibility" : "alreadyPlayed",
+        "level" : 1,
+        "name" : "Pip Underbough",
+        "number" : "123456-2002",
+        "playedOn" : "2026-10-29"
+      },
+      {
+        "eligibility" : "alreadyPlayed",
+        "level" : 1,
+        "name" : "Valeria Stonebrook",
+        "number" : "123456-2001",
+        "playedOn" : "2026-01-22"
+      }
+    ],
+    "highestLevel" : 4,
+    "lowestLevel" : 1
+  },
+  {
+    "adventure" : "#6-17: Embers over Brightwater",
+    "campaign" : "PFS2",
+    "candidates" : [
+      {
+        "eligibility" : "outsideLevels",
+        "level" : 1,
+        "name" : "Morrow Ashgrove",
+        "number" : "123456-2003"
+      },
+      {
+        "eligibility" : "outsideLevels",
+        "level" : 1,
+        "name" : "Pip Underbough",
+        "number" : "123456-2002"
+      },
+      {
+        "eligibility" : "outsideLevels",
+        "level" : 1,
+        "name" : "Valeria Stonebrook",
+        "number" : "123456-2001"
+      },
+      {
+        "eligibility" : "outsideLevels",
+        "level" : 1,
+        "name" : "Zenobia Everbright",
+        "number" : "123456-2004"
+      }
+    ],
+    "highestLevel" : 8,
+    "lowestLevel" : 5
+  },
+  {
+    "adventure" : "#1-03: Static on the Drift",
+    "campaign" : "SFS2",
+    "candidates" : [
+      {
+        "eligibility" : "alreadyPlayed",
+        "level" : 1,
+        "name" : "Captain Oreth Vane",
+        "number" : "123456-702",
+        "playedOn" : "2026-08-20"
+      },
+      {
+        "eligibility" : "alreadyPlayed",
+        "level" : 1,
+        "name" : "Zix-7",
+        "number" : "123456-701",
+        "playedOn" : "2026-05-02"
+      }
+    ],
+    "highestLevel" : 4,
+    "lowestLevel" : 1
+  }
+]

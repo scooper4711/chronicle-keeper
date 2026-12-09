@@ -1,0 +1,369 @@
+{
+  "boons" : [
+    "Wayfinder",
+    "Skillful Mentor (Envoy's Alliance)"
+  ],
+  "campaign" : "PFS2",
+  "claimableRewards" : [
+    {
+      "faction" : "",
+      "offers" : [
+        "PFS (2ed) Scenario #6-05: Ashes Over Highhelm Boon A",
+        "PFS (2ed) Scenario #6-05: Ashes Over Highhelm Boon B"
+      ],
+      "reason" : "You played #6-05: Ashes Over Highhelm",
+      "sessionIDs" : [
+        "9002#2#Valeria Stonebrook"
+      ]
+    },
+    {
+      "faction" : "",
+      "offers" : [
+        "PFS (2ed) Scenario #6-09: Glass Sea Pearl"
+      ],
+      "reason" : "You played #6-09: Tides of the Glass Sea",
+      "sessionIDs" : [
+        "9004#4#Valeria Stonebrook"
+      ]
+    },
+    {
+      "faction" : "Horizon Hunters",
+      "offers" : [
+        "Rugged Mentor (Horizon Hunters)"
+      ],
+      "reason" : "You have 22 reputation with Horizon Hunters; it takes 20",
+      "sessionIDs" : [
+
+      ]
+    }
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 2,
+    "balance" : 9600,
+    "currency" : "gold",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          },
+          {
+            "amount" : -100,
+            "balance" : 1400,
+            "item" : "Longsword",
+            "marks" : [
+
+            ],
+            "type" : "purchase"
+          },
+          {
+            "amount" : -200,
+            "balance" : 1200,
+            "item" : "Leather Armor",
+            "marks" : [
+
+            ],
+            "type" : "purchase"
+          },
+          {
+            "amount" : -800,
+            "balance" : 400,
+            "item" : "Healing Potion (Minor)",
+            "marks" : [
+
+            ],
+            "type" : "purchase"
+          }
+        ],
+        "place" : "start"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9001#1",
+        "lines" : [
+          {
+            "amount" : 1400,
+            "balance" : 1800,
+            "entered" : 1400,
+            "type" : "earned"
+          },
+          {
+            "amount" : -1200,
+            "balance" : 600,
+            "item" : "Healing Potion (Lesser)",
+            "marks" : [
+              {
+                "itemLevel" : 3,
+                "limit" : 2,
+                "type" : "aboveLevel"
+              }
+            ],
+            "type" : "purchase"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9002#2",
+        "lines" : [
+          {
+            "amount" : 2000,
+            "balance" : 2600,
+            "entered" : 2000,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9003#3",
+        "lines" : [
+          {
+            "amount" : 700,
+            "balance" : 3300,
+            "entered" : 700,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9005#5",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 3300,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9004#4",
+        "lines" : [
+          {
+            "amount" : 3800,
+            "balance" : 7100,
+            "entered" : 3800,
+            "type" : "earned"
+          },
+          {
+            "amount" : 100,
+            "balance" : 7200,
+            "item" : "Leather Armor",
+            "type" : "sale"
+          },
+          {
+            "amount" : -600,
+            "balance" : 6600,
+            "item" : "Chain Mail",
+            "marks" : [
+
+            ],
+            "type" : "purchase"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9006#6",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 6600,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9007#7",
+        "lines" : [
+          {
+            "amount" : 3000,
+            "balance" : 9600,
+            "entered" : 3000,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 11,
+    "xpIntoLevel" : 11,
+    "xpPerLevel" : 12
+  },
+  "name" : "Valeria Stonebrook",
+  "number" : "123456-2001",
+  "sessions" : [
+    {
+      "adventure" : "#6-20: The Severed Stars",
+      "applyOrder" : 7,
+      "counts" : true,
+      "creditLevel" : 7,
+      "creditProgress" : 0,
+      "date" : "2026-09-19",
+      "dateIsInferred" : false,
+      "id" : "9007#7#Valeria Stonebrook",
+      "isOutOfLevelRange" : true,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9007#7",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 11,
+      "track" : "normal",
+      "trackSource" : "chronicle",
+      "xp" : 4,
+      "xpLost" : 4,
+      "xpSource" : "chronicle"
+    },
+    {
+      "adventure" : "#6-12: Beneath the Ninth Arch",
+      "applyOrder" : 6,
+      "counts" : true,
+      "creditLevel" : 3,
+      "creditProgress" : 0,
+      "date" : "2026-08-10",
+      "dateIsInferred" : false,
+      "id" : "9006#6#Valeria Stonebrook",
+      "isOutOfLevelRange" : true,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9006#6",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 11,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 4,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "Pathfinder Bounty #21: The Clockwork Hound",
+      "applyOrder" : 4,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 10,
+      "date" : "2026-07-01",
+      "dateIsInferred" : false,
+      "id" : "9005#5#Valeria Stonebrook",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9005#5",
+      "kind" : "bounty",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 11,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 1,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-09: Tides of the Glass Sea",
+      "applyOrder" : 5,
+      "counts" : true,
+      "creditLevel" : 3,
+      "creditProgress" : 0,
+      "date" : "2026-05-22",
+      "dateIsInferred" : false,
+      "id" : "9004#4#Valeria Stonebrook",
+      "isOutOfLevelRange" : true,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9004#4",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 11,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 4,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "Pathfinder Quest (Series 2) #15: The Missing Bell",
+      "applyOrder" : 3,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 8,
+      "date" : "2026-04-12",
+      "dateIsInferred" : false,
+      "id" : "9003#3#Valeria Stonebrook",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9003#3",
+      "kind" : "questSeries2",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 10,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 2,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-05: Ashes Over Highhelm",
+      "applyOrder" : 2,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 4,
+      "date" : "2026-03-03",
+      "dateIsInferred" : false,
+      "id" : "9002#2#Valeria Stonebrook",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9002#2",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 8,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-02: The Lantern Fair",
+      "applyOrder" : 1,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 0,
+      "date" : "2026-01-22",
+      "dateIsInferred" : false,
+      "id" : "9001#1#Valeria Stonebrook",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9001#1",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 4,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    }
+  ]
+}

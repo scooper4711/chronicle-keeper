@@ -1,0 +1,41 @@
+{
+  "boons" : [
+
+  ],
+  "campaign" : "PFS2",
+  "claimableRewards" : [
+
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 0,
+    "balance" : 1500,
+    "currency" : "gold",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          }
+        ],
+        "place" : "start"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 0,
+    "xpIntoLevel" : 0,
+    "xpPerLevel" : 12
+  },
+  "name" : "Morrow Ashgrove",
+  "number" : "123456-2003",
+  "sessions" : [
+
+  ]
+}
