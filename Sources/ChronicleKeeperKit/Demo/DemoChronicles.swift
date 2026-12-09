@@ -33,7 +33,8 @@ public enum DemoChronicles {
         reading.xp = 4
         reading.funds = 14 * Money.copperPerGold
         reading.addedAt = added
-        reading.playedOn = SheetDay.text(of: added)
+        // A fixed day, not the device's reading of `added`: the same in every time zone (and in the port's vectors).
+        reading.playedOn = "2026-11-16"
         return reading
     }
 
