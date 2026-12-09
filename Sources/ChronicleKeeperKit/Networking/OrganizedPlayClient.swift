@@ -162,7 +162,7 @@ public actor OrganizedPlayClient {
         return sessions
     }
 
-    /// How many pages follow the one read, by its range ("1 to 50 of 186"), at most `maximum`.
+    /// How many pages follow the one read, by its range ("1 to 50 of 77"), at most `maximum`.
     static func pagesAfter(_ range: PageRange?, maximum: Int) -> Int {
         guard let range, range.last < range.total else { return 0 }
         let size = max(1, range.last - range.first + 1)

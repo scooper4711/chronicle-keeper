@@ -164,7 +164,7 @@ struct RefreshProgressCountTests {
     }
 
     @Test(arguments: [
-        (PageRange(first: 1, last: 50, total: 186), 3),
+        (PageRange(first: 1, last: 50, total: 200), 3),
         (PageRange(first: 1, last: 50, total: 50), 0),
         (PageRange(first: 1, last: 50, total: 51), 1),
         (PageRange(first: 1, last: 50, total: 100_000), 9)

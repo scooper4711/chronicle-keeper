@@ -40,7 +40,7 @@ paizo.com is an old WebObjects site.
   PDFs), `KeychainCredentialStore`, `FailureMessage` and `SignInReply` (R1.6).
   - `RefreshProgress` (R1.18) is the client's `RequestTally`: the client says how many requests are coming as it
     learns of them (three for the Summary, the first Sessions page and the Boons tab; the rest of the pages from
-    the first page's "1 to 50 of 186"; three for a sign-in; one for the card or a boon) and counts each answer,
+    the first page's "1 to 50 of 77"; three for a sign-in; one for the card or a boon) and counts each answer,
     whatever its status. The store resets it at the start of each refresh, and the status bar draws it.
 - `Parsing/`: parsers for the sign-in page, Summary, Sessions (`SessionRowParser`, `PointsParser`), Boons;
   `AdventureClassifier` (kind, level range, code).
