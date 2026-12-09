@@ -516,7 +516,7 @@ this", and the one used before (`person.2.badge.gearshape`) read as account sett
   number the build writes into the binary for the SDK it was built with. Swift Build, the default engine of
   `swift build` from Xcode 27 on, writes the deployment target (14.0) there. macOS reads it to choose how an app
   looks, and takes 14.0 to mean an app from before the current design: the old flat toolbar, whose buttons keep
-  the dimmed look of a background window once the app is in front. `scripts/stamp-sdk.sh`, which
+  the dimmed look of a background window once the app is in front. tabletop-kit's `scripts/stamp-sdk.sh`, which
   `scripts/build-app.sh` runs before signing, writes the SDK's real version back, and does nothing to a binary
   that already has it.
   - Checked by re-marking one build both ways and launching each several times: marked 14.0, pale every time;

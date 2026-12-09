@@ -3,6 +3,7 @@ import CoreText
 import Foundation
 import PDFKit
 import Testing
+import Vision
 @testable import ChronicleKeeperKit
 
 /// A text and where its left end and its top are, in fractions of the page.
@@ -176,8 +177,21 @@ struct SheetReaderTests {
     }
 }
 
-/// Vision itself, on a page with large clear text. It needs no window, but may need a desktop session.
-@Suite(.enabled(if: CGSessionCopyCurrentDictionary() != nil, "Text recognition needs a desktop session"))
+/// Whether Vision reads a large printed word on this machine. The desktop session is asked first, since without one
+/// recognition may hang; GitHub's macOS 27 VMs have one, but read nothing at all (no scaler driver). It asks Vision
+/// itself, not the app's recognizer, so a broken recognizer fails its test instead of skipping it.
+func textRecognitionWorks() -> Bool {
+    guard CGSessionCopyCurrentDictionary() != nil,
+          let pdf = try? SheetPDFFactory.pdf([PlacedText("Chronicle", 0.3, 0.3)]),
+          let image = SheetPage.image(of: pdf) else { return false }
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    guard (try? VNImageRequestHandler(cgImage: image).perform([request])) != nil else { return false }
+    return (request.results ?? []).contains { $0.topCandidates(1).first?.string.contains("Chronicle") == true }
+}
+
+/// Vision itself, on a page with large clear text. It needs no window, and runs where the probe reads a word back.
+@Suite(.enabled(if: textRecognitionWorks(), "Text recognition doesn't work on this machine"))
 struct VisionTextRecognizerTests {
     @Test func printedTextIsRecognizedWhereItIs() async throws {
         let pdf = try SheetPDFFactory.pdf([PlacedText("XP Gained", 0.3, 0.3), PlacedText("Total XP", 0.3, 0.6)])
