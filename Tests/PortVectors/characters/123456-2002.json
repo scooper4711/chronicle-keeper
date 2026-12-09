@@ -1,0 +1,187 @@
+{
+  "boons" : [
+    "Lantern Fair Keepsake"
+  ],
+  "campaign" : "PFS2",
+  "claimableRewards" : [
+    {
+      "faction" : "",
+      "offers" : [
+        "Wayfinder"
+      ],
+      "reason" : "You have played 2 sessions; it takes 2",
+      "sessionIDs" : [
+
+      ]
+    }
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 2,
+    "balance" : 2900,
+    "currency" : "gold",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          }
+        ],
+        "place" : "start"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9007#7",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9008#8",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "90012#12",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "notCounted"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "unreported/demo-sheet",
+        "lines" : [
+          {
+            "amount" : 1400,
+            "balance" : 2900,
+            "entered" : 1400,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 10,
+    "xpIntoLevel" : 10,
+    "xpPerLevel" : 12
+  },
+  "name" : "Pip Underbough",
+  "number" : "123456-2002",
+  "sessions" : [
+    {
+      "adventure" : "#6-05: Ashes Over Highhelm",
+      "applyOrder" : 4,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 6,
+      "date" : "2026-11-16",
+      "dateIsInferred" : false,
+      "id" : "unreported/demo-sheet",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : false,
+      "key" : "unreported/demo-sheet",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 10,
+      "track" : "normal",
+      "trackSource" : "chronicle",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "chronicle"
+    },
+    {
+      "adventure" : "#6-02: The Lantern Fair",
+      "applyOrder" : 3,
+      "counts" : false,
+      "creditLevel" : 1,
+      "creditProgress" : 6,
+      "date" : "2026-10-29",
+      "dateIsInferred" : false,
+      "duplicateOf" : "9007#7#Pip Underbough",
+      "id" : "90012#12#Pip Underbough",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90012#12",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 6,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 4,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-07: A Feast for Crows",
+      "applyOrder" : 2,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 2,
+      "date" : "2026-09-19",
+      "dateIsInferred" : false,
+      "id" : "9008#8#Pip Underbough",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9008#8",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 6,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-02: The Lantern Fair",
+      "applyOrder" : 1,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 0,
+      "date" : "2026-07-21",
+      "dateIsInferred" : false,
+      "id" : "9007#7#Pip Underbough",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9007#7",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 2,
+      "track" : "slow",
+      "trackSource" : "inferred",
+      "xp" : 2,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    }
+  ]
+}

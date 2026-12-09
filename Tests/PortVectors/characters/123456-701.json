@@ -1,0 +1,139 @@
+{
+  "boons" : [
+    "Drift Beacon"
+  ],
+  "campaign" : "SFS2",
+  "claimableRewards" : [
+
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 1,
+    "balance" : 1050,
+    "currency" : "credits",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          },
+          {
+            "amount" : -500,
+            "balance" : 1000,
+            "item" : "Laser Pistol",
+            "marks" : [
+
+            ],
+            "type" : "purchase"
+          },
+          {
+            "amount" : -150,
+            "balance" : 850,
+            "item" : "Medpatch",
+            "marks" : [
+
+            ],
+            "type" : "purchase"
+          }
+        ],
+        "place" : "start"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "9009#9",
+        "lines" : [
+          {
+            "amount" : 1400,
+            "balance" : 2250,
+            "entered" : 1400,
+            "type" : "earned"
+          },
+          {
+            "amount" : -1200,
+            "balance" : 1050,
+            "item" : "Holo-Skin Drone",
+            "marks" : [
+              {
+                "rarity" : "uncommon",
+                "type" : "notCommon"
+              }
+            ],
+            "type" : "purchase"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "90010#10",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1050,
+            "type" : "earned"
+          }
+        ],
+        "place" : "session"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 8,
+    "xpIntoLevel" : 8,
+    "xpPerLevel" : 12
+  },
+  "name" : "Zix-7",
+  "number" : "123456-701",
+  "sessions" : [
+    {
+      "adventure" : "SFS2 #1-06: The Hollow Moon",
+      "applyOrder" : 2,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 4,
+      "date" : "2026-10-19",
+      "dateIsInferred" : false,
+      "id" : "90010#10#Zix-7",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90010#10",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 8,
+      "track" : "normal",
+      "trackSource" : "characterDefault",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "SFS2 #1-03: Static on the Drift",
+      "applyOrder" : 1,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 0,
+      "date" : "2026-05-02",
+      "dateIsInferred" : false,
+      "id" : "9009#9#Zix-7",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "9009#9",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 4,
+      "track" : "normal",
+      "trackSource" : "campaignRule",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    }
+  ]
+}
