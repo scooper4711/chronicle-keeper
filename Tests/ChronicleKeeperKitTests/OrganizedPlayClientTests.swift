@@ -136,6 +136,24 @@ struct OrganizedPlayClientTests {
         #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
     }
 
+    /// During an outage paizo.com sent an error page with an OK status: that's the site down, not changed (#128).
+    @Test func aPageWithoutAPasswordFieldIsAnOutage() async throws {
+        let stub = try signedInStub()
+        stub.on("DirectAction/signIn") { html("<html><body><h1>Service Unavailable</h1></body></html>") }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore())
+        await #expect(throws: OrganizedPlayError.signInPageMissing) { try await client.signIn(account) }
+        #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
+    }
+
+    /// A sign-in page with its password field but without a part the app needs is still a changed site.
+    @Test func aSignInPageMissingItsButtonIsAChange() async throws {
+        let stub = try signedInStub()
+        stub.on("DirectAction/signIn") { html("<form><input type=\"password\" name=\"p\"></form>") }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore())
+        let error = await #expect(throws: ParsingError.self) { try await client.signIn(account) }
+        #expect(error.map(FailureMessage.isSiteChange) == true)
+    }
+
     @Test func keepsCredentialsThatWork() async throws {
         let store = InMemoryCredentialStore()
         let client = OrganizedPlayClient(http: try signedInStub(), credentials: store)

@@ -17,7 +17,8 @@ adventures played, faction reputation, XP and level.
 - **R1.5** Unknown campaign codes and adventure titles stay readable and are shown as they are.
 - **R1.6** A change on paizo.com is announced, never shown as a wrong password. Each failure has its own message:
   wrong password (with Paizo's own error text when it shows one), a refusal without a reason (names both causes),
-  offline, paizo.com down, and a changed site (captcha, a sign-in that leads nowhere, pages that can't be read,
+  offline, paizo.com down (an HTTP 5xx, or a page with no password field where the sign-in page should be, as
+  during an outage), and a changed site (captcha, a sign-in that leads nowhere, pages that can't be read,
   broken paging, 404 or 410). A changed site says where to get an update.
 - **R1.7** The Boons tab is read for each character's boons, and every boon PDF is downloaded once. A boon that
   can't be downloaded yet is shown as not available yet, not as an error. A boon that matches no character, or

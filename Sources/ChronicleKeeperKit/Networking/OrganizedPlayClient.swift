@@ -197,6 +197,8 @@ public actor OrganizedPlayClient {
     private func submitSignIn(_ account: Credentials, counted: Bool = true) async throws -> String {
         let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page", counted: counted)
         try SignInReply.checkSupported(signInPage: page.text)
+        // No password field at all is an error or maintenance page, sent with an OK status during an outage.
+        guard SignInFormParser.isSignInPage(page.text) else { throw OrganizedPlayError.signInPageMissing }
         let form = try SignInFormParser.form(in: page.text)
         let url = endpoints.ajaxUpdate(path: form.ajaxActionPath, containerID: form.containerID)
         let request = URLRequest.postAjaxForm(url, fields: form.fields(for: account))
