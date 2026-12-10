@@ -167,7 +167,9 @@ struct CoverHostTests {
         // An encoded slash or a backslash, which would hide the ".." inside one segment.
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/a.jpg",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2e%2e%2Fs-other/a.jpg",
-        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg"
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg",
+        // A path that doesn't decode (%FF isn't UTF-8) is refused, never read raw with its ..%2f hidden.
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/%FF.jpg"
     ])
     func anyOtherServerIsLeftOut(address: String) throws {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
