@@ -139,6 +139,27 @@ struct OrganizedPlayClientTests {
         #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
     }
 
+    /// The form's address comes from the page, so one that leads elsewhere never gets the password (#136).
+    @Test(arguments: [
+        "https://other.example/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1",
+        "//other.example/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1",
+        "http://paizo.com/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1",
+        "https://paizo.com.example.net/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1"
+    ])
+    func aFormThatLeadsAwayFromPaizoIsNotSent(action: String) async throws {
+        let stub = try signedInStub()
+        let signIn = try Fixture.text("sign-in").replacingOccurrences(
+            of: "action=\"/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID0000000000000/0.0.1.15.11.3.1.3.2.3.3\"",
+            with: "action=\"\(action)\"")
+        stub.on("DirectAction/signIn") { html(signIn) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore())
+        await #expect(throws: OrganizedPlayError.signInChanged(
+            reason: "the sign-in form now leads away from paizo.com")) {
+            try await client.signIn(account)
+        }
+        #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
+    }
+
     /// During an outage paizo.com sent an error page with an OK status: that's the site down, not changed (#128).
     @Test func aPageWithoutAPasswordFieldIsAnOutage() async throws {
         let stub = try signedInStub()

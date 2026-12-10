@@ -201,6 +201,10 @@ public actor OrganizedPlayClient {
         guard SignInFormParser.isSignInPage(page.text) else { throw OrganizedPlayError.signInPageMissing }
         let form = try SignInFormParser.form(in: page.text)
         let url = endpoints.ajaxUpdate(path: form.ajaxActionPath, containerID: form.containerID)
+        // The form's address comes from the page: never send the password anywhere but paizo.com (#136).
+        guard endpoints.isOnSite(url) else {
+            throw OrganizedPlayError.signInChanged(reason: "the sign-in form now leads away from paizo.com")
+        }
         let request = URLRequest.postAjaxForm(url, fields: form.fields(for: account))
         return try await answer(to: request, counted: counted).validated(operation: "Signing in").text
     }
