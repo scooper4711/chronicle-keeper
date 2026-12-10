@@ -29,12 +29,11 @@ public enum CoverHost {
     ]
 
     /// Whether the path is inside the folder, with no "." or ".." segment, plain or percent-encoded, that could
-    /// lead out of it.
+    /// lead out of it. The whole path is decoded before it is split, on "/" and on "\", so an encoded slash
+    /// ("..%2f") can't hide a ".." inside one segment.
     static func isInFolder(_ folder: String, path: String) -> Bool {
         guard path.hasPrefix("/\(folder)/") else { return false }
-        return !path.split(separator: "/").contains { segment in
-            let decoded = segment.removingPercentEncoding ?? String(segment)
-            return decoded == "." || decoded == ".."
-        }
+        let decoded = path.removingPercentEncoding ?? path
+        return !decoded.split(whereSeparator: { $0 == "/" || $0 == "\\" }).contains { $0 == "." || $0 == ".." }
     }
 }

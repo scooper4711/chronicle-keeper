@@ -163,7 +163,11 @@ struct CoverHostTests {
         "https://s3-us-west-2.amazonaws.com/paizo-images/%2e%2e/another-bucket/cover.png",
         "https://s3-us-west-2.amazonaws.com/paizo-images/%2E./another-bucket/cover.png",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/../s-anotherstore/cover.png",
-        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/./cover.png"
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/./cover.png",
+        // An encoded slash or a backslash, which would hide the ".." inside one segment.
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%2fs-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/%2e%2e%2Fs-other/a.jpg",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/..%5Cs-other/a.jpg"
     ])
     func anyOtherServerIsLeftOut(address: String) throws {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
