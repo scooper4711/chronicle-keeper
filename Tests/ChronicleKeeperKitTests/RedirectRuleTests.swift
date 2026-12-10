@@ -4,7 +4,7 @@ import Testing
 
 /// A form, such as the sign-in with the password, never follows a redirect to another site (#136).
 struct RedirectRuleTests {
-    private let form = request("https://paizo.com/cgi-bin/WebObjects/Store.woa/ajax/1", method: "POST")
+    private static let form = request("https://paizo.com/cgi-bin/WebObjects/Store.woa/ajax/1", method: "POST")
 
     @Test(arguments: [
         "https://other.example/sign-in",
@@ -13,18 +13,19 @@ struct RedirectRuleTests {
         "https://store.paizo.com/sign-in"
     ])
     func aFormKeepingItsBodyStaysOnItsHost(address: String) {
-        #expect(!RedirectRule.follows(from: form, to: request(address, method: "POST")))
+        #expect(!RedirectRule.follows(from: Self.form, to: Self.request(address, method: "POST")))
     }
 
     @Test func aFormKeepingItsBodyFollowsOnItsOwnHost() {
-        let redirect = request("https://PAIZO.com/cgi-bin/WebObjects/Store.woa/ajax/2", method: "POST")
-        #expect(RedirectRule.follows(from: form, to: redirect))
+        let redirect = Self.request("https://PAIZO.com/cgi-bin/WebObjects/Store.woa/ajax/2", method: "POST")
+        #expect(RedirectRule.follows(from: Self.form, to: redirect))
     }
 
     /// A 302 or 303 turns the form into a GET without its body, as after signing in: that goes anywhere.
     @Test(arguments: ["GET", "HEAD"])
     func aRedirectWithoutTheBodyIsFollowed(method: String) {
-        #expect(RedirectRule.follows(from: form, to: request("https://other.example/account", method: method)))
+        let redirect = Self.request("https://other.example/account", method: method)
+        #expect(RedirectRule.follows(from: Self.form, to: redirect))
     }
 
     private static func request(_ address: String, method: String) -> URLRequest {
@@ -32,6 +33,4 @@ struct RedirectRuleTests {
         request.httpMethod = method
         return request
     }
-
-    private func request(_ address: String, method: String) -> URLRequest { Self.request(address, method: method) }
 }
