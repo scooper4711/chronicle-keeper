@@ -87,8 +87,10 @@ public struct ItemPriceList: Sendable {
 
     /// Names starting with the query first, then by name, then by level.
     private static func comesFirst(_ first: PricedItem, _ second: PricedItem, query: String) -> Bool {
-        let firstName = first.name.lowercased(), secondName = second.name.lowercased()
-        let firstStarts = firstName.hasPrefix(query), secondStarts = secondName.hasPrefix(query)
+        let firstName = first.name.lowercased()
+        let secondName = second.name.lowercased()
+        let firstStarts = firstName.hasPrefix(query)
+        let secondStarts = secondName.hasPrefix(query)
         if firstStarts != secondStarts { return firstStarts }
         return (firstName, first.level) < (secondName, second.level)
     }

@@ -23,3 +23,4 @@ Sources/ChronicleKeeperKit/Resources/Items/*
 # The painted skins' art, from the Rexard packs (tabletop-kit's SkinArtImport).
 Sources/ChronicleKeeperUI/Resources/SkinArt/*
 !Sources/ChronicleKeeperUI/Resources/SkinArt/README.md
+__pycache__/

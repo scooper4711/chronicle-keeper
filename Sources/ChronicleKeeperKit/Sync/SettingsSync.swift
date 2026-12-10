@@ -35,10 +35,12 @@ public actor SettingsSync: CKSyncEngineDelegate {
         let sync = SettingsSync(
             store: store, portraits: portraits, ledgerFile: folder.appendingPathComponent("sync-state.json"))
         await sync.attach(to: container.privateCloudDatabase)
-        await MainActor.run {
-            store.onLocalChange = { number in Task { await sync.changed(number) } }
-        }
+        await forwardLocalChanges(of: store, to: sync)
         return sync
+    }
+
+    @MainActor private static func forwardLocalChanges(of store: CharacterStore, to sync: SettingsSync) {
+        store.onLocalChange = { number in Task { await sync.changed(number) } }
     }
 
     /// Queues a character's settings to go up.
@@ -69,7 +71,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     // MARK: - CKSyncEngineDelegate
 
-    public func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
+    public func handleEvent(_ event: CKSyncEngine.Event, syncEngine _: CKSyncEngine) async {
         switch event {
         case .stateUpdate(let update):
             core.setEngineState(update.stateSerialization)

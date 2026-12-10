@@ -18,12 +18,13 @@ fi
 
 # Each package's identity and pinned state (version, revision), sorted, one per line.
 pins() {
+    local file="$1"
     python3 -I -c '
 import json, sys
 pins = json.load(open(sys.argv[1]))["pins"]
 for pin in sorted(pins, key=lambda p: p["identity"]):
     print(pin["identity"], json.dumps(pin["state"], sort_keys=True))
-' "$1"
+' "$file"
 }
 
 if ! diff <(pins "$PACKAGE") <(pins "${XCODE_FILES[0]}"); then

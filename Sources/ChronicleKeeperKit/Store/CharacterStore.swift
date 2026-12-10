@@ -70,7 +70,7 @@ public final class CharacterStore {
         "\(unreadableSettings ?? "") Changes to notes, corrections and the ledger aren't saved until it can be read."
     }
     /// Told the character number of each change the user makes, for syncing to send it.
-    public var onLocalChange: @MainActor (String) -> Void = { _ in }
+    public var onLocalChange: @MainActor (String) -> Void = { _ in /* Nothing syncs until syncing starts. */ }
 
     public init(repository: CharacterRepository, fetchAccount: @escaping @Sendable () async throws -> AccountSnapshot) {
         self.repository = repository

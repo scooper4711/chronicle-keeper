@@ -68,7 +68,10 @@ private struct GrayPicture {
 
     /// The smallest rectangle, in pixels, that holds every pixel darker than the threshold.
     func inkBounds(darkerThan threshold: UInt8) -> CGRect? {
-        var minX = width, minY = height, maxX = -1, maxY = -1
+        var minX = width
+        var minY = height
+        var maxX = -1
+        var maxY = -1
         for row in 0..<height {
             for column in 0..<width where bytes[row * width + column] < threshold {
                 minX = min(minX, column)

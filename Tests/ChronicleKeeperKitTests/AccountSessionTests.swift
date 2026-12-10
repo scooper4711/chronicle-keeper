@@ -11,8 +11,10 @@ struct AccountSessionTests {
         acceptsSignIn: Bool, credentials: CredentialStore = InMemoryCredentialStore()
     ) throws -> AccountSession.LiveAccount {
         let stub = StubHTTPClient()
-        let summary = try Fixture.text("summary"), signIn = try Fixture.text("sign-in")
-        let page1 = try Fixture.text("sessions-page1"), page2 = try Fixture.text("sessions-page2-ajax")
+        let summary = try Fixture.text("summary")
+        let signIn = try Fixture.text("sign-in")
+        let page1 = try Fixture.text("sessions-page1")
+        let page2 = try Fixture.text("sessions-page2-ajax")
         let accountPage = acceptsSignIn ? summary : signIn
         stub.on("myAccount/player") { HTTPResponse(data: Data(accountPage.utf8)) }
         stub.on("myAccount/allsessions") { HTTPResponse(data: Data(page1.utf8)) }

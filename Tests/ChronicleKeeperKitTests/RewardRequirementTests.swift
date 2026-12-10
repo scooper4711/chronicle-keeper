@@ -195,7 +195,8 @@ struct RewardRequirementTests {
 
     @Test("Wordings the app doesn't know are unknown, never guessed")
     func unknownWordings() throws {
-        let game = "Game Rewards - PFS(2ed)", first = "Game Rewards - PFS"
+        let game = "Game Rewards - PFS(2ed)"
+        let first = "Game Rewards - PFS"
         let cases = [
             try offer(game, "No Condition", "Does something useful."),
             try offer(game, "New Status", "Must be Adored by Grand Archive to obtain."),

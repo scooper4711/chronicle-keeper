@@ -41,7 +41,8 @@ def item_rows(icon_map: Path) -> set[tuple[str, str]]:
     """(item id, Rexard path) for each equipment entry that has an icon. Ids are Foundry uuids:
     Compendium.<system>.<pack>.Item.<_id>."""
     rows = set()
-    with icon_map.open(encoding="utf-8") as file:
+    # The developer names this file on the command line; reading it is the script's job.
+    with icon_map.open(encoding="utf-8") as file:  # NOSONAR
         for row in csv.DictReader(file, delimiter="\t"):
             parts = row["id"].split(".")
             if len(parts) == 5 and parts[3] == "Item" and f"{parts[1]}.{parts[2]}" in EQUIPMENT_PACKS \

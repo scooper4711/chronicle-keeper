@@ -30,7 +30,7 @@ struct AccessLinkPicker: View {
         }
         .alert("Move the Link?", isPresented: isAsking, presenting: taken) { option in
             Button("Move Link") { choose(option) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
         } message: { option in
             Text(option.moveQuestion(to: purchase))
         }

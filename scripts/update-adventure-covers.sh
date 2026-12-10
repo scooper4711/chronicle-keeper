@@ -50,7 +50,8 @@ ROWS='
 
 # Prints one page of the scenarios whose name contains $1, after the cursor $2 (empty for the first page).
 page() {
-    body="$(jq -n --arg query "$QUERY" --arg text "$1" --arg after "$2" \
+    local text="$1" after="$2"
+    body="$(jq -n --arg query "$QUERY" --arg text "$text" --arg after "$after" \
         '{query: $query, variables: {query: $text, after: (if $after == "" then null else $after end)}}')"
     curl --silent --show-error --fail \
         --header "Content-Type: application/json" --header "Accept: application/json" \

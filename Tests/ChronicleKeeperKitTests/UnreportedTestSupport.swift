@@ -10,7 +10,8 @@ enum UnreportedFactory {
 
     /// What a sheet of #6-05, played after the fixture's session, is taken to say.
     static func reading(
-        code: String? = "6-05", eventCode: String? = nil, _ change: (inout SheetReading) -> Void = { _ in }
+        code: String? = "6-05", eventCode: String? = nil,
+        _ change: (inout SheetReading) -> Void = { _ in /* As read. */ }
     ) -> SheetReading {
         var reading = SheetReading()
         reading.code = code

@@ -76,7 +76,7 @@ private final class RecordedRecognizer: TextRecognizer, @unchecked Sendable {
 
     var timesAsked: Int { lock.withLock { count } }
 
-    func lines(in image: CGImage) async throws -> [RecognizedLine] {
+    func lines(in _: CGImage) async throws -> [RecognizedLine] {
         lock.withLock { count += 1 }
         return recorded
     }

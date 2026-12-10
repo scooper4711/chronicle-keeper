@@ -141,7 +141,7 @@ struct ChronicleDropTarget: ViewModifier {
                 presenting: replacement
             ) { dropped in
                 Button("Replace", role: .destructive) { candidate = dropped }
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
             } message: { _ in
                 Text("\(sheet.session.adventure.title) already has a chronicle sheet. The PDF you dropped takes "
                     + "its place when you keep it.")
