@@ -1,6 +1,6 @@
 # Chronicle Keeper Privacy Policy
 
-Effective December 8, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
+Effective December 10, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
 
 **Chronicle Keeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and
 no third-party code that reports anything. The only things it sends anywhere but paizo.com are the names of
@@ -47,8 +47,10 @@ paizo.com doesn't list yet, its name and levels. The addresses of the covers of 
 the app. Each request carries the app's name and project page and, as any request does, your internet address. Nothing
 else from your Paizo account goes with it: no email address, player number, character, date or event. Warhorn, like any
 website, sees your internet address and handles it under the Organized Play Foundation's privacy policy. Chronicle
-Keeper sends it nothing else that identifies you. The covers are loaded from Paizo's image servers, which see your
-internet address, or from Warhorn's; a cover kept anywhere else is left out. The demo account does none of this.
+Keeper sends it nothing else that identifies you. Warhorn keeps no covers of its own: the covers are loaded only from
+Paizo's image servers, which are paizo.com, the image host of Paizo's store at BigCommerce, and Paizo's image storage
+at Amazon, and each of them sees your internet address. A cover kept anywhere else is left out. The demo account does
+none of this.
 
 If you choose to use a portrait from a Demiplane character sheet, the app reads that sheet's public page at
 [Demiplane](https://www.demiplane.com) and downloads its portrait. Those requests carry the sheet's address, the app's
