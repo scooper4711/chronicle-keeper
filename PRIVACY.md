@@ -3,9 +3,10 @@
 Effective December 10, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
 
 **Chronicle Keeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and
-no third-party code that reports anything. The only things it sends anywhere but paizo.com are the names of
-adventures: what you type into "Who can play...?" and the adventures in your sessions, which go to Warhorn to be
-looked up (see "Network").
+no third-party code that reports anything. Your email address and password go only to paizo.com. Beyond paizo.com,
+it sends the names of adventures: what you type into "Who can play...?" and the adventures in your sessions, which go
+to Warhorn to be looked up (see "Network"). A file paizo.com hands out, such as a boon's PDF or your ID card, is
+downloaded from the address paizo.com gives for it.
 
 ## Your Paizo account
 
@@ -36,7 +37,9 @@ synced: each device reads paizo.com itself.
 
 ## Network
 
-Chronicle Keeper contacts paizo.com to sign in and read your account.
+Chronicle Keeper contacts paizo.com to sign in and read your account. It sends your email address and password only
+to paizo.com over a secure connection, and refuses to sign in if the sign-in page points anywhere else. A file
+paizo.com hands out, such as a boon's PDF or your ID card, is downloaded from the address paizo.com gives for it.
 
 Chronicle Keeper looks adventures up in the catalog of published adventures at [Warhorn](https://warhorn.net), a website
 for organizing games run by the Organized Play Foundation, under its own privacy policy. The developer of Chronicle
