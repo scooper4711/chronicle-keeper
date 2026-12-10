@@ -9,7 +9,7 @@ public enum CoverHost {
     public static func isAllowed(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host()?.lowercased() else { return false }
         if host == "paizo.com" || host.hasSuffix(".paizo.com") || paizoBuckets.contains(host) { return true }
-        guard let folder = sharedHostFolders[host] else { return false }
+        guard let folder = paizoFolders[host] else { return false }
         return isInFolder(folder, path: url.path(percentEncoded: true))
     }
 
@@ -23,7 +23,7 @@ public enum CoverHost {
 
     /// Hosts that serve many owners' pictures, each under its own first folder, and Paizo's folder on each: its
     /// store's (store.paizo.com) on BigCommerce, and its image bucket named in the path at Amazon.
-    static let sharedHostFolders = [
+    static let paizoFolders = [
         "cdn11.bigcommerce.com": "s-e0sdfpgiwh",
         "s3-us-west-2.amazonaws.com": "paizo-images"
     ]
