@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   day, since a character earns each Chronicle once unless a Replay covers the session
 
 ### Changed
+- More adventures show their cover: covers Paizo keeps at Amazon now load. Covers come only from Paizo's
+  servers, so a cover kept on any other server, Warhorn's image host included, is left out
 - Chronicle Keeper now waits half a second between its requests to paizo.com, to go easier on the site
 - Boon PDFs download after a refresh instead of during it, with a count in the status bar, so a refresh ends as
   soon as your characters and sessions are read

@@ -28,11 +28,12 @@ QUERY='query Covers($query: String, $after: String) {
 }'
 
 # The servers a cover may be on, as CoverHost.isAllowed says: Paizo, the folder of Paizo's store on BigCommerce, and
-# Warhorn (imgix and its S3 buckets).
+# Paizo's image buckets at Amazon. Warhorn keeps no covers. The app checks every row with CoverHost again (dot
+# segments included), so this only keeps the table small.
 PAIZO='([a-z0-9-]+\.)?paizo\.com'
 PAIZO_STORE='cdn11\.bigcommerce\.com/s-e0sdfpgiwh'
-WARHORN='warhorn\.imgix\.net|warhorn[a-z0-9.-]*\.s3[a-z0-9.-]*\.amazonaws\.com'
-HOSTS="^https://($PAIZO|$PAIZO_STORE|$WARHORN)/"
+PAIZO_BUCKETS='(paizo-images|paizo)\.s3[.-]us-west-2\.amazonaws\.com|s3-us-west-2\.amazonaws\.com/paizo-images'
+HOSTS="^https://($PAIZO|$PAIZO_STORE|$PAIZO_BUCKETS)/"
 
 # The adventures with a cover on those servers that the four campaigns publish, without the ones the app looks up
 # by number: season scenarios (but not their intros, which the Sessions tab doesn't number), numbered quests and
@@ -50,8 +51,9 @@ ROWS='
 
 # Prints one page of the scenarios whose name contains $1, after the cursor $2 (empty for the first page).
 page() {
-    local text="$1" after="$2"
-    body="$(jq -n --arg query "$QUERY" --arg text "$text" --arg after "$after" \
+    page_text="$1"
+    page_after="$2"
+    body="$(jq -n --arg query "$QUERY" --arg text "$page_text" --arg after "$page_after" \
         '{query: $query, variables: {query: $text, after: (if $after == "" then null else $after end)}}')"
     curl --silent --show-error --fail \
         --header "Content-Type: application/json" --header "Accept: application/json" \
