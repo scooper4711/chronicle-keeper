@@ -132,20 +132,38 @@ struct CoverHostTests {
         "https://paizo.com/image/product/catalog/PZO/PZO9001_500.jpeg",
         "https://cdn.paizo.com/image/product/catalog/PZO/PZO9555.jpeg",
         "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/images/stencil/1280x1280/products/4207/512/PZO2106.png?c=1",
-        "https://warhorn.imgix.net/hbakh3737epwwit5x6khbbxudris",
-        "https://warhorn-production-storage.s3.amazonaws.com/covers/6-04.jpg"
+        "https://paizo-images.s3-us-west-2.amazonaws.com/image/product/catalog/PZO/PZO9001.jpeg",
+        "https://paizo-images.s3.us-west-2.amazonaws.com/image/product/catalog/PZO/PZO9001.jpeg",
+        "https://paizo.s3.us-west-2.amazonaws.com/image/product/catalog/PZO/PZO9001.jpeg",
+        "https://PAIZO.s3-us-west-2.amazonaws.com/image/product/catalog/PZO/PZO9001.jpeg",
+        "https://s3-us-west-2.amazonaws.com/paizo-images/image/product/catalog/PZO/PZO9001.jpeg"
     ])
-    func paizosAndWarhornsServersAreAllowed(address: String) throws {
+    func paizosServersAreAllowed(address: String) throws {
         #expect(CoverHost.isAllowed(try #require(URL(string: address))))
     }
 
     @Test(arguments: [
         "https://i.imgur.com/nAja3gF.png",
         "https://help.pathfinderinfinite.com/hc/cover.png",
-        "https://cdn11.bigcommerce.com/s-anotherstore/images/cover.png",
         "https://paizo.com.example.net/cover.png",
-        "https://notwarhorn.s3.amazonaws.com/cover.png",
-        "http://paizo.com/image/cover.jpeg"
+        "http://paizo.com/image/cover.jpeg",
+        "http://paizo-images.s3-us-west-2.amazonaws.com/image/cover.jpeg",
+        // Warhorn keeps no covers of its own.
+        "https://warhorn.imgix.net/hbakh3737epwwit5x6khbbxudris",
+        "https://warhorn-production-storage.s3.amazonaws.com/covers/6-04.jpg",
+        // Another bucket, or a look-alike host.
+        "https://paizo-images.s3-us-west-2.amazonaws.com.example.net/cover.png",
+        "https://xpaizo.s3.us-west-2.amazonaws.com/cover.png",
+        "https://paizo-images.s3.us-east-1.amazonaws.com/cover.png",
+        "https://s3-us-west-2.amazonaws.com/another-bucket/cover.png",
+        "https://s3-us-west-2.amazonaws.com/paizo-images-copy/cover.png",
+        "https://cdn11.bigcommerce.com/s-anotherstore/images/cover.png",
+        // A shared host's path that leaves Paizo's folder.
+        "https://s3-us-west-2.amazonaws.com/paizo-images/../another-bucket/cover.png",
+        "https://s3-us-west-2.amazonaws.com/paizo-images/%2e%2e/another-bucket/cover.png",
+        "https://s3-us-west-2.amazonaws.com/paizo-images/%2E./another-bucket/cover.png",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/../s-anotherstore/cover.png",
+        "https://cdn11.bigcommerce.com/s-e0sdfpgiwh/./cover.png"
     ])
     func anyOtherServerIsLeftOut(address: String) throws {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
