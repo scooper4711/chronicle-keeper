@@ -173,6 +173,12 @@ struct CoverHostTests {
         #expect(!CoverHost.isAllowed(try #require(URL(string: address))))
     }
 
+    /// URL(string:) refuses such an address today, so the folder check is asked directly.
+    @Test func aPathThatDoesntDecodeIsLeftOut() {
+        #expect(!CoverHost.isInFolder("s-e0sdfpgiwh", path: "/s-e0sdfpgiwh/%2e%2e%2f%zz/a.jpg"))
+        #expect(CoverHost.isInFolder("s-e0sdfpgiwh", path: "/s-e0sdfpgiwh/images/a.jpg"))
+    }
+
     @Test func theTableLeavesOutACoverKeptElsewhere() throws {
         let elsewhere = try #require(URL(string: "https://i.imgur.com/nAja3gF.png"))
         let table = CoverTable(rows: [Covers.row("PF2 Adventure: March of the Dead", cover: elsewhere)])
