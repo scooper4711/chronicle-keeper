@@ -188,14 +188,14 @@ struct SheetNumberTests {
     }
 
     @Test func eventCodesLoseTheirSeparators() {
-        #expect(SheetNumber.eventCode("8,538,127") == "8538127")
-        #expect(SheetNumber.eventCode("8 538 127") == "8538127")
+        #expect(SheetNumber.eventCode("1,234,567") == "1234567")
+        #expect(SheetNumber.eventCode("1 234 567") == "1234567")
         #expect(SheetNumber.eventCode("12") == nil)
         #expect(SheetNumber.eventCode("PaizoCon") == nil)
     }
 
     @Test func digitRunsAreReadLeftToRight() {
-        #expect(SheetNumber.digitRuns(in: "2409341• 2702") == ["2409341", "2702"])
+        #expect(SheetNumber.digitRuns(in: "123456• 2001") == ["123456", "2001"])
         #expect(SheetNumber.digitRuns(in: "123456-2001") == ["123456", "2001"])
         #expect(SheetNumber.digitRuns(in: "none").isEmpty)
     }
