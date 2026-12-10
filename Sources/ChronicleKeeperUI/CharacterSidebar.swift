@@ -174,8 +174,13 @@ struct LevelSummary: View {
             Text("Lv \(level.level) · \(XPText.of(level.xpIntoLevel))/\(XPText.of(level.xpPerLevel)) XP")
                 .font(compact ? .caption : .subheadline)
                 .monospacedDigit()
-            ProgressGauge(value: level.fractionIntoLevel, width: compact ? (skin.id == .flat ? 120 : 160) : 260)
+            ProgressGauge(value: level.fractionIntoLevel, width: gaugeWidth)
                 .accessibilityLabel("Progress to level \(level.level + 1)")
         }
+    }
+
+    private var gaugeWidth: CGFloat {
+        guard compact else { return 260 }
+        return skin.id == .flat ? 120 : 160
     }
 }

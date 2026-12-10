@@ -16,7 +16,7 @@ final class StubSearch: AdventureSearching, @unchecked Sendable {
 
     var questions: [String] { lock.withLock { asked } }
 
-    func adventures(matching text: String, in campaigns: [Campaign]) async throws -> AdventureSearchResults {
+    func adventures(matching text: String, in _: [Campaign]) async throws -> AdventureSearchResults {
         lock.withLock { asked.append(text) }
         if let failure { throw failure }
         return AdventureSearchResults(adventures: adventures, isComplete: true)

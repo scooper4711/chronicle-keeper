@@ -58,12 +58,12 @@ struct SheetPageView {
 
 #if os(macOS)
 extension SheetPageView: NSViewRepresentable {
-    func makeNSView(context: Context) -> PDFView { makeView() }
+    func makeNSView(context _: Context) -> PDFView { makeView() }
     func updateNSView(_ view: PDFView, context: Context) { update(view, context.coordinator) }
 }
 #else
 extension SheetPageView: UIViewRepresentable {
-    func makeUIView(context: Context) -> PDFView { makeView() }
+    func makeUIView(context _: Context) -> PDFView { makeView() }
     func updateUIView(_ view: PDFView, context: Context) { update(view, context.coordinator) }
 }
 #endif

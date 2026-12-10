@@ -72,7 +72,10 @@ struct RosterAndFinderTests {
         let candidates = AdventureFinder.candidates(for: adventure, in: roster)
         #expect(candidates.count == roster.characters(in: .pathfinder2).count)
         let played = try #require(candidates.last)
-        if case .alreadyPlayed = played.eligibility {} else { Issue.record("expected alreadyPlayed last") }
+        guard case .alreadyPlayed = played.eligibility else {
+            Issue.record("expected alreadyPlayed last")
+            return
+        }
     }
 
     @Test func finderChecksTheLevelRange() throws {
@@ -184,8 +187,9 @@ struct RosterAndFinderTests {
             record.sessions.contains { AdventureClassifier.code(of: $0.session.adventure) == "6-04" }
         })
         let adventure = published("#6-04: An Enkindled Carnival", isRepeatable: isRepeatable)
-        if case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: adventure) {} else {
+        guard case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: adventure) else {
             Issue.record("a published adventure the character played should count as played")
+            return
         }
     }
 }

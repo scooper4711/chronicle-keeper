@@ -167,7 +167,7 @@ struct UnreportedRemoval: ViewModifier {
                 if !candidates.isEmpty {
                     Button("Attach to Another Adventure…") { choosesAdventure = true }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
             } message: {
                 Text(UnreportedText.removalMessage(
                     purchases: sheet.purchasesAfter, canAttach: !candidates.isEmpty))

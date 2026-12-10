@@ -117,8 +117,10 @@ struct RefreshProgressCountTests {
     /// for a sign-in first.
     private func stub(asksForPassword: Bool = false) throws -> StubHTTPClient {
         let stub = StubHTTPClient()
-        let summary = try Fixture.text("summary"), signIn = try Fixture.text("sign-in")
-        let page1 = try Fixture.text("sessions-page1"), page2 = try Fixture.text("sessions-page2-ajax")
+        let summary = try Fixture.text("summary")
+        let signIn = try Fixture.text("sign-in")
+        let page1 = try Fixture.text("sessions-page1")
+        let page2 = try Fixture.text("sessions-page2-ajax")
         let boons = try Fixture.text("boons")
         var asked = !asksForPassword
         stub.on("myAccount/player") {

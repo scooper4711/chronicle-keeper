@@ -34,8 +34,10 @@ struct OrganizedPlayClientTests {
 
     private func signedInStub() throws -> StubHTTPClient {
         let stub = StubHTTPClient()
-        let summary = try Fixture.text("summary"), page1 = try Fixture.text("sessions-page1")
-        let page2 = try Fixture.text("sessions-page2-ajax"), signIn = try Fixture.text("sign-in")
+        let summary = try Fixture.text("summary")
+        let page1 = try Fixture.text("sessions-page1")
+        let page2 = try Fixture.text("sessions-page2-ajax")
+        let signIn = try Fixture.text("sign-in")
         stub.on("myAccount/player") { html(summary) }
         stub.on("myAccount/allsessions") { html(page1) }
         let boons = try Fixture.text("boons")
@@ -71,7 +73,8 @@ struct OrganizedPlayClientTests {
 
     @Test func signsInWhenAPageAsksForAPassword() async throws {
         let stub = try signedInStub()
-        let signIn = try Fixture.text("sign-in"), summary = try Fixture.text("summary")
+        let signIn = try Fixture.text("sign-in")
+        let summary = try Fixture.text("summary")
         var asked = false
         stub.on("myAccount/player") {
             defer { asked = true }

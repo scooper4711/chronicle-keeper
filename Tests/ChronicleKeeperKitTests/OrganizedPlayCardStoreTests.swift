@@ -6,7 +6,7 @@ import Testing
 private struct FixedCardSource: OrganizedPlayCardSource {
     let pdf: Data?
 
-    func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? { pdf }
+    func cardPDF(from _: OrganizedPlayCardLink) async throws -> Data? { pdf }
 }
 
 @MainActor
@@ -79,7 +79,7 @@ struct OrganizedPlayCardStoreTests {
 private final class SigningOutCardSource: OrganizedPlayCardSource, @unchecked Sendable {
     weak var store: CharacterStore?
 
-    func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? {
+    func cardPDF(from _: OrganizedPlayCardLink) async throws -> Data? {
         await MainActor.run { store?.signOut() }
         return Data("%PDF card".utf8)
     }

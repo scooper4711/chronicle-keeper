@@ -31,7 +31,8 @@ struct SettingsMergeTests {
     }
 
     @Test func overridesMergePerSession() {
-        let slow = SessionOverride(track: .slow), xp = SessionOverride(xp: 2)
+        let slow = SessionOverride(track: .slow)
+        let xp = SessionOverride(xp: 2)
         let ancestor = settings(overrides: ["a": slow, "gone": slow])
         let local = settings(overrides: ["a": slow, "b": slow])
         let remote = settings(overrides: ["a": xp, "gone": slow, "c": xp])

@@ -29,7 +29,7 @@ private final class GatedBoonSource: BoonSource, @unchecked Sendable {
     private var asked = 0
     var requests: Int { lock.withLock { asked } }
 
-    func pdf(for boon: Boon) async throws -> Data? {
+    func pdf(for _: Boon) async throws -> Data? {
         await withCheckedContinuation { continuation in
             let goes = lock.withLock { () -> Bool in
                 asked += 1
@@ -56,7 +56,8 @@ private final class GatedBoonSource: BoonSource, @unchecked Sendable {
 /// The Boons tab's list: `first` on the first read, `later` on every read after it.
 private final class BoonListReads: @unchecked Sendable {
     private let lock = NSLock()
-    private let first: [Boon], later: [Boon]
+    private let first: [Boon]
+    private let later: [Boon]
     private var reads = 0
 
     init(first: [Boon], later: [Boon]) {
@@ -135,7 +136,8 @@ struct BoonStoreTests {
 
     /// The run under way works from the boons it started with: one a refresh brings meanwhile waits for it to end.
     @Test func aBoonARefreshBringsDuringTheDownloadsFollowsThem() async throws {
-        let first = [boon("Wayfinder", reward: "r1")], later = first + [boon("Map", reward: "r2")]
+        let first = [boon("Wayfinder", reward: "r1")]
+        let later = first + [boon("Map", reward: "r2")]
         let plain = SnapshotFactory.snapshot()
         let reads = BoonListReads(first: first, later: later)
         let store = CharacterStore(repository: InMemoryCharacterRepository()) {

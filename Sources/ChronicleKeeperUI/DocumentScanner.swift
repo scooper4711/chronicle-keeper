@@ -19,7 +19,9 @@ struct DocumentScanner: UIViewControllerRepresentable {
         return scanner
     }
 
-    func updateUIViewController(_ scanner: VNDocumentCameraViewController, context: Context) {}
+    func updateUIViewController(_: VNDocumentCameraViewController, context _: Context) {
+        // The scanner keeps no state that SwiftUI could change.
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -31,19 +33,19 @@ struct DocumentScanner: UIViewControllerRepresentable {
         init(_ parent: DocumentScanner) { self.parent = parent }
 
         func documentCameraViewController(
-            _ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
+            _: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
         ) {
             let pages = (0..<scan.pageCount).compactMap { scan.imageOfPage(at: $0).uprightJPEG }
             if let pdf = ChroniclePDF.data(jpegPages: pages) { parent.scanned(pdf) }
             parent.dismiss()
         }
 
-        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+        func documentCameraViewControllerDidCancel(_: VNDocumentCameraViewController) {
             parent.dismiss()
         }
 
         func documentCameraViewController(
-            _ controller: VNDocumentCameraViewController, didFailWithError error: Error
+            _: VNDocumentCameraViewController, didFailWithError _: Error
         ) {
             parent.dismiss()
         }

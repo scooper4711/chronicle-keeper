@@ -60,7 +60,8 @@ struct ReputationText {
 enum PointsParser {
     static func points(in html: String) throws -> SessionPoints {
         let lines = try html.split(separator: /<br\s*\/?>/).map { try SwiftSoup.parseBodyFragment(String($0)).text() }
-        var acp = 0.0, credits = 0.0
+        var acp = 0.0
+        var credits = 0.0
         var campaign = Campaign.other("")
         for line in lines {
             if let match = line.firstMatch(of: /^([\d.]+) Achievement Points - (.+)$/) {

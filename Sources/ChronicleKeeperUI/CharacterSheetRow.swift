@@ -34,7 +34,7 @@ struct CharacterSheetRow: View {
             change?.title ?? "", isPresented: isAsking, titleVisibility: .visible, presenting: change
         ) { change in
             Button(change.button, role: .destructive) { apply(change) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
         } message: { _ in
             Text(file.map(CharacterSheetText.replacedFile) ?? "")
         }

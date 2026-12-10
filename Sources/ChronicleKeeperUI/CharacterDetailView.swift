@@ -196,10 +196,15 @@ struct PortraitButton<Choices: View>: View {
             .overlay { if isHovered || isDropTarget { hint } }
     }
 
+    private var hintText: String {
+        if isDropTarget { return "Drop Picture" }
+        return record.settings.portraitFileName.isEmpty ? "Choose…" : "Change…"
+    }
+
     private var hint: some View {
         VStack(spacing: 4) {
             Image(systemName: isDropTarget ? "square.and.arrow.down" : "camera.fill").font(.title2)
-            Text(isDropTarget ? "Drop Picture" : (record.settings.portraitFileName.isEmpty ? "Choose…" : "Change…"))
+            Text(hintText)
                 .font(.caption.weight(.semibold))
         }
         .foregroundStyle(.white)

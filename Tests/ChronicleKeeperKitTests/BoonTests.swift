@@ -117,7 +117,8 @@ struct BoonRosterTests {
 struct BoonDownloadTests {
     private func stub(answer: @escaping () -> HTTPResponse) throws -> StubHTTPClient {
         let stub = StubHTTPClient()
-        let summary = try Fixture.text("summary"), signIn = try Fixture.text("sign-in")
+        let summary = try Fixture.text("summary")
+        let signIn = try Fixture.text("sign-in")
         stub.on("myAccount/player") { HTTPResponse(data: Data(summary.utf8)) }
         stub.on("DirectAction/signIn") { HTTPResponse(data: Data(signIn.utf8)) }
         stub.on("/ajax/", method: "POST") { HTTPResponse(data: Data("<html></html>".utf8)) }
