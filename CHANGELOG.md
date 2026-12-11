@@ -23,8 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   day, since a character earns each Chronicle once unless a Replay covers the session
 
 ### Changed
-- Chronicle Keeper sends your paizo.com password only to paizo.com: if the sign-in page ever pointed
-  elsewhere, it stops and says the site has changed instead of signing in
 - More adventures show their cover: covers Paizo keeps at Amazon now load. Covers come only from Paizo's
   servers, so a cover kept on any other server, Warhorn's image host included, is left out
 - Chronicle Keeper now waits half a second between its requests to paizo.com, to go easier on the site
