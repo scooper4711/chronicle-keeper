@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- In the painted look, the level's ribbon hangs over the character card's frame instead of behind it
+
+## [1.3.0] - 2026-12-11
+
 ### Added
 - A progress bar while a refresh reads paizo.com, which moves forward as each page comes back
 - Your Organized Play ID card, downloaded from paizo.com on each refresh and trimmed to the card. The toolbar's
@@ -27,7 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   soon as your characters and sessions are read
 
 ### Fixed
-- In the painted look, the level's ribbon hangs over the character card's frame instead of behind it
 - When paizo.com is down and sends an error page instead of its sign-in page, Chronicle Keeper says the site may
   be down and to try again later, instead of "Paizo's website has changed"
 - A session paizo.com moves to another character takes its chronicle sheet, gold and correction along
@@ -37,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   player replay it with another character
 - Reading paizo.com no longer stops with "Paizo's website has changed" for an account with a session whose points
   the app doesn't recognize
+
+[1.3.0]: https://github.com/scooper4711/chronicle-keeper/releases/tag/v1.3.0
 
 ## [1.2.0] - 2026-12-08
 
