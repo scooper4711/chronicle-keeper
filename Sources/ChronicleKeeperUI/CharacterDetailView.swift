@@ -15,7 +15,7 @@ struct CharacterDetailView: View {
             // banners (Starfinder 2e) the header spans both; without a ledger, the adventures do.
             PageColumnsLayout(spacing: 24) {
                 CharacterHeader(record: record, store: store)
-                    .edged(.subject)
+                    .edged(.subject).levelRibbon(record.level.level)
                 if record.campaign.showsReputation {
                     ReputationGrid(summary: record.summary, claimable: store.claimableRewards(for: record.id))
                 } else {
@@ -81,7 +81,7 @@ struct CharacterHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            SkinLevel(record.level.level) { EmptyView() }
+            LevelRibbonPlace(level: record.level.level)
                 .padding(.top, -18)
         }
         .fileImporter(isPresented: $choosesPortrait, allowedContentTypes: [.image]) { result in
