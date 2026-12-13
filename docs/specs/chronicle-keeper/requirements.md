@@ -19,7 +19,8 @@ adventures played, faction reputation, XP and level.
   wrong password (with Paizo's own error text when it shows one), a refusal without a reason (names both causes),
   offline, paizo.com down (an HTTP 5xx, or a page with no password field where the sign-in page should be, as
   during an outage), and a changed site (captcha, a sign-in that leads nowhere, pages that can't be read,
-  broken paging, 404 or 410). A changed site says where to get an update.
+  broken paging, 404 or 410). paizo.com often fails for a moment, so a page the app can't read says to try again
+  in a few minutes first, and then, if it keeps happening, that the site may have changed and where to get an update.
 - **R1.7** The Boons tab is read for each character's boons, and every boon PDF is downloaded once. A boon that
   can't be downloaded yet is shown as not available yet, not as an error. A boon that matches no character, or
   more than one, is reported.

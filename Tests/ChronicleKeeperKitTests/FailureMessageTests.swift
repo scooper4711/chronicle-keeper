@@ -11,10 +11,11 @@ struct FailureMessageTests {
         OrganizedPlayError.http(operation: "Reading the Summary tab", status: 404),
         OrganizedPlayError.http(operation: "Reading the Summary tab", status: 410)
     ])
-    func siteChangesSayWhereToFindAnUpdate(error: Error) {
+    func siteChangesSayToTryAgainThenWhereToFindAnUpdate(error: Error) {
         #expect(FailureMessage.isSiteChange(error))
         let text = FailureMessage.text(for: error)
-        #expect(text.hasPrefix("Paizo's website has changed"))
+        #expect(text.hasPrefix("Chronicle Keeper couldn't read paizo.com"))
+        #expect(text.contains("try again in a few minutes. If it keeps happening, Paizo's website may have changed."))
         #expect(text.hasSuffix(FailureMessage.remedy))
     }
 
