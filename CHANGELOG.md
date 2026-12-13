@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- When paizo.com sends a page Chronicle Keeper can't read, it suggests trying again in a few minutes, which nearly
+  always works, and to look for an update only if it keeps happening, instead of announcing that Paizo's
+  website has changed
 - In the painted look, the level's ribbon hangs over the character card's frame instead of behind it
 
 ## [1.3.0] - 2026-12-11
