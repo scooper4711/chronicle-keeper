@@ -15,7 +15,7 @@ struct AccountMenu: View {
     var body: some View {
         Menu {
             Button { showsAbout = true } label: { Label("About Chronicle Keeper", systemImage: "info.circle") }
-            StylePicker()
+            SkinStylePicker(AppSkins.style, isOffered: AppSkins.offersStyle)
             Button { showsAccounts = true } label: { Label("Accounts…", systemImage: "person.crop.circle") }
             Divider()
             if session.isDemo {

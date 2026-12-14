@@ -4,15 +4,15 @@ import SwiftUI
 
 /// The app's look: the user's choice, kept per device, and the art it needs (chronicle-keeper#79).
 enum AppSkins {
-    static let styleKey = "style"
-    static let standard = SkinStyle.painted
+    /// One Style setting for the whole app, Painted until chosen (tabletop-kit#191).
+    static let style = SkinStyleSetting.app
 
     @MainActor static let art: SkinArt = Bundle.module.url(forResource: "SkinArt", withExtension: nil)
         .map { SkinArt(folder: $0) } ?? .none
     @MainActor static let catalog = SkinCatalog(
         tables: [SkinTable.parchment, .starship].map { table in SkinGroup.allCases.reduce(table) { $0.adding($1) } })
     /// Without the art there is nothing to choose.
-    @MainActor static let isPaintable = !catalog.completeSkins(in: art).isEmpty
+    @MainActor static var offersStyle: Bool { catalog.offersStyle(in: art) }
 }
 
 extension Campaign {
@@ -85,7 +85,7 @@ private struct SystemLook: ViewModifier {
 
 private struct SkinScope: ViewModifier {
     let game: SkinGame
-    @AppStorage(AppSkins.styleKey) private var style = AppSkins.standard
+    @AppStorage(AppSkins.style) private var style
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
@@ -161,20 +161,6 @@ struct ProgressGauge: View {
                 .frame(height: skin.id == .flat ? nil : 12)
         }
         .frame(maxWidth: width)
-    }
-}
-
-/// The Style setting, where the build has the art.
-struct StylePicker: View {
-    @AppStorage(AppSkins.styleKey) private var style = AppSkins.standard
-
-    var body: some View {
-        if AppSkins.isPaintable {
-            Picker("Style", selection: $style) {
-                ForEach(SkinStyle.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.inline)
-        }
     }
 }
 
@@ -260,14 +246,3 @@ struct LedgerStripe: ViewModifier {
 
     private var room: CGFloat { skin.id == .flat ? 0 : Self.paintedRoom }
 }
-
-#if os(macOS)
-/// Style in the Mac's View menu.
-struct StyleCommands: Commands {
-    var body: some Commands {
-        CommandGroup(after: .sidebar) {
-            StylePicker()
-        }
-    }
-}
-#endif
