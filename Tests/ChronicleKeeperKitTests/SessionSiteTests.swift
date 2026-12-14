@@ -12,6 +12,8 @@ private final class SessionSite: @unchecked Sendable {
     private var nextJar = 0
     /// Accounts whose account page fails after signing in, as a check that times out.
     var failingChecks: Set<String> = []
+    /// How many account-page reads fail before they work again, whoever asks.
+    var checksFailingOnce = 0
     /// Who each account-page read was answered as.
     private(set) var readsAs: [String?] = []
 
@@ -38,11 +40,17 @@ private final class SessionSite: @unchecked Sendable {
         let url = request.url?.absoluteString ?? ""
         let user = lock.withLock { signedIn[jar] }
         if request.httpMethod == "POST", url.contains("/ajax/") { return signIn(request, jar: jar) }
-        if url.contains("DirectAction/signIn") { return page(signInPage) }
+        // A session already signed in gets a page without the sign-in form, as paizo.com may send.
+        if url.contains("DirectAction/signIn") { return page(user == nil ? signInPage : "<html>Welcome back</html>") }
         guard let user else { return page(signInPage) }
         if url.contains("myAccount/player") {
-            lock.withLock { readsAs.append(user) }
-            return failingChecks.contains(user) ? HTTPResponse(data: Data(), statusCode: 503) : page(summary)
+            let fails = lock.withLock { () -> Bool in
+                readsAs.append(user)
+                guard checksFailingOnce > 0 else { return failingChecks.contains(user) }
+                checksFailingOnce -= 1
+                return true
+            }
+            return fails ? HTTPResponse(data: Data(), statusCode: 503) : page(summary)
         }
         if url.contains("myAccount/allsessions") { return page(page1) }
         if url.contains("myAccount/rewards") { return page(boons) }
@@ -109,6 +117,17 @@ struct SessionSiteTests {
         #expect(credentials.load() == first)
         _ = try await client.fetchAccount()
         #expect(site.readsAs.last == first.email)
+    }
+
+    /// A try that signed in and then timed out leaves its session signed in: the next try starts in a new one.
+    @Test func aRetriedSignInStartsEachTryInANewSession() async throws {
+        let site = try SessionSite(passwords: [first.email: first.password])
+        site.checksFailingOnce = 1
+        let credentials = InMemoryCredentialStore()
+        let retry = RetryPolicy(retries: 1, step: .zero) { _ in /* No wait in a test. */ }
+        let client = OrganizedPlayClient(http: SiteSession(site: site), credentials: credentials, retry: retry)
+        try await client.signIn(first)
+        #expect(credentials.load() == first)
     }
 
     @Test func aWrongPasswordIsRefusedWhileTheAccountIsSignedIn() async throws {

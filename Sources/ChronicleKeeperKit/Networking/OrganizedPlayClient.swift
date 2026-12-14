@@ -40,8 +40,9 @@ public actor OrganizedPlayClient {
     /// can't leave the working session on another account. Once kept, the working session is dropped.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
-        let checking = http.freshSession()
         try await retrying {
+            // A session per try: a try that got as far as an accepted sign-in leaves its session signed in.
+            let checking = http.freshSession()
             let reply = try await submitSignIn(account, via: checking)
             let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
             try SignInReply.check(reply: reply, accountPage: check.text)
