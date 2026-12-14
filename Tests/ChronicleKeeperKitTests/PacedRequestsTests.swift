@@ -59,6 +59,19 @@ struct PacedHTTPClientTests {
         #expect(pause > .zero && pause <= PacedHTTPClient.pause)
     }
 
+    /// A fresh session, as for checking a new password, waits in the same queue as the working one.
+    @Test func aFreshSessionGoesOneAtATimeWithTheWorkingOne() async throws {
+        let base = SlowHTTPClient()
+        let client = PacedHTTPClient(base, pause: .zero)
+        let checking = client.freshSession()
+        async let first = client.send(request("a"))
+        async let second = checking.send(request("b"))
+        async let third = client.send(request("c"))
+        _ = try await (first, second, third)
+        #expect(base.snapshot.mostAtOnce == 1)
+        #expect(base.snapshot.order.count == 3)
+    }
+
     @Test func requestsAskedForAtOnceGoOneAtATime() async throws {
         let base = SlowHTTPClient()
         let client = PacedHTTPClient(base, pause: .zero)
