@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- When paizo.com stumbles, Chronicle Keeper tries again by itself, up to five times over 15 seconds, before
+  it shows an error
+
 ### Fixed
 - When paizo.com sends a page Chronicle Keeper can't read, it suggests trying again in a few minutes, which nearly
   always works, and to look for an update only if it keeps happening, instead of announcing that Paizo's

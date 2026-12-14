@@ -72,10 +72,11 @@ extension AccountSession.LiveAccount {
             ?? FileCharacterRepository(folder: FileManager.default.temporaryDirectory
                 .appendingPathComponent("Chronicle Keeper", isDirectory: true))
         let progress = RefreshProgress()
-        // paizo.com gets a pause between one answer and the next request (R9.7).
+        // paizo.com gets a pause between one answer and the next request (R9.7), and a step that stumbles is tried
+        // again, at most 5 times, after 1 to 5 seconds (R9.8).
         let http = PacedHTTPClient(URLSessionHTTPClient())
         return AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: http, credentials: credentials, tally: progress),
+            client: OrganizedPlayClient(http: http, credentials: credentials, tally: progress, retry: .paizo),
             credentials: credentials, repository: repository, progress: progress)
     }
 }
