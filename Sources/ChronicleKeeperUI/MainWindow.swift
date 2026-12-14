@@ -17,8 +17,9 @@ struct MainWindow: View {
                     .id(ObjectIdentifier(session.store))
             }
         }
-        // Here, not on the sign-in screen, which goes away once paizo.com takes the password: the form closes
-        // itself after that (Maud's rule: never drive the sheet from the signed-in state).
+        // Here, not on the sign-in screen, which goes away once paizo.com takes the password. The form closes
+        // itself after that; the sheet is never closed by the signed-in state, since a form that disappears
+        // cancels its sign-in.
         .sheet(isPresented: $signsIn) { PaizoSignInForm() }
         // iCloud Drive may have brought or taken sheets while the app was away (#19).
         .onChange(of: scenePhase) { _, phase in
