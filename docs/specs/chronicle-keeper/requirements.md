@@ -143,7 +143,10 @@ adventures played, faction reputation, XP and level.
 - **R1.18** While a refresh reads paizo.com, the status bar shows a progress bar, which moves forward as each answer
   comes back (chronicle-keeper#125). The requests expected grow as the reader learns of them (a further page of
   sessions, a sign-in, the card), so the bar can step back a little when it does. Boon PDFs aren't in it: they have
-  their own count after the refresh (R1.7). The demo shows a spinner.
+  their own count after the refresh (R1.7). The demo shows a spinner. While the calls wait on paizo.com, the bar's
+  words say so, during a refresh and during boon downloads, so a slow site doesn't look like a hung app
+  (chronicle-keeper#158): "paizo.com stumbled. Trying again in N seconds (k of 5)…" while a step waits to be
+  retried (R9.8), and "Waiting for paizo.com, which is slow to answer…" once an answer has taken 5 seconds.
 
 ## 2. Progress
 
@@ -389,7 +392,7 @@ have none.
 - **R9.8** A step that reads paizo.com (a tab read and parsed, the whole Sessions crawl, a PDF, a reward list, the
   sign-in) is tried again when it fails in a way that passes: a dropped or slow connection, an HTTP 5xx, an outage
   page, or a page that can't be read. At most 5 retries, after 1, 2, 3, 4 and 5 seconds (chronicle-keeper#156, the
-  suite's rule for paizo.com). A refused email address and password, a sign-in that changed (a captcha, a form
+  suite's rule for paizo.com). A request times out after 30 seconds without an answer (#158). A refused email address and password, a sign-in that changed (a captcha, a form
   leading elsewhere, a page that may say the account is locked), missing credentials and being offline are never
   retried, nor is any step that could have saved something on paizo.com (the app has none).
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
