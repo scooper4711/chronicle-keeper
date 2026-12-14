@@ -1,5 +1,6 @@
 import AppNotices
 import ChronicleKeeperKit
+import PaintedSkins
 import SwiftUI
 import TablesideAccounts
 
@@ -33,7 +34,7 @@ public struct ChronicleKeeperApp: App {
             AccountCommands(session: session)
             AboutCommands(info: .chronicleKeeper)
             #if os(macOS)
-            StyleCommands()
+            SkinStyleCommands(AppSkins.style, isOffered: AppSkins.offersStyle)
             #endif
         }
         #if os(iOS)

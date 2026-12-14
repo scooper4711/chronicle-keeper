@@ -410,7 +410,9 @@ have none.
 
 ## R12 Style (chronicle-keeper#79)
 - R12.1 **Style** is a setting on each device: **Painted** (the default) or **Flat**. Without the painted art there is no
-  setting, and the app is Flat. On the Mac it is in the View menu; on iPhone and iPad, in the Account menu.
+  setting, and the app is Flat. On the Mac it is a Style submenu of the View menu; on iPhone and iPad, a Style
+  submenu of the Account menu, beside Accounts…. It is the suite's one Style setting (tabletop-kit#191, key "style"),
+  and a choice takes effect at once.
 - R12.2 Painted, a character's page wears its game's skin from tabletop-kit: Parchment for Pathfinder, Starship for
   Starfinder. With no character selected it is Parchment.
 - R12.3 The character list shows both: each campaign's section is in its own game's skin.
