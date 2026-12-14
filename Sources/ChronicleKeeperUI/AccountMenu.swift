@@ -3,23 +3,27 @@ import AppNotices
 import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
+import TablesideAccounts
 
-/// The iPhone and iPad stand-in for the Mac's Account and Help menus: About, and signing out or leaving the demo.
+/// The iPhone and iPad stand-in for the Mac's Account, Settings and Help menus: About, the account settings, and
+/// signing out or leaving the demo.
 struct AccountMenu: View {
     @Environment(AccountSession.self) private var session
     @State private var showsAbout = false
+    @State private var showsAccounts = false
 
     var body: some View {
         Menu {
             Button { showsAbout = true } label: { Label("About Chronicle Keeper", systemImage: "info.circle") }
             StylePicker()
+            Button { showsAccounts = true } label: { Label("Accounts…", systemImage: "person.crop.circle") }
             Divider()
             if session.isDemo {
                 Button { session.leaveDemo() } label: {
                     Label("Leave the Demo", systemImage: "rectangle.portrait.and.arrow.right")
                 }
             } else {
-                Button(role: .destructive) { session.signOut() } label: {
+                Button(role: .destructive) { Task { await session.signOutOrSayWhy() } } label: {
                     Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
                 }
             }
@@ -27,6 +31,10 @@ struct AccountMenu: View {
             Label("Account", systemImage: "person.crop.circle")
         }
         .sheet(isPresented: $showsAbout) { AboutSheet(info: .chronicleKeeper) }
+        .sheet(isPresented: $showsAccounts) {
+            AccountsSheet { PaizoAccountSection() }
+                .environment(session)
+        }
     }
 }
 #endif

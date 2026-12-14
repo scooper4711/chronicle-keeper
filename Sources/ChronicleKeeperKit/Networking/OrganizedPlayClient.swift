@@ -77,6 +77,8 @@ public actor OrganizedPlayClient {
             let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in")
             try SignInReply.check(reply: reply, accountPage: check.text)
         }
+        // The user may have canceled the sign-in while paizo.com answered: then nothing is kept.
+        try Task.checkCancellation()
         try credentials.save(account)
     }
 

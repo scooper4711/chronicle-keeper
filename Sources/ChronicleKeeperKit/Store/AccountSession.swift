@@ -14,7 +14,7 @@ public final class AccountSession {
 
     public private(set) var mode: Mode
     public private(set) var store: CharacterStore
-    public private(set) var signInError: String?
+    /// True while paizo.com checks a sign-in.
     public private(set) var isSigningIn = false
 
     private let live: LiveAccount
@@ -99,26 +99,9 @@ public final class AccountSession {
 
     public var canRefresh: Bool { mode != .signedOut && !store.isRefreshing }
 
-    /// Signs in with new credentials, then reads the account.
-    public func signIn(_ account: Credentials) async {
-        isSigningIn = true
-        defer { isSigningIn = false }
-        do {
-            try await live.client.signIn(account)
-            signInError = nil
-            show(.signedIn(email: account.email), store: liveStore)
-            await store.refresh()
-        } catch {
-            signInError = FailureMessage.text(for: error)
-        }
-    }
-
-    /// Forgets the password and the site data. The user's own settings stay.
-    public func signOut() {
-        do { try live.credentials.delete() } catch { signInError = error.localizedDescription }
-        liveStore.signOut()
-        store = liveStore
-        mode = .signedOut
+    /// Signs out, or leaves the demo, from a menu: what goes wrong shows in the status bar.
+    public func signOutOrSayWhy() async {
+        do { try await signOut() } catch { store.errorMessage = error.localizedDescription }
     }
 
     public func startDemo() {
@@ -153,4 +136,77 @@ public final class AccountSession {
         store = newStore
         store.load()
     }
+}
+
+// MARK: - The account in the shared account settings
+
+extension AccountSession: AccountProvider {
+    /// paizo.com's Organized Play pages, which sign in apart from Paizo's store.
+    public var serviceName: String { "Paizo Organized Play" }
+
+    public var state: AccountState {
+        switch mode {
+        case .signedOut: .signedOut
+        case .signedIn(let email): .signedIn(email: email)
+        case .demo: .signedIn(email: "the demo account")
+        }
+    }
+
+    public var suggestedEmail: String {
+        if case .signedIn(let email) = mode { return email }
+        return ""
+    }
+
+    /// Where the password goes; while paizo.com checks it, what the check waits on (#158).
+    public var footnote: String? {
+        if isSigningIn, let note = liveStore.refreshProgress?.note { return note }
+        return "Your password stays in your Keychain and is only ever sent to paizo.com."
+    }
+
+    public var signOutMessage: String {
+        isDemo
+            ? "This leaves the demo account."
+            : "Chronicle Keeper forgets your paizo.com password and the characters it read. "
+                + "Your notes, corrections and ledgers stay."
+    }
+
+    /// Checks the credentials with paizo.com and keeps them when it accepts them, then shows the account; the
+    /// window reads it. Throws the reason, as the status bar would say it, when paizo.com says no.
+    public func signIn(_ account: Credentials) async throws {
+        isSigningIn = true
+        defer { isSigningIn = false }
+        let keptEmail = live.credentials.load()?.email
+        do {
+            try await live.client.signIn(account)
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            throw SignInFailure(message: FailureMessage.text(for: error))
+        }
+        if let keptEmail, keptEmail.caseInsensitiveCompare(account.email) != .orderedSame {
+            // Another account: the first one's characters go.
+            liveStore.signOut()
+        }
+        show(.signedIn(email: account.email), store: liveStore)
+    }
+
+    /// Forgets the password and the site data; the user's own settings stay. In the demo, leaves it. Throws when
+    /// the Keychain keeps the password, and the account stays signed in.
+    public func signOut() async throws {
+        guard !isDemo else {
+            leaveDemo()
+            return
+        }
+        try live.credentials.delete()
+        liveStore.signOut()
+        store = liveStore
+        mode = .signedOut
+    }
+}
+
+/// Why paizo.com didn't take a sign-in, in the words the app uses for it.
+struct SignInFailure: LocalizedError, Equatable {
+    let message: String
+
+    var errorDescription: String? { message }
 }

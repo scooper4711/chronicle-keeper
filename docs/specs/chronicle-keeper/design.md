@@ -105,7 +105,9 @@ paizo.com is an old WebObjects site.
   `AdventureSearching`, `WarhornCatalog`, `WarhornScenario`, `CoverFinder`, `CoverTable` (see "Published adventures").
 - `Storage/`, `Store/`: `CharacterRepository` keeps site data apart from the user's data, keyed by character number
   and a stable session key, so a refresh keeps edits. `CharacterStore` is the `@Observable` model;
-  `AccountSession` is signed out, signed in or demo. `Demo/` holds the fictional account.
+  `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the
+  kit's `AccountSection` and `AccountSignInForm` show it; the window presents the form from a plain Bool, never
+  from the signed-in state. `Demo/` holds the fictional account.
 - `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore`, and the
   `CKSyncEngine` glue in `SettingsSync`. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
   Boon and chronicle PDFs sync through iCloud Documents in the same container (`BoonLibrary`, `ChronicleLibrary`).

@@ -6,16 +6,20 @@ import SwiftUI
 struct MainWindow: View {
     @Environment(AccountSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    @State private var signsIn = false
 
     var body: some View {
         Group {
             if session.mode == .signedOut {
-                SignInView()
+                SignInView { signsIn = true }
             } else {
                 CharacterBrowser(store: session.store)
                     .id(ObjectIdentifier(session.store))
             }
         }
+        // Here, not on the sign-in screen, which goes away once paizo.com takes the password: the form closes
+        // itself after that (Maud's rule: never drive the sheet from the signed-in state).
+        .sheet(isPresented: $signsIn) { PaizoSignInForm() }
         // iCloud Drive may have brought or taken sheets while the app was away (#19).
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { session.lookForChronicleFiles() }
@@ -49,7 +53,8 @@ struct CharacterBrowser: View {
         }
         .skinned(for: selectedGame)
         .focusedSceneValue(\.showsFinder, $showsFinder)
-        .task { await refreshIfNeverRead() }
+        // Again when the account changes: signing in as someone else forgets the first one's characters.
+        .task(id: session.mode) { await refreshIfNeverRead() }
     }
 
     /// The selected character's game paints the window; with none selected it is Parchment.
