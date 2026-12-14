@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 
 /// Everything the app reads from My Organized Play in one refresh.
 public struct AccountSnapshot: Codable, Sendable {

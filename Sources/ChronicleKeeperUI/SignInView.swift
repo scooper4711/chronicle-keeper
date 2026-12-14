@@ -1,5 +1,6 @@
 import ChronicleKeeperKit
 import SwiftUI
+import TablesideAccounts
 
 /// Asks for the paizo.com email address and password, or offers the demo account.
 struct SignInView: View {

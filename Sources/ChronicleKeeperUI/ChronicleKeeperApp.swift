@@ -1,6 +1,7 @@
 import AppNotices
 import ChronicleKeeperKit
 import SwiftUI
+import TablesideAccounts
 
 /// The app, shared by the Mac and the iPad.
 public struct ChronicleKeeperApp: App {

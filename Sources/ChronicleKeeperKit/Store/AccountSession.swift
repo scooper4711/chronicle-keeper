@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import TablesideAccounts
 
 /// Which account the app shows: the user's own (signed in or not), or the fictional demo account.
 @MainActor
