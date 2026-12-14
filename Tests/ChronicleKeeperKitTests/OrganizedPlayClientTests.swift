@@ -32,7 +32,8 @@ private func html(_ text: String) -> HTTPResponse { HTTPResponse(data: Data(text
 struct OrganizedPlayClientTests {
     private let account = Credentials(email: "player@example.com", password: "s3cret pass&")
 
-    private func signedInStub() throws -> StubHTTPClient {
+    /// A stub that answers for a whole signed-in account, from the fixtures; also used by `RetryPolicyTests`.
+    func signedInStub() throws -> StubHTTPClient {
         let stub = StubHTTPClient()
         let summary = try Fixture.text("summary")
         let page1 = try Fixture.text("sessions-page1")

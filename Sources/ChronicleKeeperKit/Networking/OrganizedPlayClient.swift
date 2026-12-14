@@ -49,38 +49,49 @@ public actor OrganizedPlayClient {
     private let endpoints: OrganizedPlayEndpoints
     /// Told of each request coming and each answer, for a refresh's progress bar (R1.18).
     private let tally: RequestTally?
+    /// How a step is tried again when paizo.com stumbles (R9.8); the app passes `.paizo`.
+    private let retry: RetryPolicy
     /// A guard against a pager that never ends.
     private let maximumPages = 200
 
     public init(
         http: HTTPClient, credentials: CredentialStore, endpoints: OrganizedPlayEndpoints = .init(),
-        tally: RequestTally? = nil
+        tally: RequestTally? = nil, retry: RetryPolicy = .none
     ) {
         self.http = http
         self.credentials = credentials
         self.endpoints = endpoints
         self.tally = tally
+        self.retry = retry
     }
 
     /// Signs in with new credentials and keeps them only when paizo.com accepts them.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
-        let reply = try await submitSignIn(account)
-        let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in")
-        try SignInReply.check(reply: reply, accountPage: check.text)
+        try await retry.run {
+            let reply = try await submitSignIn(account)
+            let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in")
+            try SignInReply.check(reply: reply, accountPage: check.text)
+        }
         try credentials.save(account)
     }
 
     public func fetchAccount() async throws -> AccountSnapshot {
         // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
         await tally?.expect(3)
-        let summary = try await signedInPage(endpoints.summaryPage, operation: "Reading the Summary tab")
-        let characters = try SummaryPageParser.characters(in: summary)
-        let sessions = try await allSessions()
-        let boonsPage = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
-        let boons = try BoonsPageParser.boons(in: boonsPage, base: endpoints.base)
+        let (characters, card) = try await retry.run {
+            let summary = try await signedInPage(endpoints.summaryPage, operation: "Reading the Summary tab")
+            return (try SummaryPageParser.characters(in: summary),
+                    try SummaryPageParser.cardLink(in: summary, base: endpoints.base))
+        }
+        // The Sessions tab's pages chain, so a failure anywhere reads them again from the first.
+        let sessions = try await retry.run { try await allSessions() }
+        let boons = try await retry.run {
+            let boonsPage = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
+            return try BoonsPageParser.boons(in: boonsPage, base: endpoints.base)
+        }
         var snapshot = AccountSnapshot(characters: characters, sessions: sessions, boons: boons, fetchedAt: Date())
-        snapshot.card = try SummaryPageParser.cardLink(in: summary, base: endpoints.base)
+        snapshot.card = card
         return snapshot
     }
 
@@ -89,7 +100,9 @@ public actor OrganizedPlayClient {
     /// Downloads a boon's PDF, signing in first when paizo.com asks for it.
     /// Boons download after the refresh, with their own count (R1.7), so the refresh's bar doesn't count them.
     public func pdf(for boon: Boon) async throws -> Data? {
-        try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)", counted: false)
+        try await retry.run {
+            try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)", counted: false)
+        }
     }
 
     // MARK: - ID card
@@ -97,7 +110,9 @@ public actor OrganizedPlayClient {
     /// Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it.
     public func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? {
         await tally?.expect(1)
-        return try await signedInPDF(link.downloadURL, operation: "Downloading your \(link.title) card")
+        return try await retry.run {
+            try await signedInPDF(link.downloadURL, operation: "Downloading your \(link.title) card")
+        }
     }
 
     /// A PDF, signing in first when paizo.com asks for it; nil when the site answers with a page instead.
@@ -125,14 +140,18 @@ public actor OrganizedPlayClient {
     /// Nothing is chosen or bought: each is a request for the list.
     public func rewardCatalog() async throws -> RewardCatalog {
         await tally?.expect(1)
-        let page = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
+        let lists = try await retry.run {
+            let page = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
+            return try RewardListParser.links(in: page)
+        }
         var offers: [RewardOffer] = []
-        let lists = try RewardListParser.links(in: page)
         await tally?.expect(lists.count)
         for list in lists {
             let url = endpoints.ajaxUpdate(path: list.link.path, containerID: list.link.containerID)
-            let response = try await get(url, operation: "Reading the list of \(list.title)", ajax: true)
-            offers += try RewardListParser.offers(in: response.text, list: list.title)
+            offers += try await retry.run {
+                let response = try await get(url, operation: "Reading the list of \(list.title)", ajax: true)
+                return try RewardListParser.offers(in: response.text, list: list.title)
+            }
         }
         return RewardCatalog(offers: offers, fetchedAt: Date())
     }

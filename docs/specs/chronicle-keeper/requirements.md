@@ -386,6 +386,12 @@ have none.
 - **R9.7** Requests to paizo.com go one at a time, each at least half a second after the last answer
   (chronicle-keeper#125). Its Organized Play pages run on an old server, and a refresh, or a new user's first with
   every boon to download, is many requests in a row.
+- **R9.8** A step that reads paizo.com (a tab read and parsed, the whole Sessions crawl, a PDF, a reward list, the
+  sign-in) is tried again when it fails in a way that passes: a dropped or slow connection, an HTTP 5xx, an outage
+  page, or a page that can't be read. At most 5 retries, after 1, 2, 3, 4 and 5 seconds (chronicle-keeper#156, the
+  suite's rule for paizo.com). A refused email address and password, a sign-in that changed (a captcha, a form
+  leading elsewhere, a page that may say the account is locked), missing credentials and being offline are never
+  retried, nor is any step that could have saved something on paizo.com (the app has none).
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
   ships: the ORC License's attribution notice or the Open Game License's Section 15. An import that meets a
   source it can't attribute fails, so no item ships without its book's notice.
