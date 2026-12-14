@@ -265,32 +265,25 @@ public actor OrganizedPlayClient {
         if await watch.value { await tally?.note(nil) }
     }
 
-    /// A step run through the retry policy, with the status bar told while it waits to try again.
+    /// A step run through the retry policy, with the status bar told while it waits to try again, and then that
+    /// it is trying again.
     private func retrying<Value>(_ body: () async throws -> Value) async throws -> Value {
-        var retried = false
+        var retried = 0
         do {
             let value = try await retry.run(onRetry: { number, wait in
-                retried = true
+                retried = number
                 await tally?.note(CallNote.retrying(number, of: retry.retries, after: wait))
-            }, body)
-            if retried { await tally?.note(nil) }
+            }, {
+                if retried > 0 { await tally?.note(CallNote.retrying(retried, of: retry.retries)) }
+                return try await body()
+            })
+            if retried > 0 { await tally?.note(nil) }
             return value
         } catch {
-            if retried { await tally?.note(nil) }
+            if retried > 0 { await tally?.note(nil) }
             throw error
         }
     }
 }
 
 extension OrganizedPlayClient: BoonSource, RewardCatalogSource, OrganizedPlayCardSource {}
-
-/// What the status bar says while the calls wait on paizo.com (#158).
-enum CallNote {
-    static let slow = "Waiting for paizo.com, which is slow to answer…"
-
-    static func retrying(_ number: Int, of retries: Int, after wait: Duration) -> String {
-        let seconds = wait.components.seconds
-        let after = seconds == 1 ? "1 second" : "\(seconds) seconds"
-        return "paizo.com stumbled. Trying again in \(after) (\(number) of \(retries))…"
-    }
-}

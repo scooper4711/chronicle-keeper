@@ -11,10 +11,6 @@ public protocol RequestTally: Sendable {
     func note(_ text: String?) async
 }
 
-extension RequestTally {
-    public func note(_ text: String?) async {}
-}
-
 /// How far a refresh has read paizo.com, for its progress bar (R1.18). The number expected grows as the reader
 /// learns of more pages, so the bar can step back a little when it does.
 @MainActor @Observable

@@ -68,7 +68,9 @@ struct CallNoteTests {
             http: stub, credentials: InMemoryCredentialStore(), tally: notes,
             retry: RetryPolicy(retries: 5, step: .seconds(1)) { _ in }, slowAnswer: .seconds(3600))
         _ = try await client.fetchAccount()
-        #expect(await notes.given == [CallNote.retrying(1, of: 5, after: .seconds(1)), nil])
+        #expect(await notes.given == [
+            CallNote.retrying(1, of: 5, after: .seconds(1)), CallNote.retrying(1, of: 5), nil
+        ])
     }
 
     @Test func aSlowAnswerIsNotedWhileItIsAwaitedAndClearedAfter() async throws {
@@ -84,9 +86,12 @@ struct CallNoteTests {
         #expect(given.last == .some(nil))
     }
 
-    @MainActor @Test func aNewRefreshStartsWithoutANote() {
+    /// The note reaches the status bar's progress through the client's tally, and a new refresh clears it.
+    @MainActor @Test func aNoteReachesTheBarAndANewRefreshClearsIt() async {
         let progress = RefreshProgress()
-        progress.note("paizo.com stumbled.")
+        let tally: any RequestTally = progress
+        await tally.note("paizo.com stumbled.")
+        #expect(progress.note == "paizo.com stumbled.")
         progress.reset()
         #expect(progress.note == nil)
     }

@@ -144,9 +144,9 @@ adventures played, faction reputation, XP and level.
   comes back (chronicle-keeper#125). The requests expected grow as the reader learns of them (a further page of
   sessions, a sign-in, the card), so the bar can step back a little when it does. Boon PDFs aren't in it: they have
   their own count after the refresh (R1.7). The demo shows a spinner. While the calls wait on paizo.com, the bar's
-  words say so, during a refresh and during boon downloads, so a slow site doesn't look like a hung app
-  (chronicle-keeper#158): "paizo.com stumbled. Trying again in N seconds (k of 5)…" while a step waits to be
-  retried (R9.8), and "Waiting for paizo.com, which is slow to answer…" once an answer has taken 5 seconds.
+  words say so, during a refresh and during boon downloads, and so do the words under the Sign In button, so a slow
+  site doesn't look like a hung app (chronicle-keeper#158): "paizo.com stumbled. Trying again in N seconds (k of
+  5)…" while a step waits to be retried (R9.8), then "Trying again (k of 5)…" while it is, and "Waiting for paizo.com, which is slow to answer…" once an answer has taken 5 seconds.
 
 ## 2. Progress
 
