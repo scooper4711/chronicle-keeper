@@ -208,7 +208,8 @@ private struct StatusText: View {
         HStack(spacing: 8) {
             if store.isRefreshing {
                 RefreshProgressView(progress: store.refreshProgress)
-                Text("Reading paizo.com…").lineLimit(1)
+                // What the calls wait on, when they do, so a slow paizo.com doesn't look like a hung app.
+                Text(store.refreshProgress?.note ?? "Reading paizo.com…").lineLimit(1)
             } else if let error = store.errorMessage {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 // Never cut short: a site-change message ends with where to find an update.
@@ -219,7 +220,7 @@ private struct StatusText: View {
                 ProgressView(value: Double(count.done), total: Double(max(count.total, 1)))
                     .frame(width: 120)
                     .accessibilityLabel("Downloading boons")
-                Text("Downloading boons: \(count.done) of \(count.total)").lineLimit(1)
+                Text(store.refreshProgress?.note ?? "Downloading boons: \(count.done) of \(count.total)").lineLimit(1)
             } else if let date = store.lastRefresh {
                 Text("Read \(date, format: .relative(presentation: .named))").lineLimit(1)
             }

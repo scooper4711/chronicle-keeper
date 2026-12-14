@@ -36,8 +36,11 @@ public struct RetryPolicy: Sendable {
     }
 
     /// Runs `body`, and runs it again after a wait for each failure that passes, at most `retries` more times.
+    /// `onRetry` hears of each retry, with its number and its wait, before the wait.
     public func run<Value>(
-        isolation: isolated (any Actor)? = #isolation, _ body: () async throws -> Value
+        isolation: isolated (any Actor)? = #isolation,
+        onRetry: (_ retry: Int, _ wait: Duration) async -> Void = { _, _ in },
+        _ body: () async throws -> Value
     ) async throws -> Value {
         var retry = 0
         while true {
@@ -45,6 +48,7 @@ public struct RetryPolicy: Sendable {
                 return try await body()
             } catch where retry < retries && Self.isPassing(error) {
                 retry += 1
+                await onRetry(retry, wait(before: retry))
                 await sleep(wait(before: retry))
                 try Task.checkCancellation()
             }

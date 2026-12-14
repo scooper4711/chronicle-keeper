@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - When paizo.com stumbles, Chronicle Keeper tries again by itself, up to five times over 15 seconds, before
   it shows an error
+- The status bar, and the sign-in screen, say when paizo.com is slow to answer or a call is being tried again,
+  so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
 - When paizo.com sends a page Chronicle Keeper can't read, it suggests trying again in a few minutes, which nearly

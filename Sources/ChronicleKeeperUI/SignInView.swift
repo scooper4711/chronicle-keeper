@@ -63,6 +63,10 @@ struct SignInView: View {
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
             .disabled(!credentials.isComplete || session.isSigningIn)
+            // What the sign-in waits on, when paizo.com is slow or a call is retried (#158).
+            if session.isSigningIn, let note = session.liveStore.refreshProgress?.note {
+                Text(note).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
             Button("Try the Demo Account") { session.startDemo() }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.tint)

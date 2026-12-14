@@ -15,7 +15,7 @@ public final class URLSessionHTTPClient: HTTPClient {
         configuration.httpShouldSetCookies = true
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        configuration.timeoutIntervalForRequest = 60
+        configuration.timeoutIntervalForRequest = 30
         configuration.httpAdditionalHeaders = ["User-Agent": userAgent(version: appVersion)]
         return configuration
     }

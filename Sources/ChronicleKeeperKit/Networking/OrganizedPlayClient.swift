@@ -51,24 +51,27 @@ public actor OrganizedPlayClient {
     private let tally: RequestTally?
     /// How a step is tried again when paizo.com stumbles (R9.8); the app passes `.paizo`.
     private let retry: RetryPolicy
+    /// How long an answer may take before the status bar says paizo.com is slow (#158).
+    private let slowAnswer: Duration
     /// A guard against a pager that never ends.
     private let maximumPages = 200
 
     public init(
         http: HTTPClient, credentials: CredentialStore, endpoints: OrganizedPlayEndpoints = .init(),
-        tally: RequestTally? = nil, retry: RetryPolicy = .none
+        tally: RequestTally? = nil, retry: RetryPolicy = .none, slowAnswer: Duration = .seconds(5)
     ) {
         self.http = http
         self.credentials = credentials
         self.endpoints = endpoints
         self.tally = tally
         self.retry = retry
+        self.slowAnswer = slowAnswer
     }
 
     /// Signs in with new credentials and keeps them only when paizo.com accepts them.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
-        try await retry.run {
+        try await retrying {
             let reply = try await submitSignIn(account)
             let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in")
             try SignInReply.check(reply: reply, accountPage: check.text)
@@ -79,14 +82,14 @@ public actor OrganizedPlayClient {
     public func fetchAccount() async throws -> AccountSnapshot {
         // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
         await tally?.expect(3)
-        let (characters, card) = try await retry.run {
+        let (characters, card) = try await retrying {
             let summary = try await signedInPage(endpoints.summaryPage, operation: "Reading the Summary tab")
             return (try SummaryPageParser.characters(in: summary),
                     try SummaryPageParser.cardLink(in: summary, base: endpoints.base))
         }
         // The Sessions tab's pages chain, so a failure anywhere reads them again from the first.
-        let sessions = try await retry.run { try await allSessions() }
-        let boons = try await retry.run {
+        let sessions = try await retrying { try await allSessions() }
+        let boons = try await retrying {
             let boonsPage = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
             return try BoonsPageParser.boons(in: boonsPage, base: endpoints.base)
         }
@@ -100,7 +103,7 @@ public actor OrganizedPlayClient {
     /// Downloads a boon's PDF, signing in first when paizo.com asks for it.
     /// Boons download after the refresh, with their own count (R1.7), so the refresh's bar doesn't count them.
     public func pdf(for boon: Boon) async throws -> Data? {
-        try await retry.run {
+        try await retrying {
             try await signedInPDF(boon.downloadURL, operation: "Downloading the boon \(boon.name)", counted: false)
         }
     }
@@ -110,7 +113,7 @@ public actor OrganizedPlayClient {
     /// Downloads the player's Organized Play ID card, signing in first when paizo.com asks for it.
     public func cardPDF(from link: OrganizedPlayCardLink) async throws -> Data? {
         await tally?.expect(1)
-        return try await retry.run {
+        return try await retrying {
             try await signedInPDF(link.downloadURL, operation: "Downloading your \(link.title) card")
         }
     }
@@ -140,7 +143,7 @@ public actor OrganizedPlayClient {
     /// Nothing is chosen or bought: each is a request for the list.
     public func rewardCatalog() async throws -> RewardCatalog {
         await tally?.expect(1)
-        let lists = try await retry.run {
+        let lists = try await retrying {
             let page = try await signedInPage(endpoints.boonsPage, operation: "Reading the Boons tab")
             return try RewardListParser.links(in: page)
         }
@@ -148,7 +151,7 @@ public actor OrganizedPlayClient {
         await tally?.expect(lists.count)
         for list in lists {
             let url = endpoints.ajaxUpdate(path: list.link.path, containerID: list.link.containerID)
-            offers += try await retry.run {
+            offers += try await retrying {
                 let response = try await get(url, operation: "Reading the list of \(list.title)", ajax: true)
                 return try RewardListParser.offers(in: response.text, list: list.title)
             }
@@ -235,11 +238,51 @@ public actor OrganizedPlayClient {
         return try await answer(to: request, counted: counted).validated(operation: operation)
     }
 
-    /// paizo.com's answer, counted for the progress bar whatever its status, unless it isn't to be.
+    /// paizo.com's answer, counted for the progress bar whatever its status, unless it isn't to be. An answer that
+    /// takes longer than `slowAnswer` is noted in the status bar while it is awaited.
     private func answer(to request: URLRequest, counted: Bool) async throws -> HTTPResponse {
-        let response = try await http.send(request)
+        let watch = Task { [tally, slowAnswer] in
+            try? await Task.sleep(for: slowAnswer)
+            guard !Task.isCancelled else { return false }
+            await tally?.note(CallNote.slow)
+            return true
+        }
+        let response: HTTPResponse
+        do {
+            response = try await http.send(request)
+        } catch {
+            await settle(watch)
+            throw error
+        }
+        await settle(watch)
         if counted { await tally?.received() }
         return response
+    }
+
+    /// Stops watching for a slow answer, and takes back its note if it gave one.
+    private func settle(_ watch: Task<Bool, Never>) async {
+        watch.cancel()
+        if await watch.value { await tally?.note(nil) }
+    }
+
+    /// A step run through the retry policy, with the status bar told while it waits to try again, and then that
+    /// it is trying again.
+    private func retrying<Value>(_ body: () async throws -> Value) async throws -> Value {
+        var retried = 0
+        do {
+            let value = try await retry.run(onRetry: { number, wait in
+                retried = number
+                await tally?.note(CallNote.retrying(number, of: retry.retries, after: wait))
+            }, {
+                if retried > 0 { await tally?.note(CallNote.retrying(retried, of: retry.retries)) }
+                return try await body()
+            })
+            if retried > 0 { await tally?.note(nil) }
+            return value
+        } catch {
+            if retried > 0 { await tally?.note(nil) }
+            throw error
+        }
     }
 }
 
