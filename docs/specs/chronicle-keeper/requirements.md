@@ -8,10 +8,14 @@ adventures played, faction reputation, XP and level.
 - **R1.1** The app signs in with the email address and password the user gives it. They are kept in the Keychain and
   go only to paizo.com. The account is the "Paizo Organized Play" account of the suite's shared account settings
   (chronicle-keeper#160): Settings (⌘,) on the Mac, and "Accounts…" in the Account menu on iPad and iPhone, where
-  the user signs in, changes the password and signs out (after a confirmation). Signed out, the window offers the
-  same sign-in form and the demo account; the app never asks for a sign-in at launch. The demo shows as signed in
-  as "the demo account", and signing out of it leaves the demo. Signing in as another account forgets the first
-  one's characters and reads the new one's.
+  the user signs in, changes the password and signs out; there Sign Out asks first, while the Account menu's Sign
+  Out stays a shortcut that doesn't. Signed out, the window offers the same sign-in form and the demo account; the
+  app never asks for a sign-in at launch. The demo shows as signed in as "the demo account", and signing out of it
+  leaves the demo; its Change Password signs in to a real account, which also leaves it. New credentials are
+  checked in a paizo.com session of their own, so a session already signed in can't make a wrong password look
+  right, and a failed or canceled check changes nothing; once kept, the working session is dropped and signs in
+  again with them. Signing out drops paizo.com's session too (chronicle-keeper#143). Signing in as another account
+  forgets the first one's characters and reads the new one's.
 - **R1.2** It reads the Summary tab (characters, campaign codes, faction reputation, Fame, Total Reputation) and
   the Sessions tab (every session, as player and as GM with credit applied to a character), following the page
   links until the range reaches the total.

@@ -34,6 +34,9 @@ struct CallNoteTests {
             await notes.until(CallNote.slow)
             return try await base.send(request)
         }
+
+        func freshSession() -> HTTPClient { SlowHTTPClient(notes: notes, base: base.freshSession()) }
+        func forgetSession() async { await base.forgetSession() }
     }
 
     @Test func aRetrySaysWhenItTriesAgain() {

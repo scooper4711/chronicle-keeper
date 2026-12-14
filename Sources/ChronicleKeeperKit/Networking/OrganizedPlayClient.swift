@@ -1,40 +1,6 @@
 import Foundation
 import TablesideAccounts
 
-/// Everything the app reads from My Organized Play in one refresh.
-public struct AccountSnapshot: Codable, Sendable {
-    public let characters: [CharacterSummary]
-    public let sessions: [PlayedSession]
-    public let boons: [Boon]
-    public let fetchedAt: Date
-    /// The Summary tab's button for the player's ID card; nil in a snapshot saved before the app read it.
-    public var card: OrganizedPlayCardLink?
-    /// Where each adventure's cover is, by `AdventureEntry.id`. Not from paizo.com: `CoverFinder` looks them up
-    /// once the account is read, and a refresh carries them over.
-    public var covers: [String: URL] = [:]
-
-    public init(characters: [CharacterSummary], sessions: [PlayedSession], boons: [Boon] = [], fetchedAt: Date) {
-        self.characters = characters
-        self.sessions = sessions
-        self.boons = boons
-        self.fetchedAt = fetchedAt
-    }
-
-    private enum CodingKeys: String, CodingKey { case characters, sessions, boons, fetchedAt, card, covers }
-
-    /// Reads a snapshot saved before the app read boons or looked up covers as having none.
-    public init(from decoder: Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        self.init(
-            characters: try values.decode([CharacterSummary].self, forKey: .characters),
-            sessions: try values.decode([PlayedSession].self, forKey: .sessions),
-            boons: try values.decodeIfPresent([Boon].self, forKey: .boons) ?? [],
-            fetchedAt: try values.decode(Date.self, forKey: .fetchedAt))
-        card = try values.decodeIfPresent(OrganizedPlayCardLink.self, forKey: .card)
-        covers = try values.decodeIfPresent([String: URL].self, forKey: .covers) ?? [:]
-    }
-}
-
 /// Where boon PDFs come from: paizo.com, or the demo account.
 public protocol BoonSource: Sendable {
     /// The boon's PDF, or nil when the site answers with a page instead, as for a boon the character can't
@@ -69,18 +35,25 @@ public actor OrganizedPlayClient {
         self.slowAnswer = slowAnswer
     }
 
-    /// Signs in with new credentials and keeps them only when paizo.com accepts them.
+    /// Signs in with new credentials and keeps them only when paizo.com accepts them. They are checked in a session
+    /// of their own, so a session already signed in can't make a wrong password look right, and a failed check
+    /// can't leave the working session on another account. Once kept, the working session is dropped.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
+        let checking = http.freshSession()
         try await retrying {
-            let reply = try await submitSignIn(account)
-            let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in")
+            let reply = try await submitSignIn(account, via: checking)
+            let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
             try SignInReply.check(reply: reply, accountPage: check.text)
         }
         // The user may have canceled the sign-in while paizo.com answered: then nothing is kept.
         try Task.checkCancellation()
         try credentials.save(account)
+        await http.forgetSession()
     }
+
+    /// Drops paizo.com's session, after the password was forgotten (#143).
+    public func signOut() async { await http.forgetSession() }
 
     public func fetchAccount() async throws -> AccountSnapshot {
         // The Summary tab, the Sessions tab's first page and the Boons tab; more pages and a sign-in as they come.
@@ -124,13 +97,13 @@ public actor OrganizedPlayClient {
     /// A PDF, signing in first when paizo.com asks for it; nil when the site answers with a page instead.
     /// `counted` says whether the refresh's progress bar counts its requests.
     private func signedInPDF(_ url: URL, operation: String, counted: Bool = true) async throws -> Data? {
-        let response = try await get(url, operation: operation, counted: counted)
+        let response = try await get(url, operation: operation, counted: counted, via: http)
         guard !Self.isPDF(response.data), SignInFormParser.isSignInPage(response.text) else {
             return Self.isPDF(response.data) ? response.data : nil
         }
         if counted { await tally?.expect(3) }
-        let reply = try await submitSignIn(try storedAccount(), counted: counted)
-        let retry = try await get(url, operation: operation, counted: counted)
+        let reply = try await submitSignIn(try storedAccount(), counted: counted, via: http)
+        let retry = try await get(url, operation: operation, counted: counted, via: http)
         if Self.isPDF(retry.data) { return retry.data }
         try SignInReply.check(reply: reply, accountPage: retry.text)
         return nil
@@ -155,7 +128,7 @@ public actor OrganizedPlayClient {
         for list in lists {
             let url = endpoints.ajaxUpdate(path: list.link.path, containerID: list.link.containerID)
             offers += try await retrying {
-                let response = try await get(url, operation: "Reading the list of \(list.title)", ajax: true)
+                let response = try await get(url, operation: "Reading the list of \(list.title)", ajax: true, via: http)
                 return try RewardListParser.offers(in: response.text, list: list.title)
             }
         }
@@ -179,7 +152,7 @@ public actor OrganizedPlayClient {
             }
             let url = endpoints.ajaxUpdate(path: next.path, containerID: next.containerID)
             let operation = "Reading page \(pagesRead + 1) of the Sessions tab"
-            let response = try await get(url, operation: operation, ajax: true)
+            let response = try await get(url, operation: operation, ajax: true, via: http)
             page = try SessionsPageParser.page(from: response.text)
             sessions += page.sessions
             pagesRead += 1
@@ -204,11 +177,11 @@ public actor OrganizedPlayClient {
 
     /// A page's HTML, signing in with the stored credentials first when paizo.com asks for them.
     private func signedInPage(_ url: URL, operation: String) async throws -> String {
-        let response = try await get(url, operation: operation)
+        let response = try await get(url, operation: operation, via: http)
         guard SignInFormParser.isSignInPage(response.text) else { return response.text }
         await tally?.expect(3)
-        let reply = try await submitSignIn(try storedAccount())
-        let retry = try await get(url, operation: operation)
+        let reply = try await submitSignIn(try storedAccount(), via: http)
+        let retry = try await get(url, operation: operation, via: http)
         try SignInReply.check(reply: reply, accountPage: retry.text)
         return retry.text
     }
@@ -219,8 +192,11 @@ public actor OrganizedPlayClient {
     }
 
     /// Submits the sign-in form and returns paizo.com's answer.
-    private func submitSignIn(_ account: Credentials, counted: Bool = true) async throws -> String {
-        let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page", counted: counted)
+    private func submitSignIn(
+        _ account: Credentials, counted: Bool = true, via client: HTTPClient
+    ) async throws -> String {
+        let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page", counted: counted,
+                                 via: client)
         try SignInReply.checkSupported(signInPage: page.text)
         // No password field at all is an error or maintenance page, sent with an OK status during an outage.
         guard SignInFormParser.isSignInPage(page.text) else { throw OrganizedPlayError.signInPageMissing }
@@ -231,19 +207,19 @@ public actor OrganizedPlayClient {
             throw OrganizedPlayError.signInChanged(reason: "the sign-in form now leads away from paizo.com")
         }
         let request = URLRequest.postAjaxForm(url, fields: form.fields(for: account))
-        return try await answer(to: request, counted: counted).validated(operation: "Signing in").text
+        return try await answer(to: request, counted: counted, via: client).validated(operation: "Signing in").text
     }
 
     private func get(
-        _ url: URL, operation: String, ajax: Bool = false, counted: Bool = true
+        _ url: URL, operation: String, ajax: Bool = false, counted: Bool = true, via client: HTTPClient
     ) async throws -> HTTPResponse {
         let request = ajax ? URLRequest.ajaxGet(url) : URLRequest(url: url)
-        return try await answer(to: request, counted: counted).validated(operation: operation)
+        return try await answer(to: request, counted: counted, via: client).validated(operation: operation)
     }
 
     /// paizo.com's answer, counted for the progress bar whatever its status, unless it isn't to be. An answer that
     /// takes longer than `slowAnswer` is noted in the status bar while it is awaited.
-    private func answer(to request: URLRequest, counted: Bool) async throws -> HTTPResponse {
+    private func answer(to request: URLRequest, counted: Bool, via client: HTTPClient) async throws -> HTTPResponse {
         let watch = Task { [tally, slowAnswer] in
             try? await Task.sleep(for: slowAnswer)
             guard !Task.isCancelled else { return false }
@@ -252,7 +228,7 @@ public actor OrganizedPlayClient {
         }
         let response: HTTPResponse
         do {
-            response = try await http.send(request)
+            response = try await client.send(request)
         } catch {
             await settle(watch)
             throw error

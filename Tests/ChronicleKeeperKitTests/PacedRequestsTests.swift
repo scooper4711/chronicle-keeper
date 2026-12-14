@@ -208,3 +208,9 @@ struct RefreshProgressCountTests {
         #expect(progress.answered == first && progress.expected == first)
     }
 }
+
+/// Warhorn and the pacing tests know no sessions.
+extension SlowHTTPClient {
+    func freshSession() -> HTTPClient { self }
+    func forgetSession() async { /* No cookies to drop. */ }
+}

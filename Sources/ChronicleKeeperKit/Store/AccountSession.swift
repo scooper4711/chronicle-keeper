@@ -175,7 +175,8 @@ extension AccountSession: AccountProvider {
     public func signIn(_ account: Credentials) async throws {
         isSigningIn = true
         defer { isSigningIn = false }
-        let keptEmail = live.credentials.load()?.email
+        // The account whose characters the store holds: iCloud Keychain may have changed the kept one meanwhile.
+        let shownEmail = if case .signedIn(let email) = mode { email } else { live.credentials.load()?.email }
         do {
             try await live.client.signIn(account)
         } catch let error as CancellationError {
@@ -183,11 +184,15 @@ extension AccountSession: AccountProvider {
         } catch {
             throw SignInFailure(message: FailureMessage.text(for: error))
         }
-        if let keptEmail, keptEmail.caseInsensitiveCompare(account.email) != .orderedSame {
+        if let shownEmail, shownEmail.caseInsensitiveCompare(account.email) != .orderedSame {
             // Another account: the first one's characters go.
             liveStore.signOut()
         }
-        show(.signedIn(email: account.email), store: liveStore)
+        if store === liveStore {
+            mode = .signedIn(email: account.email)
+        } else {
+            show(.signedIn(email: account.email), store: liveStore)
+        }
     }
 
     /// Forgets the password and the site data; the user's own settings stay. In the demo, leaves it. Throws when
@@ -198,6 +203,7 @@ extension AccountSession: AccountProvider {
             return
         }
         try live.credentials.delete()
+        await live.client.signOut()
         liveStore.signOut()
         store = liveStore
         mode = .signedOut
