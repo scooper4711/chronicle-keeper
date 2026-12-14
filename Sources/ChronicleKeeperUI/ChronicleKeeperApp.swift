@@ -1,6 +1,7 @@
 import AppNotices
 import ChronicleKeeperKit
 import SwiftUI
+import TablesideAccounts
 
 /// The app, shared by the Mac and the iPad.
 public struct ChronicleKeeperApp: App {
@@ -37,6 +38,14 @@ public struct ChronicleKeeperApp: App {
         }
         #if os(iOS)
         AboutWindow(info: .chronicleKeeper)
+        #else
+        Settings {
+            TabView {
+                AccountsSettingsTab { PaizoAccountSection() }
+            }
+            .environment(session)
+            .frame(width: 460)
+        }
         #endif
     }
 }
@@ -110,7 +119,7 @@ struct AccountCommands: Commands {
             if session.isDemo {
                 Button("Leave the Demo") { session.leaveDemo() }
             } else {
-                Button("Sign Out") { session.signOut() }
+                Button("Sign Out") { Task { await session.signOutOrSayWhy() } }
                     .disabled(session.mode == .signedOut)
             }
         }

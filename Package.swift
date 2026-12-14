@@ -12,18 +12,22 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.37.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.40.0")
     ],
     targets: [
         .target(
             name: "ChronicleKeeperKit",
-            dependencies: [.product(name: "SwiftSoup", package: "SwiftSoup")],
+            dependencies: [
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit")
+            ],
             resources: [.copy("Resources/adventure-covers.json"), .copy("Resources/Items")]
         ),
         .target(
             name: "ChronicleKeeperUI",
             dependencies: [
                 "ChronicleKeeperKit", .product(name: "AppNotices", package: "tabletop-kit"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "ArtPieces", package: "tabletop-kit")
             ],
@@ -47,7 +51,7 @@ let package = Package(
         ]),
         .testTarget(
             name: "ChronicleKeeperKitTests",
-            dependencies: ["ChronicleKeeperKit"],
+            dependencies: ["ChronicleKeeperKit", .product(name: "TablesideAccounts", package: "tabletop-kit")],
             resources: [.copy("Fixtures")]
         )
     ]

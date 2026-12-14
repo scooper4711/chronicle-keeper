@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -25,6 +26,12 @@ final class StubHTTPClient: HTTPClient, @unchecked Sendable {
     }
 
     var sentRequests: [URLRequest] { lock.withLock { requests } }
+}
+
+/// One stub site without sessions: a fresh session is the same stub. `SessionSiteTests` has a site with sessions.
+extension StubHTTPClient {
+    func freshSession() -> HTTPClient { self }
+    func forgetSession() async { /* No cookies to drop. */ }
 }
 
 private func html(_ text: String) -> HTTPResponse { HTTPResponse(data: Data(text.utf8)) }

@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -56,6 +57,19 @@ struct PacedHTTPClientTests {
         let pause = try #require(pauses.recorded.first)
         // How much of the pause is left depends on how long the test took in between, on a busy machine too.
         #expect(pause > .zero && pause <= PacedHTTPClient.pause)
+    }
+
+    /// A fresh session, as for checking a new password, waits in the same queue as the working one.
+    @Test func aFreshSessionGoesOneAtATimeWithTheWorkingOne() async throws {
+        let base = SlowHTTPClient()
+        let client = PacedHTTPClient(base, pause: .zero)
+        let checking = client.freshSession()
+        async let first = client.send(request("a"))
+        async let second = checking.send(request("b"))
+        async let third = client.send(request("c"))
+        _ = try await (first, second, third)
+        #expect(base.snapshot.mostAtOnce == 1)
+        #expect(base.snapshot.order.count == 3)
     }
 
     @Test func requestsAskedForAtOnceGoOneAtATime() async throws {
@@ -206,4 +220,10 @@ struct RefreshProgressCountTests {
         await session.store.refresh()
         #expect(progress.answered == first && progress.expected == first)
     }
+}
+
+/// Warhorn and the pacing tests know no sessions.
+extension SlowHTTPClient {
+    func freshSession() -> HTTPClient { self }
+    func forgetSession() async { /* No cookies to drop. */ }
 }

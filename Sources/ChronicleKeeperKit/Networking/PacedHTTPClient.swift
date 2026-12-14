@@ -18,6 +18,20 @@ public final class PacedHTTPClient: HTTPClient {
         gate = RequestGate(pause: pause, sleep: sleep)
     }
 
+    private init(_ base: HTTPClient, gate: RequestGate) {
+        self.base = base
+        self.gate = gate
+    }
+
+    /// A fresh session of the base behind the same queue, so paizo.com still gets one call at a time.
+    public func freshSession() -> HTTPClient {
+        PacedHTTPClient(base.freshSession(), gate: gate)
+    }
+
+    public func forgetSession() async {
+        await base.forgetSession()
+    }
+
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
         await gate.enter()
         do {

@@ -271,3 +271,9 @@ struct DemoAdventureSearchTests {
         #expect(entries.contains { $0.isRepeatable })
     }
 }
+
+/// Warhorn and the pacing tests know no sessions.
+extension WarhornStub {
+    func freshSession() -> HTTPClient { self }
+    func forgetSession() async { /* No cookies to drop. */ }
+}

@@ -26,6 +26,19 @@ public final class URLSessionHTTPClient: HTTPClient {
         return HTTPResponse(data: data, statusCode: status, finalURL: response.url)
     }
 
+    /// A new ephemeral session, which has a cookie store of its own.
+    public func freshSession() -> HTTPClient {
+        let configuration = URLSessionHTTPClient.makeConfiguration()
+        configuration.httpAdditionalHeaders = session.configuration.httpAdditionalHeaders
+        configuration.timeoutIntervalForRequest = session.configuration.timeoutIntervalForRequest
+        return URLSessionHTTPClient(configuration: configuration)
+    }
+
+    public func forgetSession() async {
+        guard let cookies = session.configuration.httpCookieStorage else { return }
+        for cookie in cookies.cookies ?? [] { cookies.deleteCookie(cookie) }
+    }
+
     /// Safari's user agent, so paizo.com treats the app like a browser, then the app's name, version and project
     /// page, so Paizo can tell its requests apart.
     static func userAgent(version: String) -> String {

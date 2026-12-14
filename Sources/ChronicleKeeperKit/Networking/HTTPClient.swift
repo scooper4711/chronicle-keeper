@@ -27,6 +27,11 @@ public struct HTTPResponse: Sendable {
 /// The network access the app needs. Tests replace it with a stub.
 public protocol HTTPClient: Sendable {
     func send(_ request: URLRequest) async throws -> HTTPResponse
+    /// Another session with the same settings but cookies of its own, such as for checking a new password without
+    /// touching the signed-in session. No default: a wrapper must pass it on (the pacing keeps its one queue).
+    func freshSession() -> HTTPClient
+    /// Drops the session's cookies, so the next page that needs a sign-in asks for one.
+    func forgetSession() async
 }
 
 extension URLRequest {

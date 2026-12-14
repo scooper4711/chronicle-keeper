@@ -1,5 +1,6 @@
 import Foundation
 import SwiftSoup
+import TablesideAccounts
 
 /// The sign-in form: where it posts, its hidden fields, and the Ajax button that submits it.
 public struct SignInForm: Equatable, Sendable {
