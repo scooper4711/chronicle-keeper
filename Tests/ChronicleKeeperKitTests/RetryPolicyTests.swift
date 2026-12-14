@@ -50,6 +50,7 @@ struct RetryPolicyTests {
 
     @Test(arguments: [
         OrganizedPlayError.signInRejected(paizoSays: "") as Error,
+        OrganizedPlayError.signInChanged(reason: "a captcha"),
         OrganizedPlayError.noCredentials,
         URLError(.notConnectedToInternet),
         OrganizedPlayError.http(operation: "Reading the Summary tab", status: 403)
