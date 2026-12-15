@@ -30,14 +30,10 @@ struct AccountMenu: View {
         } label: {
             Label("Account", systemImage: "person.crop.circle")
         }
-        // The sheets inherit a light tint from the toolbar menu they hang on, which left Done and Update Password…
-        // white on white. Only the tint is reset: systemLook() also flattens the sheets' gray text and Sign Out's red
-        // to the primary color.
-        .sheet(isPresented: $showsAbout) { AboutSheet(info: .chronicleKeeper).tint(nil) }
+        .sheet(isPresented: $showsAbout) { AboutSheet(info: .chronicleKeeper) }
         .sheet(isPresented: $showsAccounts) {
             AccountsSheet { PaizoAccountSection() }
                 .environment(session)
-                .tint(nil)
         }
     }
 }
