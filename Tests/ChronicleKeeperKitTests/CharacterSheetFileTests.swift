@@ -16,6 +16,8 @@ struct CharacterSheetFileTests: UnreportedStoreTesting {
 
     @Test func anyOtherFileIsNeither() {
         #expect(CharacterSheetFile.Kind(fileName: "Valeria.txt") == nil)
+        // A name that is all extension has none, so it is refused rather than saved as no sheet (#137).
+        #expect(CharacterSheetFile.Kind(fileName: "..pdf") == nil)
     }
 
     @Test func aSavedFileIsTheCharactersSheet() throws {
@@ -38,6 +40,28 @@ struct CharacterSheetFileTests: UnreportedStoreTesting {
         #expect(sheet.kind == .foundryExport)
         let folder = library.characterSheetFolder(characterNumber: valeria)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["fvtt-Actor-valeria.json"])
+    }
+
+    @Test(arguments: [String(repeating: "Valeria ", count: 25) + ".pdf", " .pdf", "sheet.pdf/"])
+    func aNameThatWouldLoseItsExtensionStillGivesTheSheet(name: String) throws {
+        let library = library()
+        try library.saveCharacterSheet(json, named: "fvtt-Actor-valeria.json", characterNumber: valeria)
+        try library.saveCharacterSheet(pdf, named: name, characterNumber: valeria)
+        let sheet = try #require(library.characterSheet(characterNumber: valeria))
+        #expect(sheet.kind == .pdf)
+        #expect(sheet.name.count <= 120)
+        #expect(try Data(contentsOf: sheet.url) == pdf)
+    }
+
+    @Test func aNameDifferingOnlyInCaseStillGivesTheSheet() throws {
+        let library = library()
+        try library.saveCharacterSheet(json, named: "Valeria.pdf", characterNumber: valeria)
+        let saved = try library.saveCharacterSheet(pdf, named: "valeria.PDF", characterNumber: valeria)
+        let sheet = try #require(library.characterSheet(characterNumber: valeria))
+        #expect(sheet.url == saved.url)
+        #expect(try Data(contentsOf: sheet.url) == pdf)
+        let folder = library.characterSheetFolder(characterNumber: valeria)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 1)
     }
 
     @Test func aFileOfAnotherKindIsRefused() {

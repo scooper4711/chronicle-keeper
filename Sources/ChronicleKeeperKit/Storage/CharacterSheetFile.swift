@@ -79,17 +79,18 @@ extension ChronicleLibrary {
             throw RepositoryError(operation: operation, failure: "it is neither a PDF nor a Foundry export (JSON)")
         }
         let folder = characterSheetFolder(characterNumber: characterNumber)
-        let url = folder.appendingPathComponent(DocumentFileName.of(name))
+        let url = folder.appendingPathComponent(DocumentFileName.keepingExtension(name))
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try coordinatedWrite(data, to: url)
         } catch {
             throw RepositoryError(operation: operation, failure: error.localizedDescription)
         }
-        for item in listing(folder) where Self.ownName(of: item) != url.lastPathComponent {
+        let kept = Self.savedName(url.lastPathComponent, among: listing(folder).map(Self.ownName))
+        for item in listing(folder) where Self.ownName(of: item) != kept {
             try? FileManager.default.removeItem(at: item)
         }
-        return CharacterSheetFile(url: url, kind: kind, addedAt: Date())
+        return CharacterSheetFile(url: folder.appendingPathComponent(kept), kind: kind, addedAt: Date())
     }
 
     /// Removes the character's sheet file, if it has one.
@@ -107,6 +108,17 @@ extension ChronicleLibrary {
     private func listing(_ folder: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey]))
             ?? []
+    }
+
+    /// The name the folder gives a file just saved as `name`. The Mac's file system ignores case and how an accent
+    /// is composed, so writing "valeria.PDF" over "Valeria.pdf" keeps the old spelling; on a volume that keeps them
+    /// apart, both are listed and the exact one is the new file.
+    private static func savedName(_ name: String, among names: [String]) -> String {
+        if names.contains(name) { return name }
+        let wanted = name.precomposedStringWithCanonicalMapping
+        return names.first {
+            $0.precomposedStringWithCanonicalMapping.caseInsensitiveCompare(wanted) == .orderedSame
+        } ?? name
     }
 
     /// The file's own name, also for iCloud's ".name.icloud" placeholder of one.
