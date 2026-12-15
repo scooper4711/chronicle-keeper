@@ -53,6 +53,17 @@ struct CharacterSheetFileTests: UnreportedStoreTesting {
         #expect(try Data(contentsOf: sheet.url) == pdf)
     }
 
+    @Test func aNameDifferingOnlyInCaseStillGivesTheSheet() throws {
+        let library = library()
+        try library.saveCharacterSheet(json, named: "Valeria.pdf", characterNumber: valeria)
+        let saved = try library.saveCharacterSheet(pdf, named: "valeria.PDF", characterNumber: valeria)
+        let sheet = try #require(library.characterSheet(characterNumber: valeria))
+        #expect(sheet.url == saved.url)
+        #expect(try Data(contentsOf: sheet.url) == pdf)
+        let folder = library.characterSheetFolder(characterNumber: valeria)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).count == 1)
+    }
+
     @Test func aFileOfAnotherKindIsRefused() {
         #expect(throws: RepositoryError.self) {
             try library().saveCharacterSheet(pdf, named: "Valeria.txt", characterNumber: valeria)
