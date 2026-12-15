@@ -11,7 +11,7 @@ adventures played, faction reputation, XP and level.
   the user signs in, changes the password and signs out; there Sign Out asks first, while the Account menu's Sign
   Out stays a shortcut that doesn't. Signed out, the window offers the same sign-in form and the demo account; the
   app never asks for a sign-in at launch. The demo shows as signed in as "the demo account", and signing out of it
-  leaves the demo; its Change Password signs in to a real account, which also leaves it. New credentials are
+  leaves the demo; its Update Password signs in to a real account, which also leaves it. New credentials are
   checked in a paizo.com session of their own, so a session already signed in can't make a wrong password look
   right, and a failed or canceled check changes nothing; once kept, the working session is dropped and signs in
   again with them. Signing out drops paizo.com's session too (chronicle-keeper#143). Signing in as another account
