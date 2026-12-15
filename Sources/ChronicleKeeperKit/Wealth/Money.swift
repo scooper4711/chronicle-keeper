@@ -26,25 +26,33 @@ public enum Money {
     /// Reads what the user typed: "11.2" (gold pieces) or "11 gp 2 sp" in gold, a number of credits otherwise.
     /// Numbers follow the locale: its decimal mark ("11,5" in Norwegian is 11.5) and its thousands separator,
     /// which counts only before exactly three digits. A comma between digits that is neither is refused rather
-    /// than guessed at. Nil for anything else, including a negative amount.
+    /// than guessed at. Nil for anything else: a negative amount, credits in gold, and an amount too large to keep.
     public static func parse(_ text: String, in currency: Currency, locale: Locale = .autoupdatingCurrent) -> Int? {
         let numbers = plainNumbers(in: text.lowercased(), locale: locale)
         guard numbers.firstMatch(of: /\d,\d/) == nil else { return nil }
-        let cleaned = numbers.replacingOccurrences(of: ",", with: "")
-            .replacingOccurrences(of: "credits", with: "").replacingOccurrences(of: "credit", with: "")
-            .replacingOccurrences(of: "cr", with: "").trimmingCharacters(in: .whitespaces)
+        let cleaned = numbers.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespaces)
         guard !cleaned.isEmpty else { return nil }
         switch currency {
         case .gold: return parseGold(cleaned)
-        case .credits: return copper(fromDecimal: cleaned, unit: copperPerCredit)
+        case .credits: return copper(fromDecimal: withoutCreditWords(cleaned), unit: copperPerCredit)
         }
     }
+
+    /// The most digits a number may have. `Decimal` holds 38 exactly, so a longer one could lose a fraction of a
+    /// copper unseen; and no amount of copper that fits an `Int` needs more than 19 before the point.
+    private static let longestNumber = 30
 
     /// The text with thousands separators dropped and the locale's decimal mark made a point, both only between
     /// digits, so the comma between "11 gp, 2 sp" stays a separator.
     private static func plainNumbers(in text: String, locale: Locale) -> String {
         let decimal = locale.decimalSeparator ?? "."
-        let grouping = Set([locale.groupingSeparator ?? ",", ",", " ", "\u{00A0}", "\u{202F}"]).subtracting([decimal])
+        // An array, not a set: which separator goes first can change the result ("1,000 000"), so the order is
+        // fixed, with the locale's own first.
+        var grouping: [String] = []
+        for separator in [locale.groupingSeparator ?? ",", ",", " ", "\u{00A0}", "\u{202F}"]
+        where separator != decimal && !grouping.contains(separator) {
+            grouping.append(separator)
+        }
         var result = text
         for separator in grouping {
             result = replace(separator, beforeDigits: "\\d{3}(?!\\d)", with: "", in: result)
@@ -61,6 +69,11 @@ public enum Money {
             in: text, range: NSRange(text.startIndex..., in: text), withTemplate: replacement)
     }
 
+    private static func withoutCreditWords(_ text: String) -> String {
+        text.replacingOccurrences(of: "credits", with: "").replacingOccurrences(of: "credit", with: "")
+            .replacingOccurrences(of: "cr", with: "").trimmingCharacters(in: .whitespaces)
+    }
+
     private static func decimal(_ amount: Int, unit: Int, locale: Locale) -> String {
         (Decimal(amount) / Decimal(unit)).formatted(.number.locale(locale))
     }
@@ -73,21 +86,26 @@ public enum Money {
         while let match = rest.firstMatch(of: /^\s*(\d+(?:\.\d+)?)\s*(gp|sp|cp)\s*/) {
             guard let unit = units[String(match.2)],
                   let value = copper(fromDecimal: String(match.1), unit: unit) else { return nil }
-            total += value
+            let (sum, overflow) = total.addingReportingOverflow(value)
+            guard !overflow else { return nil }
+            total = sum
             rest = rest[match.range.upperBound...]
         }
         return rest.isEmpty ? total : nil
     }
 
-    /// A non-negative decimal number of `unit`s in copper; nil when it isn't one, or has a fraction of a copper.
+    /// A non-negative decimal number of `unit`s in copper; nil when it isn't one, has a fraction of a copper, or is
+    /// more copper than an `Int` holds.
     private static func copper(fromDecimal text: String, unit: Int) -> Int? {
         guard text.wholeMatch(of: /\d*(\.\d*)?/) != nil, text != ".",
+              text.count(where: \.isNumber) <= longestNumber,
               let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
         let copper = value * Decimal(unit)
         var rounded = Decimal()
         var source = copper
         NSDecimalRound(&rounded, &source, 0, .plain)
         guard rounded == copper else { return nil }
-        return NSDecimalNumber(decimal: rounded).intValue
+        // Through its digits: `intValue` wraps around past `Int.max`, where `Int(_:)` gives nil.
+        return Int(NSDecimalNumber(decimal: rounded).stringValue)
     }
 }
