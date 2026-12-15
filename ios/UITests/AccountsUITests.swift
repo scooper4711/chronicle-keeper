@@ -41,15 +41,15 @@ final class AccountsUITests: DemoAppTestCase {
     }
 
     @MainActor
-    func testChangePasswordInTheAccountsSheetStaysOpenUntilCanceled() {
+    func testUpdatePasswordInTheAccountsSheetStaysOpenUntilCanceled() {
         app.buttons["Account"].firstMatch.tap()
         app.buttons["Accounts…"].firstMatch.tap()
-        let change = app.buttons["Change Password…"].firstMatch
+        let change = app.buttons["Update Password…"].firstMatch
         XCTAssertTrue(change.waitForExistence(timeout: 5), app.debugDescription)
         change.tap()
         let title = app.staticTexts["Sign In to Paizo Organized Play"]
         XCTAssertTrue(title.waitForExistence(timeout: 5), app.debugDescription)
-        assertStaysOpen(title, "the Change Password form")
+        assertStaysOpen(title, "the Update Password form")
         saveScreenshots("change-password-form")
         app.buttons["Cancel"].firstMatch.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5), app.debugDescription)
