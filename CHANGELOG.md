@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
+- Who Can Play…? says there are no adventures yet for an account without sessions, instead of "No Results"
+  for a search nobody typed
 - A price or an amount of gold too large to keep, such as a long run of digits pasted in or read off a sheet, is
   refused instead of closing the app or turning into a wrong amount, and in gold "5 cr" is no longer read as 5 gp
 - When paizo.com sends a page Chronicle Keeper can't read, it suggests trying again in a few minutes, which nearly
