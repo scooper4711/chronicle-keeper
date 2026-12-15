@@ -10,6 +10,7 @@ final class AccountsUITests: DemoAppTestCase {
         // The row reads "Signed in as, the demo account": a LabeledContent joins its label and value.
         let demo = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'the demo account'")).firstMatch
         XCTAssertTrue(demo.waitForExistence(timeout: 5), app.debugDescription)
+        assertStaysOpen(demo, "the Accounts sheet")
         saveScreenshots("accounts")
         app.buttons["Sign Out…"].firstMatch.tap()
         let confirm = app.buttons["Sign Out"].firstMatch
@@ -28,13 +29,37 @@ final class AccountsUITests: DemoAppTestCase {
         let signIn = app.buttons["Sign In…"]
         XCTAssertTrue(signIn.waitForExistence(timeout: 10), app.debugDescription)
         signIn.tap()
-        XCTAssertTrue(app.staticTexts["Sign In to Paizo Organized Play"].waitForExistence(timeout: 5),
-                      app.debugDescription)
+        let title = app.staticTexts["Sign In to Paizo Organized Play"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5), app.debugDescription)
+        assertStaysOpen(title, "the sign-in form")
         XCTAssertFalse(app.buttons["Sign In"].isEnabled, "Sign In is enabled with empty fields")
         saveScreenshots("sign-in-form")
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.staticTexts["Sign In to Paizo Organized Play"].waitForNonExistence(timeout: 5),
                       app.debugDescription)
         XCTAssertTrue(signIn.exists, app.debugDescription)
+    }
+
+    @MainActor
+    func testChangePasswordInTheAccountsSheetStaysOpenUntilCanceled() {
+        app.buttons["Account"].firstMatch.tap()
+        app.buttons["Accounts…"].firstMatch.tap()
+        let change = app.buttons["Change Password…"].firstMatch
+        XCTAssertTrue(change.waitForExistence(timeout: 5), app.debugDescription)
+        change.tap()
+        let title = app.staticTexts["Sign In to Paizo Organized Play"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5), app.debugDescription)
+        assertStaysOpen(title, "the Change Password form")
+        saveScreenshots("change-password-form")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5), app.debugDescription)
+        // Canceling changes nothing: the Accounts sheet is still there, on the demo account.
+        XCTAssertTrue(change.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// Kit 1.41.0 closed the Accounts sheet and the sign-in form by themselves about a second after they opened.
+    @MainActor
+    private func assertStaysOpen(_ element: XCUIElement, _ what: String) {
+        XCTAssertFalse(element.waitForNonExistence(timeout: 3), "\(what) closed by itself")
     }
 }
