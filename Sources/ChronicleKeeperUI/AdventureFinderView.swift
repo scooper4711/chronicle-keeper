@@ -76,7 +76,7 @@ struct AdventureFinderView: View {
                     ContentUnavailableView(
                         "No Adventures Yet", systemImage: "book.closed",
                         description: Text("The adventures your characters played show here. "
-                            + "Type a code or title to find another."))
+                            + "Type a code or title to search the published adventures."))
                 } else if matches.isEmpty {
                     ContentUnavailableView.search(text: question.text)
                 }
