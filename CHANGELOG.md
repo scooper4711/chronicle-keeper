@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Painted and Flat are now under a Style submenu, in the View menu on the Mac and the Account menu on iPad and
   iPhone, as in the other Tableside Toolkit apps
 - Your paizo.com account is in Settings on the Mac and under Accounts… in the Account menu on iPad and
-  iPhone, where you can sign in, change your password and sign out, as in the other Tableside Toolkit apps
+  iPhone, where you can sign in, update your password and sign out, as in the other Tableside Toolkit apps
 - When paizo.com stumbles, Chronicle Keeper tries again by itself, up to five times over 15 seconds, before
   it shows an error
 - The status bar, and the sign-in screen, say when paizo.com is slow to answer or a call is being tried again,
