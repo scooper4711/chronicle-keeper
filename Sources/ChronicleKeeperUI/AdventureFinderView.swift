@@ -71,6 +71,12 @@ struct AdventureFinderView: View {
             .overlay {
                 if matches.isEmpty, isSearching {
                     ProgressView()
+                } else if matches.isEmpty, question.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                    // Nothing was searched for, so "No Results" would be untrue (#148).
+                    ContentUnavailableView(
+                        "No Adventures Yet", systemImage: "book.closed",
+                        description: Text("The adventures your characters played show here. "
+                            + "Type a code or title to find another."))
                 } else if matches.isEmpty {
                     ContentUnavailableView.search(text: question.text)
                 }

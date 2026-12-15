@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
+- Who Can Play…? says there are no adventures yet for an account without sessions, instead of "No Results"
+  for a search nobody typed
 - When paizo.com sends a page Chronicle Keeper can't read, it suggests trying again in a few minutes, which nearly
   always works, and to look for an update only if it keeps happening, instead of announcing that Paizo's
   website has changed
