@@ -31,7 +31,27 @@ struct MoneyTests {
         #expect(Money.parse(text, in: .gold, locale: english) == nil)
     }
 
-    @Test(arguments: [("112", 1_120), ("2,700 credits", 27_000), ("12.5", 125), ("150 cr", 1_500)])
+    @Test(arguments: [
+        "92233720368547758 gp 8 cp", "92233720368547758.08", "100000000000000000", String(repeating: "9", count: 41),
+        "0.050000000000000000000000000000000000000000001", "5 cr", "5 credits"
+    ])
+    func rejectsWhatGoldCannotHold(text: String) {
+        #expect(Money.parse(text, in: .gold, locale: english) == nil)
+    }
+
+    @Test func readsTheLargestAmountThatFits() {
+        #expect(Money.parse("92233720368547758.07", in: .gold, locale: english) == Int.max)
+        #expect(Money.parse("922337203685477580.7", in: .credits, locale: english) == Int.max)
+        #expect(Money.parse("922337203685477580.8", in: .credits, locale: english) == nil)
+        #expect(Money.parse("92233720368547758 gp 7 cp", in: .gold, locale: english) == Int.max)
+    }
+
+    @Test func readsGroupingTheSameWayEveryTime() {
+        let readings = Set((0..<20).map { _ in Money.parse("1,000 000", in: .gold, locale: english) })
+        #expect(readings == [100_000_000])
+    }
+
+    @Test(arguments: [("112", 1_120), ("2,700 credits", 27_000), ("12.5", 125), ("150 cr", 1_500), ("5 credits", 50)])
     func parsesCredits(text: String, copper: Int) {
         #expect(Money.parse(text, in: .credits, locale: english) == copper)
     }
