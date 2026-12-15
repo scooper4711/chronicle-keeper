@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
+- A character sheet whose file name is very long, or ends in an odd way, stays the character's sheet when
+  attached, instead of being lost along with the sheet it replaced
 - When paizo.com sends a page Chronicle Keeper can't read, it suggests trying again in a few minutes, which nearly
   always works, and to look for an update only if it keeps happening, instead of announcing that Paizo's
   website has changed

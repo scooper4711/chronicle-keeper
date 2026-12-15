@@ -206,4 +206,23 @@ struct ChronicleLibraryTests {
     func namesAreSafeForFiles(name: String, expected: String) {
         #expect(DocumentFileName.of(name) == expected)
     }
+
+    @Test func aLongBoonNameIsCutWhereItWasBefore() {
+        let name = "Boon of the Lantern Lodge Vol. 2 " + String(repeating: "x", count: 120)
+        #expect(DocumentFileName.of(name) == String(name.prefix(120)))
+    }
+
+    @Test(arguments: [
+        ("Valeria.pdf", "Valeria.pdf"), ("A/B: C.json", "A-B- C.json"), (" .pdf", "File.pdf"),
+        ("sheet.pdf/", "sheet.pdf"),
+        (String(repeating: "v", count: 200) + ".PDF", String(repeating: "v", count: 116) + ".PDF")
+    ])
+    func aFileKeepsItsExtension(name: String, expected: String) {
+        #expect(DocumentFileName.keepingExtension(name) == expected)
+    }
+
+    @Test func aNameWithoutAnExtensionIsCleanedAsBefore() {
+        let name = String(repeating: "w", count: 130)
+        #expect(DocumentFileName.keepingExtension(name) == DocumentFileName.of(name))
+    }
 }

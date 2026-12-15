@@ -79,7 +79,7 @@ extension ChronicleLibrary {
             throw RepositoryError(operation: operation, failure: "it is neither a PDF nor a Foundry export (JSON)")
         }
         let folder = characterSheetFolder(characterNumber: characterNumber)
-        let url = folder.appendingPathComponent(DocumentFileName.of(name))
+        let url = folder.appendingPathComponent(DocumentFileName.keepingExtension(name))
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try coordinatedWrite(data, to: url)
