@@ -30,10 +30,14 @@ struct AccountMenu: View {
         } label: {
             Label("Account", systemImage: "person.crop.circle")
         }
-        .sheet(isPresented: $showsAbout) { AboutSheet(info: .chronicleKeeper) }
+        // The menu sits in a painted face, whose light accent would otherwise tint these system sheets and leave
+        // Done and Update Password… white on white. Only the tint: systemLook() also flattens the sheets' gray text
+        // and Sign Out's red to the primary color.
+        .sheet(isPresented: $showsAbout) { AboutSheet(info: .chronicleKeeper).tint(nil) }
         .sheet(isPresented: $showsAccounts) {
             AccountsSheet { PaizoAccountSection() }
                 .environment(session)
+                .tint(nil)
         }
     }
 }
