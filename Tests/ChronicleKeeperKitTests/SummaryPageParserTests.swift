@@ -31,6 +31,18 @@ struct SummaryPageParserTests {
         #expect(starfinder.allSatisfy { $0.factions.isEmpty && $0.standing.isEmpty })
     }
 
+    @Test func readsFameWithAThousandsComma() throws {
+        let html = try Fixture.text("summary").replacingOccurrences(of: "Fame: 89", with: "Fame: 1,089")
+        let character = try #require(try SummaryPageParser.characters(in: html).first { $0.number == "123456-2002" })
+        #expect(character.standing == [NamedValue(name: "Fame", value: 1089)])
+    }
+
+    @Test func readsANegativeValue() throws {
+        let html = try Fixture.text("summary").replacingOccurrences(of: "Fame: 89", with: "Fame: -3")
+        let character = try #require(try SummaryPageParser.characters(in: html).first { $0.number == "123456-2002" })
+        #expect(character.standing == [NamedValue(name: "Fame", value: -3)])
+    }
+
     @Test func ignoresPagesWithoutCharacters() throws {
         #expect(try SummaryPageParser.characters(in: "<html><body><p>Sign in</p></body></html>").isEmpty)
     }
