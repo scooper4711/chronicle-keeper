@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
+- An account with a thousand sessions or more refreshes again, instead of stopping with "Reading the Sessions
+  tab stopped after 50 of 1 sessions", and a reputation or Fame of 1,000 or more shows
 - A character sheet whose file name is very long, or ends in an odd way, stays the character's sheet when
   attached, instead of being lost along with the sheet it replaced
 - Who Can Play…? says there are no adventures yet for an account without sessions, instead of "No Results"
