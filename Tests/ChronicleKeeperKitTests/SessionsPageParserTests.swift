@@ -82,3 +82,23 @@ struct SessionsPageParserTests {
         return try document.html()
     }
 }
+
+/// paizo.com writes a thousand sessions as "1,234" (#171).
+struct SessionsPageRangeTests {
+    @Test func readsATotalWithAThousandsComma() throws {
+        let page = try SessionsPageParser.page(from: "<html><body><p>1 to 50 of 1,234</p></body></html>")
+        #expect(page.range == PageRange(first: 1, last: 50, total: 1234))
+        #expect(page.range?.isLastPage == false)
+    }
+
+    @Test func readsTheLastPageOfThousands() throws {
+        let page = try SessionsPageParser.page(from: "<html><body><p>1,201 to 1,234 of 1,234</p></body></html>")
+        #expect(page.range == PageRange(first: 1201, last: 1234, total: 1234))
+        #expect(page.range?.isLastPage == true)
+    }
+
+    @Test func plansEveryPageOfThousands() {
+        let range = PageRange(first: 1, last: 50, total: 1234)
+        #expect(OrganizedPlayClient.pagesAfter(range, maximum: 199) == 24)
+    }
+}
