@@ -10,6 +10,13 @@ public struct PageRange: Hashable, Sendable {
     public var isLastPage: Bool { last >= total }
 }
 
+/// A number as paizo.com's pages write it, with commas between the thousands ("1,234", #171).
+enum PageNumber {
+    static func value(_ text: Substring) -> Int? {
+        Int(text.replacing(",", with: ""))
+    }
+}
+
 /// One page of the Sessions tab, or the Ajax fragment that replaces it.
 public struct SessionsPage: Sendable {
     public let sessions: [PlayedSession]
@@ -38,8 +45,14 @@ public enum SessionsPageParser {
 
     private static func range(in document: Document) throws -> PageRange? {
         let text = try document.text()
-        guard let match = text.firstMatch(of: /(\d+)\s+to\s+(\d+)\s+of\s+(\d+)/) else { return nil }
-        return PageRange(first: Int(match.1) ?? 0, last: Int(match.2) ?? 0, total: Int(match.3) ?? 0)
+        guard let match = text.firstMatch(of: /(\d[\d,]*)\s+to\s+(\d[\d,]*)\s+of\s+(\d[\d,]*)/) else {
+            return nil
+        }
+        return PageRange(
+            first: PageNumber.value(match.1) ?? 0,
+            last: PageNumber.value(match.2) ?? 0,
+            total: PageNumber.value(match.3) ?? 0
+        )
     }
 
     private static func nextPage(in document: Document) throws -> AjaxLink? {

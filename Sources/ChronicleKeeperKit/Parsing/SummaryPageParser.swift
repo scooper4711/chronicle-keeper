@@ -46,8 +46,8 @@ public enum SummaryPageParser {
     }
 
     private static func namedValue(_ text: String) -> NamedValue? {
-        guard let match = text.firstMatch(of: /^(.+?):\s*(-?\d+)$/) else { return nil }
-        return NamedValue(name: String(match.1), value: Int(match.2) ?? 0)
+        guard let match = text.firstMatch(of: /^(.+?):\s*(-?\d[\d,]*)$/) else { return nil }
+        return NamedValue(name: String(match.1), value: PageNumber.value(match.2) ?? 0)
     }
 
     private static let standingNames: Set<String> = ["Fame", "Total Reputation", "Prestige", "Total Prestige"]
