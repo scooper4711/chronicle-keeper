@@ -21,7 +21,8 @@ final class CharacterListUITests: DemoAppTestCase {
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].waitForExistence(timeout: 5), app.debugDescription)
 
         choose("Character Number")
-        XCTAssertLessThan(top("Valeria Stonebrook"), top("Morrow Ashgrove"), "sorting by number: \(app.debugDescription)")
+        XCTAssertLessThan(
+            top("Valeria Stonebrook"), top("Morrow Ashgrove"), "sorting by number: \(app.debugDescription)")
     }
 
     /// Opens the menu, and on the iPad the bar's "⋯" first, then taps each item in turn.
