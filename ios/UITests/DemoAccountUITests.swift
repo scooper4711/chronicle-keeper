@@ -14,10 +14,23 @@ final class DemoAccountUITests: DemoAppTestCase {
     @MainActor
     func testChoosingACharacterShowsTheirReputationAndAdventures() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Reputation"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["Reputation"].waitForExistence(timeout: 5), app.debugDescription)
         let adventures = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Adventures ('")).firstMatch
         XCTAssertTrue(adventures.exists, app.debugDescription)
         saveScreenshots("character")
+    }
+
+    @MainActor
+    func testFoldingTheReputationLeavesOneLine() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let reputation = app.buttons["Reputation"]
+        XCTAssertTrue(reputation.waitForExistence(timeout: 5), app.debugDescription)
+        reputation.tap()
+        // The line reads EA 14 · HH 22 · Fame 41; VoiceOver gets the names in full.
+        let line = app.staticTexts["Envoy's Alliance 14, Horizon Hunters 22, Fame 41"]
+        XCTAssertTrue(line.waitForExistence(timeout: 5), app.debugDescription)
+        reputation.tap() // unfolded again: the choice outlives the app, and the other tests want the tiles
+        XCTAssertFalse(line.waitForExistence(timeout: 2), app.debugDescription)
     }
 
     @MainActor

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The Reputation section on a character's page folds away like the others, leaving one line with each
+  faction's short name and its reputation (EA 12 · GA 4 · Fame 56)
+
 ### Changed
 - Painted and Flat are now under a Style submenu, in the View menu on the Mac and the Account menu on iPad and
   iPhone, as in the other Tableside Toolkit apps

@@ -195,6 +195,11 @@ adventures played, faction reputation, XP and level.
   Society (second edition) Ignored from 0, Liked from 20, Admired from 60 and Revered from 120; in Starfinder
   Society (first edition) Tier 0 to Tier 4, from 0, 5, 15, 25 and 45. Its explanation says how much reputation the
   next status still needs. Campaigns without such a ladder, and Fame and Total Reputation, show none.
+- **R2.10a** The reputation folds away under its title, as the other sections of a character's page do. Folded,
+  it leaves one line with each faction by its two-letter abbreviation (Pathfinder Society second edition: EA, GA, HH,
+  RO, VS, VW; the first edition factions likewise, Sovereign Court as SV beside Silver Crusade's SC) and its
+  reputation, then Fame, Total Reputation or Prestige by name: "EA 12 · GA 4 · Fame 56". VoiceOver reads the names in
+  full. Whether it is folded is kept for every character and across launches.
 - **R2.11** A chronicle sheet's XP (R1.10) counts for its session, ahead of what paizo.com's record implies and
   behind the user's own override, wherever it is XP the adventure can give: its normal XP, or half of that where
   slow track is allowed. Half means slow track, the full amount normal. XP the adventure can't give isn't counted
