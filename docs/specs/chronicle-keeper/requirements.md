@@ -305,6 +305,10 @@ adventures played, faction reputation, XP and level.
     character in the sidebar. It says which reward and why, and opens a list with a button to the Boons tab on
     paizo.com, where the user claims it. "Ready to Claim" at the top of the Boons section lists them all. After
     the next refresh a claimed reward is among the character's boons and its signal is gone.
+- **R3.11** The titles of a character's Adventures and Boons sections have "Show in Finder" on the Mac and "Show in
+  Files" on iPad and iPhone (#177), which open the folder of that character's chronicle sheets or boons, or the
+  library's own folder while the character has none. The button isn't there before either folder exists, nor on
+  iPad and iPhone in a build that keeps the files on the device only, as the Files app doesn't show that folder.
 
 ## 4. Data
 

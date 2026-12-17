@@ -15,6 +15,9 @@ struct BoonsSection: View {
     var body: some View {
         CollapsibleSection("Boons (\(boons.count))", id: "boons") {
             ClaimSparkle(rewards: claimable)
+            let library = store.boonDownloads?.library
+            let folder = boons.first.flatMap { library?.characterFolder(name: $0.characterName) }
+            ShowFolderButton(library: library, characterFolder: folder)
         } content: {
             if !claimable.isEmpty {
                 Text("Ready to Claim (\(claimable.count))").font(.subheadline.bold())
