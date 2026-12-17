@@ -175,6 +175,7 @@ struct UnreportedRemoval: ViewModifier {
             .sheet(isPresented: $choosesAdventure) {
                 AdventureChooser(sheet: sheet, candidates: candidates).systemLook()
             }
+            .presentsFromRow(choosesAdventure)
     }
 }
 

@@ -461,3 +461,7 @@ have none.
   Narrower, the sections follow one another in one column: header, banners, adventures, ledger, boons, notes.
   Changing between them keeps what each section holds, such as a purchase being typed. Both styles alike
   (chronicle-keeper#93).
+- R12.11 An adventures section narrower than 560 points (an iPad mini in portrait with the sidebar open, a narrow
+  window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
+  opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
+  what is typed there stays when the iPad is turned.

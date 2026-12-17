@@ -10,6 +10,8 @@ import AppKit
 struct ShowFolderButton: View {
     let library: (any ICloudDocumentLibrary)?
     let characterFolder: URL?
+    /// Whether its section is too narrow for the button's words, whatever the device.
+    var isNarrow = false
     @Environment(\.openURL) private var openURL
     @State private var isRefused = false
     #if os(iOS)
@@ -35,12 +37,12 @@ struct ShowFolderButton: View {
         }
     }
 
-    /// On an iPhone the title row has room for the icon only.
+    /// On an iPhone, and in a narrow section, the title row has room for the icon only.
     private var isCompact: Bool {
         #if os(iOS)
-        sizeClass == .compact
+        isNarrow || sizeClass == .compact
         #else
-        false
+        isNarrow
         #endif
     }
 
