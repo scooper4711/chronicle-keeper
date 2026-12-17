@@ -55,6 +55,35 @@ public struct CharacterFilter: Hashable, Sendable {
     }
 }
 
+/// The two ends of the level filter as the menu sets them (R3.10): 0 is an open end ("Any"). Choosing an end past
+/// the other pulls the other along, so the end just chosen shows what was chosen.
+public struct LevelEnds: Hashable, Sendable {
+    public static let levels = 1...20
+    public private(set) var lowest: Int
+    public private(set) var highest: Int
+
+    public init(lowest: Int = 0, highest: Int = 0) {
+        (self.lowest, self.highest) = (lowest, highest)
+    }
+
+    /// Nil when both ends are open; an open end is level 1 or 20.
+    public var range: LevelRange? {
+        guard lowest > 0 || highest > 0 else { return nil }
+        return LevelRange(lowest: lowest > 0 ? lowest : Self.levels.lowerBound,
+                          highest: highest > 0 ? highest : Self.levels.upperBound)
+    }
+
+    public mutating func setLowest(_ level: Int) {
+        lowest = level
+        if level > 0 && highest > 0 && highest < level { highest = level }
+    }
+
+    public mutating func setHighest(_ level: Int) {
+        highest = level
+        if level > 0 && lowest > level { lowest = level }
+    }
+}
+
 /// One game's characters in the sidebar.
 public struct CharacterSection: Hashable, Sendable, Identifiable {
     public let campaign: Campaign

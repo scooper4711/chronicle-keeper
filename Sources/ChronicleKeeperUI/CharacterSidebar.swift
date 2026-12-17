@@ -12,7 +12,8 @@ struct CharacterSidebar: View {
     @State private var searchText = ""
 
     var body: some View {
-        let sections = roster.sections(sortedBy: choices.sort, filter: choices.filter(searchText: searchText))
+        let filter = choices.filter(searchText: searchText)
+        let sections = roster.sections(sortedBy: choices.sort, filter: filter)
         List(selection: $selection) {
             ForEach(sections) { section in
                 let campaign = section.campaign
@@ -26,6 +27,10 @@ struct CharacterSidebar: View {
                 } header: {
                     CampaignHeader(name: campaign.displayName).skinned(for: campaign.skinGame)
                 }
+            }
+            if filter.isNarrowing && !sections.isEmpty {
+                // The menu's filled icon is in the iPad's "⋯", so the list says it too.
+                HiddenCharactersNote { choices.clear() }
             }
             if !roster.unmatchedSessions.isEmpty || !roster.unmatchedBoons.isEmpty {
                 Section {
@@ -222,5 +227,19 @@ private struct NoMatchingCharacters: View {
             Button("Show All Characters", action: clear)
         }
         .skinInk(on: .background)
+    }
+}
+
+/// The quiet line under the list while a game is hidden or the levels are limited, with the way back (R3.10).
+private struct HiddenCharactersNote: View {
+    let clear: () -> Void
+
+    var body: some View {
+        HStack {
+            Text("Some characters are hidden.").font(.caption).quiet()
+            Spacer()
+            Button("Show All Characters", action: clear).font(.caption)
+        }
+        .modifier(UnmatchedPaint())
     }
 }

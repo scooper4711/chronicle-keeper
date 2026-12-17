@@ -18,12 +18,9 @@ struct CharacterListChoices: DynamicProperty {
         Set(hiddenGames.split(separator: ",").map(String.init))
     }
 
-    /// Nil when both ends are open; an open end is level 1 or 20.
-    var levels: LevelRange? {
-        guard lowest > 0 || highest > 0 else { return nil }
-        let all = CharacterListMenu.levels
-        return LevelRange(lowest: lowest > 0 ? lowest : all.lowerBound, highest: highest > 0 ? highest : all.upperBound)
-    }
+    var levels: LevelRange? { ends.range }
+
+    private var ends: LevelEnds { LevelEnds(lowest: lowest, highest: highest) }
 
     func setShown(_ isShown: Bool, game: Campaign) {
         var games = hidden
@@ -31,16 +28,16 @@ struct CharacterListChoices: DynamicProperty {
         hiddenGames = games.sorted().joined(separator: ",")
     }
 
-    /// A lowest end above the highest pulls the highest up with it.
     func setLowest(_ level: Int) {
-        lowest = level
-        if level > 0 && highest > 0 && highest < level { highest = level }
+        var ends = ends
+        ends.setLowest(level)
+        (lowest, highest) = (ends.lowest, ends.highest)
     }
 
-    /// A highest end below the lowest pulls the lowest down with it.
     func setHighest(_ level: Int) {
-        highest = level
-        if level > 0 && lowest > level { lowest = level }
+        var ends = ends
+        ends.setHighest(level)
+        (lowest, highest) = (ends.lowest, ends.highest)
     }
 
     func clear() {
@@ -53,7 +50,6 @@ struct CharacterListChoices: DynamicProperty {
 struct CharacterListMenu: View {
     let games: [Campaign]
     let choices: CharacterListChoices
-    static let levels = 1...20
 
     var body: some View {
         Menu {
@@ -96,6 +92,6 @@ struct CharacterListMenu: View {
 
     @ViewBuilder private var levelOptions: some View {
         Text("Any").tag(0)
-        ForEach(Self.levels, id: \.self) { Text("\($0)").tag($0) }
+        ForEach(LevelEnds.levels, id: \.self) { Text("\($0)").tag($0) }
     }
 }

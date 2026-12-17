@@ -77,6 +77,28 @@ struct CharacterListTests {
         #expect(try #require(roster().characters.first { $0.name == "Bo" }).lastPlayed == nil)
     }
 
+    @Test func anOpenEndReachesTheFirstOrLastLevel() {
+        #expect(LevelEnds().range == nil)
+        #expect(LevelEnds(lowest: 5).range == LevelRange(lowest: 5, highest: 20))
+        #expect(LevelEnds(highest: 4).range == LevelRange(lowest: 1, highest: 4))
+    }
+
+    @Test func anEndChosenPastTheOtherPullsItAlong() {
+        var ends = LevelEnds(lowest: 5, highest: 10)
+        ends.setLowest(15)
+        #expect(ends.range == LevelRange(lowest: 15, highest: 15))
+        ends.setHighest(3)
+        #expect(ends.range == LevelRange(lowest: 3, highest: 3))
+    }
+
+    @Test func anyOnOneEndKeepsTheOther() {
+        var ends = LevelEnds(lowest: 5, highest: 10)
+        ends.setHighest(0)
+        #expect(ends.range == LevelRange(lowest: 5, highest: 20))
+        ends.setLowest(0)
+        #expect(ends.range == nil)
+    }
+
     private func record(_ number: String, name: String = "A. Player") -> CharacterRecord {
         CharacterRoster(summaries: [summary(number, name)], sessions: []).characters[0]
     }

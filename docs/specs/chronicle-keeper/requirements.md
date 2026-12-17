@@ -315,7 +315,8 @@ adventures played, faction reputation, XP and level.
   - Filter: show or hide each game, and keep a range of levels (from and to, 1 to 20, each end Any for an open
     end, so "From 5" alone is 5 and up). Choosing an end past the other pulls the other along: From 15 with To 10
     is 15 to 15. The menu's icon is filled, and VoiceOver says "Filtered", while either narrows the list, and
-    "Show All Characters" undoes both.
+    "Show All Characters" undoes both. While it is narrowed the list also ends with "Some characters are hidden."
+    and "Show All Characters", as on the iPad the icon is in the bar's "⋯".
   - The search field matches the name, ignoring case and accents, or the character number.
   - A game left without characters has no section. When nothing is left, the list says so and offers "Show All
     Characters", which also clears the search.
