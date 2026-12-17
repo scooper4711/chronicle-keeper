@@ -33,6 +33,9 @@ struct AdventuresTable: View {
     var body: some View {
         CollapsibleSection(UnreportedText.adventuresTitle(of: record), id: "adventures") {
             AddChronicleMenu(record: record, store: store, isCompact: isCompact)
+            ShowFolderButton(
+                library: store.chronicleLibrary,
+                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id))
             SortChoice(sort: $sort, width: isCompact ? 120 : 160)
         } content: {
             if sessions.isEmpty {

@@ -28,14 +28,18 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
         return ChronicleLibrary(folder: chronicles, isInICloud: true)
     }
 
+    /// The folder of one character's chronicle sheets.
+    public func characterFolder(number: String) -> URL {
+        folder.appendingPathComponent(DocumentFileName.of(number), isDirectory: true)
+    }
+
     /// Where a session's chronicle PDF goes: "123456-2001/5235126#2.pdf". The sheet of a session paizo.com
     /// doesn't list yet waits in the pending folder (R1.14).
     public func fileURL(characterNumber: String, session: PlayedSession) -> URL {
         if let id = session.unreportedID {
             return pendingURL(Self.pendingFile(characterNumber: characterNumber, id: id))
         }
-        return folder
-            .appendingPathComponent(DocumentFileName.of(characterNumber), isDirectory: true)
+        return characterFolder(number: characterNumber)
             .appendingPathComponent(DocumentFileName.of(session.keyWithinCharacter) + ".pdf")
     }
 

@@ -321,6 +321,10 @@ adventures played, faction reputation, XP and level.
   - A game left without characters has no section. When nothing is left, the list says so and offers "Show All
     Characters", which also clears the search.
   - The sort and the filters are kept on the device across launches; the search is not.
+- **R3.11** The titles of a character's Adventures and Boons sections have "Show in Finder" on the Mac and "Show in
+  Files" on iPad and iPhone (#177), which open the folder of that character's chronicle sheets or boons, or the
+  library's own folder while the character has none. The button isn't there before either folder exists, nor on
+  iPad and iPhone in a build that keeps the files on the device only, as the Files app doesn't show that folder.
 
 ## 4. Data
 
