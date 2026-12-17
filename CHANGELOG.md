@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   levels, and searched by name or number
 
 ### Fixed
+- Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of
+  "Total XP" for the same-looking letter of another alphabet
 - A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
   wayfinder claimed for four characters doesn't look as if one character had it four times
 

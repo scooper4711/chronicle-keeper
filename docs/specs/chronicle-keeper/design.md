@@ -188,7 +188,8 @@ A sheet is read in three steps (R1.10), all on the device:
    page, handwriting included: a scan has no text of its own, as the document scanner hands over pictures.
    `SheetReader` asks the PDF first, and recognition when the PDF's text gives no reward: a scan, or a printed
    sheet filled in by hand. Recognition gets a picture 2,400 pixels wide (`SheetPage`): at 1,600 it missed a lone
-   handwritten "4" on a real sheet. PDFKit's `characterBounds(at:)` doesn't count characters the way
+   handwritten "4" on a real sheet. Vision can answer in another alphabet's lookalikes ("Total XP" with a Cyrillic
+   "ХР"), whatever languages it is told to read, so `LatinLookalikes` puts the Latin letters back (#188). PDFKit's `characterBounds(at:)` doesn't count characters the way
    `PDFPage.string` does, so `PDFTextLines` asks a selection of each word where it is, and joins the words of a
    line that have no wide gap between them: PDFKit's own lines run the width of the page.
 2. **Format.** `SheetLabel` knows each box's label in every season's wording; `SheetPrinting` knows the rest of the
