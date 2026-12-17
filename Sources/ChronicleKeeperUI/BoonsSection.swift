@@ -79,7 +79,8 @@ struct BoonRow: View {
     }
 
     private var usesText: String? {
-        guard boon.isConsumable else { return boon.quantity > 1 ? "×\(boon.quantity)" : nil }
+        // Not `quantity`: paizo.com counts the whole account there, so it isn't this character's (#178).
+        guard boon.isConsumable else { return nil }
         return boon.remainingUses.map { "Consumable · \($0) left" } ?? "Consumable"
     }
 
