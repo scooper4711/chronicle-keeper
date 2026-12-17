@@ -34,7 +34,8 @@ public struct VisionTextRecognizer: TextRecognizer {
         guard let text = observation.topCandidates(1).first?.string else { return nil }
         let box = observation.boundingBox
         return RecognizedLine(
-            text: text, box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
+            text: LatinLookalikes.latinized(text),
+            box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
     }
 }
 
