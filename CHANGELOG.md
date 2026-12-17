@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The character list can be sorted by number, name, level or last played, filtered to some games or a range of
   levels, and searched by name or number
 
+### Fixed
+- A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
+  being read as session 0, and what you kept for it moves along with it
+- An adventure's title no longer disappears when its row has a badge and little room, as on an iPad mini in portrait
+  with the sidebar open: each adventure then takes two lines, as on an iPhone
+- Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of
+  "Total XP" for the same-looking letter of another alphabet
+- A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
+  wayfinder claimed for four characters doesn't look as if one character had it four times
+
+## [1.4.0] - 2026-12-17
+
 ### Changed
 - Painted and Flat are now under a Style submenu, in the View menu on the Mac and the Account menu on iPad and
   iPhone, as in the other Tableside Toolkit apps
@@ -26,8 +38,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
-- A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
-  being read as session 0, and what you kept for it moves along with it
 - An account with a thousand sessions or more refreshes again, instead of stopping with "Reading the Sessions
   tab stopped after 50 of 1 sessions", and a reputation or Fame of 1,000 or more shows
 - A character sheet whose file name is very long, or ends in an odd way, stays the character's sheet when
@@ -40,8 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   always works, and to look for an update only if it keeps happening, instead of announcing that Paizo's
   website has changed
 - In the painted look, the level's ribbon hangs over the character card's frame instead of behind it
-- A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
-  wayfinder claimed for four characters doesn't look as if one character had it four times
+
+[1.4.0]: https://github.com/scooper4711/chronicle-keeper/releases/tag/v1.4.0
 
 ## [1.3.0] - 2026-12-11
 

@@ -51,10 +51,14 @@ struct ChronicleMenu<MenuLabel: View>: View {
     let sheet: SessionSheet
     @ViewBuilder let label: (_ isAttached: Bool) -> MenuLabel
     @State private var choosesFile = false
+    /// From asking for a PDF until the one picked is in the confirmation: the picker is gone before that.
+    @State private var awaitsFile = false
     @State private var scansSheet = false
     /// A scan, until the scanner has gone and the confirmation can come up.
     @State private var scanned: Data?
     @State private var candidate: SheetCandidate?
+    /// Whether the attached sheet is being loaded for the confirmation.
+    @State private var loadsAttached = false
     @State private var preview: URL?
     /// Whether the user is asked what to do with an unreported sheet they remove.
     @State private var asksRemoval = false
@@ -69,7 +73,7 @@ struct ChronicleMenu<MenuLabel: View>: View {
                     Button(role: .destructive) { sheet.remove() } label: { Label("Remove", systemImage: "trash") }
                 }
             } else {
-                Button { choosesFile = true } label: { Label("Attach PDF…", systemImage: "doc.badge.plus") }
+                Button { chooseFile() } label: { Label("Attach PDF…", systemImage: "doc.badge.plus") }
                 #if os(iOS)
                 if DocumentScanner.isAvailable {
                     Button { scansSheet = true } label: { Label("Scan Sheet…", systemImage: "doc.viewfinder") }
@@ -85,8 +89,13 @@ struct ChronicleMenu<MenuLabel: View>: View {
             label(sheet.file != nil)
         }
         .unreportedRemoval(of: sheet, isAsking: $asksRemoval)
-        .fileImporter(isPresented: $choosesFile, allowedContentTypes: [.pdf]) { result in
-            if case .success(let url) = result { confirm(PDFFile.data(at: url)) }
+        .fileImporter(
+            isPresented: $choosesFile, allowedContentTypes: [.pdf], allowsMultipleSelection: false
+        ) { result in
+            if case .success(let urls) = result, let url = urls.first { confirm(PDFFile.data(at: url)) }
+            awaitsFile = false
+        } onCancellation: {
+            awaitsFile = false
         }
         .quickLookPreview($preview)
         .sheetConfirmation($candidate, for: sheet)
@@ -98,6 +107,17 @@ struct ChronicleMenu<MenuLabel: View>: View {
             DocumentScanner { scanned = $0 }.ignoresSafeArea()
         }
         #endif
+        .presentsFromRow(isPresenting)
+    }
+
+    /// Without a gap between one step and the next: a scan is kept in `scanned` until the confirmation has it.
+    private var isPresenting: Bool {
+        awaitsFile || scansSheet || scanned != nil || loadsAttached || candidate != nil || preview != nil || asksRemoval
+    }
+
+    private func chooseFile() {
+        awaitsFile = true
+        choosesFile = true
     }
 
     /// A sheet attached before the app read sheets has nothing read yet; one that was read can be checked again.
@@ -110,7 +130,11 @@ struct ChronicleMenu<MenuLabel: View>: View {
     }
 
     private func readAttached() {
-        Task { candidate = await sheet.attachedCandidate() }
+        loadsAttached = true
+        Task {
+            candidate = await sheet.attachedCandidate()
+            loadsAttached = false
+        }
     }
 
     /// Shows the sheet once it is on this device, bringing it down from iCloud first when it was attached elsewhere.
@@ -147,6 +171,7 @@ struct ChronicleDropTarget: ViewModifier {
                     + "its place when you keep it.")
             }
             .sheetConfirmation($candidate, for: sheet)
+            .presentsFromRow(candidate != nil || replacement != nil)
     }
 
     private var isAsking: Binding<Bool> {
