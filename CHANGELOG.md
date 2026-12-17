@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The character list can be sorted by number, name, level or last played, filtered to some games or a range of
   levels, and searched by name or number
 
+### Fixed
+- A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
+  wayfinder claimed for four characters doesn't look as if one character had it four times
+
+## [1.4.0] - 2026-12-17
+
 ### Changed
 - Painted and Flat are now under a Style submenu, in the View menu on the Mac and the Account menu on iPad and
   iPhone, as in the other Tableside Toolkit apps
@@ -38,8 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   always works, and to look for an update only if it keeps happening, instead of announcing that Paizo's
   website has changed
 - In the painted look, the level's ribbon hangs over the character card's frame instead of behind it
-- A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
-  wayfinder claimed for four characters doesn't look as if one character had it four times
+
+[1.4.0]: https://github.com/scooper4711/chronicle-keeper/releases/tag/v1.4.0
 
 ## [1.3.0] - 2026-12-11
 
