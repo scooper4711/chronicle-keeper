@@ -16,7 +16,8 @@ struct BoonsSection: View {
         CollapsibleSection("Boons (\(boons.count))", id: "boons") {
             ClaimSparkle(rewards: claimable)
             let library = store.boonDownloads?.library
-            let folder = boons.first.flatMap { library?.characterFolder(name: $0.characterName) }
+            // The boons hold the Boons tab's name for the character; with none, the library's own folder.
+            let folder = boons.first.map { library?.characterFolder(name: $0.characterName) } ?? library?.folder
             ShowFolderButton(library: library, characterFolder: folder)
         } content: {
             if !claimable.isEmpty {

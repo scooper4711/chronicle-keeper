@@ -10,8 +10,11 @@ import AppKit
 struct ShowFolderButton: View {
     let library: (any ICloudDocumentLibrary)?
     let characterFolder: URL?
-    var isCompact = false
     @Environment(\.openURL) private var openURL
+    @State private var isRefused = false
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    #endif
 
     var body: some View {
         if let folder {
@@ -24,7 +27,21 @@ struct ShowFolderButton: View {
             }
             .buttonStyle(.bordered).fixedSize()
             .help(Self.help)
+            .alert("The Files App Didn't Open the Folder", isPresented: $isRefused) {
+                Button("OK") { /* The alert closes by itself. */ }
+            } message: {
+                Text("Open the Files app, then Chronicle Keeper in iCloud Drive.")
+            }
         }
+    }
+
+    /// On an iPhone the title row has room for the icon only.
+    private var isCompact: Bool {
+        #if os(iOS)
+        sizeClass == .compact
+        #else
+        false
+        #endif
     }
 
     private var folder: URL? {
@@ -46,12 +63,15 @@ struct ShowFolderButton: View {
     static let title = "Show in Files"
     static let help = "Open this character's folder in the Files app"
 
-    /// The Files app opens a folder of the app's iCloud Drive at a `shareddocuments:` link to its path.
+    /// The Files app opens a folder of the app's iCloud Drive at a `shareddocuments:` link shaped like a file URL,
+    /// with an empty host: `shareddocuments:///private/var/…`.
     private func show(_ folder: URL) {
         var link = URLComponents()
         link.scheme = "shareddocuments"
+        link.host = ""
         link.path = folder.path
-        if let url = link.url { openURL(url) }
+        guard let url = link.url else { return isRefused = true }
+        openURL(url) { isOpened in isRefused = !isOpened }
     }
     #endif
 }

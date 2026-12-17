@@ -35,7 +35,7 @@ struct AdventuresTable: View {
             AddChronicleMenu(record: record, store: store, isCompact: isCompact)
             ShowFolderButton(
                 library: store.chronicleLibrary,
-                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id), isCompact: isCompact)
+                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id))
             SortChoice(sort: $sort, width: isCompact ? 120 : 160)
         } content: {
             if sessions.isEmpty {
