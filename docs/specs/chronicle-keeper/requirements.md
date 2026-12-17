@@ -298,6 +298,16 @@ adventures played, faction reputation, XP and level.
   - Known limit: each character is checked on its own. A boon worded for the whole account ("One of your
     characters…", "Your characters…") is signaled for every character with a session of its adventure until that
     character has it, even after another character claimed it.
+- **R3.10** The character list can be sorted and filtered from a menu in its toolbar, and searched (#176).
+  - Sort: by character number (paizo.com's order, the default), name, level (highest first) or last played (the
+    most recent session first; a character who never played last). Ties go by character number. Each game's
+    section is sorted on its own, and the games keep their order.
+  - Filter: show or hide each game, and keep a range of levels (from and to, 1 to 20). The menu's icon is filled
+    while either narrows the list, and "Show All Characters" undoes both.
+  - The search field matches the name, ignoring case and accents, or the character number.
+  - A game left without characters has no section. When nothing is left, the list says so and offers "Show All
+    Characters", which also clears the search.
+  - The sort and the filters are kept on the device across launches; the search is not.
   - The signal is a sparkle, moving unless the device reduces motion: beside the adventure in the character's
     table and in the session's details, on the faction's tile, on the Boons section's title and beside the
     character in the sidebar. It says which reward and why, and opens a list with a button to the Boons tab on

@@ -2,18 +2,22 @@ import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
 
-/// Every character, grouped by campaign.
+/// Every character, grouped by campaign, sorted and filtered as the toolbar's menu and the search field say (R3.10).
 struct CharacterSidebar: View {
     let roster: CharacterRoster
     /// The free rewards each character may claim, by character number: a character with some has a sparkle.
     var claimable: [String: [ClaimableReward]] = [:]
     @Binding var selection: CharacterRecord.ID?
+    private let choices = CharacterListChoices()
+    @State private var searchText = ""
 
     var body: some View {
+        let sections = roster.sections(sortedBy: choices.sort, filter: choices.filter(searchText: searchText))
         List(selection: $selection) {
-            ForEach(roster.campaigns, id: \.self) { campaign in
+            ForEach(sections) { section in
+                let campaign = section.campaign
                 Section {
-                    ForEach(roster.characters(in: campaign)) { record in
+                    ForEach(section.characters) { record in
                         CharacterRow(record: record, claimable: claimable[record.id] ?? [])
                             .modifier(SkinnedCharacterRow(isSelected: selection == record.id))
                             .skinned(for: campaign.skinGame)
@@ -36,6 +40,15 @@ struct CharacterSidebar: View {
                     Text("Not Matched").skinInk(on: .background)
                 }
             }
+        }
+        .overlay {
+            if sections.isEmpty && !roster.characters.isEmpty {
+                NoMatchingCharacters { searchText = ""; choices.clear() }
+            }
+        }
+        .searchable(text: $searchText, placement: .sidebar, prompt: "Name or number")
+        .toolbar {
+            ToolbarItem { CharacterListMenu(games: roster.campaigns, choices: choices) }
         }
         .navigationTitle("Characters")
         .modifier(SkinnedSidebar())
@@ -182,5 +195,21 @@ struct LevelSummary: View {
     private var gaugeWidth: CGFloat {
         guard compact else { return 260 }
         return skin.id == .flat ? 120 : 160
+    }
+}
+
+/// What the sidebar says when the search and the filters leave no character, with the way back.
+private struct NoMatchingCharacters: View {
+    let clear: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("No Matching Characters", systemImage: "line.3.horizontal.decrease.circle")
+        } description: {
+            Text("No character matches the search, the games shown and the levels chosen.")
+        } actions: {
+            Button("Show All Characters", action: clear)
+        }
+        .skinInk(on: .background)
     }
 }
