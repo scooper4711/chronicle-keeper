@@ -20,6 +20,8 @@ struct AdventuresTable: View {
     let record: CharacterRecord
     let store: CharacterStore
     @State private var sort = AdventureSort.date
+    /// The room the page gives the section, or nil before it is laid out.
+    @State private var width: Double?
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -31,11 +33,26 @@ struct AdventuresTable: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
+            widthReader
+            section
+        }
+    }
+
+    /// Takes the width offered, whatever the rows below take: measured on the rows, too wide a grid would report
+    /// itself as the room there is.
+    private var widthReader: some View {
+        Color.clear.frame(height: 0)
+            .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
+    }
+
+    private var section: some View {
         CollapsibleSection(UnreportedText.adventuresTitle(of: record), id: "adventures") {
             AddChronicleMenu(record: record, store: store, isCompact: isCompact)
             ShowFolderButton(
                 library: store.chronicleLibrary,
-                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id))
+                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id),
+                isNarrow: isCompact)
             SortChoice(sort: $sort, width: isCompact ? 120 : 160)
         } content: {
             if sessions.isEmpty {
@@ -54,13 +71,15 @@ struct AdventuresTable: View {
         }
     }
 
-    /// On an iPhone the five columns don't fit, so each session gets two lines instead.
+    /// Where the five columns don't fit, each session gets two lines instead: on an iPhone, and on an iPad or in a
+    /// window with little room (#191).
     private var isCompact: Bool {
         #if os(iOS)
-        sizeClass == .compact
+        let isCompactDevice = sizeClass == .compact
         #else
-        false
+        let isCompactDevice = false
         #endif
+        return AdventureRows.fitting(width: width, isCompactDevice: isCompactDevice) == .twoLines
     }
 
     /// Not lazy: a lazy stack's estimated height changes when the rows are reordered, and the section's painted frame,
@@ -131,167 +150,5 @@ struct CompactAdventureRow: View {
         }
         .font(.callout)
         .chronicleDropTarget(for: cells.sheet)
-    }
-}
-
-/// The pieces of a session's row, shared by the grid and the two-line layout.
-@MainActor
-struct AdventureCells {
-    let progress: SessionProgress
-    let record: CharacterRecord
-    let store: CharacterStore
-
-    private var session: PlayedSession { progress.session }
-
-    /// The session's chronicle sheet, for its button and for a PDF dropped on the row (R1.13).
-    var sheet: SessionSheet { SessionSheet(session: session, record: record, store: store) }
-
-    var date: some View {
-        SessionDateCell(date: progress.date, eventName: session.eventName)
-    }
-
-    /// The level the credit landed at: "3", or "3*" when it was a held Chronicle (see `progressCell` for how far
-    /// into that level it left the character).
-    var level: some View {
-        Text(progress.isOutOfLevelRange ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
-            .monospacedDigit()
-            .help(progress.isOutOfLevelRange ? SessionExplanation.heldChronicle(progress) : "")
-            .accessibilityLabel(progress.isOutOfLevelRange
-                ? "Credited at level \(progress.creditLevel): played at level \(progress.levelWhenPlayed), "
-                    + "outside the adventure's level range"
-                : "Level \(progress.creditLevel) when played")
-    }
-
-    /// "10/12" with a short progress bar, matching the sidebar's level summary but sized for a table row.
-    var progressCell: some View {
-        let perLevel = record.level.xpPerLevel
-        return VStack(alignment: .leading, spacing: 1) {
-            Text("\(XPText.of(progress.creditProgress))/\(XPText.of(perLevel))").font(.caption2).monospacedDigit()
-            ProgressGauge(value: min(progress.creditProgress / perLevel, 1), width: 70)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(XPText.of(progress.creditProgress)) of \(XPText.of(perLevel)) XP into the level")
-    }
-
-    /// The adventure's title, which opens the session's details (`SessionDetailView`), and its chronicle sheet.
-    /// A session paizo.com doesn't list yet is in another color, says so under its title and has a badge (R1.14).
-    var title: some View {
-        HStack(alignment: .top, spacing: 4) {
-            NavigationLink(value: SessionRoute(sessionID: progress.id)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(session.adventure.titleWithLevels)
-                        .lineLimit(2).multilineTextAlignment(.leading)
-                        .modifier(TitleInk(isReported: session.isReported))
-                    if let status {
-                        Text(status).font(.caption).quiet()
-                            .accessibilityIdentifier("session-status")
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .help("Show everything about this session")
-            .accessibilityHint("Shows the session's details")
-            .accessibilityIdentifier("session-details")
-            if !session.isReported { UnreportedBadge() }
-            if progress.duplicate != nil {
-                if progress.isReplayed { ReplayBadge() } else { DuplicateBadge() }
-            }
-            ChronicleButton(sheet: sheet)
-            ClaimSparkle(rewards: claimable)
-        }
-    }
-
-    /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet, followed
-    /// by that it is a duplicate that doesn't count (R2.12).
-    private var status: String? {
-        let repeated = progress.duplicate.map { DuplicateText.caption($0, isReplayed: progress.isReplayed) }
-        let parts = [kindOfCredit, repeated].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private var kindOfCredit: String? {
-        if !session.isReported { return UnreportedText.caption(added: sheet.reading?.addedAt) }
-        return session.isGameMaster ? "GM credit" : nil
-    }
-
-    /// The free rewards this session earned that the character hasn't claimed (R3.9).
-    var claimable: [ClaimableReward] {
-        store.claimableRewards(for: record.id).filter { $0.sessionIDs.contains(progress.id) }
-    }
-
-    var reputation: some View {
-        Text(session.reputation.map(XPText.of) ?? "—").monospacedDigit()
-    }
-
-    /// "Scenario · 4 XP · 2 Rep" (see `SessionCaption`), small and gray under the title in the grid.
-    var caption: some View {
-        Text(SessionCaption.text(for: progress, showsReputation: record.campaign.showsReputation))
-            .font(.caption).quiet().monospacedDigit()
-            .help(SessionExplanation.xp(progress))
-    }
-
-    /// The XP the Chronicle awards, as the Guide's rules give it (slow track already applied). "Progress" (see
-    /// `progressCell`) shows what actually counted, which can be less when this was a held Chronicle (R2.7).
-    @ViewBuilder
-    var xpAwarded: some View {
-        HStack(spacing: 2) {
-            Text(XPText.of(progress.xp)).monospacedDigit()
-            if progress.xpLost > 0 || !progress.counts {
-                Text(SessionCaption.lostText(of: progress)).font(.caption2).quiet()
-            }
-        }
-        .help(SessionExplanation.xp(progress))
-    }
-
-    var trackMenu: some View {
-        Menu {
-            Picker("Track", selection: overrideBinding) {
-                Text("Work It Out").tag(Track?.none)
-                ForEach(Track.allCases, id: \.self) { Text($0.displayName).tag(Track?.some($0)) }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Text(progress.track.displayName + (progress.trackSource == .override ? " •" : ""))
-        }
-        .fixedSize()
-        .help(TrackExplanation.of(progress.trackSource))
-    }
-
-    private var overrideBinding: Binding<Track?> {
-        Binding(
-            get: { record.settings.override(for: session)?.track },
-            set: { track in
-                store.update(record.id) { settings in
-                    var override = settings.override(for: session) ?? SessionOverride()
-                    override.track = track
-                    settings.setOverride(override, for: session)
-                }
-            })
-    }
-}
-
-/// Why a session counts on the track it does.
-enum TrackExplanation {
-    static func of(_ source: TrackSource) -> String {
-        switch source {
-        case .override: "You set this track."
-        case .chronicle: "From the XP on the Chronicle Sheet."
-        case .inferred: "Worked out from the reputation the session gave."
-        case .campaignRule: "The campaign had no slow track when this was played."
-        case .characterDefault: "The character's default track: the session doesn't show which track it was."
-        }
-    }
-}
-
-/// An adventure's title: a link, or in another color while paizo.com doesn't list the session (R1.14).
-private struct TitleInk: ViewModifier {
-    let isReported: Bool
-
-    func body(content: Content) -> some View {
-        if isReported {
-            content.foregroundStyle(.tint)
-        } else {
-            content.alerting(.unreported)
-        }
     }
 }

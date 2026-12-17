@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
+- An adventure's title no longer disappears when its row has a badge and little room, as on an iPad mini in portrait
+  with the sidebar open: each adventure then takes two lines, as on an iPhone
 - Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of
   "Total XP" for the same-looking letter of another alphabet
 - An account with a thousand sessions or more refreshes again, instead of stopping with "Reading the Sessions
