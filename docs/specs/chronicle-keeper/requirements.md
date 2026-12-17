@@ -307,6 +307,20 @@ adventures played, faction reputation, XP and level.
     character in the sidebar. It says which reward and why, and opens a list with a button to the Boons tab on
     paizo.com, where the user claims it. "Ready to Claim" at the top of the Boons section lists them all. After
     the next refresh a claimed reward is among the character's boons and its signal is gone.
+- **R3.10** The character list can be sorted and filtered from a menu in its toolbar, and searched (#176). On the
+  iPad the menu is in the sidebar bar's "⋯", so Who Can Play… keeps the one place beside the Account menu.
+  - Sort: by character number (paizo.com's order, the default), name, level (highest first) or last played (the
+    most recent session first, Game Master credit included; a character who never played last). Ties go by
+    character number. Each game's section is sorted on its own, and the games keep their order.
+  - Filter: show or hide each game, and keep a range of levels (from and to, 1 to 20, each end Any for an open
+    end, so "From 5" alone is 5 and up). Choosing an end past the other pulls the other along: From 15 with To 10
+    is 15 to 15. The menu's icon is filled, and VoiceOver says "Filtered", while either narrows the list, and
+    "Show All Characters" undoes both. While it is narrowed the list also ends with "Some characters are hidden."
+    and "Show All Characters", as on the iPad the icon is in the bar's "⋯".
+  - The search field matches the name, ignoring case and accents, or the character number.
+  - A game left without characters has no section. When nothing is left, the list says so and offers "Show All
+    Characters", which also clears the search.
+  - The sort and the filters are kept on the device across launches; the search is not.
 
 ## 4. Data
 
