@@ -11,6 +11,8 @@
 #
 # SIMULATOR       name of the simulator to copy (default: one of that kind on the newest iOS installed)
 # SCREENSHOT_DIR  a folder for the tests' screenshots, in portrait and landscape (default: none taken)
+# CI_SIMULATOR    the CI slot hook (default: toolkit-ci-runner's); set it to /nonexistent on a CI Mac to run outside
+#                 the runner, on a copy of your own, as on any other Mac
 #
 # The run's result bundle, with each test's screen recording, is kept at ios/build/UITests.xcresult. When the run
 # fails, xcodebuild's own reasons are printed: a test that never reports, because the app or the runner died, is
@@ -22,7 +24,7 @@ cd "$(dirname "$0")/.."
 KIND="${1:-iPad}"
 SOURCE="$(scripts/simulator-id.sh "$KIND")"
 [ -n "$SOURCE" ] || { echo "Running the UI tests failed: no $KIND simulator is installed." >&2; exit 1; }
-CI_SIMULATOR=/usr/local/libexec/ci-slots/simulator.sh
+CI_SIMULATOR="${CI_SIMULATOR:-/usr/local/libexec/ci-slots/simulator.sh}"
 LOG="$(mktemp)"
 RESULT=ios/build/UITests.xcresult
 rm -rf "$RESULT"
