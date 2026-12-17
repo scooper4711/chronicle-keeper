@@ -6,9 +6,9 @@ struct CharacterListChoices: DynamicProperty {
     @AppStorage("characters.sort") var sort = CharacterSort.number
     /// The hidden games' short names, comma-separated.
     @AppStorage("characters.hiddenGames") private var hiddenGames = ""
-    /// 0 when the levels aren't limited.
-    @AppStorage("characters.levels.lowest") private var lowest = 0
-    @AppStorage("characters.levels.highest") private var highest = 0
+    /// Each end 0 when open ("Any").
+    @AppStorage("characters.levels.lowest") var lowest = 0
+    @AppStorage("characters.levels.highest") var highest = 0
 
     func filter(searchText: String) -> CharacterFilter {
         CharacterFilter(searchText: searchText, hiddenGames: hidden, levels: levels)
@@ -18,8 +18,11 @@ struct CharacterListChoices: DynamicProperty {
         Set(hiddenGames.split(separator: ",").map(String.init))
     }
 
+    /// Nil when both ends are open; an open end is level 1 or 20.
     var levels: LevelRange? {
-        lowest > 0 && highest > 0 ? LevelRange(lowest: lowest, highest: highest) : nil
+        guard lowest > 0 || highest > 0 else { return nil }
+        let all = CharacterListMenu.levels
+        return LevelRange(lowest: lowest > 0 ? lowest : all.lowerBound, highest: highest > 0 ? highest : all.upperBound)
     }
 
     func setShown(_ isShown: Bool, game: Campaign) {
@@ -28,9 +31,16 @@ struct CharacterListChoices: DynamicProperty {
         hiddenGames = games.sorted().joined(separator: ",")
     }
 
-    func setLevels(lowest: Int, highest: Int) {
-        let range = LevelRange(lowest: lowest, highest: highest)
-        (self.lowest, self.highest) = (range.lowest, range.highest)
+    /// A lowest end above the highest pulls the highest up with it.
+    func setLowest(_ level: Int) {
+        lowest = level
+        if level > 0 && highest > 0 && highest < level { highest = level }
+    }
+
+    /// A highest end below the lowest pulls the lowest down with it.
+    func setHighest(_ level: Int) {
+        highest = level
+        if level > 0 && lowest > level { lowest = level }
     }
 
     func clear() {
@@ -69,24 +79,23 @@ struct CharacterListMenu: View {
             Label("Sort and Filter", systemImage: isNarrowing
                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
+        .accessibilityValue(choices.filter(searchText: "").isNarrowing ? "Filtered" : "")
         .help("Sort the characters, or show only some games or levels")
     }
 
     @ViewBuilder private var levelPickers: some View {
-        let range = choices.levels
-        Picker("From Level", selection: Binding(
-            get: { range?.lowest ?? 0 },
-            set: { choices.setLevels(lowest: $0, highest: range?.highest ?? Self.levels.upperBound) })) {
-            Text("Any").tag(0)
-            ForEach(Self.levels, id: \.self) { Text("\($0)").tag($0) }
+        Picker("From Level", selection: Binding(get: { choices.lowest }, set: choices.setLowest)) {
+            levelOptions
         }
         .pickerStyle(.menu)
-        Picker("To Level", selection: Binding(
-            get: { range?.highest ?? 0 },
-            set: { choices.setLevels(lowest: range?.lowest ?? Self.levels.lowerBound, highest: $0) })) {
-            Text("Any").tag(0)
-            ForEach(Self.levels, id: \.self) { Text("\($0)").tag($0) }
+        Picker("To Level", selection: Binding(get: { choices.highest }, set: choices.setHighest)) {
+            levelOptions
         }
         .pickerStyle(.menu)
+    }
+
+    @ViewBuilder private var levelOptions: some View {
+        Text("Any").tag(0)
+        ForEach(Self.levels, id: \.self) { Text("\($0)").tag($0) }
     }
 }
