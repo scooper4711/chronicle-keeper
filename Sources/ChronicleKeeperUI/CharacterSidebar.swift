@@ -48,10 +48,21 @@ struct CharacterSidebar: View {
         }
         .searchable(text: $searchText, placement: .sidebar, prompt: "Name or number")
         .toolbar {
-            ToolbarItem { CharacterListMenu(games: roster.campaigns, choices: choices) }
+            ToolbarItem(placement: menuPlacement) { CharacterListMenu(games: roster.campaigns, choices: choices) }
         }
         .navigationTitle("Characters")
         .modifier(SkinnedSidebar())
+    }
+
+    /// On the iPad the sidebar's bar has room for one button beside the Account menu: the menu goes into its "⋯"
+    /// so Who Can Play… keeps that place. The iPhone's bar and the Mac's toolbar have room for it.
+    private var menuPlacement: ToolbarItemPlacement {
+        #if os(iOS)
+        // The iPad's sidebar column has the compact size class like an iPhone, so the device decides.
+        UIDevice.current.userInterfaceIdiom == .pad ? .secondaryAction : .automatic
+        #else
+        .automatic
+        #endif
     }
 
     private func unmatched(_ text: String) -> some View {
