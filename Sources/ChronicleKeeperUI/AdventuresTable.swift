@@ -22,6 +22,10 @@ struct AdventuresTable: View {
     @State private var sort = AdventureSort.date
     /// The room the page gives the section, or nil before it is laid out.
     @State private var width: Double?
+    /// Whether a row has something open, such as the confirmation of its sheet.
+    @State private var rowIsPresenting = false
+    /// The layout kept while a row has something open, which would close with the row (R12.11).
+    @State private var keptRows: AdventureRows?
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -35,8 +39,9 @@ struct AdventuresTable: View {
     var body: some View {
         VStack(spacing: 0) {
             widthReader
-            section
+            section.onRowPresentation($rowIsPresenting)
         }
+        .onChange(of: rowIsPresenting) { keptRows = rowIsPresenting ? fittingRows : nil }
     }
 
     /// Takes the width offered, whatever the rows below take: measured on the rows, too wide a grid would report
@@ -73,13 +78,15 @@ struct AdventuresTable: View {
 
     /// Where the five columns don't fit, each session gets two lines instead: on an iPhone, and on an iPad or in a
     /// window with little room (#191).
-    private var isCompact: Bool {
+    private var isCompact: Bool { (keptRows ?? fittingRows) == .twoLines }
+
+    private var fittingRows: AdventureRows {
         #if os(iOS)
         let isCompactDevice = sizeClass == .compact
         #else
         let isCompactDevice = false
         #endif
-        return AdventureRows.fitting(width: width, isCompactDevice: isCompactDevice) == .twoLines
+        return AdventureRows.fitting(width: width, isCompactDevice: isCompactDevice)
     }
 
     /// Not lazy: a lazy stack's estimated height changes when the rows are reordered, and the section's painted frame,
