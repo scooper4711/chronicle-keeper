@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   faction's short name and its reputation (EA 12 · GA 4 · Fame 56)
 - "Show in Finder" on the Mac, and "Show in Files" on iPad and iPhone, beside the Adventures and Boons titles
   opens the folder with the character's chronicle sheets or boons
+- The character list can be sorted by number, name, level or last played, filtered to some games or a range of
+  levels, and searched by name or number
 
 ### Changed
 - Painted and Flat are now under a Style submenu, in the View menu on the Mac and the Account menu on iPad and
