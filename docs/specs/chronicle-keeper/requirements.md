@@ -138,6 +138,12 @@ adventures played, faction reputation, XP and level.
   - Only a device that has just read paizo.com moves anything, as another device's list may be older; the PDF
     follows what was read from it, which syncs, so a device that hasn't refreshed never moves it back. A sheet
     with nothing read from it keeps its PDF where it was.
+  - paizo.com writes a session number of 1,000 or more with commas ("1,234,567"), and it is read in full. Before
+    #116 such a number read as 0, so what the user kept for that session is filed under the event and 0. It moves
+    to the session's full number only when exactly one of the character's sessions in that event has such a number,
+    the character lists no session at 0 any more, and nothing is kept under the full number yet. The sheet, what
+    was read, its gold, its correction, its Replay, the purchases after it and those linked to it go along. In any
+    other case nothing moves, and no session is moved between characters by an event and 0 (#116).
 - **R1.17** Each refresh downloads the player's Organized Play ID card, the PDF behind the Summary tab's "Download
   Your … Card" button (its title is the player's role: Venture-Captain, or just Organized Play), and trims the page
   down to the card (chronicle-keeper#117). It does so even with a card saved, since titles change.

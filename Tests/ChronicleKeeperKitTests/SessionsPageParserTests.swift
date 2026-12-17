@@ -58,7 +58,7 @@ struct SessionsPageParserTests {
 
     @Test(arguments: ["", "—", "2 Fame", "0.00 Adventure Card Guild Points"])
     func readsARowWhosePointsTheAppDoesNotKnow(points: String) throws {
-        let html = try Self.firstPage(withPointsOfFirstRow: points)
+        let html = try Self.firstPage(replacingCell: 3, with: points)
         let page = try SessionsPageParser.page(from: html)
         #expect(page.sessions.count == 50)
         let session = try #require(page.sessions.first)
@@ -72,13 +72,20 @@ struct SessionsPageParserTests {
         #expect(throws: ParsingError.self) { try SessionsPageParser.page(from: html) }
     }
 
-    /// The first page, with the Points cell of its first session row replaced.
-    private static func firstPage(withPointsOfFirstRow points: String) throws -> String {
+    /// paizo.com writes a long session number with commas (#116). Anything else that isn't a number reads as 0.
+    @Test(arguments: [("1,234,567", 1_234_567), ("12", 12), ("1.234", 0), ("", 0)])
+    func readsASessionNumber(text: String, number: Int) throws {
+        let page = try SessionsPageParser.page(from: try Self.firstPage(replacingCell: 6, with: text))
+        #expect(try #require(page.sessions.first).sessionNumber == number)
+    }
+
+    /// The first page, with one cell of its first session row replaced.
+    private static func firstPage(replacingCell index: Int, with text: String) throws -> String {
         let document = try SwiftSoup.parse(Fixture.text("sessions-page1"))
         let row = try #require(try document.select("tr").array().first {
             $0.children().array().filter { $0.tagName() == "td" }.count == 13
         })
-        try row.children().array().filter { $0.tagName() == "td" }[3].html(points)
+        try row.children().array().filter { $0.tagName() == "td" }[index].html(text)
         return try document.html()
     }
 }

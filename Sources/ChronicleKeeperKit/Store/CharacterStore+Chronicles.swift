@@ -81,7 +81,20 @@ private struct SheetFileFinder {
         if let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) {
             return library.adopt(pending, to: url)
         }
-        return movedFile(of: session, record: record).map { library.adopt($0, to: url) }
+        let found = movedFile(of: session, record: record) ?? fileReadAsZero(of: session, record: record)
+        return found.map { library.adopt($0, to: url) }
+    }
+
+    /// The sheet of a session whose long number read as 0 before #116, filed as "event#0" in its own character's
+    /// folder. Its reading moved to the session's key (`followMovedSessions`), and that synced data says so on
+    /// every device, also one where the roster is older.
+    private func fileReadAsZero(of session: PlayedSession, record: CharacterRecord) -> URL? {
+        guard let old = session.keyReadAsZero else { return nil }
+        let readings = record.settings.wealth.sheetReadings
+        guard readings[session.keyWithinCharacter] != nil, readings[old] == nil else { return nil }
+        return filedSheets[DocumentFileName.of(old)]?.first { file in
+            file.deletingLastPathComponent().lastPathComponent == DocumentFileName.of(record.id)
+        }
     }
 
     /// The sheet of a session paizo.com moved here from another character (#55). Its reading came along

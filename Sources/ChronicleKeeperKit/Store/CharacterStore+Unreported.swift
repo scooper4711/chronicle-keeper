@@ -87,7 +87,11 @@ extension CharacterStore {
     func relink(_ match: PendingSheetMatcher.Match) {
         guard let owner = roster.characters.first(where: { $0.id == match.to }) else { return }
         let old = AccessLink.chronicleID(characterNumber: match.from, sessionKey: match.sheet.keyWithinCharacter)
-        let link = AccessLink(session: match.session, of: owner)
+        relink(from: old, to: AccessLink(session: match.session, of: owner))
+    }
+
+    /// Points every purchase linked to one Chronicle Sheet, on any character, at another.
+    func relink(from old: String, to link: AccessLink) {
         for record in roster.characters where record.settings.wealth.hasLink(to: old) {
             update(record.id) { $0.wealth.relink(from: old, to: link) }
         }

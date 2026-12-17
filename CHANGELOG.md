@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so the app never looks hung, and Chronicle Keeper gives up on an answer after 30 seconds instead of a minute
 
 ### Fixed
+- A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
+  being read as session 0, and what you kept for it moves along with it
 - An account with a thousand sessions or more refreshes again, instead of stopping with "Reading the Sessions
   tab stopped after 50 of 1 sessions", and a reputation or Fame of 1,000 or more shows
 - A character sheet whose file name is very long, or ends in an odd way, stays the character's sheet when
