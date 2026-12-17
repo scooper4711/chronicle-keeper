@@ -1,9 +1,10 @@
 import Foundation
 
-/// The short names players write factions by: Pathfinder Society (2nd Edition)'s EA, GA, HH, RO, VS and VW, and the
-/// same two-letter style for the first edition factions. Fame, Total Reputation and Prestige keep their names.
+/// The short names players write factions by: Pathfinder Society (2nd Edition)'s EA, GA, HH, RO, VS and VW, the same
+/// two-letter style for Pathfinder's first edition, and for Starfinder Society the codes paizo.com's session reporting
+/// form uses (ACQ, DAT, SS-JA). Fame, Total Reputation and Prestige keep their names.
 public enum FactionAbbreviation {
-    /// Two letters by normalized faction name (lowercase letters and digits only, as in `FactionArt`). Spelled out
+    /// The short name by normalized faction name (lowercase letters and digits only, as in `FactionArt`). Spelled out
     /// where plain initials would clash in one campaign (Silver Crusade and Sovereign Court).
     private static let known: [String: String] = [
         // Pathfinder Society (2nd Edition)
@@ -13,8 +14,12 @@ public enum FactionAbbreviation {
         "darkarchive": "DA", "exchange": "EX", "theexchange": "EX", "grandlodge": "GL", "libertysedge": "LE",
         "scarabsages": "SS", "silvercrusade": "SC", "sovereigncourt": "SV", "sczarni": "SZ",
         "shadowlodge": "SL", "lanternlodge": "LL",
-        // Starfinder Society (first edition)
-        "acquisitives": "AQ", "dataphiles": "DP", "exoguardians": "EG", "secondseekers": "SS", "wayfinders": "WF"
+        // Starfinder Society (first edition), as paizo.com's session reporting form lists them. Second Seekers
+        // has one per leader; "Second Seekers (Ehu)" is how chronicles shorten Ehu Hadif.
+        "acquisitives": "ACQ", "advocates": "ADV", "cognates": "COG", "dataphiles": "DAT", "exoguardians": "EXO",
+        "manifoldhost": "MH", "wayfinders": "WAY", "secondseekers": "SS",
+        "secondseekersehuhadif": "SS-E", "secondseekersehu": "SS-E", "secondseekersjadnura": "SS-JA",
+        "secondseekersluwazielsebo": "SS-LE", "secondseekersroheas": "SS(R)", "secondseekerssarmak": "SS-SAR"
     ]
 
     /// The abbreviation for a faction as paizo.com writes it. A faction not in the list gets the first letters of

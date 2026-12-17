@@ -17,10 +17,30 @@ struct FactionAbbreviationTests {
         #expect(FactionAbbreviation.of("Sovereign Court") == "SV")
     }
 
+    @Test(arguments: [
+        ("Acquisitives", "ACQ"), ("Advocates", "ADV"), ("Cognates", "COG"), ("Dataphiles", "DAT"),
+        ("Exo-Guardians", "EXO"), ("Manifold Host", "MH"), ("Wayfinders", "WAY"),
+        ("Second Seekers (Ehu Hadif)", "SS-E"), ("Second Seekers (Jadnura)", "SS-JA"),
+        ("Second Seekers (Luwazi Elsebo)", "SS-LE"), ("Second Seekers (Roheas)", "SS(R)"),
+        ("Second Seekers (Sarmak)", "SS-SAR")
+    ])
+    func abbreviatesStarfinderFactionsAsPaizoReportsThem(name: String, expected: String) {
+        #expect(FactionAbbreviation.of(name) == expected)
+    }
+
+    @Test func tellsTheSecondSeekersLeadersApart() {
+        let character = CharacterSummary(
+            number: "123456-701", campaign: .starfinder1, name: "A. Player",
+            factions: [NamedValue(name: "Second Seekers (Jadnura)", value: 3),
+                       NamedValue(name: "Second Seekers (Roheas)", value: 7)],
+            standing: [NamedValue(name: "Fame", value: 10)])
+        #expect(FactionAbbreviation.summary(of: character) == "SS-JA 3 · SS(R) 7 · Fame 10")
+    }
+
     @Test func readsTheNameHoweverPaizoSpellsIt() {
         #expect(FactionAbbreviation.of("The Exchange") == "EX")
         #expect(FactionAbbreviation.of("Exchange") == "EX")
-        #expect(FactionAbbreviation.of("Exo-Guardians") == "EG")
+        #expect(FactionAbbreviation.of("Exo-Guardians") == "EXO")
         #expect(FactionAbbreviation.of("ENVOYS ALLIANCE") == "EA")
     }
 
