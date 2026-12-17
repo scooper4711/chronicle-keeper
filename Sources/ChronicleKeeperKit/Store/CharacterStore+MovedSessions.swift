@@ -8,7 +8,24 @@ extension CharacterStore {
     /// (R5.8). The PDF follows when the library is next looked through (`locatedFiles`).
     func followMovedSessions() {
         guard canSaveSettings else { return }
+        roster.characters.forEach(fileUnderFullNumbers)
         MovedSessions.find(in: roster.characters).forEach(follow)
+    }
+
+    /// Files what was kept under "event#0" under the session whose long number read as 0 before #116, with the
+    /// purchases bought, sold or linked after it. The PDF follows when the library is next looked through.
+    private func fileUnderFullNumbers(_ record: CharacterRecord) {
+        for numbered in NumberedSessions.find(in: record) {
+            let key = numbered.session.keyWithinCharacter
+            update(record.id) { settings in
+                if let transfer = settings.takeSession(numbered.from) {
+                    settings.file(transfer, under: numbered.session)
+                }
+                settings.wealth.movePurchases(from: numbered.from, to: key)
+            }
+            let old = AccessLink.chronicleID(characterNumber: record.id, sessionKey: numbered.from)
+            relink(from: old, to: AccessLink(session: numbered.session, of: record))
+        }
     }
 
     private func follow(_ moved: MovedSession) {

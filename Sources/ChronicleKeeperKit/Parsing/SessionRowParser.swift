@@ -13,7 +13,7 @@ enum SessionRowParser {
         fields.points = try PointsParser.points(in: cells[3].html())
         fields.eventCode = try cells[4].text()
         fields.eventName = try cells[5].text()
-        fields.sessionNumber = Int(try cells[6].text()) ?? 0
+        fields.sessionNumber = PageNumber.value(try cells[6].text()[...]) ?? 0
         fields.playerNumber = try cells[7].text()
         fields.characterName = try cells[8].text()
         fields.faction = dashMeansEmpty(try cells[9].text())

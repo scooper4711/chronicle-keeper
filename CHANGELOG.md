@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   levels, and searched by name or number
 
 ### Fixed
+- A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
+  being read as session 0, and what you kept for it moves along with it
 - An adventure's title no longer disappears when its row has a badge and little room, as on an iPad mini in portrait
   with the sidebar open: each adventure then takes two lines, as on an iPhone
 - Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of

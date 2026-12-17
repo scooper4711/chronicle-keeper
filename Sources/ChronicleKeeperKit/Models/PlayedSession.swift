@@ -70,6 +70,12 @@ public struct PlayedSession: Hashable, Codable, Sendable, Identifiable {
     /// filed under this and the character number.
     public var keyWithinCharacter: String { unreportedKey ?? "\(eventCode)#\(sessionNumber)" }
 
+    /// The key this session had before #116, when a number paizo.com writes with commas ("1,234,567") read as 0;
+    /// nil for a number below 1,000, which has no comma.
+    public var keyReadAsZero: String? {
+        isReported && sessionNumber >= 1_000 ? "\(eventCode)#0" : nil
+    }
+
     /// Whether paizo.com lists the session.
     public var isReported: Bool { unreportedID == nil }
 

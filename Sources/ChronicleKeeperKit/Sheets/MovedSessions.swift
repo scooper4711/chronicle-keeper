@@ -22,7 +22,8 @@ enum MovedSessions {
         return characters.flatMap { record -> [MovedSession] in
             let own = Set(record.sessions.map(\.session.keyWithinCharacter))
             return record.settings.reportedSessionKeys.subtracting(own).sorted().compactMap { key in
-                guard let owner = owners[key], owner.number != record.id else { return nil }
+                // "event#0" isn't one session: before #116 every long number read as 0 (`NumberedSessions`).
+                guard !key.hasSuffix("#0"), let owner = owners[key], owner.number != record.id else { return nil }
                 return MovedSession(key: key, from: record.id, session: owner.session, to: owner.number)
             }
         }
