@@ -30,7 +30,7 @@ final class DemoAccountUITests: DemoAppTestCase {
         let line = app.staticTexts["Envoy's Alliance 14, Horizon Hunters 22, Fame 41"]
         XCTAssertTrue(line.waitForExistence(timeout: 5), app.debugDescription)
         reputation.tap() // unfolded again: the choice outlives the app, and the other tests want the tiles
-        XCTAssertFalse(line.waitForExistence(timeout: 2), app.debugDescription)
+        XCTAssertTrue(line.waitForNonExistence(timeout: 5), app.debugDescription)
     }
 
     @MainActor
