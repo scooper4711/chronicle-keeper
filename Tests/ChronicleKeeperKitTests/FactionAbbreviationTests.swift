@@ -12,9 +12,12 @@ struct FactionAbbreviationTests {
         #expect(FactionAbbreviation.of(name) == expected)
     }
 
-    @Test func keepsSilverCrusadeAndSovereignCourtApart() {
-        #expect(FactionAbbreviation.of("Silver Crusade") == "SC")
-        #expect(FactionAbbreviation.of("Sovereign Court") == "SV")
+    @Test(arguments: [
+        ("The Concordance", "TC"), ("Dark Archive", "DA"), ("The Exchange", "EX"), ("Grand Lodge", "GL"),
+        ("Liberty's Edge", "LE"), ("Scarab Sages", "SS"), ("Silver Crusade", "SiC"), ("Sovereign Court", "SOV")
+    ])
+    func abbreviatesFirstEditionFactionsAsPaizoReportsThem(name: String, expected: String) {
+        #expect(FactionAbbreviation.of(name) == expected)
     }
 
     @Test(arguments: [
@@ -45,7 +48,7 @@ struct FactionAbbreviationTests {
     }
 
     @Test func unknownFactionsGetTheInitialsOfTheirFirstTwoWords() {
-        #expect(FactionAbbreviation.of("Manifold Host of Stars") == "MH")
+        #expect(FactionAbbreviation.of("Nebula Rangers of Triaxus") == "NR")
         #expect(FactionAbbreviation.of("Prestige") == "Prestige")
         #expect(FactionAbbreviation.of("") == "")
         #expect(FactionAbbreviation.of("Seeker's Lodge") == "SL")

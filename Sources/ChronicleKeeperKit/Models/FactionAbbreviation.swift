@@ -1,19 +1,19 @@
 import Foundation
 
-/// The short names players write factions by: Pathfinder Society (2nd Edition)'s EA, GA, HH, RO, VS and VW, the same
-/// two-letter style for Pathfinder's first edition, and for Starfinder Society the codes paizo.com's session reporting
-/// form uses (ACQ, DAT, SS-JA). Fame, Total Reputation and Prestige keep their names.
+/// The codes paizo.com's session reporting form gives the factions (EA, SiC, SS-JA), which players write them by.
+/// Fame, Total Reputation and Prestige keep their names.
 public enum FactionAbbreviation {
-    /// The short name by normalized faction name (lowercase letters and digits only, as in `FactionArt`). Spelled out
-    /// where plain initials would clash in one campaign (Silver Crusade and Sovereign Court).
+    /// The code by normalized faction name (lowercase letters and digits only, as in `FactionArt`).
     private static let known: [String: String] = [
-        // Pathfinder Society (2nd Edition)
+        // Pathfinder Society (2nd Edition), as paizo.com's session reporting form lists them
         "envoysalliance": "EA", "grandarchive": "GA", "horizonhunters": "HH",
         "radiantoath": "RO", "verdantwheel": "VW", "vigilantseal": "VS",
-        // Pathfinder Society (first edition)
+        // Pathfinder Society (first edition), likewise
         "darkarchive": "DA", "exchange": "EX", "theexchange": "EX", "grandlodge": "GL", "libertysedge": "LE",
-        "scarabsages": "SS", "silvercrusade": "SC", "sovereigncourt": "SV", "sczarni": "SZ",
-        "shadowlodge": "SL", "lanternlodge": "LL",
+        "scarabsages": "SS", "silvercrusade": "SiC", "sovereigncourt": "SOV",
+        "concordance": "TC", "theconcordance": "TC",
+        // Retired before paizo.com's reporting form, so not on it
+        "sczarni": "SZ", "shadowlodge": "SL", "lanternlodge": "LL",
         // Starfinder Society (first edition), as paizo.com's session reporting form lists them. Second Seekers
         // has one per leader; "Second Seekers (Ehu)" is how chronicles shorten Ehu Hadif.
         "acquisitives": "ACQ", "advocates": "ADV", "cognates": "COG", "dataphiles": "DAT", "exoguardians": "EXO",
