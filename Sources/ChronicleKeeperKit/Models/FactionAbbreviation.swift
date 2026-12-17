@@ -22,7 +22,8 @@ public enum FactionAbbreviation {
     public static func of(_ faction: String) -> String {
         let key = String(faction.lowercased().filter { $0.isLetter || $0.isNumber })
         if let known = known[key] { return known }
-        let words = faction.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+        // An apostrophe stays inside its word, so an unknown "Seeker's Lodge" reads "SL", not "SS".
+        let words = faction.filter { $0 != "'" && $0 != "’" }.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
         guard words.count > 1 else { return faction }
         return String(words.prefix(2).compactMap(\.first)).uppercased()
     }

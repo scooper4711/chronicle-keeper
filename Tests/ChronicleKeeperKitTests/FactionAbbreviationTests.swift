@@ -28,6 +28,8 @@ struct FactionAbbreviationTests {
         #expect(FactionAbbreviation.of("Manifold Host of Stars") == "MH")
         #expect(FactionAbbreviation.of("Prestige") == "Prestige")
         #expect(FactionAbbreviation.of("") == "")
+        #expect(FactionAbbreviation.of("Seeker's Lodge") == "SL")
+        #expect(FactionAbbreviation.of("Seeker’s Lodge") == "SL")
     }
 
     @Test func summarizesFactionsThenStanding() {
