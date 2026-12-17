@@ -24,7 +24,7 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
             HStack {
-                toggle
+                CollapsibleTitle(title, isCollapsed: $isCollapsed)
                 Spacer()
                 trailing
             }
@@ -32,8 +32,25 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
         }
         .edged(.section)
     }
+}
 
-    private var toggle: some View {
+extension CollapsibleSection where Trailing == EmptyView {
+    init(_ title: String, id: String, spacing: CGFloat = 8, @ViewBuilder content: () -> Content) {
+        self.init(title, id: id, spacing: spacing, trailing: { EmptyView() }, content: content)
+    }
+}
+
+/// The title that folds a section away and back: a chevron that turns, and the title in a headline.
+struct CollapsibleTitle: View {
+    let title: String
+    @Binding var isCollapsed: Bool
+
+    init(_ title: String, isCollapsed: Binding<Bool>) {
+        self.title = title
+        _isCollapsed = isCollapsed
+    }
+
+    var body: some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) { isCollapsed.toggle() }
         } label: {
@@ -50,11 +67,5 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
         .help(isCollapsed ? "Show this section" : "Hide this section")
         .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
         .accessibilityHint(isCollapsed ? "Shows this section" : "Hides this section")
-    }
-}
-
-extension CollapsibleSection where Trailing == EmptyView {
-    init(_ title: String, id: String, spacing: CGFloat = 8, @ViewBuilder content: () -> Content) {
-        self.init(title, id: id, spacing: spacing, trailing: { EmptyView() }, content: content)
     }
 }
