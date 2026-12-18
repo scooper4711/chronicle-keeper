@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   levels, and searched by name or number
 
 ### Fixed
+- When paizo.com refuses your password and then stumbles, Chronicle Keeper no longer sends the same password
+  again and again, which could lock your account
 - A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
   being read as session 0, and what you kept for it moves along with it
 - An adventure's title no longer disappears when its row has a badge and little room, as on an iPad mini in portrait
