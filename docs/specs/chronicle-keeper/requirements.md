@@ -437,6 +437,11 @@ have none.
   suite's rule for paizo.com). A request times out after 30 seconds without an answer (#158). A refused email address and password, a sign-in that changed (a captcha, a form
   leading elsewhere, a page that may say the account is locked), missing credentials and being offline are never
   retried, nor is any step that could have saved something on paizo.com (the app has none).
+  - A password paizo.com answered is never sent again because a later request failed: the sign-in's requests are
+    retried one by one, and a page read after the stored password got the sign-in form back ends its step when it
+    fails (#196). The POST of a password the user just typed is tried at most once more, as paizo.com may have
+    refused it before its answer was lost. The stored password's POST keeps the 5 retries: it was accepted once,
+    so it is wrong only if it was changed elsewhere, and a timeout after paizo.com refused it could send it again.
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
   ships: the ORC License's attribution notice or the Open Game License's Section 15. An import that meets a
   source it can't attribute fails, so no item ships without its book's notice.

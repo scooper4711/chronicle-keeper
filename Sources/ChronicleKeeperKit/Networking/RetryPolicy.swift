@@ -30,6 +30,11 @@ public struct RetryPolicy: Sendable {
         self.sleep = sleep
     }
 
+    /// The same policy with at most `retries` retries, as for the POST of a password the user just typed (#196).
+    public func limited(to retries: Int) -> RetryPolicy {
+        RetryPolicy(retries: min(self.retries, retries), step: step, sleep: sleep)
+    }
+
     /// The wait before retry number `retry` (from 1).
     public func wait(before retry: Int) -> Duration {
         step * retry

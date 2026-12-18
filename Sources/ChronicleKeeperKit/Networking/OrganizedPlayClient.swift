@@ -11,11 +11,11 @@ public protocol BoonSource: Sendable {
 /// Signs in to paizo.com and reads the player's characters, sessions and boons, and the lists of free rewards. It
 /// only ever reads.
 public actor OrganizedPlayClient {
-    private let http: HTTPClient
-    private let credentials: CredentialStore
-    private let endpoints: OrganizedPlayEndpoints
+    let http: HTTPClient
+    let credentials: CredentialStore
+    let endpoints: OrganizedPlayEndpoints
     /// Told of each request coming and each answer, for a refresh's progress bar (R1.18).
-    private let tally: RequestTally?
+    let tally: RequestTally?
     /// How a step is tried again when paizo.com stumbles (R9.8); the app passes `.paizo`.
     private let retry: RetryPolicy
     /// How long an answer may take before the status bar says paizo.com is slow (#158).
@@ -40,13 +40,17 @@ public actor OrganizedPlayClient {
     /// can't leave the working session on another account. Once kept, the working session is dropped.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
-        try await retrying {
-            // A session per try: a try that got as far as an accepted sign-in leaves its session signed in.
-            let checking = http.freshSession()
-            let reply = try await submitSignIn(account, via: checking)
-            let check = try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
-            try SignInReply.check(reply: reply, accountPage: check.text)
+        // One session for the whole sign-in, and each request its own step: a password paizo.com answered is
+        // never sent again (#196). Its POST is tried again at most once, for an answer lost on the way.
+        let checking = http.freshSession()
+        let request = try await retrying { try await signInRequest(account, via: checking) }
+        let reply = try await retrying(with: retry.limited(to: 1)) {
+            try await post(request, via: checking)
         }
+        let check = try await retrying {
+            try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
+        }
+        try SignInReply.check(reply: reply, accountPage: check.text)
         // The user may have canceled the sign-in while paizo.com answered: then nothing is kept.
         try Task.checkCancellation()
         try credentials.save(account)
@@ -104,7 +108,7 @@ public actor OrganizedPlayClient {
         }
         if counted { await tally?.expect(3) }
         let reply = try await submitSignIn(try storedAccount(), counted: counted, via: http)
-        let retry = try await get(url, operation: operation, counted: counted, via: http)
+        let retry = try await read(url, operation: operation, counted: counted, after: reply)
         if Self.isPDF(retry.data) { return retry.data }
         try SignInReply.check(reply: reply, accountPage: retry.text)
         return nil
@@ -174,44 +178,7 @@ public actor OrganizedPlayClient {
         throw OrganizedPlayError.incompletePaging(read: sessions.count, total: total)
     }
 
-    // MARK: - Signing in
-
-    /// A page's HTML, signing in with the stored credentials first when paizo.com asks for them.
-    private func signedInPage(_ url: URL, operation: String) async throws -> String {
-        let response = try await get(url, operation: operation, via: http)
-        guard SignInFormParser.isSignInPage(response.text) else { return response.text }
-        await tally?.expect(3)
-        let reply = try await submitSignIn(try storedAccount(), via: http)
-        let retry = try await get(url, operation: operation, via: http)
-        try SignInReply.check(reply: reply, accountPage: retry.text)
-        return retry.text
-    }
-
-    private func storedAccount() throws -> Credentials {
-        guard let account = credentials.load(), account.isComplete else { throw OrganizedPlayError.noCredentials }
-        return account
-    }
-
-    /// Submits the sign-in form and returns paizo.com's answer.
-    private func submitSignIn(
-        _ account: Credentials, counted: Bool = true, via client: HTTPClient
-    ) async throws -> String {
-        let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page", counted: counted,
-                                 via: client)
-        try SignInReply.checkSupported(signInPage: page.text)
-        // No password field at all is an error or maintenance page, sent with an OK status during an outage.
-        guard SignInFormParser.isSignInPage(page.text) else { throw OrganizedPlayError.signInPageMissing }
-        let form = try SignInFormParser.form(in: page.text)
-        let url = endpoints.ajaxUpdate(path: form.ajaxActionPath, containerID: form.containerID)
-        // The form's address comes from the page: never send the password anywhere but paizo.com (#136).
-        guard endpoints.isOnSite(url) else {
-            throw OrganizedPlayError.signInChanged(reason: "the sign-in form now leads away from paizo.com")
-        }
-        let request = URLRequest.postAjaxForm(url, fields: form.fields(for: account))
-        return try await answer(to: request, counted: counted, via: client).validated(operation: "Signing in").text
-    }
-
-    private func get(
+    func get(
         _ url: URL, operation: String, ajax: Bool = false, counted: Bool = true, via client: HTTPClient
     ) async throws -> HTTPResponse {
         let request = ajax ? URLRequest.ajaxGet(url) : URLRequest(url: url)
@@ -220,7 +187,7 @@ public actor OrganizedPlayClient {
 
     /// paizo.com's answer, counted for the progress bar whatever its status, unless it isn't to be. An answer that
     /// takes longer than `slowAnswer` is noted in the status bar while it is awaited.
-    private func answer(to request: URLRequest, counted: Bool, via client: HTTPClient) async throws -> HTTPResponse {
+    func answer(to request: URLRequest, counted: Bool, via client: HTTPClient) async throws -> HTTPResponse {
         let watch = Task { [tally, slowAnswer] in
             try? await Task.sleep(for: slowAnswer)
             guard !Task.isCancelled else { return false }
@@ -248,20 +215,24 @@ public actor OrganizedPlayClient {
     /// A step run through the retry policy, with the status bar told while it waits to try again, and then that
     /// it is trying again.
     private func retrying<Value>(_ body: () async throws -> Value) async throws -> Value {
+        try await retrying(with: retry, body)
+    }
+
+    private func retrying<Value>(with policy: RetryPolicy, _ body: () async throws -> Value) async throws -> Value {
         var retried = 0
         do {
-            let value = try await retry.run(onRetry: { number, wait in
+            let value = try await policy.run(onRetry: { number, wait in
                 retried = number
-                await tally?.note(CallNote.retrying(number, of: retry.retries, after: wait))
+                await tally?.note(CallNote.retrying(number, of: policy.retries, after: wait))
             }, {
-                if retried > 0 { await tally?.note(CallNote.retrying(retried, of: retry.retries)) }
+                if retried > 0 { await tally?.note(CallNote.retrying(retried, of: policy.retries)) }
                 return try await body()
             })
             if retried > 0 { await tally?.note(nil) }
             return value
         } catch {
             if retried > 0 { await tally?.note(nil) }
-            throw error
+            throw (error as? UnretriedFailure)?.underlying ?? error
         }
     }
 }

@@ -1,0 +1,118 @@
+import Foundation
+import TablesideAccounts
+import Testing
+@testable import ChronicleKeeperKit
+
+/// A password paizo.com answered is never sent again, even when the page read after it fails and the step is
+/// retried (#196, R9.8): a refused password sent again and again could lock the account.
+struct SignInRetryTests {
+    private let account = Credentials(email: "player@example.com", password: "s3cret pass&")
+    /// Five retries that don't wait.
+    private let retry = RetryPolicy(retries: 5, step: .zero) { _ in /* No wait in a test. */ }
+
+    /// The signed-in site, where paizo.com refuses the password.
+    private func refusingStub() throws -> StubHTTPClient {
+        let stub = try OrganizedPlayClientTests().signedInStub()
+        let rejected = try Fixture.text("sign-in-rejected-ajax")
+        stub.on("/ajax/", method: "POST") { HTTPResponse(data: Data(rejected.utf8)) }
+        return stub
+    }
+
+    private func posts(_ stub: StubHTTPClient) -> Int {
+        stub.sentRequests.filter { $0.httpMethod == "POST" }.count
+    }
+
+    @Test func aRefusedSignInWhoseCheckFailsIsSentOnce() async throws {
+        let stub = try refusingStub()
+        stub.on("myAccount/player") { HTTPResponse(data: Data(), statusCode: 503) }
+        let store = InMemoryCredentialStore()
+        let client = OrganizedPlayClient(http: stub, credentials: store, retry: retry)
+        await #expect(throws: OrganizedPlayError.self) { try await client.signIn(account) }
+        #expect(posts(stub) == 1)
+        #expect(store.load() == nil)
+    }
+
+    @Test func anAcceptedSignInWhoseCheckFailsOnceIsSentOnceAndKept() async throws {
+        let stub = try OrganizedPlayClientTests().signedInStub()
+        let summary = try Fixture.text("summary")
+        let failures = Countdown(1)
+        stub.on("myAccount/player") {
+            HTTPResponse(data: Data(summary.utf8), statusCode: failures.next() ? 503 : 200)
+        }
+        let store = InMemoryCredentialStore()
+        let client = OrganizedPlayClient(http: stub, credentials: store, retry: retry)
+        try await client.signIn(account)
+        #expect(posts(stub) == 1)
+        #expect(store.load() == account)
+    }
+
+    /// A typed password's POST that times out is tried once more, not five times: paizo.com may have refused it
+    /// before the answer was lost.
+    @Test func aTypedPasswordWhosePostTimesOutIsSentTwice() async throws {
+        let stub = try OrganizedPlayClientTests().signedInStub()
+        stub.on("/ajax/", method: "POST") { throw URLError(.timedOut) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(), retry: retry)
+        await #expect(throws: URLError.self) { try await client.signIn(account) }
+        #expect(posts(stub) == 2)
+    }
+
+    /// A refresh with the stored password: the Summary tab asks for it, paizo.com refuses it, and the Summary tab
+    /// then fails.
+    @Test func aRefreshSendsARefusedStoredPasswordOnce() async throws {
+        let stub = try refusingStub()
+        let signIn = try Fixture.text("sign-in")
+        // Each try is asked for the password again, and the page after it fails.
+        let asks = Alternation()
+        stub.on("myAccount/player") {
+            asks.next() ? HTTPResponse(data: Data(signIn.utf8)) : HTTPResponse(data: Data(), statusCode: 503)
+        }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
+        await #expect(throws: OrganizedPlayError.http(operation: "Reading the Summary tab", status: 503)) {
+            try await client.fetchAccount()
+        }
+        #expect(posts(stub) == 1)
+    }
+
+    @Test func aPDFSendsARefusedStoredPasswordOnce() async throws {
+        let stub = try refusingStub()
+        let signIn = try Fixture.text("sign-in")
+        // Each try is asked for the password again, and the page after it fails.
+        let asks = Alternation()
+        stub.on("downloadOrgPlayCard") {
+            asks.next() ? HTTPResponse(data: Data(signIn.utf8)) : HTTPResponse(data: Data(), statusCode: 503)
+        }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
+        let link = OrganizedPlayCardLink(
+            title: "Organized Play", downloadURL: try #require(URL(string: "https://paizo.com/downloadOrgPlayCard")))
+        await #expect(throws: OrganizedPlayError.self) { _ = try await client.cardPDF(from: link) }
+        #expect(posts(stub) == 1)
+    }
+}
+
+/// True, false, true, false…
+private final class Alternation: @unchecked Sendable {
+    private let lock = NSLock()
+    private var calls = 0
+
+    func next() -> Bool {
+        lock.withLock {
+            defer { calls += 1 }
+            return calls.isMultiple(of: 2)
+        }
+    }
+}
+
+/// True for the first `count` calls, then false.
+private final class Countdown: @unchecked Sendable {
+    private let lock = NSLock()
+    private var left: Int
+
+    init(_ count: Int) { left = count }
+
+    func next() -> Bool {
+        lock.withLock {
+            defer { left -= 1 }
+            return left > 0
+        }
+    }
+}
