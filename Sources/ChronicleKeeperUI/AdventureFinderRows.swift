@@ -1,5 +1,6 @@
 import ChronicleKeeperKit
 import SwiftUI
+import TablesideShared
 
 /// An adventure's cover, title, campaign and levels.
 struct AdventureEntryRow: View {
@@ -33,12 +34,13 @@ enum AdventureEntryText {
 struct CoverArt: View {
     let url: URL?
     let width: CGFloat
+    @State private var image: Image?
 
     var body: some View {
-        AsyncImage(url: url) { image in
-            image.resizable().scaledToFill()
-        } placeholder: {
-            ZStack {
+        ZStack {
+            if let image {
+                image.resizable().scaledToFill()
+            } else {
                 Rectangle().fill(.quaternary)
                 Image(systemName: "book.closed").font(.system(size: width * 0.4)).foregroundStyle(.tertiary)
             }
@@ -46,6 +48,33 @@ struct CoverArt: View {
         .frame(width: width, height: width * 1.3)
         .clipShape(RoundedRectangle(cornerRadius: 3))
         .accessibilityHidden(true)
+        .task(id: url) {
+            // A new adventure shows the placeholder until its own cover comes, not the last one's.
+            image = nil
+            image = await CoverLoader.image(at: url)
+        }
+    }
+}
+
+/// Loads covers in a session that names the app, as every request to an outside service must (#198). `AsyncImage`
+/// would send the system's default User-Agent.
+private enum CoverLoader {
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.httpAdditionalHeaders = [
+            "User-Agent": TablesideUserAgent.forRunningApp(named: "ChronicleKeeper")
+        ]
+        return URLSession(configuration: configuration)
+    }()
+
+    static func image(at url: URL?) async -> Image? {
+        guard let url, let (data, response) = try? await session.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        #if canImport(AppKit)
+        return NSImage(data: data).map(Image.init(nsImage:))
+        #else
+        return UIImage(data: data).map(Image.init(uiImage:))
+        #endif
     }
 }
 

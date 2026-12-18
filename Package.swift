@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.41.3")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.43.1")
     ],
     targets: [
         .target(
@@ -29,7 +29,8 @@ let package = Package(
                 "ChronicleKeeperKit", .product(name: "AppNotices", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
-                .product(name: "ArtPieces", package: "tabletop-kit")
+                .product(name: "ArtPieces", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit")
             ],
             resources: [
                 .copy("Resources/Factions"), .copy("Resources/ItemIcons"), .copy("Resources/SkinArt"),
