@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The character list can be sorted by number, name, level or last played, filtered to some games or a range of
   levels, and searched by name or number
 
+### Changed
+- Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
+
 ### Fixed
 - When paizo.com refuses your password and then stumbles, Chronicle Keeper no longer sends the same password
   again and again, which could lock your account

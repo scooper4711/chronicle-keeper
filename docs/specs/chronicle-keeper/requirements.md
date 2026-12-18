@@ -281,7 +281,8 @@ adventures played, faction reputation, XP and level.
   Each adventure has its cover, its levels, and whether it is tagged Repeatable (R3.2). Before anything is
   typed, offline, and when Warhorn can't be reached, the adventures in the player's own sessions are listed, and
   the app says which it is showing. The demo searches a few made-up adventures of its own (R3.5).
-- **R3.8** A session's details show its adventure's cover. The covers of the numbered adventures in the player's
+- **R3.8** A session's details show its adventure's cover, whole and with square corners, as Paizo's Community
+  Use Policy asks: never cropped or rounded, here or in "Who can play...?". The covers of the numbered adventures in the player's
   sessions are looked up in Warhorn's catalog once, by number, after the account is read, and saved with it, so
   showing one asks nobody; a later refresh looks up only the adventures that are new or had no cover. An
   adventure without a number (a standalone adventure, an Adventure Path volume, an intro) gets its cover from a
