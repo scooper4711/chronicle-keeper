@@ -30,7 +30,7 @@ enum AdventureEntryText {
     }
 }
 
-/// An adventure's cover in a book's proportions, or a plain book while it loads and for one without a cover.
+/// An adventure's cover, whole, in a book-shaped space, or a plain book while it loads and for one without a cover.
 struct CoverArt: View {
     let url: URL?
     let width: CGFloat
@@ -39,14 +39,15 @@ struct CoverArt: View {
     var body: some View {
         ZStack {
             if let image {
-                image.resizable().scaledToFill()
+                // Shown whole and square: Paizo's Community Use Policy forbids cropping a cover, and that
+                // includes rounding its corners.
+                image.resizable().scaledToFit()
             } else {
-                Rectangle().fill(.quaternary)
+                RoundedRectangle(cornerRadius: 3).fill(.quaternary)
                 Image(systemName: "book.closed").font(.system(size: width * 0.4)).foregroundStyle(.tertiary)
             }
         }
         .frame(width: width, height: width * 1.3)
-        .clipShape(RoundedRectangle(cornerRadius: 3))
         .accessibilityHidden(true)
         .task(id: url) {
             // A new adventure shows the placeholder until its own cover comes, not the last one's.
