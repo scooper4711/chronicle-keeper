@@ -48,7 +48,11 @@ struct CoverArt: View {
         .frame(width: width, height: width * 1.3)
         .clipShape(RoundedRectangle(cornerRadius: 3))
         .accessibilityHidden(true)
-        .task(id: url) { image = await CoverLoader.image(at: url) }
+        .task(id: url) {
+            // A new adventure shows the placeholder until its own cover comes, not the last one's.
+            image = nil
+            image = await CoverLoader.image(at: url)
+        }
     }
 }
 
@@ -58,7 +62,7 @@ private enum CoverLoader {
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.httpAdditionalHeaders = [
-            "User-Agent": TablesideUserAgent.forRunningApp(named: "Chronicle Keeper")
+            "User-Agent": TablesideUserAgent.forRunningApp(named: "ChronicleKeeper")
         ]
         return URLSession(configuration: configuration)
     }()
