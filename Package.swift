@@ -19,7 +19,8 @@ let package = Package(
             name: "ChronicleKeeperKit",
             dependencies: [
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
-                .product(name: "TablesideAccounts", package: "tabletop-kit")
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit")
             ],
             resources: [.copy("Resources/adventure-covers.json"), .copy("Resources/Items")]
         ),
