@@ -23,18 +23,30 @@ public struct SessionsPage: Sendable {
     public let range: PageRange?
     /// The "next >" link, which is session-bound and comes from the page just loaded.
     public let nextPage: AjaxLink?
+    /// Adventure Card Society sessions on the page, which the app doesn't keep but the page's total counts (#205).
+    public let cardGameRows: Int
 }
 
 /// Reads the Sessions tab of My Organized Play.
 public enum SessionsPageParser {
     public static func page(from html: String) throws -> SessionsPage {
         let document = try parseDocument(html, operation: "Reading a Sessions page")
-        let rows = try document.select("tr").array().filter(isSessionRow)
+        let rows = try document.select("tr").array()
         return SessionsPage(
-            sessions: try rows.map(SessionRowParser.session(in:)),
+            sessions: try rows.filter(isSessionRow).map(SessionRowParser.session(in:)),
             range: try range(in: document),
-            nextPage: try nextPage(in: document)
+            nextPage: try nextPage(in: document),
+            cardGameRows: try rows.filter(isCardGameRow).count
         )
+    }
+
+    /// paizo.com draws an Adventure Card Society session in 12 cells, without the Reputation column. The app
+    /// doesn't keep them (Stephen: "We don't support those, so we can just filter them out"). Only a row whose
+    /// adventure names the card game counts, so a 12-cell row of another kind still trips the total's check (#205).
+    private static func isCardGameRow(_ row: Element) throws -> Bool {
+        let cells = row.children().array().filter { $0.tagName() == "td" }
+        guard cells.count == 12 else { return false }
+        return try cells[2].text().contains(/\bPACS\b|Adventure Card/)
     }
 
     /// Session rows are the table's only rows of 13 cells. Their Points cell isn't checked: a session may earn
