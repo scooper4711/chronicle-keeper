@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 
 /// `HTTPClient` backed by a `URLSession` that keeps paizo.com's session cookies in memory.
 public final class URLSessionHTTPClient: HTTPClient {
@@ -39,11 +40,10 @@ public final class URLSessionHTTPClient: HTTPClient {
         for cookie in cookies.cookies ?? [] { cookies.deleteCookie(cookie) }
     }
 
-    /// Safari's user agent, so paizo.com treats the app like a browser, then the app's name, version and project
-    /// page, so Paizo can tell its requests apart.
+    /// The suite's User-Agent (R9.4): the app's name and version, then the suite and its website, so Paizo can
+    /// tell its requests apart. No browser's name: Stephen, 2026-12-18, "follow the rule" (#203).
     static func userAgent(version: String) -> String {
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 "
-            + "Safari/605.1.15 ChronicleKeeper/\(version) (+https://github.com/scooper4711/chronicle-keeper)"
+        TablesideUserAgent.value(app: "ChronicleKeeper", version: version)
     }
 
     /// The running app's version; "0" where there is no app bundle, as in the unit tests.

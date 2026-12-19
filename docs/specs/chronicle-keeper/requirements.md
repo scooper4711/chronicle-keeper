@@ -425,9 +425,9 @@ have none.
 ## 9. Conduct
 
 - **R9.1** The app only reads the signed-in user's own account.
-- **R9.4** Every request identifies the app and its author: Safari's user agent followed by
-  `ChronicleKeeper/<version> (+https://github.com/scooper4711/chronicle-keeper)`, so Paizo can tell the traffic
-  apart and block it if it has to. No email address goes in the header.
+- **R9.4** Every request identifies the app, with the suite's User-Agent and nothing else:
+  `ChronicleKeeper/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, so Paizo can tell the traffic
+  apart and block it if it has to. It doesn't pose as a browser (#203). No email address goes in the header.
 - **R9.5** The repository holds no real account data; fixtures are sanitized.
 - **R9.7** Requests to paizo.com go one at a time, each at least half a second after the last answer
   (chronicle-keeper#125). Its Organized Play pages run on an old server, and a refresh, or a new user's first with
