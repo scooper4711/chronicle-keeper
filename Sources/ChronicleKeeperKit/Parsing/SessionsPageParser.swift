@@ -40,13 +40,20 @@ public enum SessionsPageParser {
         )
     }
 
+    /// The card game's adventure titles, checked against all 309 in paizo.com's event reporter (Stephen, via Lena):
+    /// PACS, ACG for the older Adventure Card Guild, "Adventure Card", a bare code ("4-6A: …", where the other
+    /// campaigns write "#4-06"), and "Curse of the Crimson Throne 1D: …". Android's port uses the same rule.
+    private static var cardGameTitle: Regex<Substring> {
+        /\bPACS\b|\bACG\b|Adventure Card|(?:^|\s)\d+-\d+[A-Z]?:|\bCurse of the Crimson Throne \d+[A-Z]?:/
+    }
+
     /// paizo.com draws an Adventure Card Society session in 12 cells, without the Reputation column. The app
     /// doesn't keep them (Stephen: "We don't support those, so we can just filter them out"). Only a row whose
-    /// adventure names the card game counts, so a 12-cell row of another kind still trips the total's check (#205).
+    /// adventure names the card game counts. A 12-cell row of another kind still trips the total's check (#205).
     private static func isCardGameRow(_ row: Element) throws -> Bool {
         let cells = row.children().array().filter { $0.tagName() == "td" }
         guard cells.count == 12 else { return false }
-        return try cells[2].text().contains(/\bPACS\b|Adventure Card/)
+        return try cells[2].text().contains(cardGameTitle)
     }
 
     /// Session rows are the table's only rows of 13 cells. Their Points cell isn't checked: a session may earn
