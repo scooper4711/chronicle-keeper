@@ -146,6 +146,7 @@ public actor OrganizedPlayClient {
         let first = try await signedInPage(endpoints.sessionsPage, operation: "Reading the Sessions tab")
         var page = try SessionsPageParser.page(from: first)
         var sessions = page.sessions
+        var cardGameRows = page.cardGameRows
         let expectedTotal = page.range?.total
         var pagesRead = 1
         var pagesExpected = 1 + Self.pagesAfter(page.range, maximum: maximumPages - 1)
@@ -160,9 +161,10 @@ public actor OrganizedPlayClient {
             let response = try await get(url, operation: operation, ajax: true, via: http)
             page = try SessionsPageParser.page(from: response.text)
             sessions += page.sessions
+            cardGameRows += page.cardGameRows
             pagesRead += 1
         }
-        try checkComplete(sessions, total: expectedTotal)
+        try checkComplete(read: sessions.count + cardGameRows, total: expectedTotal)
         return sessions
     }
 
@@ -173,9 +175,10 @@ public actor OrganizedPlayClient {
         return min(maximum, (range.total - range.last + size - 1) / size)
     }
 
-    private func checkComplete(_ sessions: [PlayedSession], total: Int?) throws {
-        guard let total, sessions.count != total else { return }
-        throw OrganizedPlayError.incompletePaging(read: sessions.count, total: total)
+    /// `read` counts the card game's sessions too, which the page's total includes (#205).
+    private func checkComplete(read: Int, total: Int?) throws {
+        guard let total, read != total else { return }
+        throw OrganizedPlayError.incompletePaging(read: read, total: total)
     }
 
     func get(

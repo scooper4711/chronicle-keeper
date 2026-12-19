@@ -22,7 +22,9 @@ adventures played, faction reputation, XP and level.
 - **R1.3** A GM-credit row is matched to a character by name and campaign. A row that matches no character is
   reported, never dropped.
 - **R1.4** A crawl that ends early (a stale or missing next link, a total that doesn't add up) fails with an error
-  that says what was being read, instead of returning a partial list.
+  that says what was being read, instead of returning a partial list. Pathfinder Adventure Card Society sessions
+  (paizo.com draws them in 12 cells, without a Reputation column, and their adventure's title names "PACS") are
+  not kept, but they count toward the total (#205). A row of another shape still makes the total come up short.
 - **R1.5** Unknown campaign codes and adventure titles stay readable and are shown as they are.
 - **R1.6** A change on paizo.com is announced, never shown as a wrong password. Each failure has its own message:
   wrong password (with Paizo's own error text when it shows one), a refusal without a reason (names both causes),
