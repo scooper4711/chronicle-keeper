@@ -14,6 +14,14 @@ struct CardGameSessionTests {
         #expect(page.cardGameRows == 1)
     }
 
+    /// The card game was the Adventure Card Guild before it was the Society.
+    @Test func countsAnAdventureCardGuildRow() throws {
+        let row = Self.cardGameRow(adventure: "ACG #9-9—A Made-Up Voyage - 9-9A: An Invented Shore")
+        let page = try SessionsPageParser.page(from: Self.page(with: row))
+        #expect(page.sessions.isEmpty)
+        #expect(page.cardGameRows == 1)
+    }
+
     @Test func doesNotCountATwelveCellRowOfAnotherKind() throws {
         let row = Self.cardGameRow(adventure: "Pathfinder Society Scenario #9-99: A Made-Up Mission")
         let page = try SessionsPageParser.page(from: Self.page(with: row))

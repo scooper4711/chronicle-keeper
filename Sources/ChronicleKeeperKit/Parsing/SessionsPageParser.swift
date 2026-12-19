@@ -42,11 +42,12 @@ public enum SessionsPageParser {
 
     /// paizo.com draws an Adventure Card Society session in 12 cells, without the Reputation column. The app
     /// doesn't keep them (Stephen: "We don't support those, so we can just filter them out"). Only a row whose
-    /// adventure names the card game counts, so a 12-cell row of another kind still trips the total's check (#205).
+    /// adventure names the card game counts: PACS, or ACG for the older Adventure Card Guild. A 12-cell row of
+    /// another kind still trips the total's check (#205).
     private static func isCardGameRow(_ row: Element) throws -> Bool {
         let cells = row.children().array().filter { $0.tagName() == "td" }
         guard cells.count == 12 else { return false }
-        return try cells[2].text().contains(/\bPACS\b|Adventure Card/)
+        return try cells[2].text().contains(/\bPACS\b|\bACG\b|Adventure Card/)
     }
 
     /// Session rows are the table's only rows of 13 cells. Their Points cell isn't checked: a session may earn
