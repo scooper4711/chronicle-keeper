@@ -22,6 +22,18 @@ struct CardGameSessionTests {
         #expect(page.cardGameRows == 1)
     }
 
+    /// Some of the card game's titles name only a code, or the Adventure Path's box (Stephen's list from the
+    /// event reporter). The titles here are made up in those shapes.
+    @Test(arguments: [
+        "9-9A: A Made-Up Gamble",
+        "9-9: An Invented Night",
+        "Curse of the Crimson Throne 9Z: A Made-Up Ending"
+    ])
+    func countsACardGameTitleOfOtherShapes(adventure: String) throws {
+        let page = try SessionsPageParser.page(from: Self.page(with: Self.cardGameRow(adventure: adventure)))
+        #expect(page.cardGameRows == 1)
+    }
+
     @Test func doesNotCountATwelveCellRowOfAnotherKind() throws {
         let row = Self.cardGameRow(adventure: "Pathfinder Society Scenario #9-99: A Made-Up Mission")
         let page = try SessionsPageParser.page(from: Self.page(with: row))
