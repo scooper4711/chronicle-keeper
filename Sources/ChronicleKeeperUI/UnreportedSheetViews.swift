@@ -224,7 +224,7 @@ struct SheetElsewhereRow: View {
         let name = sheet.store.roster.characters.first { $0.id == match.to }?.name ?? match.to
         VStack(alignment: .leading, spacing: 6) {
             SheetWarningText(
-                text: UnreportedText.elsewhere(adventure: match.session.adventure.title, character: name))
+                text: UnreportedText.elsewhere(adventure: match.session.adventure.shownTitle, character: name))
             HStack(spacing: 8) {
                 Button("Move to \(name)") { sheet.store.attach(match) }
                 Button("Keep Waiting") { sheet.keepWaiting(match) }

@@ -42,7 +42,7 @@ struct SessionDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .skinnedPage()
-            .navigationTitle(progress.session.adventure.title)
+            .navigationTitle(progress.session.adventure.shownTitle)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
