@@ -104,7 +104,7 @@ struct SheetConfirmation: View {
 
     private var fieldsState: SheetFields.State {
         SheetFields.State(
-            adventure: sheet.isNew ? "New Chronicle Sheet" : session.adventure.title, currency: currency,
+            adventure: sheet.isNew ? "New Chronicle Sheet" : session.adventure.shownTitle, currency: currency,
             read: located?.reading, showsKeptValues: candidate.isAttached && sheet.reading != nil,
             mismatches: located == nil ? [] : mismatches, unreadable: draft.unreadableFields(in: currency),
             isReported: session.isReported)

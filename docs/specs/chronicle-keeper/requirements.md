@@ -27,6 +27,9 @@ adventures played, faction reputation, XP and level.
   "Adventure Card", is a bare code such as "4-6A: …", or starts "Curse of the Crimson Throne 1D: …") are not
   kept, but they count toward the total (#205). A row of another shape still makes the total come up short.
 - **R1.5** Unknown campaign codes and adventure titles stay readable and are shown as they are.
+  Starfinder Society's first season, which paizo.com titles in full ("Starfinder Society Scenario #1-10: …"), is
+  shown from its code like every other adventure ("#1-10: …"); what is stored and matched keeps paizo.com's title
+  (#201).
 - **R1.6** A change on paizo.com is announced, never shown as a wrong password. Each failure has its own message:
   wrong password (with Paizo's own error text when it shows one), a refusal without a reason (names both causes),
   offline, paizo.com down (an HTTP 5xx, or a page with no password field where the sign-in page should be, as

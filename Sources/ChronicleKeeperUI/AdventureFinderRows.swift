@@ -11,7 +11,7 @@ struct AdventureEntryRow: View {
         HStack(spacing: 10) {
             CoverArt(url: entry.coverArt, width: coverWidth)
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title)
+                Text(AdventureTitle.shown(entry.title))
                 Text(AdventureEntryText.details(of: entry)).font(.caption).foregroundStyle(.secondary)
             }
         }

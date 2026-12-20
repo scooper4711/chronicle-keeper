@@ -19,9 +19,12 @@ extension AdventureReference {
     /// The title with the levels it is for after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
     /// title when its levels aren't known.
     public var titleWithLevels: String {
-        guard let range = AdventureClassifier.levelRange(of: self) else { return title }
-        return "\(title) (\(range.shortText))"
+        guard let range = AdventureClassifier.levelRange(of: self) else { return shownTitle }
+        return "\(shownTitle) (\(range.shortText))"
     }
+
+    /// The title as the app shows it (`AdventureTitle.shown`).
+    public var shownTitle: String { AdventureTitle.shown(title) }
 }
 
 /// The Points column: Achievement Points and GM credit.

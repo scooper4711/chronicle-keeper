@@ -127,6 +127,14 @@ extension PlayedSession {
 
 /// Compares the names adventures go by, which the Sessions tab and a catalog spell differently.
 public enum AdventureTitle {
+    /// The title as the app shows it. paizo.com wrote Starfinder Society's first season out in full
+    /// ("Starfinder Society Scenario #1-10: Rites of Rekindling"), where every other adventure starts at its code
+    /// ("#6-03: …", "Special #6-99: …"); shown that way, it matches the rest (#201). Only for showing: what is
+    /// stored and matched keeps paizo.com's title.
+    public static func shown(_ title: String) -> String {
+        title.replacing(/^Starfinder Society (?:Scenario )?(?=(?:Special )?#)/, with: "")
+    }
+
     /// Whether two titles name one adventure: the same words, or one title's words inside the other's, as in
     /// "Adventure: Battle for Nova Rush" and "Starfinder Free RPG Day: Battle for Nova Rush". A short name has to
     /// match whole, so that "Abduction" isn't found inside a longer title.
