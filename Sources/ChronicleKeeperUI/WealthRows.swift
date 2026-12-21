@@ -9,6 +9,10 @@ enum LedgerColumn {
     static let actions: CGFloat = 24
     static let spacing: CGFloat = 8
     static let minimumLabel: CGFloat = 120
+    /// The narrower columns of a line that shows only its own amount (#211): the second column of an iPad's page
+    /// with the sidebar open is about 330 points wide.
+    static let compactAmount: CGFloat = 96
+    static let compactBalance: CGFloat = 80
 }
 
 /// Which column a line's amount goes in: money coming in (treasure and earned income), or bought and sold.
@@ -19,8 +23,8 @@ enum LedgerAmountColumn {
 
 /// A ledger line's columns: what it is, money coming in (treasure and earned income), money spent or got back from
 /// a sale, the balance after it, and its menu. The label wraps inside its column, so the figures stay under their
-/// titles; only where even the columns don't fit (an iPhone) do the figures go on a second line, without the empty
-/// column.
+/// titles. Where they don't all fit (the second column of an iPad's page), the line keeps its one amount and drops
+/// the empty column; only where even that doesn't fit (an iPhone) do the figures go on a second line (#211).
 struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
     let balance: Int
     let column: LedgerAmountColumn
@@ -37,18 +41,33 @@ struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
                               maxWidth: .infinity, alignment: .leading)
                 incomeCell
                 changeCell
-                balanceAndActions
+                balanceAndActions()
+            }
+            // Narrower, as in the second column of an iPad's page: the label and the line's one amount still share
+            // a line, without the empty column (#211).
+            // Only for a label that fits whole on one line, such as "Starting gold": a purchase's longer name would
+            // break inside its words, so it goes above its figures instead.
+            HStack(spacing: LedgerColumn.spacing) {
+                label().fixedSize(horizontal: true, vertical: false)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ownCell
+                balanceAndActions(width: LedgerColumn.compactBalance)
             }
             VStack(alignment: .leading, spacing: 4) {
                 label()
                 HStack(spacing: LedgerColumn.spacing) {
                     Spacer(minLength: 0)
-                    if column == .income { incomeCell } else { changeCell }
-                    balanceAndActions
+                    ownCell
+                    balanceAndActions(width: LedgerColumn.compactBalance)
                 }
             }
         }
         .font(.callout)
+    }
+
+    /// The line's amount in a column of its own, as wide for every line, under the header's "Amount".
+    private var ownCell: some View {
+        amount().frame(width: LedgerColumn.compactAmount, alignment: .trailing)
     }
 
     private var incomeCell: some View {
@@ -61,10 +80,10 @@ struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
             .frame(width: LedgerColumn.change, alignment: .trailing)
     }
 
-    private var balanceAndActions: some View {
+    private func balanceAndActions(width: CGFloat = LedgerColumn.balance) -> some View {
         HStack(spacing: LedgerColumn.spacing) {
             MoneyText(amount: balance, context: context)
-                .frame(width: LedgerColumn.balance, alignment: .trailing)
+                .frame(width: width, alignment: .trailing)
                 .accessibilityLabel("Balance \(context.format(balance))")
             actions().frame(width: LedgerColumn.actions)
         }
@@ -87,7 +106,16 @@ struct LedgerHeader: View {
                 Text("Balance").frame(width: LedgerColumn.balance, alignment: .trailing)
                 Text("").frame(width: LedgerColumn.actions)
             }
-            // Where the columns don't fit, each line puts its figures on a second line and needs no titles. A
+            // Where they don't, each line shows its one amount in a single column (#211).
+            HStack(alignment: .bottom, spacing: LedgerColumn.spacing) {
+                Text("Adventure or Item")
+                    .frame(minWidth: LedgerColumn.compactAmount, idealWidth: LedgerColumn.compactAmount,
+                           maxWidth: .infinity, alignment: .leading)
+                Text("Amount").frame(width: LedgerColumn.compactAmount, alignment: .trailing)
+                Text("Balance").frame(width: LedgerColumn.compactBalance, alignment: .trailing)
+                Text("").frame(width: LedgerColumn.actions)
+            }
+            // Where even that doesn't fit, each line puts its figures on a second line and needs no titles. A
             // real view, since ViewThatFits skips an EmptyView and would keep the row that is too wide.
             Color.clear.frame(width: 0, height: 0)
         }

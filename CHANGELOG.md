@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- On an iPad in landscape, each line of Gold & Purchases keeps its label and its amount on one line
 - An account with Adventure Card Society sessions can refresh again. Those sessions aren't shown, as before
 - When paizo.com refuses your password and then stumbles, Chronicle Keeper no longer sends the same password
   again and again

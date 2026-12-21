@@ -483,3 +483,7 @@ have none.
   window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
   opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
   what is typed there stays when the iPad is turned.
+- R12.12 The ledger's lines show every column (treasure and earned income, bought and sold, balance) where they
+  fit. Narrower, as in the second column of an iPad's page, a line whose label fits whole on one line ("Starting
+  gold", "Gold earned") keeps it beside its one amount and its balance, under "Amount" and "Balance"; a longer
+  label, such as a purchase's name, goes above its figures, as everywhere on an iPhone (#211).
