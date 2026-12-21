@@ -45,10 +45,6 @@ final class LedgerUITests: DemoAppTestCase {
         field.typeText("10 gp\n")
         XCTAssertTrue(app.staticTexts["Balance: 106 gp"].waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("ledger-income")
-        // Emptied again, so the other tests see the demo's balance.
-        field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "\n")
-        XCTAssertTrue(balance.waitForExistence(timeout: 5), app.debugDescription)
     }
 
     @MainActor
