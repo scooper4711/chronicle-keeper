@@ -32,35 +32,25 @@ final class LedgerUITests: DemoAppTestCase {
         XCTAssertTrue(app.staticTexts["Rope, 2 of them"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
-    /// In landscape, a 13-inch iPad puts the ledger in the page's second column, narrower than all its columns: a
-    /// line still keeps its label and its field on one line there (#211).
+    /// In landscape, a 13-inch iPad with the sidebar open puts the ledger in the page's second column, too narrow
+    /// for every column: a line with a field still keeps its label beside the field, for gold and for credits
+    /// (#211). It bites only there: a narrower iPad (CI's) shows one wide column, where the line fits anyway.
     @MainActor
-    func testALedgerLineKeepsItsLabelBesideItsFieldInLandscape() {
+    func testALedgerLineKeepsItsLabelBesideItsFieldInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only an iPad's page has a second column")
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
-        let label = app.staticTexts["Starting gold"].firstMatch
-        scrollIntoView(label)
-        XCTAssertTrue(label.waitForExistence(timeout: 5), app.debugDescription)
-        let field = app.textFields["Starting funds"].firstMatch
-        XCTAssertTrue(field.exists, app.debugDescription)
-        assertOnOneLine(label, field)
-        saveScreenshots("ledger-one-line")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        // With the sidebar closed, the column is wider: the line still keeps to one line.
-        let sidebar = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'sidebar'")).firstMatch
-        XCTAssertTrue(sidebar.waitForExistence(timeout: 5), app.debugDescription)
-        sidebar.tap()
-        scrollIntoView(label)
-        assertOnOneLine(label, field)
-        saveScreenshots("ledger-one-line-no-sidebar")
-    }
-
-    private func assertOnOneLine(_ label: XCUIElement, _ field: XCUIElement,
-                                 file: StaticString = #filePath, line: UInt = #line) {
-        let section = app.buttons["Gold & Purchases"].firstMatch.frame
-        XCTAssertLessThan(abs(label.frame.midY - field.frame.midY), field.frame.height / 2,
-                          "label \(label.frame), field \(field.frame), section \(section)", file: file, line: line)
+        for (character, label) in [("Valeria Stonebrook", "Starting gold"), ("Zix-7", "Starting credits")] {
+            app.staticTexts[character].firstMatch.tap()
+            let text = app.staticTexts[label].firstMatch
+            scrollIntoView(text)
+            XCTAssertTrue(text.waitForExistence(timeout: 5), app.debugDescription)
+            let field = app.textFields["Starting funds"].firstMatch
+            XCTAssertLessThan(abs(text.frame.midY - field.frame.midY), field.frame.height / 2,
+                              "\(character): label \(text.frame), field \(field.frame)")
+            saveScreenshots("ledger-one-line-\(character.prefix(3))")
+            XCUIDevice.shared.orientation = .landscapeLeft
+        }
     }
 
     @MainActor
