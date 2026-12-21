@@ -193,6 +193,7 @@ struct LedgerVector: Encodable, Equatable {
         case .startingFunds(let amount): made("startingFunds", entered: amount)
         case .earned(let amount): made("earned", entered: amount)
         case .notCounted(let amount): made("notCounted", entered: amount)
+        case .earnedIncome(let amount): made("earnedIncome", entered: amount)
         case let .purchase(purchase, marks): made("purchase", item: purchase.name, marks: marks.map(mark))
         case .sale(let purchase): made("sale", item: purchase.name)
         }

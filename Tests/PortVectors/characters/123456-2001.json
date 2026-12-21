@@ -93,6 +93,11 @@
             "type" : "earned"
           },
           {
+            "amount" : 0,
+            "balance" : 1800,
+            "type" : "earnedIncome"
+          },
+          {
             "amount" : -1200,
             "balance" : 600,
             "item" : "Healing Potion (Lesser)",
@@ -117,6 +122,11 @@
             "balance" : 2600,
             "entered" : 2000,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 2600,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"
@@ -130,6 +140,11 @@
             "balance" : 3300,
             "entered" : 700,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 3300,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"
@@ -142,6 +157,11 @@
             "amount" : 0,
             "balance" : 3300,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 3300,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"
@@ -155,6 +175,11 @@
             "balance" : 7100,
             "entered" : 3800,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 7100,
+            "type" : "earnedIncome"
           },
           {
             "amount" : 100,
@@ -182,6 +207,11 @@
             "amount" : 0,
             "balance" : 6600,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 6600,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"
@@ -195,6 +225,11 @@
             "balance" : 9600,
             "entered" : 3000,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 9600,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"

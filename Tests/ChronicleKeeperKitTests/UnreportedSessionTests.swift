@@ -127,7 +127,7 @@ struct UnreportedSessionTests {
         let ledger = WealthLedger(record: roster.characters[0])
         let group = try #require(ledger.groups.last)
         #expect(group.id == "unreported/a")
-        #expect(group.lines.map(\.amount) == [1_400, -50])
+        #expect(group.lines.map(\.amount) == [1_400, 0, -50])
         #expect(ledger.balance == 1_500 + 1_400 - 50)
         #expect(ledger.adventuresWithoutGold == 1)
     }
