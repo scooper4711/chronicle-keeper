@@ -25,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When paizo.com refuses your password and then stumbles, Chronicle Keeper no longer sends the same password
   again and again
 - A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
-  being read as session 0, and what you kept for it moves along with it
+  being read as session 0, and what you kept for it moves along with it. If one character played two such
+  sessions in the same event, what you kept for them was shared and can't be told apart: nothing of it is deleted,
+  but it isn't shown any more, so add the chronicle sheet and its values again to the right session
 - An adventure's title no longer disappears when its row has a badge and little room, as on an iPad mini in portrait
   with the sidebar open: each adventure then takes two lines, as on an iPhone
 - Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of
