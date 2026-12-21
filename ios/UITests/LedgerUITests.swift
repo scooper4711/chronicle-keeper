@@ -32,6 +32,25 @@ final class LedgerUITests: DemoAppTestCase {
         XCTAssertTrue(app.staticTexts["Rope, 2 of them"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// Income earned after an adventure and not on its sheet counts in the balance (R5.14).
+    @MainActor
+    func testIncomeEarnedAfterAnAdventureCountsInTheBalance() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let balance = app.staticTexts["Balance: 96 gp"]
+        XCTAssertTrue(balance.waitForExistence(timeout: 5), app.debugDescription)
+        let field = app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Income earned after'")).firstMatch
+        scrollIntoView(field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
+        field.tap()
+        field.typeText("10 gp\n")
+        XCTAssertTrue(app.staticTexts["Balance: 106 gp"].waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("ledger-income")
+        // Emptied again, so the other tests see the demo's balance.
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "\n")
+        XCTAssertTrue(balance.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
     @MainActor
     func testALedgerGroupFoldsAwayAndBack() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
