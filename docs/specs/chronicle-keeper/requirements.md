@@ -417,6 +417,10 @@ have none.
   from its title, as the section does. A folded group keeps its title and says what it holds and the balance after
   it ("2 purchases, 1 sale · 120 gp"). Whether a group is folded is kept per character and group, across launches,
   on the device only. Dropping a purchase or sale on a folded group still moves it there.
+- **R5.14** Each adventure that counts has an "Income earned" line under its gold, with one field for income earned
+  after the session and not on its chronicle sheet (Earn Income in downtime; Stephen, 2026-12-21, #174). The sheet's
+  own Earn Income box stays part of the gold (R5.2). An empty field counts as nothing and isn't counted as missing;
+  what is typed is kept as it is, unchecked against the Earn Income table. A repeat no Replay covers has none (R5.12).
 - **R5.12** A repeat no Replay covers (R2.12) gives nothing to the ledger, and its group is locked:
   - The group is grayed out. Its gold field stays, read-only, so what the user typed or the sheet filled in isn't
     lost, but the amount doesn't count toward the balance, says so, and doesn't count as missing (R5.2).

@@ -150,6 +150,9 @@ beside `settings.json` and joins the two when loading. In CloudKit it is the `we
 `Character` record: an old build sets only `settings` and `portrait`, so the server keeps `wealth`. The sync
 ledger stores the agreed wealth beside the agreed settings (`SyncLedger.Entry.ancestorWealth`). `WealthMerge`
 merges entered gold and purchases per key, three ways, as overrides are; the starting funds pick as a field.
+Earned income (R5.14) is one more such map, `earnedIncome`, left out of the JSON while empty and moved with a
+session's gold (`SheetTransfer`). An older version on another device carries it along whole and never changes it,
+but doesn't move it when it moves a session's data, so income can stay under the old key until that device updates.
 
 The same risk lives inside the ledger: a later version may add fields to a purchase (crafting). So
 `CharacterWealth`, `Purchase` and `AccessLink` keep any field they don't know (`UnknownFields`) and write it back
