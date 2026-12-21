@@ -43,9 +43,9 @@ struct WealthLedgerTests {
         let ledger = WealthLedger(record: Factory.record(wealth: wealth))
         #expect(ledger.groups.map(\.id) == ["", Factory.key(1), Factory.key(2), Factory.key(3)])
         #expect(ledger.groups[0].lines.map(\.balance) == [1_500, 1_100])
-        #expect(ledger.groups[1].lines.map(\.balance) == [2_500, 1_500])
-        #expect(ledger.groups[2].lines.map(\.id) == ["earned", "sale-rope"])
-        #expect(ledger.groups[2].lines.map(\.balance) == [1_500, 1_700])
+        #expect(ledger.groups[1].lines.map(\.balance) == [2_500, 2_500, 1_500])
+        #expect(ledger.groups[2].lines.map(\.id) == ["earned", "earnedIncome", "sale-rope"])
+        #expect(ledger.groups[2].lines.map(\.balance) == [1_500, 1_500, 1_700])
         #expect(ledger.balance == 1_700)
         #expect(ledger.adventuresWithoutGold == 2)
         #expect(!ledger.isOverspent)
@@ -79,7 +79,7 @@ struct WealthLedgerTests {
         wealth.add(Factory.purchase("new", price: 1_000, after: Factory.key(1)))
         wealth.sell("old", after: Factory.key(1), in: LedgerOrder(keys: [Factory.key(1)]))
         let lines = WealthLedger(record: Factory.record(sessions: 1, wealth: wealth)).groups[1].lines
-        #expect(lines.map(\.id) == ["earned", "sale-old", "purchase-new"])
+        #expect(lines.map(\.id) == ["earned", "earnedIncome", "sale-old", "purchase-new"])
     }
 
     @Test func anItemBoughtAndSoldAfterTheSameAdventureIsBoughtFirst() {
@@ -90,8 +90,8 @@ struct WealthLedgerTests {
         wealth.sell("old", after: Factory.key(1), in: order)
         wealth.sell("rope", after: Factory.key(1), in: order)
         let lines = WealthLedger(record: Factory.record(sessions: 1, wealth: wealth)).groups[1].lines
-        #expect(lines.map(\.id) == ["earned", "sale-old", "purchase-rope", "sale-rope"])
-        #expect(lines.map(\.balance) == [500, 1_000, 990, 995])
+        #expect(lines.map(\.id) == ["earned", "earnedIncome", "sale-old", "purchase-rope", "sale-rope"])
+        #expect(lines.map(\.balance) == [500, 500, 1_000, 990, 995])
     }
 
     @Test func overspendingIsShownAndMovingThePurchaseLaterClearsIt() {

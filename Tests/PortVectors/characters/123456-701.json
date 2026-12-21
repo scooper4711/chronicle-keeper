@@ -53,6 +53,11 @@
             "type" : "earned"
           },
           {
+            "amount" : 0,
+            "balance" : 2250,
+            "type" : "earnedIncome"
+          },
+          {
             "amount" : -1200,
             "balance" : 1050,
             "item" : "Holo-Skin Drone",
@@ -75,6 +80,11 @@
             "amount" : 0,
             "balance" : 1050,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1050,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"

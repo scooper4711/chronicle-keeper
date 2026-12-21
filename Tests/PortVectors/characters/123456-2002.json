@@ -41,6 +41,11 @@
             "amount" : 0,
             "balance" : 1500,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"
@@ -53,6 +58,11 @@
             "amount" : 0,
             "balance" : 1500,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"
@@ -78,6 +88,11 @@
             "balance" : 2900,
             "entered" : 1400,
             "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 2900,
+            "type" : "earnedIncome"
           }
         ],
         "place" : "session"

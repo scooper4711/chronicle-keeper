@@ -170,6 +170,8 @@ struct LedgerGroupView: View {
         switch line.entry {
         case .startingFunds, .earned, .notCounted:
             OpeningLine(group: group, line: line, context: context)
+        case .earnedIncome:
+            EarnedIncomeLine(group: group, line: line, context: context)
         case let .purchase(purchase, marks):
             if editingID == purchase.id {
                 editor(for: purchase)

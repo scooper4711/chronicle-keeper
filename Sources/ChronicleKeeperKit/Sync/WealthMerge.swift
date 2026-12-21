@@ -14,6 +14,7 @@ public enum WealthMerge {
             purchases: perKey(local.purchases, remote.purchases, ancestor.purchases))
         merged.sheetReadings = perKey(local.sheetReadings, remote.sheetReadings, ancestor.sheetReadings)
         merged.replays = perKey(local.replays, remote.replays, ancestor.replays)
+        merged.earnedIncome = perKey(local.earnedIncome, remote.earnedIncome, ancestor.earnedIncome)
         merged.unknownFields = SettingsMerge.pick(local.unknownFields, remote.unknownFields, ancestor.unknownFields)
         return merged
     }
