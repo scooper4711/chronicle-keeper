@@ -104,13 +104,26 @@ extension Purchase {
 /// Starting gold (the empty key) comes first; a key no adventure has any more comes last.
 public struct LedgerOrder: Sendable {
     private let positions: [String: Int]
+    /// The keys of repeats no Replay covers (R5.12): nothing in them can be sold.
+    private let locked: Set<String>
 
     /// `keys` are the adventures' `keyWithinCharacter`, oldest first by `SessionProgress.applyOrder`.
-    public init(keys: [String]) {
+    public init(keys: [String], locked: Set<String> = []) {
         var positions = [String: Int]()
         for (index, key) in keys.enumerated() where positions[key] == nil { positions[key] = index + 1 }
         positions[""] = 0
         self.positions = positions
+        self.locked = locked
+    }
+
+    /// Whether the key is starting gold or one of the adventures.
+    public func contains(_ key: String) -> Bool {
+        positions[key] != nil
+    }
+
+    /// Whether the key is a repeat no Replay covers (R5.12).
+    public func isLocked(_ key: String) -> Bool {
+        locked.contains(key)
     }
 
     public func position(of key: String) -> Int {

@@ -156,9 +156,12 @@ struct LedgerGroupView: View {
         if isAdding {
             editor(for: Purchase(name: "", unitPrice: 0, boughtAfter: group.id))
         } else if group.place != .unlisted, !group.isLocked {
-            Button { isAdding = true } label: { Label("Add Purchase", systemImage: "plus") }
-                .buttonStyle(.borderless).font(.callout)
-                .accessibilityHint("Adds a purchase made after \(group.title)")
+            HStack(spacing: 20) {
+                Button { isAdding = true } label: { Label("Add Purchase", systemImage: "plus") }
+                    .buttonStyle(.borderless).font(.callout)
+                    .accessibilityHint("Adds a purchase made after \(group.title)")
+                SellInventoryButton(group: group, context: context)
+            }
         }
     }
 
