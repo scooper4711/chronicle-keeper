@@ -32,13 +32,15 @@ enum LedgerAmountColumn {
 /// A ledger line's columns: what it is, money coming in (treasure and earned income), money spent or got back from
 /// a sale, the balance after it, and its menu. The label wraps inside its column, so the figures stay under their
 /// titles; where they don't all fit, the figures go on a second line, without the empty column. A line with a field
-/// first tries its label beside its one amount (`LedgerNarrowLine`, #211).
-struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
+/// first tries its label beside its one amount (`LedgerNarrowLine`, #211). A note (a sheet's, a warning) goes under
+/// the label, and where the label is beside the amount, under the whole line at full width.
+struct LedgerLineLayout<Label: View, Note: View, Amount: View, Actions: View>: View {
     let balance: Int
     let column: LedgerAmountColumn
     let context: LedgerContext
     var narrow = LedgerNarrowLine.labelAbove
     @ViewBuilder let label: () -> Label
+    @ViewBuilder let note: () -> Note
     @ViewBuilder let amount: () -> Amount
     @ViewBuilder let actions: () -> Actions
 
@@ -46,24 +48,33 @@ struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: LedgerColumn.spacing) {
                 // A small ideal width, so ViewThatFits measures the label as wrapped rather than on one line.
-                label().frame(minWidth: LedgerColumn.minimumLabel, idealWidth: LedgerColumn.minimumLabel,
-                              maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 4) { label(); note() }
+                    .frame(minWidth: LedgerColumn.minimumLabel, idealWidth: LedgerColumn.minimumLabel,
+                           maxWidth: .infinity, alignment: .leading)
                 incomeCell
                 changeCell
                 balanceAndActions
             }
             if narrow == .labelBesideAmount {
-                HStack(spacing: LedgerColumn.spacing) {
-                    // Its full height, or a label measured as wrapped is drawn on one line and cut ("Starting cre…").
-                    label().fixedSize(horizontal: false, vertical: true)
-                        .frame(minWidth: LedgerColumn.compactLabel, idealWidth: LedgerColumn.compactLabel,
-                               maxWidth: .infinity, alignment: .leading)
-                    ownCell
-                    balanceAndActions
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: LedgerColumn.spacing) {
+                        // Its full height, or a label measured as wrapped is drawn on one line and cut
+                        // ("Starting cre…").
+                        label().fixedSize(horizontal: false, vertical: true)
+                            .frame(minWidth: LedgerColumn.compactLabel, idealWidth: LedgerColumn.compactLabel,
+                                   maxWidth: .infinity, alignment: .leading)
+                        ownCell
+                        balanceAndActions
+                    }
+                    // No width of its own to measure, so a long note doesn't refuse this layout: it wraps under the
+                    // line at the line's full width.
+                    note().fixedSize(horizontal: false, vertical: true)
+                        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
                 label()
+                note()
                 HStack(spacing: LedgerColumn.spacing) {
                     Spacer(minLength: 0)
                     ownCell
@@ -72,6 +83,13 @@ struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
             }
         }
         .font(.callout)
+    }
+
+    init(balance: Int, column: LedgerAmountColumn, context: LedgerContext, narrow: LedgerNarrowLine = .labelAbove,
+         @ViewBuilder label: @escaping () -> Label, @ViewBuilder note: @escaping () -> Note,
+         @ViewBuilder amount: @escaping () -> Amount, @ViewBuilder actions: @escaping () -> Actions) {
+        (self.balance, self.column, self.context, self.narrow) = (balance, column, context, narrow)
+        (self.label, self.note, self.amount, self.actions) = (label, note, amount, actions)
     }
 
     /// The line's amount in its own column, without the empty one.
@@ -96,6 +114,16 @@ struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
                 .accessibilityLabel("Balance \(context.format(balance))")
             actions().frame(width: LedgerColumn.actions)
         }
+    }
+}
+
+extension LedgerLineLayout where Note == EmptyView {
+    /// A line without a note.
+    init(balance: Int, column: LedgerAmountColumn, context: LedgerContext, narrow: LedgerNarrowLine = .labelAbove,
+         @ViewBuilder label: @escaping () -> Label, @ViewBuilder amount: @escaping () -> Amount,
+         @ViewBuilder actions: @escaping () -> Actions) {
+        self.init(balance: balance, column: column, context: context, narrow: narrow, label: label,
+                  note: { EmptyView() }, amount: amount, actions: actions)
     }
 }
 
@@ -143,15 +171,14 @@ struct OpeningLine: View {
 
     var body: some View {
         LedgerLineLayout(balance: line.balance, column: .income, context: context, narrow: .labelBesideAmount) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(label)
-                if case .session(let progress) = group.place {
-                    SheetFundsNote(
-                        sheet: SessionSheet(session: progress.session, record: context.record, store: context.store))
-                    if !progress.counts {
-                        Text(DuplicateText.goldNote).font(.caption).alerting(.duplicate)
-                            .accessibilityIdentifier("duplicate-gold-note")
-                    }
+            Text(label)
+        } note: {
+            if case .session(let progress) = group.place {
+                SheetFundsNote(
+                    sheet: SessionSheet(session: progress.session, record: context.record, store: context.store))
+                if !progress.counts {
+                    Text(DuplicateText.goldNote).font(.caption).alerting(.duplicate)
+                        .accessibilityIdentifier("duplicate-gold-note")
                 }
             }
         } amount: {
