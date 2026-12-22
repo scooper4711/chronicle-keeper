@@ -146,6 +146,11 @@ struct SessionFacts: View {
             if ProgressCalculator(campaign: cells.record.campaign).offersPregen(for: session) {
                 SessionFact("Played As") { PlayedAsMenu(progress: progress, record: cells.record, store: cells.store) }
             }
+            if CreditTimingMenu.offers(progress) {
+                SessionFact("Applies") {
+                    CreditTimingMenu(progress: progress, record: cells.record, store: cells.store)
+                }
+            }
             SessionFact("XP", text: SessionFactText.xp(progress), note: SessionExplanation.xp(progress))
             if progress.waitsForLevel == nil {
                 SessionFact("Progress") { progressBar }
