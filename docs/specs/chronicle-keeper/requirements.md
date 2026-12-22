@@ -446,6 +446,10 @@ have none.
   after the session and not on its chronicle sheet (Earn Income in downtime; Stephen, 2026-12-21, #174). The sheet's
   own Earn Income box stays part of the gold (R5.2). An empty field counts as nothing and isn't counted as missing;
   what is typed is kept as it is, unchecked against the Earn Income table. A repeat no Replay covers has none (R5.12).
+- **R5.15** Under each adventure, next to Add Purchase, a Sell Inventory button lists what was bought before that
+  adventure and isn't sold yet, each with its sale value (R5.4). The player ticks what to sell, sees the total, and
+  sells it all after that adventure in one go (Stephen, 2026-12-22, #212). A purchase sells whole, as with R5.4. The
+  button shows only where there is something to sell, and not under a locked adventure.
 - **R5.12** A repeat no Replay covers (R2.12) gives nothing to the ledger, and its group is locked:
   - The group is grayed out. Its gold field stays, read-only, so what the user typed or the sheet filled in isn't
     lost, but the amount doesn't count toward the balance, says so, and doesn't count as missing (R5.2).
