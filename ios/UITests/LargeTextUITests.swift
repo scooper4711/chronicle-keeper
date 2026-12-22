@@ -19,10 +19,10 @@ final class LargeTextUITests: DemoAppTestCase {
         saveScreenshots("large-text")
     }
 
-    /// Add Purchase and Sell Inventory sit side by side under an adventure: at the largest text on a small iPhone
-    /// both stay whole, inside the window and apart.
+    /// Add Purchase and Sell Inventory sit under an adventure: at the largest text on a small iPhone they stack,
+    /// each whole on one line, inside the window and apart.
     @MainActor
-    func testTheLedgerButtonsFitSideBySide() {
+    func testTheLedgerButtonsStayWhole() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
         let sell = element("sell-inventory")
         // At this size the page is long: swipe until the button is really on screen, past what `scrollIntoView` does.
@@ -36,5 +36,8 @@ final class LargeTextUITests: DemoAppTestCase {
         let window = app.windows.firstMatch.frame
         XCTAssertLessThanOrEqual(sell.frame.maxX, window.maxX, "Sell Inventory runs off the screen")
         XCTAssertFalse(add?.frame.intersects(sell.frame) ?? true, "the buttons overlap: \(app.debugDescription)")
+        // Broken over four lines, each was about 300 points tall; on one line about 70.
+        XCTAssertLessThan(sell.frame.height, 120, "Sell Inventory breaks over lines")
+        XCTAssertLessThan(add?.frame.height ?? .infinity, 120, "Add Purchase breaks over lines")
     }
 }
