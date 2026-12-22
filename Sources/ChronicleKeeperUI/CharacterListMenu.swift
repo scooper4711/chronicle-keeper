@@ -5,8 +5,8 @@ import SwiftUI
 struct CharacterListChoices: DynamicProperty {
     /// Forgets the choices, so each UI test starts from the whole list (`-resetCharacterList`).
     static func reset(_ defaults: UserDefaults = .standard) {
-        let keys = ["characters.sort", "characters.hiddenGames", "characters.levels.lowest", "characters.levels.highest"]
-        for key in keys { defaults.removeObject(forKey: key) }
+        let levels = ["characters.levels.lowest", "characters.levels.highest"]
+        for key in ["characters.sort", "characters.hiddenGames"] + levels { defaults.removeObject(forKey: key) }
     }
 
     @AppStorage("characters.sort") var sort = CharacterSort.number
