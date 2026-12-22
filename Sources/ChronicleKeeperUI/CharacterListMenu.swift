@@ -3,6 +3,12 @@ import SwiftUI
 
 /// The sidebar's sort and filter choices, kept across launches on this device (R3.10).
 struct CharacterListChoices: DynamicProperty {
+    /// Forgets the choices, so each UI test starts from the whole list (`-resetCharacterList`).
+    static func reset(_ defaults: UserDefaults = .standard) {
+        let keys = ["characters.sort", "characters.hiddenGames", "characters.levels.lowest", "characters.levels.highest"]
+        for key in keys { defaults.removeObject(forKey: key) }
+    }
+
     @AppStorage("characters.sort") var sort = CharacterSort.number
     /// The hidden games' short names, comma-separated.
     @AppStorage("characters.hiddenGames") private var hiddenGames = ""

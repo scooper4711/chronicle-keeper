@@ -12,6 +12,8 @@ public struct ChronicleKeeperApp: App {
         let session = AccountSession(live: .standard())
         // `-demo` opens on the demo account, for UI tests and screenshots.
         if ProcessInfo.processInfo.arguments.contains("-demo") { session.startDemo() }
+        // `-resetCharacterList` forgets the list's sort and filters, so one UI test's choices can't hide another's.
+        if ProcessInfo.processInfo.arguments.contains("-resetCharacterList") { CharacterListChoices.reset() }
         _session = State(initialValue: session)
     }
 
