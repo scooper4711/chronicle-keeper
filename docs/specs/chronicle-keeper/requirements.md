@@ -265,12 +265,34 @@ adventures played, faction reputation, XP and level.
   the adventure's lowest, unless the character is at 1st level, when it applies at once; its gold hint (R5.2) is
   for 1st level then, and otherwise for the pregen's level. The app doesn't track Boons or item unlocks, so the
   rest of the first case is the player's to follow. The Guide lets a 1st-level character's player choose any of
-  the three ways; the app always applies at once there, as Stephen chose. A Chronicle still waiting says which
+  the three ways; the app applies at once there unless the player holds it (below). A Chronicle still waiting says which
   level it waits for, and its XP counts as not counted yet, not as lost. GM credit gets no mark: it isn't earned
-  by playing a pregen, or anything. A stored level outside the adventure's
+  by playing a pregen, or anything (its timing is below). A stored level outside the adventure's
   range counts as no mark. First-edition
   characters get no mark: only the second-edition Guides were read for it. The mark is kept with the ledger
   (`CharacterWealth.pregenLevels`), which older versions leave whole, and moves with the session's other data.
+
+  **Applying at once or holding** (Stephen, 2026-12-22, #221: "Offer a choice", for GM credit and pregens alike).
+  The Guides' "GM Chronicles" (both second editions) say: "When a Chronicle is assigned to a character who is below
+  the lowest level allowed to play the adventure, treat it as if the GM had played a pregenerated character at the
+  lowest level allowed to play the adventure." So GM credit given below the range falls under the first case
+  above as well. Where a credit reaches a character at 1st level below the adventure's range, the session's page
+  offers both: apply it now, or hold it until the level it would wait for. A pregen's applies now unless the player
+  holds it (as before); GM credit is held unless the player applies it now (as before), so nothing recorded
+  changes until the player picks. The choice is kept with the ledger (`CharacterWealth.creditTimings`, a
+  `CreditTiming` per session as text), merges per session, moves with the session's other data, and stays in the
+  file even when it equals the default. A value this version doesn't know (a later one's) counts as no choice and
+  is kept. A stored choice on a session that doesn't qualify counts as none and stays in the file, so it holds
+  again if the session qualifies again.
+  What applying now changes, besides the XP counting at once (which can bring the character to a level that
+  releases other held Chronicles sooner, R2.6):
+  - Gold: "Award gold as if the earning character is at 1st level" ("credits" in Starfinder): the gold hint is for
+    1st level (R5.2).
+  - Downtime and Earned Income: "When a Chronicle is applied, the following things happen in order: earn adventure
+    gold, complete Downtime, then earn XP." Applied now, its Downtime is at 1st level. The app's income field takes
+    what the player typed (R5.14), so this is the player's to follow.
+  - Items and Boons: "they do not benefit from any Boons or item unlocks on the Chronicle until they reach the
+    lowest level allowed to play the adventure." The app doesn't track those, so this is the player's too.
 
 ## 3. Using the record
 
