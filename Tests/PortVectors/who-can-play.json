@@ -6,14 +6,14 @@
       {
         "eligibility" : "eligible",
         "level" : 1,
-        "name" : "Morrow Ashgrove",
-        "number" : "123456-2003"
+        "name" : "Zenobia Everbright",
+        "number" : "123456-2004"
       },
       {
         "eligibility" : "eligible",
-        "level" : 1,
-        "name" : "Zenobia Everbright",
-        "number" : "123456-2004"
+        "level" : 2,
+        "name" : "Morrow Ashgrove",
+        "number" : "123456-2003"
       },
       {
         "eligibility" : "alreadyPlayed",
@@ -40,12 +40,6 @@
       {
         "eligibility" : "outsideLevels",
         "level" : 1,
-        "name" : "Morrow Ashgrove",
-        "number" : "123456-2003"
-      },
-      {
-        "eligibility" : "outsideLevels",
-        "level" : 1,
         "name" : "Pip Underbough",
         "number" : "123456-2002"
       },
@@ -60,6 +54,12 @@
         "level" : 1,
         "name" : "Zenobia Everbright",
         "number" : "123456-2004"
+      },
+      {
+        "eligibility" : "outsideLevels",
+        "level" : 2,
+        "name" : "Morrow Ashgrove",
+        "number" : "123456-2003"
       }
     ],
     "highestLevel" : 8,

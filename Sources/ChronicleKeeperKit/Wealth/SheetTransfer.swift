@@ -2,13 +2,14 @@ import Foundation
 
 /// What the user keeps for a chronicle sheet's session, lifted out of a character's settings to be filed under
 /// another session (R1.15): what was read, the gold it gave, the income earned after it (R5.14), the correction to
-/// its track or XP, whether a Replay covers it (R2.12) and the pregen it was played as (R2.13). A session
-/// paizo.com moved to another character (#55) may have gold and no sheet.
+/// its track or XP, whether a Replay covers it (R2.12), the pregen it was played as and when its credit applies
+/// (R2.13). A session paizo.com moved to another character (#55) may have gold and no sheet.
 struct SheetTransfer: Hashable, Sendable {
     var reading: SheetReading?
     var earned: Int?
     var earnedIncome: Int?
     var pregenLevel: Int?
+    var creditTiming: String?
     var override: SessionOverride?
     var replay: Bool?
 }
@@ -22,6 +23,7 @@ extension CharacterSettings {
             reading: reading, earned: wealth.earned.removeValue(forKey: key),
             earnedIncome: wealth.earnedIncome.removeValue(forKey: key),
             pregenLevel: wealth.pregenLevels.removeValue(forKey: key),
+            creditTiming: wealth.creditTimings.removeValue(forKey: key),
             override: overrides.removeValue(forKey: key), replay: wealth.replays.removeValue(forKey: key))
     }
 
@@ -34,7 +36,8 @@ extension CharacterSettings {
         let transfer = SheetTransfer(
             reading: wealth.sheetReadings.removeValue(forKey: key), earned: wealth.earned.removeValue(forKey: key),
             earnedIncome: wealth.earnedIncome.removeValue(forKey: key),
-            pregenLevel: wealth.pregenLevels.removeValue(forKey: key), override: override,
+            pregenLevel: wealth.pregenLevels.removeValue(forKey: key),
+            creditTiming: wealth.creditTimings.removeValue(forKey: key), override: override,
             replay: wealth.replays.removeValue(forKey: key))
         return transfer == SheetTransfer() ? nil : transfer
     }
@@ -44,6 +47,7 @@ extension CharacterSettings {
     var reportedSessionKeys: Set<String> {
         let keys = Set(wealth.sheetReadings.keys).union(wealth.earned.keys).union(overrides.keys)
             .union(wealth.replays.keys).union(wealth.earnedIncome.keys).union(wealth.pregenLevels.keys)
+            .union(wealth.creditTimings.keys)
         return keys.filter { UnreportedSheet.id(ofKey: $0) == nil }
     }
 
@@ -59,6 +63,7 @@ extension CharacterSettings {
         if wealth.earned[key] == nil { wealth.earned[key] = transfer.earned }
         if wealth.earnedIncome[key] == nil { wealth.earnedIncome[key] = transfer.earnedIncome }
         if wealth.pregenLevels[key] == nil { wealth.pregenLevels[key] = transfer.pregenLevel }
+        if wealth.creditTimings[key] == nil { wealth.creditTimings[key] = transfer.creditTiming }
         if wealth.replays[key] == nil { wealth.replays[key] = transfer.replay }
         if override(for: session) == nil, let correction = transfer.override { setOverride(correction, for: session) }
     }

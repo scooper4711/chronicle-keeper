@@ -55,6 +55,9 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var isReplayed = false
     /// The level of the pregen the session was played as (R2.13), or nil when the character played it.
     public internal(set) var pregenLevel: Int?
+    /// When a credit given to a 1st-level character below the adventure's range applies (R2.13); nil where the
+    /// session can't have the choice. A pregen's applies at once unless the player chose otherwise, GM credit waits.
+    public internal(set) var creditTiming: CreditTiming?
     /// Whether the credit waited for the character to reach a level: below the adventure's range, or below the
     /// pregen's level (R2.6, R2.13).
     public internal(set) var wasHeld = false

@@ -198,6 +198,8 @@ struct RewardStoreTests {
         ])
         let pip = store.claimableRewards(for: "\(DemoAccount.playerNumber)-2002")
         #expect(pip.map(\.title) == ["Wayfinder"])
-        #expect(store.claimableRewards.count == 4)
+        let morrow = store.claimableRewards(for: "\(DemoAccount.playerNumber)-2003")
+        #expect(morrow.map(\.title) == ["Wayfinder"])
+        #expect(store.claimableRewards.count == 5)
     }
 }

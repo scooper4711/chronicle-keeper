@@ -52,6 +52,12 @@ struct SellInventoryTests {
         #expect(wealth.purchases["sword"]?.soldAfter == "c")
     }
 
+    @Test func nothingIsOfferedUnderALockedAdventure() {
+        let locked = LedgerOrder(keys: ["a", "b", "c"], locked: ["b"])
+        #expect(wealth([("gear", "")]).sellable(after: "b", in: locked).isEmpty)
+        #expect(wealth([("gear", "")]).sellable(after: "c", in: locked).map(\.id) == ["gear"])
+    }
+
     @Test func nothingIsOfferedAfterAKeyTheLedgerDoesntKnow() {
         #expect(wealth([("gear", "")]).sellable(after: "unlisted", in: order).isEmpty)
     }

@@ -51,7 +51,7 @@ public enum DemoAccount {
     ]
 
     static var sessions: [PlayedSession] {
-        valeriaSessions + pipSessions + starfinderSessions
+        valeriaSessions + pipSessions + morrowSessions + starfinderSessions
     }
 
     private static var valeriaSessions: [PlayedSession] {
@@ -82,6 +82,23 @@ public enum DemoAccount {
             slow.session(for: who, number: 7, daysAgo: 120, campaign: .pathfinder2),
             credit.session(for: player, number: 8, daysAgo: 60, campaign: .pathfinder2),
             repeated.session(for: player, number: 12, daysAgo: 20, campaign: .pathfinder2)
+        ]
+    }
+
+    /// GM credit for a 3rd- to 6th-level adventure given to her at 1st level and applied at once, as the Guide lets a
+    /// 1st-level character (R2.13): she reaches level 2 sooner, which releases a Chronicle held for level 2.
+    private static var morrowSessions: [PlayedSession] {
+        let who = DemoCharacter(number: "\(playerNumber)-2003", name: "Morrow Ashgrove")
+        let player = DemoCharacter(number: playerNumber, name: who.name)
+        let credit = DemoAdventure.scenario("#6-14: The Gilded Cage", levels: "3rd- through 6th", isCredit: true)
+        let waiting = DemoAdventure.scenario("#6-03: Salt and Silence", levels: "2nd- through 5th")
+        let first = DemoAdventure.scenario("#6-01: Lanterns in the Fog", levels: "1st- through 4th")
+        let second = DemoAdventure.scenario("#6-04: An Enkindled Carnival", levels: "1st- through 4th")
+        return [
+            credit.session(for: player, number: 13, daysAgo: 250, campaign: .pathfinder2),
+            waiting.session(for: who, number: 14, daysAgo: 200, campaign: .pathfinder2),
+            first.session(for: who, number: 15, daysAgo: 150, campaign: .pathfinder2),
+            second.session(for: who, number: 16, daysAgo: 100, campaign: .pathfinder2)
         ]
     }
 
