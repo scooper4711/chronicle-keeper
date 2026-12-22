@@ -11,7 +11,7 @@ class DemoAppTestCase: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
-        app.launchArguments = ["-demo"] + extraLaunchArguments
+        app.launchArguments = ["-demo", "-resetCharacterList"] + extraLaunchArguments
         app.launch()
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].firstMatch.waitForExistence(timeout: 30),
                       "the demo characters did not load: \(app.debugDescription)")

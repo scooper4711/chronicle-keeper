@@ -14,8 +14,11 @@ final class CharacterListUITests: DemoAppTestCase {
         app.buttons["Show All Characters"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].waitForExistence(timeout: 5), app.debugDescription)
 
-        // Every demo character is level 1.
+        // Morrow is the demo's only character above level 1 (her GM credit applied at once, R2.13); none is level 3.
         choose("From Level", "2")
+        XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Morrow Ashgrove"].firstMatch.exists, app.debugDescription)
+        choose("From Level", "3")
         XCTAssertTrue(app.staticTexts["No Matching Characters"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["Show All Characters"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].waitForExistence(timeout: 5), app.debugDescription)

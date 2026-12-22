@@ -12,10 +12,14 @@ enum SessionExplanation {
                 + "character reaches level \(level). It applies then."
         }
         guard progress.isOutOfLevelRange else { return "" }
-        return "The character was level \(progress.levelWhenPlayed) when this was played, outside the "
-            + "adventure's level range. The Guide to Organized Play holds a Chronicle like this until "
-            + "the character reaches the pregen's level, so it's shown credited at \(progress.creditLevel), "
-            + "the nearest level in range."
+        if !progress.wasHeld {
+            return "GM credit given to a 1st-level character, below the adventure's level range. The Guide to "
+                + "Organized Play treats it as a pregen of the adventure's lowest level, which a 1st-level character "
+                + "can apply at once, with gold as if at 1st level."
+        }
+        return "The character was level \(progress.levelWhenPlayed) when this was played, below the adventure's "
+            + "level range. The Guide to Organized Play held its Chronicle until the character reached level "
+            + "\(progress.creditLevel), and it applied then."
     }
 
     private static func pregenNote(_ progress: SessionProgress, pregen: Int) -> String {

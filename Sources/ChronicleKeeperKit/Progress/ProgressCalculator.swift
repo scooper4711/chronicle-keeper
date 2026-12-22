@@ -27,6 +27,7 @@ public struct ProgressCalculator: Sendable {
             trackSource: trackSource, xp: xp, xpSource: xpSource
         )
         progress.pregenLevel = pregenLevel(of: session, settings: settings)
+        progress.creditTiming = creditTiming(of: progress, settings: settings)
         return progress
     }
 
@@ -46,6 +47,23 @@ public struct ProgressCalculator: Sendable {
               (range.lowest...range.highest).contains(level)
         else { return nil }
         return level
+    }
+
+    /// Whether a session's credit can be applied at once or held, should it reach a 1st-level character below its
+    /// adventure's range (R2.13): a pregen's Chronicle, or GM credit, which the Guide treats as a pregen at the
+    /// adventure's lowest level. Second edition only, and only for a known range.
+    public func offersCreditTiming(for session: PlayedSession, pregenLevel: Int?) -> Bool {
+        [.pathfinder2, .starfinder2].contains(rules.campaign)
+            && AdventureClassifier.levelRange(of: session.adventure) != nil
+            && (session.isGameMaster || pregenLevel != nil)
+    }
+
+    /// The player's choice where the session can have one, else the default: a pregen's applies at once (Stephen,
+    /// 2026-12-21), GM credit waits, as it always did. A stored choice that doesn't qualify counts as none.
+    private func creditTiming(of progress: SessionProgress, settings: CharacterSettings) -> CreditTiming? {
+        guard offersCreditTiming(for: progress.session, pregenLevel: progress.pregenLevel) else { return nil }
+        let chosen = settings.wealth.creditTiming(of: progress.session.keyWithinCharacter)
+        return chosen ?? (progress.pregenLevel != nil ? .atOnce : .held)
     }
 
     /// Every session, newest first, each with the level it was credited at and where that fell in the order

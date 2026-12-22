@@ -61,12 +61,12 @@ struct CreditApplier {
     }
 
     /// The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13).
-    /// A pregen's Chronicle given to a 1st-level character applies at once; nil when nothing is waited for.
+    /// A credit given to a 1st-level character applies at once when its timing says so; nil when nothing is
+    /// waited for.
     private func holdLevel(of session: SessionProgress, before: CharacterLevel?) -> Int? {
         guard let range = AdventureClassifier.levelRange(of: session.session.adventure) else { return nil }
-        guard let pregen = session.pregenLevel else { return range.lowest }
-        if before?.level == 1 { return nil }
-        return max(pregen, range.lowest)
+        if before?.level == 1, session.creditTiming == .atOnce { return nil }
+        return max(session.pregenLevel ?? range.lowest, range.lowest)
     }
 
     private func holding(_ session: SessionProgress, before: CharacterLevel) -> SessionProgress {
@@ -83,7 +83,7 @@ struct CreditApplier {
     ) -> SessionProgress {
         var session = session
         session.levelWhenPlayed = before.level
-        // Only a pregen's Chronicle given to a 1st-level character applies at once below the range (R2.13).
+        // Only a credit given at once to a 1st-level character applies below the range (R2.13).
         let range = AdventureClassifier.levelRange(of: session.session.adventure)
         session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
         setCreditedAt(&session, before)

@@ -160,6 +160,10 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
     /// version rewrites `CharacterSettings` (and its `SessionOverride`s) without the fields it doesn't know, while
     /// the ledger's JSON keeps them whole. Moving it into `SessionOverride` would let an older device erase it.
     public var pregenLevels: [String: Int] = [:]
+    /// When the player chose to apply a credit given to a 1st-level character below its adventure's range (R2.13):
+    /// a `CreditTiming`'s raw value, keyed like `earned`. Kept as text, so a value a later version adds stays in the
+    /// file; read it through `creditTiming(of:)`. A choice stays even when it equals the default.
+    public var creditTimings: [String: String] = [:]
     /// Fields a newer version saved that this one doesn't know; written back as they were.
     public var unknownFields = UnknownFields()
 
@@ -211,7 +215,7 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
 
 extension CharacterWealth {
     private enum CodingKeys: String, CodingKey, CaseIterable {
-        case startingFunds, earned, purchases, sheetReadings, replays, earnedIncome, pregenLevels
+        case startingFunds, earned, purchases, sheetReadings, replays, earnedIncome, pregenLevels, creditTimings
     }
 
     /// Reads a ledger written by any version: a field missing gets its default, and one this version doesn't
@@ -226,6 +230,7 @@ extension CharacterWealth {
         replays = try values.decodeIfPresent([String: Bool].self, forKey: .replays) ?? [:]
         earnedIncome = try values.decodeIfPresent([String: Int].self, forKey: .earnedIncome) ?? [:]
         pregenLevels = try values.decodeIfPresent([String: Int].self, forKey: .pregenLevels) ?? [:]
+        creditTimings = try values.decodeIfPresent([String: String].self, forKey: .creditTimings) ?? [:]
         unknownFields = try UnknownFields(from: decoder, known: Set(CodingKeys.allCases.map(\.stringValue)))
     }
 
@@ -240,5 +245,6 @@ extension CharacterWealth {
         if !replays.isEmpty { try values.encode(replays, forKey: .replays) }
         if !earnedIncome.isEmpty { try values.encode(earnedIncome, forKey: .earnedIncome) }
         if !pregenLevels.isEmpty { try values.encode(pregenLevels, forKey: .pregenLevels) }
+        if !creditTimings.isEmpty { try values.encode(creditTimings, forKey: .creditTimings) }
     }
 }

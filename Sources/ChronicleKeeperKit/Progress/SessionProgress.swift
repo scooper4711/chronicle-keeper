@@ -55,6 +55,9 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var isReplayed = false
     /// The level of the pregen the session was played as (R2.13), or nil when the character played it.
     public internal(set) var pregenLevel: Int?
+    /// When a credit given to a 1st-level character below the adventure's range applies (R2.13); nil where the
+    /// session can't have the choice. A pregen's applies at once unless the player chose otherwise, GM credit waits.
+    public internal(set) var creditTiming: CreditTiming?
     /// Whether the credit waited for the character to reach a level: below the adventure's range, or below the
     /// pregen's level (R2.6, R2.13).
     public internal(set) var wasHeld = false
@@ -63,8 +66,11 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var waitsForLevel: Int?
 
     /// The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's
-    /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13).
+    /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13). Held GM credit
+    /// is for the level it applies at: "A GM's character receives credit for the level range they are in when the
+    /// Chronicle is applied".
     public var goldLevel: Int {
+        if session.isGameMaster, wasHeld { return creditLevel }
         guard let pregenLevel, wasHeld || levelWhenPlayed > 1 else { return levelWhenPlayed }
         return pregenLevel
     }

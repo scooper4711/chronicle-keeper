@@ -4,10 +4,19 @@
   ],
   "campaign" : "PFS2",
   "claimableRewards" : [
+    {
+      "faction" : "",
+      "offers" : [
+        "Wayfinder"
+      ],
+      "reason" : "You have played 4 sessions; it takes 2",
+      "sessionIDs" : [
 
+      ]
+    }
   ],
   "ledger" : {
-    "adventuresWithoutGold" : 0,
+    "adventuresWithoutGold" : 4,
     "balance" : 1500,
     "currency" : "gold",
     "groups" : [
@@ -23,19 +32,174 @@
           }
         ],
         "place" : "start"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "90013#13",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earnedIncome"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 1,
+        "key" : "90015#15",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earnedIncome"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 2,
+        "key" : "90016#16",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earnedIncome"
+          }
+        ],
+        "place" : "session"
+      },
+      {
+        "characterLevel" : 2,
+        "key" : "90014#14",
+        "lines" : [
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earned"
+          },
+          {
+            "amount" : 0,
+            "balance" : 1500,
+            "type" : "earnedIncome"
+          }
+        ],
+        "place" : "session"
       }
     ],
     "isOverspent" : false
   },
   "level" : {
-    "level" : 1,
-    "xp" : 0,
-    "xpIntoLevel" : 0,
+    "level" : 2,
+    "xp" : 16,
+    "xpIntoLevel" : 4,
     "xpPerLevel" : 12
   },
   "name" : "Morrow Ashgrove",
   "number" : "123456-2003",
   "sessions" : [
-
+    {
+      "adventure" : "#6-04: An Enkindled Carnival",
+      "applyOrder" : 3,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 8,
+      "date" : "2026-08-10",
+      "dateIsInferred" : false,
+      "id" : "90016#16#Morrow Ashgrove",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90016#16",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 12,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-01: Lanterns in the Fog",
+      "applyOrder" : 2,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 4,
+      "date" : "2026-06-21",
+      "dateIsInferred" : false,
+      "id" : "90015#15#Morrow Ashgrove",
+      "isOutOfLevelRange" : false,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90015#15",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 8,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-03: Salt and Silence",
+      "applyOrder" : 4,
+      "counts" : true,
+      "creditLevel" : 2,
+      "creditProgress" : 0,
+      "date" : "2026-05-02",
+      "dateIsInferred" : false,
+      "id" : "90014#14#Morrow Ashgrove",
+      "isOutOfLevelRange" : true,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90014#14",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 16,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    },
+    {
+      "adventure" : "#6-14: The Gilded Cage",
+      "applyOrder" : 1,
+      "counts" : true,
+      "creditLevel" : 1,
+      "creditProgress" : 0,
+      "date" : "2026-03-13",
+      "dateIsInferred" : false,
+      "id" : "90013#13#Morrow Ashgrove",
+      "isOutOfLevelRange" : true,
+      "isReplayed" : false,
+      "isReported" : true,
+      "key" : "90013#13",
+      "kind" : "scenario",
+      "levelWhenPlayed" : 1,
+      "totalXP" : 4,
+      "track" : "normal",
+      "trackSource" : "inferred",
+      "xp" : 4,
+      "xpLost" : 0,
+      "xpSource" : "rules"
+    }
   ]
 }

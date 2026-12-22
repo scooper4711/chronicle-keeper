@@ -9,6 +9,7 @@ public enum DemoWealth {
         [
             "\(DemoAccount.playerNumber)-2001": settings(with: valeria),
             "\(DemoAccount.playerNumber)-2002": settings(with: pip),
+            "\(DemoAccount.playerNumber)-2003": settings(with: morrow),
             "\(DemoAccount.playerNumber)-701": settings(with: zix)
         ]
     }
@@ -17,6 +18,13 @@ public enum DemoWealth {
         var settings = CharacterSettings()
         settings.wealth = wealth
         return settings
+    }
+
+    /// Her GM credit (`DemoAccount.morrowSessions`) applied at once, as the player chose (R2.13).
+    private static var morrow: CharacterWealth {
+        var wealth = CharacterWealth()
+        wealth.setCreditTiming(.atOnce, of: "90013#13")
+        return wealth
     }
 
     /// Gold for her first four adventures, and for the newest from its chronicle sheet; a Healing Potion (Lesser)

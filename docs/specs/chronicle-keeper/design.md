@@ -159,6 +159,11 @@ merges entered gold and purchases per key, three ways, as overrides are; the sta
 Earned income (R5.14) is one more such map, `earnedIncome`, left out of the JSON while empty and moved with a
 session's gold (`SheetTransfer`). An older version on another device carries it along whole and never changes it,
 but doesn't move it when it moves a session's data, so income can stay under the old key until that device updates.
+The pregen marks (`pregenLevels`) and the choice to apply a credit at once or hold it (`creditTimings`, R2.13)
+are such maps too. `creditTimings` holds each `CreditTiming` as its raw text, so a value a later version adds is
+kept, and read as no choice. 1.4.0 keeps the whole field as an unknown one: its choices survive a rewrite there and
+a merge after it. Ledger files as released versions wrote them are in `Tests/SavedFormats/<version>/`, and
+`SavedFormatTests` reads each with today's code.
 
 The same risk lives inside the ledger: a later version may add fields to a purchase (crafting). So
 `CharacterWealth`, `Purchase` and `AccessLink` keep any field they don't know (`UnknownFields`) and write it back
