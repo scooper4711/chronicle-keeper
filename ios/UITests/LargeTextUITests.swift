@@ -25,8 +25,9 @@ final class LargeTextUITests: DemoAppTestCase {
     func testTheLedgerButtonsFitSideBySide() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
         let sell = element("sell-inventory")
-        scrollIntoView(sell)
-        XCTAssertTrue(sell.waitForExistence(timeout: 5), app.debugDescription)
+        // At this size the page is long: swipe until the button is really on screen, past what `scrollIntoView` does.
+        for _ in 0..<40 where !sell.exists || !sell.isHittable { app.swipeUp() }
+        XCTAssertTrue(sell.isHittable, "Sell Inventory never came on screen: \(app.debugDescription)")
         saveScreenshots("large-text-ledger-buttons")
         // The Add Purchase beside this Sell Inventory: the one nearest it on the screen.
         let adds = app.buttons.matching(NSPredicate(format: "label == 'Add Purchase'")).allElementsBoundByIndex
