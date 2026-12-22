@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes Sources/ChronicleKeeperUI/Resources/ItemIcons/item-icons.tsv: the Rexard icon of every item Field Guide's
+"""Writes Sources/ChronicleKeeperLedgerUI/Resources/ItemIcons/item-icons.tsv: the Rexard icon of every item Field Guide's
 last import gave one, so a purchase shows the same icon Field Guide does.
 
 Field Guide picks the icons (its import's IconMap) and writes them to
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "Sources/ChronicleKeeperUI/Resources/ItemIcons/item-icons.tsv"
+OUTPUT = ROOT / "Sources/ChronicleKeeperLedgerUI/Resources/ItemIcons/item-icons.tsv"
 DEFAULT_MAP = ROOT.parent / "field-guide/.build/field-guide-import/icon-map.tsv"
 EQUIPMENT_PACKS = {"pf2e.equipment-srd", "sf2e.equipment"}
 

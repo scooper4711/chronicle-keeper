@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A section of the character page with a title that folds it away. Whether it's folded is kept per section, for
 /// every character and across launches. What `trailing` shows on the title's right stays visible while it's folded.
-struct CollapsibleSection<Trailing: View, Content: View>: View {
+package struct CollapsibleSection<Trailing: View, Content: View>: View {
     let title: String
     let spacing: CGFloat
     let trailing: Trailing
@@ -10,7 +10,7 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
     @AppStorage private var isCollapsed: Bool
 
     /// `id` names the section in the user defaults (`section.<id>.collapsed`).
-    init(
+    package init(
         _ title: String, id: String, spacing: CGFloat = 8,
         @ViewBuilder trailing: () -> Trailing, @ViewBuilder content: () -> Content
     ) {
@@ -21,7 +21,7 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
         _isCollapsed = AppStorage(wrappedValue: false, "section.\(id).collapsed")
     }
 
-    var body: some View {
+    package var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
             HStack {
                 CollapsibleTitle(title, isCollapsed: $isCollapsed)
@@ -35,22 +35,22 @@ struct CollapsibleSection<Trailing: View, Content: View>: View {
 }
 
 extension CollapsibleSection where Trailing == EmptyView {
-    init(_ title: String, id: String, spacing: CGFloat = 8, @ViewBuilder content: () -> Content) {
+    package init(_ title: String, id: String, spacing: CGFloat = 8, @ViewBuilder content: () -> Content) {
         self.init(title, id: id, spacing: spacing, trailing: { EmptyView() }, content: content)
     }
 }
 
 /// The title that folds a section away and back: a chevron that turns, and the title in a headline.
-struct CollapsibleTitle: View {
+package struct CollapsibleTitle: View {
     let title: String
     @Binding var isCollapsed: Bool
 
-    init(_ title: String, isCollapsed: Binding<Bool>) {
+    package init(_ title: String, isCollapsed: Binding<Bool>) {
         self.title = title
         _isCollapsed = isCollapsed
     }
 
-    var body: some View {
+    package var body: some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) { isCollapsed.toggle() }
         } label: {

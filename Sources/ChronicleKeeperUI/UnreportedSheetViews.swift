@@ -69,8 +69,6 @@ private struct SessionBadge: View {
 extension Color {
     /// The color of what paizo.com doesn't list yet, where reported adventures use the tint.
     static let unreported = Color.orange
-    /// The color of a repeat no Replay covers: a warning, as it counts once a Replay does (R2.12).
-    static let duplicate = Color.orange
 }
 
 /// At the top of an unreported session's details: where its numbers come from.

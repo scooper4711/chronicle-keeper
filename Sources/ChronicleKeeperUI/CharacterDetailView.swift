@@ -1,6 +1,8 @@
 import ChronicleKeeperKit
-import PhotosUI
+import ChronicleKeeperLedgerUI
+import ChronicleKeeperSkinUI
 import PaintedSkins
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -23,7 +25,10 @@ struct CharacterDetailView: View {
                 }
                 AdventuresTable(record: record, store: store)
                 if CampaignRules(campaign: record.campaign).hasLedger {
-                    WealthSection(record: record, store: store)
+                    WealthSection(record: record, store: store) { progress in
+                        let sheet = SessionSheet(session: progress.session, record: record, store: store)
+                        return AnyView(SheetFundsNote(sheet: sheet))
+                    }
                 } else {
                     Color.clear.frame(height: 0)
                 }

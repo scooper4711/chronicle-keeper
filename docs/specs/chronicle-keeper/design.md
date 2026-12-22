@@ -1,7 +1,12 @@
 # Chronicle Keeper design
 
 SwiftPM package for macOS 15 and iOS 18: `ChronicleKeeperKit` (logic, no UI), `ChronicleKeeperUI` (SwiftUI),
-`ChronicleKeeper` (the Mac executable); `ios/ChronicleKeeper.xcodeproj` hosts the iPhone and iPad app.
+`ChronicleKeeperLedgerUI` (the gold and purchases ledger, R5, with its item icons), `ChronicleKeeperSkinUI` (the
+app's own ink and collapsible sections, which both UI targets use), `ChronicleKeeper` (the Mac executable);
+`ios/ChronicleKeeper.xcodeproj` hosts the iPhone and iPad app. Each package stays under 5,000 code lines (Stephen,
+2026-12-22), so a feature area with one narrow entry gets a target of its own: `ChronicleKeeperUI` makes
+`WealthSection(record:store:sheetNote:)` and hands in the chronicle sheet's note, so the ledger never imports it.
+What the targets share is `package`, never `public`.
 Dependencies: SwiftSoup, and tabletop-kit's `AppNotices` for About.
 
 ## The site
@@ -566,7 +571,7 @@ the secret is there, so pull requests from forks build with the symbol.
 
 Purchases, sales and the editor's suggestions show each item's Rexard icon (`ItemIcon`), the one Field Guide shows
 before any item cards are read. `scripts/item-icons.py` writes the committed table
-`ChronicleKeeperUI/Resources/ItemIcons/item-icons.tsv` (item id, Rexard picture, icon file) from the equipment rows of
+`ChronicleKeeperLedgerUI/Resources/ItemIcons/item-icons.tsv` (item id, Rexard picture, icon file) from the equipment rows of
 Field Guide's `icon-map.tsv`; run it after a Field Guide import. `toolkit-artwork` keeps every picture that map names,
 so the submodule holds them all. `add-artwork.sh` makes a 64-pixel HEIC of each picture once (about 1,400, some 3 MB),
 gitignored beside the table; a picture missing from the packs only leaves its items without an icon. It converts
