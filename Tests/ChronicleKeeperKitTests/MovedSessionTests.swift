@@ -28,6 +28,7 @@ struct MovedSessionTests: UnreportedStoreTesting {
         let valeriaRecord = try record(valeria, in: store)
         store.update(valeria) { settings in
             settings.wealth.earned[sessionKey] = 900
+            settings.wealth.pregenLevels[sessionKey] = 3
             settings.setOverride(SessionOverride(track: .slow), for: valeriasSession)
         }
         store.update(pip) { settings in
@@ -57,6 +58,7 @@ struct MovedSessionTests: UnreportedStoreTesting {
             let atValeria = saved[valeria]?.wealth.earned[sessionKey] != nil
             let atPip = saved[pip]?.wealth.earned[sessionKey] != nil
             #expect(atValeria != atPip, "the gold is under both or neither")
+            #expect((saved[pip]?.wealth.pregenLevels[sessionKey] != nil) == atPip, "the pregen mark is left behind")
             let wand = saved[pip]?.wealth.purchases["wand"]?.accessLink
             let oldLink = AccessLink(session: valeriasSession, of: valeriaRecord)
             #expect((wand == oldLink) == atValeria, "the link points at a sheet that isn't there")

@@ -22,10 +22,28 @@ public struct ProgressCalculator: Sendable {
         xp *= track.rewardFactor
         if let sheet { (xp, xpSource) = (sheet.xp, .chronicle) }
         if let entered = override.xp { (xp, xpSource) = (entered, .override) }
-        return SessionProgress(
+        var progress = SessionProgress(
             session: session, date: eventDates.date(of: session), kind: kind, track: track,
             trackSource: trackSource, xp: xp, xpSource: xpSource
         )
+        progress.pregenLevel = pregenLevel(of: session, settings: settings)
+        return progress
+    }
+
+    /// Whether a session can be marked as played with a pregen (R2.13): second edition only, whose guides are the
+    /// ones read, and only for an adventure whose level range is known.
+    public func offersPregen(for session: PlayedSession) -> Bool {
+        [.pathfinder2, .starfinder2].contains(rules.campaign)
+            && AdventureClassifier.levelRange(of: session.adventure) != nil
+    }
+
+    /// The stored pregen level, where the session can have one and the level is a real one (1 to 20). Another
+    /// device or a file can hold anything, and a level no character reaches would hold the credit for good.
+    private func pregenLevel(of session: PlayedSession, settings: CharacterSettings) -> Int? {
+        guard offersPregen(for: session),
+              let level = settings.wealth.pregenLevels[session.keyWithinCharacter], (1...20).contains(level)
+        else { return nil }
+        return level
     }
 
     /// Every session, newest first, each with the level it was credited at and where that fell in the order

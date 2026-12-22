@@ -53,6 +53,18 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var duplicate: DuplicateCredit?
     /// Whether the user covered this repeat with a Replay, which lets the character earn its rewards normally.
     public internal(set) var isReplayed = false
+    /// The level of the pregen the session was played as (R2.13), or nil when the character played it.
+    public internal(set) var pregenLevel: Int?
+    /// Whether the credit waited for the character to reach a level: below the adventure's range, or below the
+    /// pregen's level (R2.6, R2.13).
+    public internal(set) var wasHeld = false
+
+    /// The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's
+    /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13).
+    public var goldLevel: Int {
+        guard let pregenLevel, wasHeld || levelWhenPlayed > 1 else { return levelWhenPlayed }
+        return pregenLevel
+    }
 
     public var id: String { session.id }
 

@@ -142,6 +142,11 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
     /// Income earned after each adventure and not on its chronicle sheet (R5.14), in copper, keyed like `earned`.
     /// The sheet's own Earn Income box is part of `earned` (R5.2).
     public var earnedIncome: [String: Int] = [:]
+    /// The level of the pregen each adventure was played as (R2.13), keyed like `earned`; none means the character
+    /// itself. It's a credit rule's input, not money, but it's kept here for the reason `replays` is: an older
+    /// version rewrites `CharacterSettings` (and its `SessionOverride`s) without the fields it doesn't know, while
+    /// the ledger's JSON keeps them whole. Moving it into `SessionOverride` would let an older device erase it.
+    public var pregenLevels: [String: Int] = [:]
     /// Fields a newer version saved that this one doesn't know; written back as they were.
     public var unknownFields = UnknownFields()
 
@@ -193,7 +198,7 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
 
 extension CharacterWealth {
     private enum CodingKeys: String, CodingKey, CaseIterable {
-        case startingFunds, earned, purchases, sheetReadings, replays, earnedIncome
+        case startingFunds, earned, purchases, sheetReadings, replays, earnedIncome, pregenLevels
     }
 
     /// Reads a ledger written by any version: a field missing gets its default, and one this version doesn't
@@ -207,6 +212,7 @@ extension CharacterWealth {
         sheetReadings = try values.decodeIfPresent([String: SheetReading].self, forKey: .sheetReadings) ?? [:]
         replays = try values.decodeIfPresent([String: Bool].self, forKey: .replays) ?? [:]
         earnedIncome = try values.decodeIfPresent([String: Int].self, forKey: .earnedIncome) ?? [:]
+        pregenLevels = try values.decodeIfPresent([String: Int].self, forKey: .pregenLevels) ?? [:]
         unknownFields = try UnknownFields(from: decoder, known: Set(CodingKeys.allCases.map(\.stringValue)))
     }
 
@@ -220,5 +226,6 @@ extension CharacterWealth {
         if !sheetReadings.isEmpty { try values.encode(sheetReadings, forKey: .sheetReadings) }
         if !replays.isEmpty { try values.encode(replays, forKey: .replays) }
         if !earnedIncome.isEmpty { try values.encode(earnedIncome, forKey: .earnedIncome) }
+        if !pregenLevels.isEmpty { try values.encode(pregenLevels, forKey: .pregenLevels) }
     }
 }
