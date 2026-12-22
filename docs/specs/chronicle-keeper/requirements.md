@@ -247,6 +247,26 @@ adventures played, faction reputation, XP and level.
     contact Paizo to have it moved to another character or stricken from this one.", then what it doesn't count
     for. An unreported sheet of an adventure the character already has is a repeat too. Color is never the only
     signal.
+- **R2.13** A second-edition session (Pathfinder or Starfinder) whose adventure has a known level range can be
+  marked on its page as played with a pregen, and at which level: only the adventure's levels are offered (Stephen,
+  2026-12-21, #175). The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
+  > Chronicles earned by playing a pregenerated character can be assigned in one of the following ways:
+  > - Assign to a 1st level character: Apply the Chronicle immediately. Award gold as if the earning character is
+  >   at 1st level. If the character is below the lowest level that can play the adventure, they do not benefit
+  >   from any Boons or item unlocks on the Chronicle until they reach the lowest level allowed to play the
+  >   adventure.
+  > - Assign to a new character at the same level as the pregen: Apply the Chronicle immediately.
+  > - Assign to a character at a lower level than the pregen: Hold the Chronicle and do not apply it immediately.
+  >   Once the character reaches the pregen's level, you must apply the Chronicle immediately (see details below).
+
+  The details below are those of every held Chronicle (R2.6): applied in the order played once the character
+  reaches the level, one at a time, and a character's level can't pass any Chronicle's own highest level. They say
+  nothing of gold. So a marked session is held until the character reaches the higher of the pregen's level and
+  the adventure's lowest, unless the character is at 1st level, when it applies at once; its gold hint (R5.2) is
+  for 1st level then, and otherwise for the pregen's level. The app doesn't track Boons or item unlocks, so the
+  rest of the first case is the player's to follow. A stored level outside 1 to 20 counts as no mark. First-edition
+  characters get no mark: only the second-edition Guides were read for it. The mark is kept with the ledger
+  (`CharacterWealth.pregenLevels`), which older versions leave whole, and moves with the session's other data.
 
 ## 3. Using the record
 
@@ -361,7 +381,8 @@ have none.
   included) or filled from it (R5.11). No formula feeds the balance: an empty field counts as nothing, and the
   ledger says how many adventures have none entered. As a placeholder only, the field shows the
   10-Treasure-Bundle amount at the level the character played it at (Pathfinder) or the Credits Awarded at that
-  level (Starfinder).
+  level (Starfinder); for a session played with a pregen, at the pregen's level, or at 1st level when its Chronicle
+  went at once to a 1st-level character (R2.13).
 - **R5.3** A purchase records the item (from the item data, or typed by hand), its level, rarity, unit price and
   quantity, and the adventure it was bought after (or starting gold). Name, level, rarity and price are copied
   into the purchase, so it reads the same without the item data. The ledger shows the item's level in smaller
