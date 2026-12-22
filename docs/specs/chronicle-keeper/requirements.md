@@ -266,7 +266,8 @@ adventures played, faction reputation, XP and level.
   for 1st level then, and otherwise for the pregen's level. The app doesn't track Boons or item unlocks, so the
   rest of the first case is the player's to follow. The Guide lets a 1st-level character's player choose any of
   the three ways; the app always applies at once there, as Stephen chose. A Chronicle still waiting says which
-  level it waits for, and its XP counts as not counted yet, not as lost. A stored level outside the adventure's
+  level it waits for, and its XP counts as not counted yet, not as lost. GM credit gets no mark: it isn't earned
+  by playing a pregen, or anything. A stored level outside the adventure's
   range counts as no mark. First-edition
   characters get no mark: only the second-edition Guides were read for it. The mark is kept with the ledger
   (`CharacterWealth.pregenLevels`), which older versions leave whole, and moves with the session's other data.

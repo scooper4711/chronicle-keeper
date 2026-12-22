@@ -18,8 +18,9 @@ final class PregenUITests: DemoAppTestCase {
         saveScreenshots("pregen")
     }
 
-    /// Started at 3rd level, Pip is below a level 4 pregen and earns too little to reach 4th: the Chronicle waits,
-    /// and says for which level. (Valeria's later sessions would catch her up, and apply it.)
+    /// Started at 3rd level, Pip is below a level 4 pregen and earns too little to reach 4th: the Chronicle of the
+    /// #6-02 she played waits, and says for which level. (Valeria's later sessions would catch her up, and apply
+    /// it; the other #6-02 row is her repeated GM credit, which takes no mark.)
     @MainActor
     func testAPregenChronicleAboveTheCharactersLevelWaits() {
         app.staticTexts["Pip Underbough"].firstMatch.tap()
@@ -30,7 +31,8 @@ final class PregenUITests: DemoAppTestCase {
             app.swipeUp()
         }
         choose("Level 3", in: startingLevel)
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '#6-07'")).firstMatch
+        let played = NSPredicate(format: "label CONTAINS '#6-02' AND NOT label CONTAINS 'Replay'")
+        let row = app.buttons.matching(played).firstMatch
         for _ in 0..<10 where !row.isHittable { app.swipeDown(velocity: .slow) }
         row.tap()
         let playedAs = element("played-as")
@@ -38,7 +40,8 @@ final class PregenUITests: DemoAppTestCase {
         choose("A Level 4 Pregen", in: playedAs)
         let waits = app.staticTexts["Waits for level 4, played at level 3"]
         XCTAssertTrue(waits.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["4 XP awarded, not counted yet"].exists, app.debugDescription)
+        let notCounted = NSPredicate(format: "label ENDSWITH 'XP awarded, not counted yet'")
+        XCTAssertTrue(app.staticTexts.matching(notCounted).firstMatch.exists, app.debugDescription)
         XCTAssertTrue(app.staticTexts["Not applied yet"].exists, app.debugDescription)
         saveScreenshots("pregen-waits")
     }

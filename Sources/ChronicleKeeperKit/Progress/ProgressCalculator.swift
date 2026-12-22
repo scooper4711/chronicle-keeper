@@ -30,18 +30,18 @@ public struct ProgressCalculator: Sendable {
         return progress
     }
 
-    /// Whether a session can be marked as played with a pregen (R2.13): second edition only, whose guides are the
-    /// ones read, and only for an adventure whose level range is known.
+    /// Whether a session can be marked as played with a pregen (R2.13): a played session, not GM credit, which
+    /// nobody earned by playing; second edition only, whose guides are the ones read; and only for an adventure
+    /// whose level range is known.
     public func offersPregen(for session: PlayedSession) -> Bool {
-        [.pathfinder2, .starfinder2].contains(rules.campaign)
+        !session.isGameMaster && [.pathfinder2, .starfinder2].contains(rules.campaign)
             && AdventureClassifier.levelRange(of: session.adventure) != nil
     }
 
     /// The stored pregen level, where the session can have one and the level is one of the adventure's. Another
     /// device or a file can hold anything, and a level past the range would hold the credit only to lose it.
     private func pregenLevel(of session: PlayedSession, settings: CharacterSettings) -> Int? {
-        guard [.pathfinder2, .starfinder2].contains(rules.campaign),
-              let range = AdventureClassifier.levelRange(of: session.adventure),
+        guard offersPregen(for: session), let range = AdventureClassifier.levelRange(of: session.adventure),
               let level = settings.wealth.pregenLevels[session.keyWithinCharacter],
               (range.lowest...range.highest).contains(level)
         else { return nil }

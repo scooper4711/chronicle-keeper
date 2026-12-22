@@ -96,6 +96,15 @@ struct PregenCreditTests {
         #expect(pathfinder.offersPregen(for: pregen))
     }
 
+    @Test func gmCreditIsOfferedNoMarkAndAStoredOneChangesNothing() throws {
+        let credit = DuplicateFactory.session("#6-04: An Enkindled Carnival", day: 1, isGameMaster: true)
+        #expect(credit.isGameMaster)
+        #expect(!pathfinder.offersPregen(for: credit))
+        let history = pathfinder.history(of: [credit], settings: settings(startingLevel: 3, pregens: [credit: 4]))
+        let applied = try progress(credit, in: history)
+        #expect(applied.pregenLevel == nil && !applied.wasHeld && applied.totalXP == 4)
+    }
+
     @Test func anUnmarkedSessionIsCreditedAsBefore() throws {
         let session = scenario(1, levels: "1st- through 4th-level")
         let applied = try progress(session, in: pathfinder.history(of: [session], settings: CharacterSettings()))
