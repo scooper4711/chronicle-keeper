@@ -9,11 +9,13 @@ struct EarnedIncomeLine: View {
     let context: LedgerContext
 
     var body: some View {
-        LedgerLineLayout(balance: line.balance, column: .income, context: context) {
+        LedgerLineLayout(
+            balance: line.balance, column: .income, context: context, narrow: .labelBesideAmount
+        ) {
             Text("Income earned")
         } amount: {
             MoneyField(label: "Income earned after \(group.title)", amount: context.wealth.earnedIncome[group.id],
-                       placeholder: "Not on sheet", currency: context.currency) { amount in
+                       placeholder: "Off sheet", currency: context.currency) { amount in
                 let key = group.id
                 context.change { wealth, _ in wealth.earnedIncome[key] = amount }
             }

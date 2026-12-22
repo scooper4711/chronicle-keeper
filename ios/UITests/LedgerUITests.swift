@@ -32,6 +32,32 @@ final class LedgerUITests: DemoAppTestCase {
         XCTAssertTrue(app.staticTexts["Rope, 2 of them"].waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    /// In landscape, a 13-inch iPad with the sidebar open puts the ledger in the page's second column, too narrow
+    /// for every column: a line with a field still keeps its label beside the field, for gold and for credits
+    /// (#211). It bites only there: a narrower iPad (CI's) shows one wide column, where the line fits anyway.
+    @MainActor
+    func testALedgerLineKeepsItsLabelBesideItsFieldInLandscape() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only an iPad's page has a second column")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for (character, label) in [("Valeria Stonebrook", "Starting gold"), ("Zix-7", "Starting credits")] {
+            app.staticTexts[character].firstMatch.tap()
+            let text = app.staticTexts[label].firstMatch
+            scrollIntoView(text)
+            XCTAssertTrue(text.waitForExistence(timeout: 5), app.debugDescription)
+            let field = app.textFields["Starting funds"].firstMatch
+            XCTAssertLessThan(abs(text.frame.midY - field.frame.midY), field.frame.height / 2,
+                              "\(character): label \(text.frame), field \(field.frame)")
+            // Where the columns are narrowed ("Amount" over them), "Starting credits" is too long for one line: it
+            // wraps (about 40 points high) instead of being cut on one (about 20) (#213).
+            if label == "Starting credits", app.staticTexts["Amount"].exists {
+                XCTAssertGreaterThan(text.frame.height, 30, "\(character): \(text.frame)")
+            }
+            saveScreenshots("ledger-one-line-\(character.prefix(3))")
+            XCUIDevice.shared.orientation = .landscapeLeft
+        }
+    }
+
     /// Income earned after an adventure and not on its sheet counts in the balance (R5.14).
     @MainActor
     func testIncomeEarnedAfterAnAdventureCountsInTheBalance() {
