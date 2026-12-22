@@ -27,11 +27,13 @@ final class LargeTextUITests: DemoAppTestCase {
         let sell = element("sell-inventory")
         scrollIntoView(sell)
         XCTAssertTrue(sell.waitForExistence(timeout: 5), app.debugDescription)
-        let add = app.buttons.matching(NSPredicate(format: "label == 'Add Purchase' AND frame.minY > %f",
-                                                   sell.frame.minY - 200)).firstMatch
         saveScreenshots("large-text-ledger-buttons")
+        // The Add Purchase beside this Sell Inventory: the one nearest it on the screen.
+        let adds = app.buttons.matching(NSPredicate(format: "label == 'Add Purchase'")).allElementsBoundByIndex
+        let add = adds.min { abs($0.frame.midY - sell.frame.midY) < abs($1.frame.midY - sell.frame.midY) }
+        XCTAssertNotNil(add, app.debugDescription)
         let window = app.windows.firstMatch.frame
         XCTAssertLessThanOrEqual(sell.frame.maxX, window.maxX, "Sell Inventory runs off the screen")
-        XCTAssertFalse(add.frame.intersects(sell.frame), "the buttons overlap: \(app.debugDescription)")
+        XCTAssertFalse(add?.frame.intersects(sell.frame) ?? true, "the buttons overlap: \(app.debugDescription)")
     }
 }
