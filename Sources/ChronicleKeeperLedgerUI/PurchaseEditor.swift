@@ -174,6 +174,8 @@ struct PriceNote: View {
         if let catalogPrice, let price, price != catalogPrice {
             LargeTextStack(spacing: 8) {
                 Text("Your price overrides the item data's \(Money.format(catalogPrice, in: currency)).")
+                    // Its full height, or it is cut on one line, as the note below would be.
+                    .fixedSize(horizontal: false, vertical: true)
                 Button("Use \(Money.format(catalogPrice, in: currency))") { useCatalogPrice(catalogPrice) }
                     .buttonStyle(.borderless)
             }
@@ -241,6 +243,10 @@ struct CustomItemFields: View {
                 ForEach(Rarity.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
             }
             .fixedSize()
+            // At the largest size "Uncommon" with its arrows takes 349 points, and the form on an iPhone 17e has 318.
+            // At this one it takes 269, which leaves room on a narrower iPhone.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityIdentifier("purchase-rarity")
         }
         .font(.callout)
     }

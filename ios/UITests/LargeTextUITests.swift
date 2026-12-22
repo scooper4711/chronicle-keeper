@@ -56,17 +56,9 @@ final class LargeTextUITests: DemoAppTestCase {
         name.tap()
         // A name the item data doesn't have, so the form also asks for a level and a rarity.
         name.typeText("Zzyzx")
+        assertTheFormIsStackedOnTheScreen()
         let price = app.textFields["Price of one"]
-        let level = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Item level'")).firstMatch
         let add = app.buttons["Add"].firstMatch
-        XCTAssertTrue(level.waitForExistence(timeout: 5), app.debugDescription)
-        let window = app.windows.firstMatch.frame
-        for (part, control) in [("name", name), ("quantity", app.textFields["Quantity"]), ("price", price),
-                                ("level", level), ("Cancel", app.buttons["Cancel"].firstMatch), ("Add", add)] {
-            XCTAssertTrue(control.exists, "\(part) is missing: \(app.debugDescription)")
-            XCTAssertGreaterThanOrEqual(control.frame.minX, window.minX, "\(part) starts off the screen")
-            XCTAssertLessThanOrEqual(control.frame.maxX, window.maxX, "\(part) runs off the screen")
-        }
         dragAboveTheKeyboard(price)
         price.tap()
         price.typeText("5 sp")
@@ -76,6 +68,29 @@ final class LargeTextUITests: DemoAppTestCase {
         add.tap()
         XCTAssertTrue(name.waitForNonExistence(timeout: 5), "the form is still open: \(app.debugDescription)")
         XCTAssertTrue(app.staticTexts["Zzyzx"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// The open form's parts are one under the other, and none is past the side of the window.
+    @MainActor
+    private func assertTheFormIsStackedOnTheScreen() {
+        let level = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Item level'")).firstMatch
+        XCTAssertTrue(level.waitForExistence(timeout: 5), app.debugDescription)
+        let rarity = element("purchase-rarity")
+        let (cancel, add) = (app.buttons["Cancel"].firstMatch, app.buttons["Add"].firstMatch)
+        // The stacking holds on every device. CI's iPad is wide enough for the old side-by-side form, so the
+        // widths below can fail only on an iPhone. Compared sideways: the page can still be scrolling after the
+        // typing, so two heights read one after the other can't be compared.
+        XCTAssertLessThan(add.frame.minX, cancel.frame.maxX, "Add is beside Cancel, not under it")
+        XCTAssertTrue(rarity.exists, app.debugDescription)
+        XCTAssertLessThan(rarity.frame.minX, level.frame.maxX, "the rarity is beside the level, not under it")
+        let window = app.windows.firstMatch.frame
+        for (part, control) in [("name", app.textFields["purchase-name"]), ("quantity", app.textFields["Quantity"]),
+                                ("price", app.textFields["Price of one"]), ("level", level), ("rarity", rarity),
+                                ("Cancel", cancel), ("Add", add)] {
+            XCTAssertTrue(control.exists, "\(part) is missing: \(app.debugDescription)")
+            XCTAssertGreaterThanOrEqual(control.frame.minX, window.minX, "\(part) starts off the screen")
+            XCTAssertLessThanOrEqual(control.frame.maxX, window.maxX, "\(part) runs off the screen")
+        }
     }
 
     /// Drags the page up until the element is above the status bar, which sits on the keyboard. `swipeUp` starts in
