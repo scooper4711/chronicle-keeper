@@ -20,17 +20,30 @@ struct AdventureCells {
     /// The level the credit landed at: "3", or "3*" when it was a held Chronicle (see `progressCell` for how far
     /// into that level it left the character).
     var level: some View {
-        Text(progress.isOutOfLevelRange ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
+        let isMarked = progress.isOutOfLevelRange || progress.wasHeld
+        return Text(isMarked ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
             .monospacedDigit()
-            .help(progress.isOutOfLevelRange ? SessionExplanation.heldChronicle(progress) : "")
-            .accessibilityLabel(progress.isOutOfLevelRange
+            .help(SessionExplanation.heldChronicle(progress))
+            .accessibilityLabel(progress.waitsForLevel != nil
+                ? SessionFactText.level(progress)
+                : isMarked
                 ? "Credited at level \(progress.creditLevel): played at level \(progress.levelWhenPlayed), "
-                    + "outside the adventure's level range"
+                    + (progress.pregenLevel.map { "as a level \($0) pregen" } ?? "outside the adventure's level range")
                 : "Level \(progress.creditLevel) when played")
     }
 
-    /// "10/12" with a short progress bar, matching the sidebar's level summary but sized for a table row.
+    /// "10/12" with a short progress bar, matching the sidebar's level summary but sized for a table row; a dash
+    /// for a held Chronicle that hasn't applied yet, which moved the character nowhere.
+    @ViewBuilder
     var progressCell: some View {
+        if progress.waitsForLevel == nil {
+            appliedProgress
+        } else {
+            Text("–").font(.caption2).quiet().accessibilityLabel("Not applied yet")
+        }
+    }
+
+    private var appliedProgress: some View {
         let perLevel = record.level.xpPerLevel
         return VStack(alignment: .leading, spacing: 1) {
             Text("\(XPText.of(progress.creditProgress))/\(XPText.of(perLevel))").font(.caption2).monospacedDigit()

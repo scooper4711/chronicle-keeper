@@ -124,7 +124,7 @@ struct LevelWhenPlayedTests {
         let history = pathfinder.history(of: [held], settings: settings)
         let progress = try #require(history.first)
         #expect(progress.isOutOfLevelRange)
-        #expect(progress.creditLevel == 3)
+        #expect(progress.creditLevel == 3 && progress.waitsForLevel == 3)
         #expect(progress.xp == 50)
         #expect(progress.xpLost == 50)
         #expect(progress.totalXP == 0)

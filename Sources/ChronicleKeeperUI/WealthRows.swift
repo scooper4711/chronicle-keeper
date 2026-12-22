@@ -217,7 +217,7 @@ struct OpeningLine: View {
 
     /// The most the adventure could have given at the level it was played, only as a hint (R5.2).
     private func hint(for progress: SessionProgress) -> String {
-        context.rules.fundsHint(level: progress.levelWhenPlayed).map { "up to \(context.format($0))" }
+        context.rules.fundsHint(level: progress.goldLevel).map { "up to \(context.format($0))" }
             ?? "From the chronicle"
     }
 }

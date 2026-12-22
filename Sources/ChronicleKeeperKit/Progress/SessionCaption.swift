@@ -18,9 +18,11 @@ public enum SessionCaption {
         return parts.joined(separator: " · ")
     }
 
-    /// "(4 lost)" to the level cap, or "(not counted)" for a duplicate credit (R2.12).
+    /// "(4 lost)" to the level cap, "(not counted yet)" for a Chronicle still held (R2.6, R2.13), or "(not
+    /// counted)" for a duplicate credit (R2.12).
     public static func lostText(of progress: SessionProgress) -> String {
-        progress.counts ? "(\(XPText.of(progress.xpLost)) lost)" : "(not counted)"
+        guard progress.counts else { return "(not counted)" }
+        return progress.waitsForLevel == nil ? "(\(XPText.of(progress.xpLost)) lost)" : "(not counted yet)"
     }
 
     private static func xp(of progress: SessionProgress) -> String {

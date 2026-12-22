@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- A session's page can say it was played with a pregen, and at which level: its credit then waits until the
+  character reaches that level, as the Guide to Organized Play says, or applies at once for a 1st-level character
 - Gold & Purchases has an "Income earned" line under each adventure's gold, for income earned after the session
   that isn't on the chronicle sheet, such as Earn Income in downtime
 - The Reputation section on a character's page folds away like the others, leaving one line with each

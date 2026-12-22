@@ -36,7 +36,7 @@ struct CreditApplier {
             if !session.counts {
                 order += 1
                 resolved[index] = notCounted(session, before: before, order: order, bankedXP: bankedXP)
-            } else if let range, before.level < range.lowest {
+            } else if let level = holdLevel(of: session, before: before), before.level < level {
                 held.append((index, holding(session, before: before)))
             } else {
                 order += 1
@@ -56,14 +56,25 @@ struct CreditApplier {
     }
 
     private func isEligible(_ session: SessionProgress, bankedXP: Double) -> Bool {
-        guard let range = AdventureClassifier.levelRange(of: session.session.adventure) else { return true }
-        return levelOf(bankedXP).level >= range.lowest
+        guard let level = holdLevel(of: session, before: nil) else { return true }
+        return levelOf(bankedXP).level >= level
+    }
+
+    /// The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13).
+    /// A pregen's Chronicle given to a 1st-level character applies at once; nil when nothing is waited for.
+    private func holdLevel(of session: SessionProgress, before: CharacterLevel?) -> Int? {
+        guard let range = AdventureClassifier.levelRange(of: session.session.adventure) else { return nil }
+        guard let pregen = session.pregenLevel else { return range.lowest }
+        if before?.level == 1 { return nil }
+        return max(pregen, range.lowest)
     }
 
     private func holding(_ session: SessionProgress, before: CharacterLevel) -> SessionProgress {
         var session = session
         session.levelWhenPlayed = before.level
-        session.isOutOfLevelRange = true
+        let range = AdventureClassifier.levelRange(of: session.session.adventure)
+        session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
+        session.wasHeld = true
         return session
     }
 
@@ -72,6 +83,9 @@ struct CreditApplier {
     ) -> SessionProgress {
         var session = session
         session.levelWhenPlayed = before.level
+        // Only a pregen's Chronicle given to a 1st-level character applies at once below the range (R2.13).
+        let range = AdventureClassifier.levelRange(of: session.session.adventure)
+        session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
         setCreditedAt(&session, before)
         bankedXP += session.xp
         session.totalXP = bankedXP
@@ -114,11 +128,12 @@ struct CreditApplier {
         return session
     }
 
-    /// A held session the character never caught back up to: its credit was never banked.
+    /// A held session the character hasn't caught up to yet: its credit isn't banked, and waits for that level.
     private func neverReached(_ session: SessionProgress, order: Int, bankedXP: Double) -> SessionProgress {
         var session = session
-        if let range = AdventureClassifier.levelRange(of: session.session.adventure) {
-            session.creditLevel = range.lowest
+        if let level = holdLevel(of: session, before: nil) {
+            session.creditLevel = level
+            session.waitsForLevel = level
         }
         session.xpLost = session.xp
         session.totalXP = bankedXP

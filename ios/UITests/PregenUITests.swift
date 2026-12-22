@@ -1,0 +1,57 @@
+import XCTest
+
+/// A session played with a pregen (R2.13): its page says so, and at which level.
+final class PregenUITests: DemoAppTestCase {
+    /// Valeria is at 1st level, so a pregen's Chronicle applies at once: the page says why.
+    @MainActor
+    func testASessionMarkedAsAPregenSaysHowItsCreditApplies() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '#6-02'")).firstMatch
+        scrollIntoView(row)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        row.tap()
+        let playedAs = element("played-as")
+        scrollIntoView(playedAs)
+        choose("A Level 3 Pregen", in: playedAs)
+        let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'given to a 1st-level character'"))
+        XCTAssertTrue(note.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("pregen")
+    }
+
+    /// Started at 3rd level, Pip is below a level 4 pregen and earns too little to reach 4th: the Chronicle of the
+    /// #6-02 she played waits, and says for which level. (Valeria's later sessions would catch her up, and apply
+    /// it; the other #6-02 row is her repeated GM credit, which takes no mark.)
+    @MainActor
+    func testAPregenChronicleAboveTheCharactersLevelWaits() {
+        app.staticTexts["Pip Underbough"].firstMatch.tap()
+        // At the foot of the page, past what `scrollIntoView` swipes on an iPhone.
+        let startingLevel = element("starting-level")
+        let clearOfTheStatusBar = app.windows.firstMatch.frame.maxY * 0.7
+        for _ in 0..<15 where !startingLevel.exists || startingLevel.frame.midY > clearOfTheStatusBar {
+            app.swipeUp()
+        }
+        choose("Level 3", in: startingLevel)
+        let played = NSPredicate(format: "label CONTAINS '#6-02' AND NOT label CONTAINS 'Replay'")
+        let row = app.buttons.matching(played).firstMatch
+        for _ in 0..<10 where !row.isHittable { app.swipeDown(velocity: .slow) }
+        row.tap()
+        let playedAs = element("played-as")
+        scrollIntoView(playedAs)
+        choose("A Level 4 Pregen", in: playedAs)
+        let waits = app.staticTexts["Waits for level 4, played at level 3"]
+        XCTAssertTrue(waits.waitForExistence(timeout: 5), app.debugDescription)
+        let notCounted = NSPredicate(format: "label ENDSWITH 'XP awarded, not counted yet'")
+        XCTAssertTrue(app.staticTexts.matching(notCounted).firstMatch.exists, app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Not applied yet"].exists, app.debugDescription)
+        saveScreenshots("pregen-waits")
+    }
+
+    @MainActor
+    private func choose(_ option: String, in menu: XCUIElement) {
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), app.debugDescription)
+        menu.tap()
+        let item = app.buttons[option].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), app.debugDescription)
+        item.tap()
+    }
+}
