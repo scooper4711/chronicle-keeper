@@ -73,6 +73,28 @@ final class LedgerUITests: DemoAppTestCase {
         saveScreenshots("ledger-income")
     }
 
+    /// Sell Inventory beside Add Purchase lists what was bought earlier and still owned; what's ticked sells in one
+    /// go after that adventure (R5.15).
+    @MainActor
+    func testSellInventorySellsWhatsTickedAfterTheAdventure() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let sell = element("sell-inventory")
+        scrollIntoView(sell)
+        XCTAssertTrue(sell.waitForExistence(timeout: 5), app.debugDescription)
+        sell.tap()
+        let longsword = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Longsword'")).firstMatch
+        XCTAssertTrue(longsword.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Leather Armor'")).firstMatch.exists,
+                       "something already sold is offered again")
+        longsword.tap()
+        saveScreenshots("sell-inventory")
+        element("sell-chosen").tap()
+        let sold = app.staticTexts["Sold: Longsword"]
+        scrollIntoView(sold)
+        XCTAssertTrue(sold.waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("sell-inventory-sold")
+    }
+
     @MainActor
     func testALedgerGroupFoldsAwayAndBack() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
