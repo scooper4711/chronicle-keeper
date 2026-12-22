@@ -39,6 +39,26 @@ final class PregenUITests: DemoAppTestCase {
         saveScreenshots("credit-timing-held")
     }
 
+    /// A pregen's Chronicle given to Valeria at 1st level applies at once; held by choice, it waits for the pregen's
+    /// level and says so (R2.13).
+    @MainActor
+    func testAPregenGivenToAFirstLevelCharacterCanBeHeld() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '#6-09'")).firstMatch
+        scrollIntoView(row)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        row.tap()
+        let playedAs = element("played-as")
+        scrollIntoView(playedAs)
+        choose("A Level 3 Pregen", in: playedAs)
+        let applies = element("credit-timing")
+        scrollIntoView(applies)
+        choose("Hold Until Level 3", in: applies)
+        let note = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Played as a level 3 pregen'"))
+        XCTAssertTrue(note.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("pregen-held-by-choice")
+    }
+
     /// Started at 3rd level, Pip is below a level 4 pregen and earns too little to reach 4th: the Chronicle of the
     /// #6-02 she played waits, and says for which level. (Valeria's later sessions would catch her up, and apply
     /// it; the other #6-02 row is her repeated GM credit, which takes no mark.)
