@@ -37,7 +37,8 @@ paizo.com is an old WebObjects site.
 
 ## Kit
 
-- `Networking/`: `HTTPClient` and `URLSessionHTTPClient` (the only `URLSession`; sets the user agent, R9.4),
+- `Networking/`: `HTTPClient` and `URLSessionHTTPClient` (sets the user agent, R9.4; the adventure finder's cover
+  pictures load through a `URLSession` of their own in `AdventureFinderRows`, with the same user agent),
   `PacedHTTPClient` in front of it for paizo.com (R9.7: a `RequestGate` actor lets one request through at a time,
   in order, half a second after the last answer), `OrganizedPlayClient` (actor: sign-in, paging with a total check,
   PDFs; each step runs through its `RetryPolicy`, R9.8, which the app sets to `.paizo` and tests leave at `.none`), `KeychainCredentialStore`, `FailureMessage` and `SignInReply` (R1.6).
