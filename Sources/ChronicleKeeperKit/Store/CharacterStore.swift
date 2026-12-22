@@ -229,7 +229,11 @@ public final class CharacterStore {
 
     /// Changes one character's settings and saves them, when the change changed something.
     public func update(_ number: String, _ change: (inout CharacterSettings) -> Void) {
-        updateAll { change(&$0[number, default: CharacterSettings()]) }
+        updateAll { all in
+            var changed = all[number] ?? CharacterSettings()
+            change(&changed)
+            if changed != (all[number] ?? CharacterSettings()) { all[number] = changed }
+        }
     }
 
     /// Changes several characters' settings as one and saves once, so a stop between the steps of a move can't save

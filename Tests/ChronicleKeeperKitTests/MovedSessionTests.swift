@@ -64,6 +64,17 @@ struct MovedSessionTests: UnreportedStoreTesting {
         #expect(saves.last?[pip]?.wealth.earned[sessionKey] == 900)
     }
 
+    /// An update that changes nothing isn't saved, not even for a character without settings yet.
+    @Test func anUpdateThatChangesNothingIsntSaved() async throws {
+        let repository = SaveRecordingRepository()
+        let store = await store(AccountBox(), repository: repository)
+        repository.forget()
+        store.update("123456-9999") { _ in /* Nothing changes. */ }
+        store.update(valeria) { $0.wealth.earned["777#9"] = 100 }
+        #expect(repository.savedSettings.count == 1)
+        #expect(repository.savedSettings.last?["123456-9999"] == nil)
+    }
+
     @Test func theSheetGoldAndCorrectionFollowTheSession() async throws {
         let library = library()
         let (store, account) = try await storeWithValeriasSession(library: library)
