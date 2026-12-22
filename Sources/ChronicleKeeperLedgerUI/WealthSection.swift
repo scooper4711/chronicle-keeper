@@ -101,7 +101,6 @@ struct LedgerGroupView: View {
     let firstRow: Int
     let context: LedgerContext
     @State private var isAdding = false
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editingID: String?
     @State private var isDropTarget = false
     /// Kept per character and group, across launches (R5.13).
@@ -157,10 +156,7 @@ struct LedgerGroupView: View {
         if isAdding {
             editor(for: Purchase(name: "", unitPrice: 0, boughtAfter: group.id))
         } else if group.place != .unlisted, !group.isLocked {
-            // Side by side, unless the text is so large that each label would break over several lines.
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 20))
-            layout {
+            LargeTextStack(spacing: 20) {
                 Button { isAdding = true } label: { Label("Add Purchase", systemImage: "plus") }
                     .buttonStyle(.borderless).font(.callout)
                     .accessibilityHint("Adds a purchase made after \(group.title)")

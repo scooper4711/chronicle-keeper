@@ -59,12 +59,12 @@ struct SellInventorySheet: View {
 
     private func row(_ item: Purchase) -> some View {
         Toggle(isOn: binding(for: item.id)) {
-            HStack {
+            LargeTextStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name + (item.quantity > 1 ? " ×\(item.quantity)" : ""))
                     Text(boughtWhere(item)).font(.caption).foregroundStyle(.secondary)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text(context.formatChange(item.saleValue)).monospacedDigit()
             }
         }
