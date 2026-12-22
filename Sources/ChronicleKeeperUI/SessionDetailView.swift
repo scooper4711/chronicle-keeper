@@ -146,7 +146,11 @@ struct SessionFacts: View {
                 SessionFact("Played As") { PlayedAsMenu(progress: progress, record: cells.record, store: cells.store) }
             }
             SessionFact("XP", text: SessionFactText.xp(progress), note: SessionExplanation.xp(progress))
-            SessionFact("Progress") { progressBar }
+            if progress.waitsForLevel == nil {
+                SessionFact("Progress") { progressBar }
+            } else {
+                SessionFact("Progress", text: "Not applied yet")
+            }
             if !SessionFactText.reputation(session).isEmpty {
                 SessionFact("Reputation", text: SessionFactText.reputation(session))
             }

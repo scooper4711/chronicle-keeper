@@ -32,8 +32,18 @@ struct AdventureCells {
                 : "Level \(progress.creditLevel) when played")
     }
 
-    /// "10/12" with a short progress bar, matching the sidebar's level summary but sized for a table row.
+    /// "10/12" with a short progress bar, matching the sidebar's level summary but sized for a table row; a dash
+    /// for a held Chronicle that hasn't applied yet, which moved the character nowhere.
+    @ViewBuilder
     var progressCell: some View {
+        if progress.waitsForLevel == nil {
+            appliedProgress
+        } else {
+            Text("–").font(.caption2).quiet().accessibilityLabel("Not applied yet")
+        }
+    }
+
+    private var appliedProgress: some View {
         let perLevel = record.level.xpPerLevel
         return VStack(alignment: .leading, spacing: 1) {
             Text("\(XPText.of(progress.creditProgress))/\(XPText.of(perLevel))").font(.caption2).monospacedDigit()
