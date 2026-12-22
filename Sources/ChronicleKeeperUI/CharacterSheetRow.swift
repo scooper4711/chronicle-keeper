@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers

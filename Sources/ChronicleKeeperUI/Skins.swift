@@ -31,21 +31,6 @@ extension View {
         modifier(SkinScope(game: game))
     }
 
-    /// Small, secondary text: the face's own quiet ink, as half of a painted ink isn't readable.
-    func quiet() -> some View {
-        skinInk(.secondary) { $0.foregroundStyle(.secondary) }
-    }
-
-    /// Text that says something is wrong, or may be.
-    func alerting(_ flat: Color) -> some View {
-        modifier(AlertingInk(flat: flat))
-    }
-
-    /// A part of the page in its edge, with room for it. Flat has neither.
-    func edged(_ edge: SkinEdge) -> some View {
-        modifier(Edged(edge: edge))
-    }
-
     /// The screen behind a page, and the bar over it.
     func skinnedPage() -> some View {
         modifier(SkinnedPage())
@@ -60,37 +45,6 @@ private struct SkinScope: ViewModifier {
         content
             .environment(\.skin, AppSkins.catalog.skin(style, for: game, art: AppSkins.art))
             .recordingDeviceColorScheme()
-    }
-}
-
-private struct AlertingInk: ViewModifier {
-    let flat: Color
-    @Environment(\.skin) private var skin
-    @Environment(\.colorScheme) private var scheme
-
-    func body(content: Content) -> some View {
-        content.foregroundStyle(color)
-    }
-
-    /// Dark on paper and light on metal, at 4.5:1 or better on both.
-    private var color: Color {
-        guard skin.id != .flat else { return flat }
-        return scheme == .light ? Color(red: 0.48, green: 0.07, blue: 0.04) : Color(red: 1, green: 0.64, blue: 0.5)
-    }
-}
-
-private struct Edged: ViewModifier {
-    let edge: SkinEdge
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        if skin.id == .flat {
-            content
-        } else {
-            content
-                .skinEdgePadding(edge)
-                .skinEdge(edge) { $0 }
-        }
     }
 }
 
@@ -147,70 +101,4 @@ struct PageRoom: ViewModifier {
             .padding(.vertical, 20)
             .padding(.horizontal, skin.id != .flat && isCompact ? 6 : 20)
     }
-}
-
-/// A field to type in: painted, a box in the skin; flat, the system's.
-struct SkinnedField: ViewModifier {
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        if skin.id == .flat {
-            content.textFieldStyle(.roundedBorder)
-        } else {
-            content.textFieldStyle(.plain)
-                .padding(.horizontal, 10).padding(.vertical, 7)
-                .skinFace(.field) { $0 }
-        }
-    }
-}
-
-/// A group's title on its plate; a locked group's is gray. Flat has no plate.
-struct GroupHeaderPaint: ViewModifier {
-    let isLocked: Bool
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        if skin.id == .flat {
-            content
-        } else {
-            content.padding(.horizontal, 10).padding(.vertical, 8)
-                .skinFace(.groupHeader) { $0 }
-                .grayscale(isLocked ? 1 : 0)
-        }
-    }
-}
-
-/// The room around a ledger group's title. Painted, its plate is as wide as the stripes under it.
-struct LedgerTitleRoom: ViewModifier {
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        content.padding(.horizontal, room)
-    }
-
-    /// Starship's plate has a dark rim, so it is its teal that meets the stripes.
-    private var room: CGFloat {
-        switch skin.id {
-        case .flat: 6
-        case .starship: 0
-        default: LedgerStripe.paintedRoom
-        }
-    }
-}
-
-/// A ledger line's stripe. Its content is 6 points from the ledger's side in both styles, under the column titles.
-struct LedgerStripe: ViewModifier {
-    static let paintedRoom: CGFloat = 3
-
-    let isFilled: Bool
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, 6 - room)
-            .background(isFilled ? Color.primary.opacity(0.05) : .clear)
-            .padding(.horizontal, room)
-    }
-
-    private var room: CGFloat { skin.id == .flat ? 0 : Self.paintedRoom }
 }

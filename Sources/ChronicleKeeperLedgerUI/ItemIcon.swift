@@ -1,3 +1,4 @@
+import ChronicleKeeperSkinUI
 import ChronicleKeeperKit
 import SwiftUI
 #if canImport(AppKit)

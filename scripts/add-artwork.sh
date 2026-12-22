@@ -57,7 +57,7 @@ rm -f "$SKIN_LOG"
 # The pictures are staged under their icons' names and converted a few hundred to a sips process. One process for
 # each picture made the store build two hours longer: on GitHub's runners every sips process started after the
 # first thousand waits 15 seconds.
-ICONS="Sources/ChronicleKeeperUI/Resources/ItemIcons"
+ICONS="Sources/ChronicleKeeperLedgerUI/Resources/ItemIcons"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 mkdir "$STAGE/pictures"

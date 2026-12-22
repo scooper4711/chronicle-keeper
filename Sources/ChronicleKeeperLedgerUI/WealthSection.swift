@@ -1,15 +1,24 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PaintedSkins
 import SwiftUI
 
 /// The character's gold and purchases (R5): the balance, notes on what may be wrong with it, then the ledger,
 /// oldest first in the order credit was banked.
-struct WealthSection: View {
+package struct WealthSection: View {
     let record: CharacterRecord
     let store: CharacterStore
+    /// The note under an adventure's gold about its chronicle sheet's funds, made where the sheets are.
+    let sheetNote: (SessionProgress) -> AnyView
 
-    var body: some View {
-        let context = LedgerContext(record: record, store: store)
+    package init(record: CharacterRecord, store: CharacterStore, sheetNote: @escaping (SessionProgress) -> AnyView) {
+        self.record = record
+        self.store = store
+        self.sheetNote = sheetNote
+    }
+
+    package var body: some View {
+        let context = LedgerContext(record: record, store: store, sheetNote: sheetNote)
         CollapsibleSection(context.currency == .credits ? "Credits & Purchases" : "Gold & Purchases",
                            id: "wealth") {
             balance(context)
@@ -69,50 +78,6 @@ struct LedgerNotes: View {
         let adventures = count == 1 ? "1 adventure has" : "\(count) adventures have"
         return "\(adventures) no \(money) entered yet, so the balance may be short. "
             + "Type what each chronicle gave."
-    }
-}
-
-/// What the ledger's views share: the character, the worked-out ledger, and how to change it.
-@MainActor
-struct LedgerContext {
-    let record: CharacterRecord
-    let store: CharacterStore
-    let ledger: WealthLedger
-    let rules: CampaignRules
-    /// Where each boon and Chronicle Sheet is used, on every character (R5.10).
-    let links: AccessLinkIndex
-
-    init(record: CharacterRecord, store: CharacterStore) {
-        self.record = record
-        self.store = store
-        ledger = WealthLedger(record: record)
-        rules = CampaignRules(campaign: record.campaign)
-        links = store.accessLinks
-    }
-
-    var currency: Currency { ledger.currency }
-    var wealth: CharacterWealth { record.settings.wealth }
-
-    func format(_ copper: Int) -> String {
-        Money.format(copper, in: currency)
-    }
-
-    /// "+5 sp" for money coming in, "−1 gp" for money going out.
-    func formatChange(_ copper: Int) -> String {
-        (copper > 0 ? "+" : "") + format(copper)
-    }
-
-    func change(_ edit: (inout CharacterWealth, LedgerOrder) -> Void) {
-        store.update(record.id) { edit(&$0.wealth, ledger.order) }
-    }
-
-    /// Where a purchase or sale can go: starting gold and every adventure, oldest first; with `from`, only from that
-    /// key on.
-    func destinations(from key: String? = nil) -> [LedgerGroup] {
-        ledger.groups.filter { group in
-            group.place != .unlisted && !group.isLocked
-                && key.map { ledger.order.position(of: group.id) >= ledger.order.position(of: $0) } ?? true
-        }
     }
 }
 

@@ -24,17 +24,31 @@ let package = Package(
             ],
             resources: [.copy("Resources/adventure-covers.json"), .copy("Resources/Items")]
         ),
+        // The gold and purchases ledger (R5), apart from the rest of the UI so each package stays a size one can
+        // keep in mind (5,000 code lines; Stephen, 2026-12-22). ChronicleKeeperUI uses it, never the reverse.
+        // Chronicle Keeper's own ink and sections, which both UI targets use.
+        .target(name: "ChronicleKeeperSkinUI", dependencies: [.product(name: "PaintedSkins", package: "tabletop-kit")]),
+        .target(
+            name: "ChronicleKeeperLedgerUI",
+            dependencies: [
+                "ChronicleKeeperKit",
+                "ChronicleKeeperSkinUI",
+                .product(name: "PaintedSkins", package: "tabletop-kit")
+            ],
+            resources: [.copy("Resources/ItemIcons")]
+        ),
         .target(
             name: "ChronicleKeeperUI",
             dependencies: [
-                "ChronicleKeeperKit", .product(name: "AppNotices", package: "tabletop-kit"),
+                "ChronicleKeeperKit", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
+                .product(name: "AppNotices", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "ArtPieces", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ],
             resources: [
-                .copy("Resources/Factions"), .copy("Resources/ItemIcons"), .copy("Resources/SkinArt"),
+                .copy("Resources/Factions"), .copy("Resources/SkinArt"),
                 .process("Resources/Symbols.xcassets")
             ]
         ),

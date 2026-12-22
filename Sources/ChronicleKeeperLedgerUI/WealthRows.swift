@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// The widths of the ledger's number columns, so every amount lines up under its header like a spreadsheet.
@@ -174,8 +175,7 @@ struct OpeningLine: View {
             Text(label)
         } note: {
             if case .session(let progress) = group.place {
-                SheetFundsNote(
-                    sheet: SessionSheet(session: progress.session, record: context.record, store: context.store))
+                context.sheetNote(progress)
                 if !progress.counts {
                     Text(DuplicateText.goldNote).font(.caption).alerting(.duplicate)
                         .accessibilityIdentifier("duplicate-gold-note")
