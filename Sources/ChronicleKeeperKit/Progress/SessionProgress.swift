@@ -58,6 +58,9 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     /// Whether the credit waited for the character to reach a level: below the adventure's range, or below the
     /// pregen's level (R2.6, R2.13).
     public internal(set) var wasHeld = false
+    /// The level a held Chronicle still waits for, when the character hasn't reached it yet: nothing of it is
+    /// credited so far, though `xpLost` holds its XP out of the totals until then. Nil once it applied.
+    public internal(set) var waitsForLevel: Int?
 
     /// The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's
     /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13).

@@ -36,6 +36,7 @@ struct CharacterSettingsForm: View {
                 }
                 .labelsHidden()
                 .fixedSize()
+                .accessibilityIdentifier("starting-level")
             }
             .help("The level the character began play at; Paizo allows 1st, 3rd, 5th or 7th")
         }

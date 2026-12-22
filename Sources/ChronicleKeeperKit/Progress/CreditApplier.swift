@@ -128,11 +128,12 @@ struct CreditApplier {
         return session
     }
 
-    /// A held session the character never caught back up to: its credit was never banked.
+    /// A held session the character hasn't caught up to yet: its credit isn't banked, and waits for that level.
     private func neverReached(_ session: SessionProgress, order: Int, bankedXP: Double) -> SessionProgress {
         var session = session
-        if let range = AdventureClassifier.levelRange(of: session.session.adventure) {
-            session.creditLevel = range.lowest
+        if let level = holdLevel(of: session, before: nil) {
+            session.creditLevel = level
+            session.waitsForLevel = level
         }
         session.xpLost = session.xp
         session.totalXP = bankedXP

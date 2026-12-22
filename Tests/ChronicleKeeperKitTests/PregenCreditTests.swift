@@ -29,7 +29,10 @@ struct PregenCreditTests {
         let history = pathfinder.history(of: [pregen], settings: settings(startingLevel: 3, pregens: [pregen: 4]))
         let held = try progress(pregen, in: history)
         #expect(held.wasHeld && held.pregenLevel == 4 && !held.isOutOfLevelRange)
-        #expect(held.totalXP == 0 && held.xpLost == 4)
+        // Nothing is credited yet: it waits for level 4, and its XP stays out of the totals until then.
+        #expect(held.waitsForLevel == 4 && held.creditLevel == 4)
+        #expect(held.totalXP == 0)
+        #expect(SessionCaption.lostText(of: held) == "(not counted yet)")
         #expect(held.goldLevel == 4)
     }
 
@@ -40,7 +43,7 @@ struct PregenCreditTests {
         settings.overrides[catchUp.keyWithinCharacter] = SessionOverride(xp: 12)
         let history = pathfinder.history(of: [pregen, catchUp], settings: settings)
         let held = try progress(pregen, in: history)
-        #expect(held.wasHeld && held.creditLevel == 4)
+        #expect(held.wasHeld && held.creditLevel == 4 && held.waitsForLevel == nil)
         #expect(held.applyOrder > (try progress(catchUp, in: history)).applyOrder)
         #expect(held.totalXP == 16)
     }
@@ -68,11 +71,14 @@ struct PregenCreditTests {
         settings.overrides[pregen.keyWithinCharacter] = SessionOverride(xp: 50)
         settings.overrides[catchUp.keyWithinCharacter] = SessionOverride(xp: 12)
         let held = try progress(pregen, in: pathfinder.history(of: [pregen, catchUp], settings: settings))
-        #expect(held.wasHeld && held.xpLost > 0)
+        #expect(held.wasHeld && held.xpLost > 0 && held.waitsForLevel == nil)
+        #expect(SessionCaption.lostText(of: held).hasSuffix("lost)"))
     }
 
-    @Test(arguments: [0, 21, 99])
-    func aLevelNoCharacterHasIsNoMark(level: Int) throws {
+    /// Outside the adventure's own levels (1st to 4th here), whether no character has it or the catalog's range
+    /// changed: no mark, so it neither waits for good nor loses its XP at the cap.
+    @Test(arguments: [0, 5, 21, 99])
+    func aLevelOutsideTheAdventuresRangeIsNoMark(level: Int) throws {
         let pregen = scenario(1, levels: "1st- through 4th-level")
         let history = pathfinder.history(of: [pregen], settings: settings(startingLevel: 3, pregens: [pregen: level]))
         let applied = try progress(pregen, in: history)

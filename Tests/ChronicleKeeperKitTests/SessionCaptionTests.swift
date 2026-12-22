@@ -28,9 +28,10 @@ struct SessionCaptionTests {
         #expect(SessionCaption.text(for: try progress(reputation: 4), showsReputation: false) == "Scenario · 4 XP")
     }
 
-    @Test func lostXPFollowsTheXP() throws {
+    /// A held Chronicle the character hasn't reached yet isn't lost: it waits (R2.6).
+    @Test func aWaitingChronicleIsNotCountedYet() throws {
         let caption = SessionCaption.text(for: try progress(reputation: 4, xp: 50, held: true), showsReputation: true)
-        #expect(caption == "Scenario · 50 XP (50 lost) · 4 Rep")
+        #expect(caption == "Scenario · 50 XP (not counted yet) · 4 Rep")
     }
 
     @Test func halvesKeepOneDecimal() {

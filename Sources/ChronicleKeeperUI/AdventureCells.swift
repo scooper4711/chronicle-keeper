@@ -24,7 +24,9 @@ struct AdventureCells {
         return Text(isMarked ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
             .monospacedDigit()
             .help(SessionExplanation.heldChronicle(progress))
-            .accessibilityLabel(isMarked
+            .accessibilityLabel(progress.waitsForLevel != nil
+                ? SessionFactText.level(progress)
+                : isMarked
                 ? "Credited at level \(progress.creditLevel): played at level \(progress.levelWhenPlayed), "
                     + (progress.pregenLevel.map { "as a level \($0) pregen" } ?? "outside the adventure's level range")
                 : "Level \(progress.creditLevel) when played")

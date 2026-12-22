@@ -37,11 +37,13 @@ public struct ProgressCalculator: Sendable {
             && AdventureClassifier.levelRange(of: session.adventure) != nil
     }
 
-    /// The stored pregen level, where the session can have one and the level is a real one (1 to 20). Another
-    /// device or a file can hold anything, and a level no character reaches would hold the credit for good.
+    /// The stored pregen level, where the session can have one and the level is one of the adventure's. Another
+    /// device or a file can hold anything, and a level past the range would hold the credit only to lose it.
     private func pregenLevel(of session: PlayedSession, settings: CharacterSettings) -> Int? {
-        guard offersPregen(for: session),
-              let level = settings.wealth.pregenLevels[session.keyWithinCharacter], (1...20).contains(level)
+        guard [.pathfinder2, .starfinder2].contains(rules.campaign),
+              let range = AdventureClassifier.levelRange(of: session.adventure),
+              let level = settings.wealth.pregenLevels[session.keyWithinCharacter],
+              (range.lowest...range.highest).contains(level)
         else { return nil }
         return level
     }
