@@ -227,17 +227,26 @@ public final class CharacterStore {
         settings[number] ?? CharacterSettings()
     }
 
-    /// Changes one character's settings and saves them.
+    /// Changes one character's settings and saves them, when the change changed something.
     public func update(_ number: String, _ change: (inout CharacterSettings) -> Void) {
+        updateAll { change(&$0[number, default: CharacterSettings()]) }
+    }
+
+    /// Changes several characters' settings as one and saves once, so a stop between the steps of a move can't save
+    /// half of it (#215): one character without what it gave, the other without what it took. Each character that
+    /// changed is reported to syncing, after the save.
+    func updateAll(_ change: (inout [String: CharacterSettings]) -> Void) {
         guard unreadableSettings == nil else {
             errorMessage = unsavedMessage
             return
         }
-        var changed = settings(for: number)
+        var changed = settings
         change(&changed)
-        settings[number] = changed
+        let numbers = Set(changed.keys).union(settings.keys).filter { changed[$0] != settings[$0] }
+        guard !numbers.isEmpty else { return }
+        settings = changed
         saveSettings()
-        onLocalChange(number)
+        numbers.sorted().forEach(onLocalChange)
     }
 
     /// Every character's settings, as syncing sends them.

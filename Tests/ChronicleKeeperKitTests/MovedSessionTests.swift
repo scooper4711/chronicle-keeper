@@ -16,10 +16,11 @@ struct MovedSessionTests: UnreportedStoreTesting {
 
     /// Valeria's session with a sheet, gold and a correction, and a purchase of Pip's linked to the sheet.
     private func storeWithValeriasSession(
-        library: ChronicleLibrary, hasSheet: Bool = true
+        library: ChronicleLibrary, hasSheet: Bool = true,
+        repository: any CharacterRepository = InMemoryCharacterRepository()
     ) async throws -> (CharacterStore, AccountBox) {
         let account = AccountBox(sessions: [SessionFactory.session(), valeriasSession])
-        let store = await store(account, library: library)
+        let store = await store(account, library: library, repository: repository)
         if hasSheet {
             store.attachChronicle(pdf, to: valeriasSession, characterNumber: valeria)
             store.keep(UnreportedFactory.reading(code: "6-05"), for: valeriasSession, characterNumber: valeria)
@@ -40,6 +41,27 @@ struct MovedSessionTests: UnreportedStoreTesting {
     private func moveToPip(_ account: AccountBox, in store: CharacterStore) async {
         account.replace([SessionFactory.session(), pipsSession])
         await store.refresh()
+    }
+
+    /// The move is one save: none leaves the gold under both characters or under neither, and the purchase linked
+    /// to the sheet points at it where it is (#215).
+    @Test func noSaveHoldsHalfTheMove() async throws {
+        let repository = SaveRecordingRepository()
+        let (store, account) = try await storeWithValeriasSession(library: library(), repository: repository)
+        let valeriaRecord = try record(valeria, in: store)
+        repository.forget()
+        await moveToPip(account, in: store)
+        let saves = repository.savedSettings
+        #expect(!saves.isEmpty)
+        for saved in saves {
+            let atValeria = saved[valeria]?.wealth.earned[sessionKey] != nil
+            let atPip = saved[pip]?.wealth.earned[sessionKey] != nil
+            #expect(atValeria != atPip, "the gold is under both or neither")
+            let wand = saved[pip]?.wealth.purchases["wand"]?.accessLink
+            let oldLink = AccessLink(session: valeriasSession, of: valeriaRecord)
+            #expect((wand == oldLink) == atValeria, "the link points at a sheet that isn't there")
+        }
+        #expect(saves.last?[pip]?.wealth.earned[sessionKey] == 900)
     }
 
     @Test func theSheetGoldAndCorrectionFollowTheSession() async throws {

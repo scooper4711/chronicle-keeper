@@ -17,14 +17,17 @@ extension CharacterStore {
     private func fileUnderFullNumbers(_ record: CharacterRecord) {
         for numbered in NumberedSessions.find(in: record) {
             let key = numbered.session.keyWithinCharacter
-            update(record.id) { settings in
+            let old = AccessLink.chronicleID(characterNumber: record.id, sessionKey: numbered.from)
+            let link = AccessLink(session: numbered.session, of: record)
+            updateAll { all in
+                var settings = all[record.id] ?? CharacterSettings()
                 if let transfer = settings.takeSession(numbered.from) {
                     settings.file(transfer, under: numbered.session)
                 }
                 settings.wealth.movePurchases(from: numbered.from, to: key)
+                all[record.id] = settings
+                all.relink(from: old, to: link)
             }
-            let old = AccessLink.chronicleID(characterNumber: record.id, sessionKey: numbered.from)
-            relink(from: old, to: AccessLink(session: numbered.session, of: record))
         }
     }
 
@@ -32,10 +35,13 @@ extension CharacterStore {
         let hasTwoSheets = settings(for: moved.from).wealth.sheetReadings[moved.key] != nil
             && settings(for: moved.to).wealth.sheetReadings[moved.key] != nil
         guard !hasTwoSheets else { return }
-        var taken: SheetTransfer?
-        update(moved.from) { taken = $0.takeSession(moved.key) }
-        guard let transfer = taken else { return }
-        update(moved.to) { $0.file(transfer, under: moved.session) }
-        relink(PendingSheetMatcher.Match(sheet: moved.session, from: moved.from, session: moved.session, to: moved.to))
+        let relinking = relinking(
+            PendingSheetMatcher.Match(sheet: moved.session, from: moved.from, session: moved.session, to: moved.to))
+        updateAll { all in
+            guard var from = all[moved.from], let transfer = from.takeSession(moved.key) else { return }
+            all[moved.from] = from
+            all[moved.to, default: CharacterSettings()].file(transfer, under: moved.session)
+            if let (old, link) = relinking { all.relink(from: old, to: link) }
+        }
     }
 }
