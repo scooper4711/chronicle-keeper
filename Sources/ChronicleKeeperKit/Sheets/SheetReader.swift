@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import PDFKit
+import TablesideShared
 import Vision
 #if os(macOS)
 import AppKit
