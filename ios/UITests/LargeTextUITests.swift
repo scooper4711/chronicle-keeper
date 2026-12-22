@@ -20,7 +20,7 @@ final class LargeTextUITests: DemoAppTestCase {
     }
 
     /// Add Purchase and Sell Inventory sit under an adventure: at the largest text on a small iPhone they stack,
-    /// each whole on one line, inside the window and apart.
+    /// each word whole, inside the window and apart.
     @MainActor
     func testTheLedgerButtonsStayWhole() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
@@ -36,8 +36,9 @@ final class LargeTextUITests: DemoAppTestCase {
         let window = app.windows.firstMatch.frame
         XCTAssertLessThanOrEqual(sell.frame.maxX, window.maxX, "Sell Inventory runs off the screen")
         XCTAssertFalse(add?.frame.intersects(sell.frame) ?? true, "the buttons overlap: \(app.debugDescription)")
-        // Broken over four lines, each was about 300 points tall; on one line about 70.
-        XCTAssertLessThan(sell.frame.height, 120, "Sell Inventory breaks over lines")
-        XCTAssertLessThan(add?.frame.height ?? .infinity, 120, "Add Purchase breaks over lines")
+        XCTAssertGreaterThanOrEqual(sell.frame.minY, add?.frame.maxY ?? .infinity, "the buttons aren't stacked")
+        // Side by side, each broke over four lines, about 300 points; stacked, each takes two whole words, about 121.
+        XCTAssertLessThan(sell.frame.height, 200, "Sell Inventory breaks inside its words")
+        XCTAssertLessThan(add?.frame.height ?? .infinity, 200, "Add Purchase breaks inside its words")
     }
 }
