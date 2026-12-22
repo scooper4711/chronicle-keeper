@@ -18,4 +18,20 @@ final class LargeTextUITests: DemoAppTestCase {
         XCTAssertGreaterThan(leave.frame.minY, window.maxY * 0.75, "the bar rose up the screen")
         saveScreenshots("large-text")
     }
+
+    /// Add Purchase and Sell Inventory sit side by side under an adventure: at the largest text on a small iPhone
+    /// both stay whole, inside the window and apart.
+    @MainActor
+    func testTheLedgerButtonsFitSideBySide() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let sell = element("sell-inventory")
+        scrollIntoView(sell)
+        XCTAssertTrue(sell.waitForExistence(timeout: 5), app.debugDescription)
+        let add = app.buttons.matching(NSPredicate(format: "label == 'Add Purchase' AND frame.minY > %f",
+                                                   sell.frame.minY - 200)).firstMatch
+        saveScreenshots("large-text-ledger-buttons")
+        let window = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(sell.frame.maxX, window.maxX, "Sell Inventory runs off the screen")
+        XCTAssertFalse(add.frame.intersects(sell.frame), "the buttons overlap: \(app.debugDescription)")
+    }
 }

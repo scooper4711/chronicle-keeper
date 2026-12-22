@@ -3,18 +3,26 @@ import SwiftUI
 
 /// The sidebar's sort and filter choices, kept across launches on this device (R3.10).
 struct CharacterListChoices: DynamicProperty {
-    /// Forgets the choices, so each UI test starts from the whole list (`-resetCharacterList`).
-    static func reset(_ defaults: UserDefaults = .standard) {
-        let levels = ["characters.levels.lowest", "characters.levels.highest"]
-        for key in ["characters.sort", "characters.hiddenGames"] + levels { defaults.removeObject(forKey: key) }
+    /// The user defaults each choice is kept under; `reset` forgets every one of them.
+    private enum Key {
+        static let sort = "characters.sort"
+        static let hiddenGames = "characters.hiddenGames"
+        static let lowest = "characters.levels.lowest"
+        static let highest = "characters.levels.highest"
+        static let all = [sort, hiddenGames, lowest, highest]
     }
 
-    @AppStorage("characters.sort") var sort = CharacterSort.number
+    /// Forgets the choices, so each UI test starts from the whole list (`-resetCharacterList`).
+    static func reset(_ defaults: UserDefaults = .standard) {
+        for key in Key.all { defaults.removeObject(forKey: key) }
+    }
+
+    @AppStorage(Key.sort) var sort = CharacterSort.number
     /// The hidden games' short names, comma-separated.
-    @AppStorage("characters.hiddenGames") private var hiddenGames = ""
+    @AppStorage(Key.hiddenGames) private var hiddenGames = ""
     /// Each end 0 when open ("Any").
-    @AppStorage("characters.levels.lowest") var lowest = 0
-    @AppStorage("characters.levels.highest") var highest = 0
+    @AppStorage(Key.lowest) var lowest = 0
+    @AppStorage(Key.highest) var highest = 0
 
     func filter(searchText: String) -> CharacterFilter {
         CharacterFilter(searchText: searchText, hiddenGames: hidden, levels: levels)
