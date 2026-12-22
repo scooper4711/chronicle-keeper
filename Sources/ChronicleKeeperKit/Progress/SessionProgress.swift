@@ -66,8 +66,11 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var waitsForLevel: Int?
 
     /// The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's
-    /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13).
+    /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13). Held GM credit
+    /// is for the level it applies at: "A GM's character receives credit for the level range they are in when the
+    /// Chronicle is applied".
     public var goldLevel: Int {
+        if session.isGameMaster, wasHeld { return creditLevel }
         guard let pregenLevel, wasHeld || levelWhenPlayed > 1 else { return levelWhenPlayed }
         return pregenLevel
     }

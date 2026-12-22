@@ -28,6 +28,7 @@ struct CreditTimingTests {
         let held = try progress(credit, in: pathfinder.history(of: [credit], settings: CharacterSettings()))
         #expect(held.creditTiming == .held)
         #expect(held.wasHeld && held.waitsForLevel == 3 && held.totalXP == 0)
+        #expect(held.goldLevel == 3)
     }
 
     @Test func gmCreditAppliedAtOnceCountsNowWithFirstLevelGold() throws {

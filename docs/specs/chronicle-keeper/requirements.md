@@ -277,7 +277,8 @@ adventures played, faction reputation, XP and level.
   the lowest level allowed to play the adventure, treat it as if the GM had played a pregenerated character at the
   lowest level allowed to play the adventure." So GM credit given below the range falls under the first case
   above as well. Where a credit reaches a character at 1st level below the adventure's range, the session's page
-  offers both: apply it now, or hold it until the level it would wait for. A pregen's applies now unless the player
+  offers both: apply it now, or hold it until the level it would wait for. Only below the range: a pregen above
+  1st level in an adventure that starts at 1st level applies at once, with no choice. A pregen's applies now unless the player
   holds it (as before); GM credit is held unless the player applies it now (as before), so nothing recorded
   changes until the player picks. The choice is kept with the ledger (`CharacterWealth.creditTimings`, a
   `CreditTiming` per session as text), merges per session, moves with the session's other data, and stays in the
@@ -287,7 +288,8 @@ adventures played, faction reputation, XP and level.
   What applying now changes, besides the XP counting at once (which can bring the character to a level that
   releases other held Chronicles sooner, R2.6):
   - Gold: "Award gold as if the earning character is at 1st level" ("credits" in Starfinder): the gold hint is for
-    1st level (R5.2).
+    1st level (R5.2). Held, GM credit's hint is for the level it applies at ("A GM's character receives credit for
+    the level range they are in when the Chronicle is applied"), and a pregen's for the pregen's level.
   - Downtime and Earned Income: "When a Chronicle is applied, the following things happen in order: earn adventure
     gold, complete Downtime, then earn XP." Applied now, its Downtime is at 1st level. The app's income field takes
     what the player typed (R5.14), so this is the player's to follow.
