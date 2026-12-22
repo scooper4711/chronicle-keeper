@@ -93,7 +93,7 @@ public struct WealthLedger: Sendable {
             group.place != .unlisted || !group.lines.isEmpty
         }
         currency = rules.currency
-        order = LedgerOrder(keys: places.compactMap(\.sessionKey))
+        order = LedgerOrder(keys: places.compactMap(\.sessionKey), locked: Set(groups.filter(\.isLocked).map(\.id)))
         adventuresWithoutGold = record.sessions.filter {
             $0.counts && wealth.earned[$0.session.keyWithinCharacter] == nil
         }.count

@@ -43,4 +43,30 @@ struct SellInventoryTests {
         #expect(wealth.purchases["rope"]?.soldAfter == "b")
         #expect(wealth.purchases["sword"]?.isSold == false)
     }
+
+    @Test func somethingSoldWhileTheListWasOpenStaysWhereItWasSold() {
+        var wealth = wealth([("gear", ""), ("sword", "a")])
+        wealth.sell("gear", after: "a", in: order)
+        wealth.sell(["gear", "sword"], after: "c", in: order)
+        #expect(wealth.purchases["gear"]?.soldAfter == "a")
+        #expect(wealth.purchases["sword"]?.soldAfter == "c")
+    }
+
+    @Test func nothingIsOfferedAfterAKeyTheLedgerDoesntKnow() {
+        #expect(wealth([("gear", "")]).sellable(after: "unlisted", in: order).isEmpty)
+    }
+
+    @Test func nothingBoughtAfterARepeatNoReplayCoversIsOffered() throws {
+        let wheels = "#6-08: Upon Wheels and Rime"
+        let sessions = [DuplicateFactory.session(wheels, day: 1), DuplicateFactory.session(wheels, day: 2),
+                        DuplicateFactory.session("#6-09: Tides of the Glass Sea", day: 3)]
+        let (repeated, later) = (sessions[1].keyWithinCharacter, sessions[2].keyWithinCharacter)
+        var settings = CharacterSettings()
+        settings.wealth.add(Purchase(id: "cloak", name: "Cloak", unitPrice: 100, boughtAfter: repeated))
+        let locked = DuplicateFactory.record(sessions, settings: settings)
+        #expect(settings.wealth.sellable(after: later, in: WealthLedger(record: locked).order).isEmpty)
+        settings.wealth.replays[repeated] = true
+        let replayed = DuplicateFactory.record(sessions, settings: settings)
+        #expect(settings.wealth.sellable(after: later, in: WealthLedger(record: replayed).order).map(\.id) == ["cloak"])
+    }
 }

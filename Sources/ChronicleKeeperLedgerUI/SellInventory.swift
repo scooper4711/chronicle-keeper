@@ -50,7 +50,7 @@ struct SellInventorySheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(sellTitle) { sell() }.disabled(chosen.isEmpty).accessibilityIdentifier("sell-chosen")
+                    Button(sellTitle) { sell() }.disabled(ticked.isEmpty).accessibilityIdentifier("sell-chosen")
                 }
             }
         }
@@ -75,9 +75,14 @@ struct SellInventorySheet: View {
         #endif
     }
 
+    /// What's ticked and still listed: the list can change under the user when another device syncs.
+    private var ticked: [Purchase] {
+        items.filter { chosen.contains($0.id) }
+    }
+
     private var sellTitle: String {
-        let total = items.filter { chosen.contains($0.id) }.reduce(0) { $0 + $1.saleValue }
-        return chosen.isEmpty ? "Sell" : "Sell \(chosen.count) · \(context.formatChange(total))"
+        let total = ticked.reduce(0) { $0 + $1.saleValue }
+        return ticked.isEmpty ? "Sell" : "Sell \(ticked.count) · \(context.formatChange(total))"
     }
 
     private func boughtWhere(_ item: Purchase) -> String {
@@ -90,7 +95,7 @@ struct SellInventorySheet: View {
     }
 
     private func sell() {
-        let ids = chosen
+        let ids = ticked.map(\.id)
         context.change { wealth, order in wealth.sell(ids, after: group.id, in: order) }
         dismiss()
     }

@@ -449,7 +449,9 @@ have none.
 - **R5.15** Under each adventure, next to Add Purchase, a Sell Inventory button lists what was bought before that
   adventure and isn't sold yet, each with its sale value (R5.4). The player ticks what to sell, sees the total, and
   sells it all after that adventure in one go (Stephen, 2026-12-22, #212). A purchase sells whole, as with R5.4. The
-  button shows only where there is something to sell, and not under a locked adventure.
+  button shows only where there is something to sell, and not under a locked adventure. Nothing bought after a
+  locked adventure is listed (R5.12). Something sold by the time the player sells (on another device, while the
+  list was open) stays where it was sold.
 - **R5.12** A repeat no Replay covers (R2.12) gives nothing to the ledger, and its group is locked:
   - The group is grayed out. Its gold field stays, read-only, so what the user typed or the sheet filled in isn't
     lost, but the amount doesn't count toward the balance, says so, and doesn't count as missing (R5.2).
