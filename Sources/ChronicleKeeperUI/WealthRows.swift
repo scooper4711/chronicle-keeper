@@ -54,8 +54,10 @@ struct LedgerLineLayout<Label: View, Amount: View, Actions: View>: View {
             }
             if narrow == .labelBesideAmount {
                 HStack(spacing: LedgerColumn.spacing) {
-                    label().frame(minWidth: LedgerColumn.compactLabel, idealWidth: LedgerColumn.compactLabel,
-                                  maxWidth: .infinity, alignment: .leading)
+                    // Its full height, or a label measured as wrapped is drawn on one line and cut ("Starting cre…").
+                    label().fixedSize(horizontal: false, vertical: true)
+                        .frame(minWidth: LedgerColumn.compactLabel, idealWidth: LedgerColumn.compactLabel,
+                               maxWidth: .infinity, alignment: .leading)
                     ownCell
                     balanceAndActions
                 }

@@ -48,6 +48,11 @@ final class LedgerUITests: DemoAppTestCase {
             let field = app.textFields["Starting funds"].firstMatch
             XCTAssertLessThan(abs(text.frame.midY - field.frame.midY), field.frame.height / 2,
                               "\(character): label \(text.frame), field \(field.frame)")
+            // Where the columns are narrowed ("Amount" over them), "Starting credits" is too long for one line: it
+            // wraps (about 40 points high) instead of being cut on one (about 20) (#213).
+            if label == "Starting credits", app.staticTexts["Amount"].exists {
+                XCTAssertGreaterThan(text.frame.height, 30, "\(character): \(text.frame)")
+            }
             saveScreenshots("ledger-one-line-\(character.prefix(3))")
             XCUIDevice.shared.orientation = .landscapeLeft
         }
