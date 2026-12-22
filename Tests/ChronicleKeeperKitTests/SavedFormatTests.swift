@@ -7,6 +7,7 @@ import Testing
 /// `FileCharacterRepository`; each later folder is written by the code of its version. Made-up data only.
 /// A folder at or below the last release tag is never regenerated: a format change after a release fails for want
 /// of the next version's folder, and `SAVED_FORMAT_WRITE=1` then makes that folder, never an older one.
+/// To regenerate the folder of a version not yet released, delete it first.
 struct SavedFormatTests {
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent()
@@ -60,6 +61,9 @@ struct SavedFormatTests {
            !FileManager.default.fileExists(atPath: target.path()) {
             try FileCharacterRepository(folder: target).saveSettings([Self.character: Self.newest])
         }
+        let missing = "Tests/SavedFormats/\(Self.current) is missing: run `SAVED_FORMAT_WRITE=1 swift test "
+            + "--filter SavedFormatTests` to write it with today's code"
+        try #require(FileManager.default.fileExists(atPath: target.path()), Comment(rawValue: missing))
         for file in ["settings.json", "wealth.json"] {
             let saved = try Self.parsed(target.appending(path: file))
             #expect(try Self.parsed(written.appending(path: file)) == saved, "\(file) differs from \(Self.current)")
