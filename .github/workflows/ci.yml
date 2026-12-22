@@ -18,8 +18,9 @@ jobs:
     # Pull requests from forks never reach the self-hosted Mac mini, because the repo is public.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-26' || 'mac-mini' }}
     # The job runs the iPad UI tests in the Simulator. A hung job would otherwise hold one of the mini's two CI slots
-    # for six hours.
-    timeout-minutes: 30
+    # for six hours. 45, not 30: on the faster Mac the whole job takes about 24 minutes (the UI tests 16), and on a
+    # busy Mac mini the UI tests alone passed 22, so two runs on 12-22 hit the old limit with no test failing.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
