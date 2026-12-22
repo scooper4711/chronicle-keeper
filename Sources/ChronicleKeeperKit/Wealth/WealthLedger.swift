@@ -9,6 +9,8 @@ public struct LedgerLine: Hashable, Sendable, Identifiable {
         /// The gold entered for a second copy of a Chronicle the character already earned (R2.12, R5.12): shown,
         /// but not counted.
         case notCounted(Int?)
+        /// Income earned after the adventure and not on its sheet (R5.14), or nil when the field is empty.
+        case earnedIncome(Int?)
         case purchase(Purchase, marks: [LegalityMark])
         case sale(Purchase)
     }
@@ -21,6 +23,7 @@ public struct LedgerLine: Hashable, Sendable, Identifiable {
         switch entry {
         case .startingFunds: "start"
         case .earned, .notCounted: "earned"
+        case .earnedIncome: "earnedIncome"
         case .purchase(let purchase, _): "purchase-\(purchase.id)"
         case .sale(let purchase): "sale-\(purchase.id)"
         }
@@ -32,6 +35,7 @@ public struct LedgerLine: Hashable, Sendable, Identifiable {
         case .startingFunds(let amount): amount
         case .earned(let amount): amount ?? 0
         case .notCounted: 0
+        case .earnedIncome(let amount): amount ?? 0
         case .purchase(let purchase, _): -purchase.cost
         case .sale(let purchase): purchase.saleValue
         }
@@ -128,7 +132,7 @@ private struct GroupBuilder {
         // the same adventure is listed as bought first.
         let sales = purchases(in: place) { $0.soldAfter }
         let isBoughtHere = { (purchase: Purchase) in purchase.boughtAfter == purchase.soldAfter }
-        var entries = [opening(of: place)].compactMap { $0 }
+        var entries = [opening(of: place), earnedIncome(at: place)].compactMap { $0 }
         entries += sales.filter { !isBoughtHere($0) }.map { LedgerLine.Entry.sale($0) }
         entries += purchases(in: place) { $0.boughtAfter }.map {
             LedgerLine.Entry.purchase(
@@ -152,6 +156,13 @@ private struct GroupBuilder {
         case .unlisted:
             nil
         }
+    }
+
+    /// The income earned after an adventure that counts (R5.14): none for the start, the unlisted purchases or a
+    /// duplicate credit, whose gold doesn't count either.
+    private func earnedIncome(at place: LedgerGroup.Place) -> LedgerLine.Entry? {
+        guard case .session(let progress) = place, progress.counts else { return nil }
+        return .earnedIncome(wealth.earnedIncome[progress.session.keyWithinCharacter])
     }
 
     /// The gold the adventure gave, which a duplicate credit's doesn't count (R5.12).

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Gold & Purchases has an "Income earned" line under each adventure's gold, for income earned after the session
+  that isn't on the chronicle sheet, such as Earn Income in downtime
 - The Reputation section on a character's page folds away like the others, leaving one line with each
   faction's short name and its reputation (EA 12 · GA 4 · Fame 56)
 - "Show in Finder" on the Mac, and "Show in Files" on iPad and iPhone, beside the Adventures and Boons titles
