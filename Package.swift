@@ -33,8 +33,7 @@ let package = Package(
             dependencies: [
                 "ChronicleKeeperKit",
                 "ChronicleKeeperSkinUI",
-                .product(name: "PaintedSkins", package: "tabletop-kit"),
-                .product(name: "TablesideShared", package: "tabletop-kit")
+                .product(name: "PaintedSkins", package: "tabletop-kit")
             ],
             resources: [.copy("Resources/ItemIcons")]
         ),
