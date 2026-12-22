@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - When paizo.com moves a session to another of your characters, what you kept for it (its chronicle sheet, gold,
   income, corrections and Replay) moves in one save, so quitting the app at the wrong moment can no longer lose it
+- On an iPad in landscape and on an iPhone, Starting gold, Gold earned and Income earned (or credits) keep their
+  label beside the field
 - An account with Adventure Card Society sessions can refresh again. Those sessions aren't shown, as before
 - When paizo.com refuses your password and then stumbles, Chronicle Keeper no longer sends the same password
   again and again
