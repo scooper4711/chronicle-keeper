@@ -140,8 +140,11 @@ struct SessionFacts: View {
             SessionFact("Adventure", text: SessionFactText.adventure(progress))
             SessionFact(
                 "Level", text: SessionFactText.level(progress),
-                note: progress.isOutOfLevelRange ? SessionExplanation.heldChronicle(progress) : "")
+                note: SessionExplanation.heldChronicle(progress))
             SessionFact("Track", note: TrackExplanation.of(progress.trackSource)) { cells.trackMenu }
+            if ProgressCalculator(campaign: cells.record.campaign).offersPregen(for: session) {
+                SessionFact("Played As") { PlayedAsMenu(progress: progress, record: cells.record, store: cells.store) }
+            }
             SessionFact("XP", text: SessionFactText.xp(progress), note: SessionExplanation.xp(progress))
             SessionFact("Progress") { progressBar }
             if !SessionFactText.reputation(session).isEmpty {

@@ -20,12 +20,13 @@ struct AdventureCells {
     /// The level the credit landed at: "3", or "3*" when it was a held Chronicle (see `progressCell` for how far
     /// into that level it left the character).
     var level: some View {
-        Text(progress.isOutOfLevelRange ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
+        let isMarked = progress.isOutOfLevelRange || progress.wasHeld
+        return Text(isMarked ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
             .monospacedDigit()
-            .help(progress.isOutOfLevelRange ? SessionExplanation.heldChronicle(progress) : "")
-            .accessibilityLabel(progress.isOutOfLevelRange
+            .help(SessionExplanation.heldChronicle(progress))
+            .accessibilityLabel(isMarked
                 ? "Credited at level \(progress.creditLevel): played at level \(progress.levelWhenPlayed), "
-                    + "outside the adventure's level range"
+                    + (progress.pregenLevel.map { "as a level \($0) pregen" } ?? "outside the adventure's level range")
                 : "Level \(progress.creditLevel) when played")
     }
 
