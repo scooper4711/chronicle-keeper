@@ -20,6 +20,7 @@ struct PurchaseEditor: View {
     @State private var suggestions: [PricedItem] = []
     @FocusState private var isNameFocused: Bool
     @Environment(\.skin) private var skin
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(
         initial: Purchase, currency: Currency, game: ItemGame?,
@@ -37,12 +38,13 @@ struct PurchaseEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Item, quantity and price on one line; the price drops below when the pane is too narrow.
+            // Item, quantity and price on one line; quantity and price drop below when the pane is too narrow, each
+            // on a line of its own at the accessibility text sizes.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { nameField.frame(minWidth: 160); quantityField; priceField }
                 VStack(alignment: .leading, spacing: 8) {
                     nameField
-                    HStack(spacing: 12) { quantityField; priceField }
+                    LargeTextStack { quantityField; priceField }
                 }
             }
             ItemSuggestions(items: suggestions, currency: currency, pick: pick)
@@ -98,17 +100,27 @@ struct PurchaseEditor: View {
 
     /// "Qty", a short field and a stepper: typing suits 50 arrows, the stepper a second potion.
     private var quantityField: some View {
-        HStack(spacing: 4) {
+        LargeTextStack(spacing: 4) {
             Text("Qty").quiet()
-            TextField("Quantity", value: $draft.quantity, format: .number)
-                .monospacedDigit().multilineTextAlignment(.trailing)
-                .modifier(SkinnedField())
-                .frame(width: skin.id == .flat ? 48 : 60)
-                .onChange(of: draft.quantity) { _, typed in draft.quantity = Self.allowedQuantities.clamp(typed) }
-                .accessibilityLabel("Quantity")
-            Stepper("Quantity", value: $draft.quantity, in: Self.allowedQuantities).labelsHidden()
+            HStack(spacing: 4) { quantityInput }
         }
         .fixedSize()
+    }
+
+    @ViewBuilder private var quantityInput: some View {
+        TextField("Quantity", value: $draft.quantity, format: .number)
+            .monospacedDigit().multilineTextAlignment(.trailing)
+            .modifier(SkinnedField())
+            .frame(width: quantityWidth)
+            .onChange(of: draft.quantity) { _, typed in draft.quantity = Self.allowedQuantities.clamp(typed) }
+            .accessibilityLabel("Quantity")
+        Stepper("Quantity", value: $draft.quantity, in: Self.allowedQuantities).labelsHidden()
+    }
+
+    /// Room for three digits, which at the accessibility text sizes are more than twice as wide.
+    private var quantityWidth: CGFloat {
+        if typeSize.isAccessibilitySize { return 150 }
+        return skin.id == .flat ? 48 : 60
     }
 
     private static let allowedQuantities = 1...999
@@ -117,18 +129,18 @@ struct PurchaseEditor: View {
         TextField("Price each", text: $priceText, prompt: Text("Price each, e.g. 0.05 gp"))
             .monospacedDigit()
             .modifier(SkinnedField())
-            .frame(minWidth: 110, maxWidth: 170)
+            .frame(minWidth: 110, maxWidth: typeSize.isAccessibilitySize ? .infinity : 170)
             .accessibilityLabel("Price of one")
     }
 
     private var buttons: some View {
-        HStack {
-            Spacer()
+        LargeTextStack(spacing: 8) {
             Button("Cancel", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
             Button(initial.name.isEmpty ? "Add" : "Save", action: finish)
                 .buttonStyle(.borderedProminent)
                 .disabled(trimmedName.isEmpty || price == nil)
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private func pick(_ item: PricedItem) {
@@ -160,8 +172,10 @@ struct PriceNote: View {
 
     var body: some View {
         if let catalogPrice, let price, price != catalogPrice {
-            HStack {
+            LargeTextStack(spacing: 8) {
                 Text("Your price overrides the item data's \(Money.format(catalogPrice, in: currency)).")
+                    // Its full height, or it is cut on one line, as the note below would be.
+                    .fixedSize(horizontal: false, vertical: true)
                 Button("Use \(Money.format(catalogPrice, in: currency))") { useCatalogPrice(catalogPrice) }
                     .buttonStyle(.borderless)
             }
@@ -169,6 +183,8 @@ struct PriceNote: View {
         } else if isCustom {
             Text("Nothing in the item data matches: this is a custom item with your own price, level and rarity.")
                 .font(.caption).quiet()
+                // Its full height, or it is cut on one line.
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -193,13 +209,16 @@ struct ItemSuggestions: View {
     }
 
     private func row(_ item: PricedItem) -> some View {
-        HStack {
-            ItemIcon(itemID: item.id)
-            Text(item.name)
+        LargeTextStack(spacing: 8) {
+            HStack {
+                ItemIcon(itemID: item.id)
+                Text(item.name)
+            }
+            // The name takes all the room the rest leaves, so it wraps only when it must.
+            .frame(maxWidth: .infinity, alignment: .leading)
             if item.rarity != .common {
                 Text(item.rarity.rawValue.capitalized).font(.caption).alerting(.orange)
             }
-            Spacer()
             Text("Level \(item.level)").font(.caption).quiet()
             Text(Money.format(item.price, in: currency) + (item.batchSize > 1 ? " for \(item.batchSize)" : ""))
                 .monospacedDigit().frame(minWidth: 90, alignment: .trailing)
@@ -213,14 +232,21 @@ struct ItemSuggestions: View {
 struct CustomItemFields: View {
     @Binding var level: Int
     @Binding var rarity: Rarity
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
-            Stepper("Item level: \(level)", value: $level, in: 0...30).fixedSize()
+        LargeTextStack {
+            Stepper("Item level: \(level)", value: $level, in: 0...30)
+                // At the accessibility text sizes the label wraps beside the stepper instead of pushing it away.
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             Picker("Rarity", selection: $rarity) {
                 ForEach(Rarity.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
             }
             .fixedSize()
+            // At the largest size "Uncommon" with its arrows takes 349 points, and the form on an iPhone 17e has 318.
+            // At this one it takes 269, which leaves room on a narrower iPhone.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityIdentifier("purchase-rarity")
         }
         .font(.callout)
     }

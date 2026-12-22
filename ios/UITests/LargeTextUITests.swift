@@ -41,4 +41,68 @@ final class LargeTextUITests: DemoAppTestCase {
         XCTAssertLessThan(sell.frame.height, 200, "Sell Inventory breaks inside its words")
         XCTAssertLessThan(add?.frame.height ?? .infinity, 200, "Add Purchase breaks inside its words")
     }
+
+    /// The Add Purchase form stacks at the largest text on a small iPhone, so nothing of it is off the screen: the
+    /// fields, a custom item's level and rarity, Cancel and Add. A purchase can be made with it from start to end
+    /// (#229).
+    @MainActor
+    func testAPurchaseCanBeAdded() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let open = app.buttons["Add Purchase"].firstMatch
+        for _ in 0..<40 where !open.exists || !open.isHittable { app.swipeUp() }
+        open.tap()
+        let name = app.textFields["purchase-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
+        name.tap()
+        // A name the item data doesn't have, so the form also asks for a level and a rarity.
+        name.typeText("Zzyzx")
+        assertTheFormIsStackedOnTheScreen()
+        let price = app.textFields["Price of one"]
+        let add = app.buttons["Add"].firstMatch
+        dragAboveTheKeyboard(price)
+        price.tap()
+        price.typeText("5 sp")
+        dragAboveTheKeyboard(add)
+        saveScreenshots("large-text-purchase-form")
+        dragAboveTheKeyboard(add)
+        add.tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: 5), "the form is still open: \(app.debugDescription)")
+        XCTAssertTrue(app.staticTexts["Zzyzx"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// The open form's parts are one under the other, and none is past the side of the window.
+    @MainActor
+    private func assertTheFormIsStackedOnTheScreen() {
+        let level = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Item level'")).firstMatch
+        XCTAssertTrue(level.waitForExistence(timeout: 5), app.debugDescription)
+        let rarity = element("purchase-rarity")
+        let (cancel, add) = (app.buttons["Cancel"].firstMatch, app.buttons["Add"].firstMatch)
+        // The stacking holds on every device. CI's iPad is wide enough for the old side-by-side form, so the
+        // widths below can fail only on an iPhone. Compared sideways: the page can still be scrolling after the
+        // typing, so two heights read one after the other can't be compared.
+        XCTAssertLessThan(add.frame.minX, cancel.frame.maxX, "Add is beside Cancel, not under it")
+        XCTAssertTrue(rarity.exists, app.debugDescription)
+        XCTAssertLessThan(rarity.frame.minX, level.frame.maxX, "the rarity is beside the level, not under it")
+        let window = app.windows.firstMatch.frame
+        for (part, control) in [("name", app.textFields["purchase-name"]), ("quantity", app.textFields["Quantity"]),
+                                ("price", app.textFields["Price of one"]), ("level", level), ("rarity", rarity),
+                                ("Cancel", cancel), ("Add", add)] {
+            XCTAssertTrue(control.exists, "\(part) is missing: \(app.debugDescription)")
+            XCTAssertGreaterThanOrEqual(control.frame.minX, window.minX, "\(part) starts off the screen")
+            XCTAssertLessThanOrEqual(control.frame.maxX, window.maxX, "\(part) runs off the screen")
+        }
+    }
+
+    /// Drags the page up until the element is above the status bar, which sits on the keyboard. `swipeUp` starts in
+    /// the middle of the screen, where the keyboard is, and moves nothing.
+    @MainActor
+    private func dragAboveTheKeyboard(_ element: XCUIElement) {
+        let bar = app.buttons["Leave the Demo"].firstMatch
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.45))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.25))
+        for _ in 0..<15 where element.frame.maxY > bar.frame.minY {
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        XCTAssertLessThanOrEqual(element.frame.maxY, bar.frame.minY, "can't be reached: \(app.debugDescription)")
+    }
 }

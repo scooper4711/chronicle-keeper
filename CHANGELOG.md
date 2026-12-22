@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- At the largest text sizes on an iPhone, the form that adds a purchase stays on the screen, with its price, Add
+  and Cancel in reach
+- The note that a purchase is a custom item, one the item data doesn't have, is shown whole on an iPhone instead of
+  being cut off
 - When paizo.com moves a session to another of your characters, what you kept for it (its chronicle sheet, gold,
   income, corrections and Replay) moves in one save, so quitting the app at the wrong moment can no longer lose it
 - On an iPad in landscape and on an iPhone, Starting gold, Gold earned and Income earned (or credits) keep their
