@@ -70,30 +70,36 @@ extension CharacterStore {
         guard let id = match.sheet.unreportedID else { return }
         let key = match.sheet.keyWithinCharacter
         let pendingFile = ChronicleLibrary.pendingFile(characterNumber: match.from, id: id)
-        if match.from == match.to {
-            update(match.from) { $0.adopt(key, as: match.session, pendingFile: pendingFile) }
-        } else {
-            // The purchases made after it are the first character's own, and stay in that ledger.
-            var taken: SheetTransfer?
-            update(match.from) { taken = $0.takeSheet(key) }
-            guard var transfer = taken else { return }
-            transfer.reading?.pendingFile = pendingFile
-            update(match.to) { $0.file(transfer, under: match.session) }
+        let relinking = relinking(match)
+        // One save for the move and the links, so a stop can't keep half of it (#215).
+        updateAll { all in
+            if match.from == match.to {
+                all[match.from, default: CharacterSettings()].adopt(key, as: match.session, pendingFile: pendingFile)
+            } else {
+                // The purchases made after it are the first character's own, and stay in that ledger.
+                guard var from = all[match.from], var transfer = from.takeSheet(key) else { return }
+                all[match.from] = from
+                transfer.reading?.pendingFile = pendingFile
+                all[match.to, default: CharacterSettings()].file(transfer, under: match.session)
+            }
+            if let (old, link) = relinking { all.relink(from: old, to: link) }
         }
-        relink(match)
     }
 
-    /// Points every purchase linked to the sheet, on any character, at the session it now belongs to (R5.10).
-    func relink(_ match: PendingSheetMatcher.Match) {
-        guard let owner = roster.characters.first(where: { $0.id == match.to }) else { return }
+    /// The sheet's old link and the session it now belongs to, for pointing every purchase linked to it there
+    /// (R5.10); nil when the character it goes to isn't listed.
+    func relinking(_ match: PendingSheetMatcher.Match) -> (old: String, link: AccessLink)? {
+        guard let owner = roster.characters.first(where: { $0.id == match.to }) else { return nil }
         let old = AccessLink.chronicleID(characterNumber: match.from, sessionKey: match.sheet.keyWithinCharacter)
-        relink(from: old, to: AccessLink(session: match.session, of: owner))
+        return (old, AccessLink(session: match.session, of: owner))
     }
+}
 
+extension [String: CharacterSettings] {
     /// Points every purchase linked to one Chronicle Sheet, on any character, at another.
-    func relink(from old: String, to link: AccessLink) {
-        for record in roster.characters where record.settings.wealth.hasLink(to: old) {
-            update(record.id) { $0.wealth.relink(from: old, to: link) }
+    mutating func relink(from old: String, to link: AccessLink) {
+        for number in keys where self[number]?.wealth.hasLink(to: old) == true {
+            self[number]?.wealth.relink(from: old, to: link)
         }
     }
 }

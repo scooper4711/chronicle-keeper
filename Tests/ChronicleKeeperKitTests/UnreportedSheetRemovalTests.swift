@@ -92,6 +92,27 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
         #expect(store.chronicleFiles == [pips.id: library.fileURL(characterNumber: pip, session: pips)])
     }
 
+    /// Moving it is one save: no save has its gold under both characters or under neither (#215).
+    @Test func noSaveHoldsHalfOfAMoveToAnotherCharacter() async throws {
+        let account = AccountBox()
+        let repository = SaveRecordingRepository()
+        let store = await store(account, repository: repository)
+        add(UnreportedFactory.reading(eventCode: "9999"), to: store)
+        let pips = UnreportedFactory.pipsSession("#6-05: Ashes Over Highhelm", eventCode: "9999")
+        account.report([pips])
+        await store.refresh()
+        let match = try #require(store.sessionElsewhere(for: try sheet(in: store), of: try record(valeria, in: store)))
+        repository.forget()
+        store.attach(match)
+        let saves = repository.savedSettings
+        #expect(!saves.isEmpty)
+        for saved in saves {
+            let atValeria = saved[valeria]?.wealth.earned.isEmpty == false
+            let atPip = saved[pip]?.wealth.earned["9999#2"] != nil
+            #expect(atValeria != atPip, "the gold is under both or neither")
+        }
+    }
+
     @Test func keepingWaitingClearsTheOfferToMoveASheet() async throws {
         let account = AccountBox()
         let store = await store(account)

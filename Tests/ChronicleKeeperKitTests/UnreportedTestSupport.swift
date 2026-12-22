@@ -107,8 +107,11 @@ extension UnreportedStoreTesting {
         return ChronicleLibrary(folder: folder, isInICloud: isInICloud)
     }
 
-    func store(_ account: AccountBox, library: ChronicleLibrary? = nil) async -> CharacterStore {
-        let store = CharacterStore(repository: InMemoryCharacterRepository()) { account.value }
+    func store(
+        _ account: AccountBox, library: ChronicleLibrary? = nil,
+        repository: any CharacterRepository = InMemoryCharacterRepository()
+    ) async -> CharacterStore {
+        let store = CharacterStore(repository: repository) { account.value }
         await store.refresh()
         store.useChronicleLibrary(library ?? self.library())
         return store
