@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PaintedSkins
 import SwiftUI
 
@@ -9,8 +10,7 @@ enum AppSkins {
 
     @MainActor static let art: SkinArt = Bundle.module.url(forResource: "SkinArt", withExtension: nil)
         .map { SkinArt(folder: $0) } ?? .none
-    @MainActor static let catalog = SkinCatalog(
-        tables: [SkinTable.parchment, .starship].map { table in SkinGroup.allCases.reduce(table) { $0.adding($1) } })
+    @MainActor static var catalog: SkinCatalog { AppSkinCatalog.catalog }
     /// Without the art there is nothing to choose.
     @MainActor static var offersStyle: Bool { catalog.offersStyle(in: art) }
 }

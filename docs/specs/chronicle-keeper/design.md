@@ -384,6 +384,20 @@ from the number of commits (`scripts/version.sh`), so the two builds of one comm
 raises the number App Store Connect needs to grow. The `VERSION` and `BUILD_NUMBER` environment variables override
 them.
 
+### The Android bundle
+
+Chronicle Keeper for Android takes from this app what git ignores here: the item prices with their licenses, the item
+icons, the painted skins' pieces and the rosette beside Fame. `scripts/make-android-bundle.py` packs them, laid out
+like this checkout, with a manifest and the skins as data (`ChronicleKeeperSkinsExport`, which reads the catalog the
+app itself uses, `AppSkinCatalog`). The icons are WebP, made from the original pictures, because not every Android
+device reads HEIC; the packed copy of `item-icons.tsv` names them so. A missing part stops the packing.
+
+`appstore.yml` checks the token for the private bundle repository first, packs after the tests, and publishes after
+the upload as the release `bundle-<VERSION>-<build>`, with tabletop-kit's scripts (its `app-store-pipeline` spec, R8
+and R9). Every upload publishes one, and the Android app pins the one it uses. Publishing never replaces a finished
+bundle. The only release it can delete is one with the tag of the build it is publishing, left unfinished by an
+earlier attempt at that same build.
+
 ## Published adventures
 
 "Who can play...?" (R3.7) lists the adventures the player's sessions name (`AdventureCatalog`) and adds the

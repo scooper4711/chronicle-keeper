@@ -58,6 +58,9 @@ jobs:
           swift package resolve
           ruby .build/checkouts/tabletop-kit/scripts/code-lines.rb
 
+      - name: Test the Android bundle's packer
+        run: scripts/test-make-android-bundle.py
+
       - name: Test with coverage gate
         run: scripts/coverage.sh
 

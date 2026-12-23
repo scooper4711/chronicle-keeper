@@ -38,6 +38,7 @@ jobs:
       BUNDLE_ID: io.github.scooper4711.ChronicleKeeper
       PACKAGER: .store-tools/scripts/package-appstore.sh
       REQUIRE_ICLOUD: "1"
+      ANDROID_BUNDLE_REPOSITORY: scooper4711/chronicle-keeper-bundle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,6 +72,15 @@ jobs:
           fi
           .store-tools/scripts/check-store-release.sh source
 
+      # Before anything goes to Apple: an expired or revoked token stops the upload here, not after it.
+      - name: Check the Android bundle token
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ secrets.CHRONICLE_KEEPER_BUNDLE_TOKEN }}
+        run: >-
+          .store-tools/scripts/check-android-bundle-token.sh "$ANDROID_BUNDLE_REPOSITORY"
+          CHRONICLE_KEEPER_BUNDLE_TOKEN
+
       - name: Fetch artwork
         env:
           ARTWORK_SSH_KEY: ${{ secrets.ARTWORK_SSH_KEY }}
@@ -83,6 +93,20 @@ jobs:
 
       - name: Test
         run: scripts/coverage.sh
+
+      # What Chronicle Keeper for Android takes from this build, also in a run that only validates. Before the signing
+      # material is there, and before the upload, so that a missing part stops the run in time. CHANNEL and
+      # REXARD_PACKS make a missing item list or piece of art an error. The archive holds licensed art: never upload
+      # it as an artifact, and never list it in the log.
+      - name: Pack the Android bundle
+        env:
+          CHANNEL: appstore
+          REXARD_PACKS: Artwork/rexard
+        run: |
+          brew install --quiet webp
+          scripts/prepare-resources.sh
+          tag="$(scripts/make-android-bundle.py "${RUNNER_TEMP:?}/android-bundle")"
+          echo "ANDROID_BUNDLE_TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Add the signing material
         env:
@@ -151,6 +175,19 @@ jobs:
             echo "- Uploaded: $UPLOADED"
             echo "- Internal testers: $INTERNAL_TESTERS"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Chronicle Keeper for Android's data, into its private repository. It runs only after an upload, and a failure
+      # turns the run red. The builds are then with Apple but untagged. Finish by hand from the uploaded commit, before
+      # anything else merges: run the two commands of "Pack the Android bundle", then the command below with a token
+      # that may write there, then `scripts/train chronicle-keeper upload` again, which only tags a build Apple already
+      # has.
+      - name: Publish the Android bundle
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ secrets.CHRONICLE_KEEPER_BUNDLE_TOKEN }}
+        run: >-
+          .store-tools/scripts/publish-android-bundle.sh "$ANDROID_BUNDLE_REPOSITORY" "$ANDROID_BUNDLE_TAG"
+          "${RUNNER_TEMP:?}/android-bundle/chronicle-keeper-bundle.tar.gz" "Chronicle Keeper" "$GITHUB_SHA"
 
       - name: Remove the signing material
         if: always()
