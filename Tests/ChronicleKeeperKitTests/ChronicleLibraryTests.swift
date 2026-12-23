@@ -145,6 +145,8 @@ struct ChronicleLibraryTests {
         #expect(await library.waitUntilOnDevice(url, timeout: .zero))
     }
 
+    // The app's own limit, not a shorter one: on a busy runner the arrival can wait more than ten seconds for its turn
+    // among the other tests (#147).
     @Test func waitingForASheetEndsWhenItArrives() async throws {
         let library = ChronicleLibrary(folder: temporaryChronicleFolder(), isInICloud: true)
         let url = sheet(in: library)
@@ -152,7 +154,7 @@ struct ChronicleLibraryTests {
             try await Task.sleep(for: .milliseconds(100))
             try library.save(chronicleBytes, to: url)
         }
-        #expect(await library.waitUntilOnDevice(url, timeout: .seconds(10)))
+        #expect(await library.waitUntilOnDevice(url))
         try await arrival.value
     }
 
