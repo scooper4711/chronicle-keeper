@@ -14,26 +14,23 @@ public struct DuplicateCredit: Hashable, Sendable {
 enum DuplicateCredits {
     /// The sessions, oldest first, each later copy of an adventure marked with the first one, and as replayed when
     /// `replays` says a Replay covers it. A dated session comes ahead of an undated one, which sorts as the oldest
-    /// only for want of a date.
+    /// only for want of a date. The same code or name is the same adventure, as "Who can play…?" matches them. Each
+    /// session's entry is made once: making one for every pair took seconds on a long history (#135).
     static func mark(_ oldestFirst: [SessionProgress], replays: [String: Bool] = [:]) -> [SessionProgress] {
         let dated = oldestFirst.indices.filter { oldestFirst[$0].date.day != nil }
         let undated = oldestFirst.indices.filter { oldestFirst[$0].date.day == nil }
         var marked = oldestFirst
-        var firsts: [SessionProgress] = []
+        var firsts: [(entry: AdventureEntry, progress: SessionProgress)] = []
         for index in dated + undated {
             let progress = oldestFirst[index]
-            if let earlier = firsts.first(where: { isSameAdventure(progress, $0) }) {
+            let entry = progress.session.adventureEntry
+            if let earlier = firsts.first(where: { entry.isSameAdventure(as: $0.entry) })?.progress {
                 marked[index].duplicate = DuplicateCredit(earlierSessionID: earlier.id, earlierDate: earlier.date)
                 marked[index].isReplayed = replays[progress.session.keyWithinCharacter] == true
             } else {
-                firsts.append(progress)
+                firsts.append((entry, progress))
             }
         }
         return marked
-    }
-
-    /// The same code or name, as "Who can play…?" matches them (`AdventureEntry.isSameAdventure`).
-    private static func isSameAdventure(_ first: SessionProgress, _ second: SessionProgress) -> Bool {
-        first.session.adventureEntry.isSameAdventure(as: second.session.adventureEntry)
     }
 }
