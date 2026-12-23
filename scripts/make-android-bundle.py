@@ -43,7 +43,7 @@ class PackingError(Exception):
     """Why the bundle can't be packed."""
 
 
-def run(*command):
+def run(*command: str) -> str:
     """Runs a command in the checkout and returns what it printed. What it says shows only when it fails."""
     done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
     if done.returncode != 0:
@@ -51,7 +51,7 @@ def run(*command):
     return done.stdout.strip()
 
 
-def copy(path, bundle):
+def copy(path: Path, bundle: Path) -> None:
     """Copies one file into the bundle, at its place in the checkout."""
     if not (ROOT / path).is_file() or (ROOT / path).stat().st_size == 0:
         raise PackingError(f"{path} is missing or empty; run scripts/prepare-resources.sh")
@@ -59,7 +59,7 @@ def copy(path, bundle):
     shutil.copyfile(ROOT / path, bundle / path)
 
 
-def copy_all(folder, pattern, bundle):
+def copy_all(folder: Path, pattern: str, bundle: Path) -> None:
     """Copies the files of a folder that match, of which there must be some."""
     files = sorted((ROOT / folder).glob(pattern))
     if not files:
@@ -68,7 +68,7 @@ def copy_all(folder, pattern, bundle):
         copy(file.relative_to(ROOT), bundle)
 
 
-def pack_items(bundle):
+def pack_items(bundle: Path) -> int:
     """The item prices with the licenses they are used under. Returns how many items there are."""
     copy(ITEMS / "items.json", bundle)
     copy_all(ITEMS / "Licenses", "*.md", bundle)
@@ -78,7 +78,7 @@ def pack_items(bundle):
     return len(items)
 
 
-def pack_icon_table(bundle):
+def pack_icon_table(bundle: Path) -> dict[str, str]:
     """The icon table, naming WebP files. Returns the original picture of each icon, by the icon's name without its
     suffix."""
     with open(ROOT / ICONS / "item-icons.tsv", newline="") as file:
@@ -98,7 +98,7 @@ def pack_icon_table(bundle):
     return pictures
 
 
-def pack_icons(pictures, packs, bundle, work):
+def pack_icons(pictures: dict[str, str], packs: Path, bundle: Path, work: Path) -> None:
     """Makes every icon from its original picture: small ones first, as the app's own are made, then WebP."""
     originals, small = work / "originals", work / "small"
     originals.mkdir()
@@ -113,7 +113,7 @@ def pack_icons(pictures, packs, bundle, work):
         run("sips", "-Z", ICON_SIZE, "-s", "format", "png", *files[start:start + PICTURES_PER_SIPS],
             "--out", str(small))
 
-    def convert(stem):
+    def convert(stem: str) -> None:
         icon = bundle / ICONS / (stem + ".webp")
         run("cwebp", "-quiet", "-q", WEBP_QUALITY, str(small / (stem + ".png")), "-o", str(icon))
         if not icon.is_file() or icon.stat().st_size == 0:
@@ -123,7 +123,7 @@ def pack_icons(pictures, packs, bundle, work):
         list(pool.map(convert, pictures))
 
 
-def pack_skins(bundle):
+def pack_skins(bundle: Path) -> int:
     """The painted skins' pieces and their data, and the rosette beside Fame. Returns the data's format."""
     copy_all(SKIN_ART, "*.png", bundle)
     copy(FAME, bundle)
@@ -132,14 +132,17 @@ def pack_skins(bundle):
     return json.loads(skins.read_text())["format"]
 
 
-def kit_version():
-    pins = json.loads((ROOT / "Package.resolved").read_text())["pins"]
-    return next(pin for pin in pins if pin["identity"] == "tabletop-kit")["state"]["version"]
+def kit_version() -> str:
+    """The version of tabletop-kit this checkout is built with."""
+    for pin in json.loads((ROOT / "Package.resolved").read_text())["pins"]:
+        if pin["identity"] == "tabletop-kit":
+            return pin["state"]["version"]
+    raise PackingError("Package.resolved doesn't pin tabletop-kit")
 
 
-def write_archive(bundle, archive):
+def write_archive(bundle: Path, archive: Path) -> None:
     """Packs the folder with the manifest at its top, under exactly that name, by which it is read back."""
-    def without_owner(entry):
+    def without_owner(entry: tarfile.TarInfo) -> tarfile.TarInfo:
         entry.uid = entry.gid = 0
         entry.uname = entry.gname = ""
         return entry
@@ -152,7 +155,7 @@ def write_archive(bundle, archive):
         raise PackingError(f"the manifest of {archive.name} can't be read back")
 
 
-def make_bundle(output):
+def make_bundle(output: Path) -> str:
     """Writes the archive and returns its release tag."""
     if not shutil.which("cwebp"):
         raise PackingError("cwebp is missing; run brew install webp")
@@ -182,7 +185,8 @@ def make_bundle(output):
     return f"bundle-{version}-{build}"
 
 
-def main():
+def main() -> None:
+    """Packs the bundle into the folder named on the command line and prints its release tag."""
     if len(sys.argv) != 2:
         sys.exit("Usage: scripts/make-android-bundle.py <output folder>")
     try:

@@ -123,6 +123,10 @@ class MakeAndroidBundleTests(unittest.TestCase):
         self.write(f"{ITEMS}/items.json", "[]")
         self.assert_refused("items.json has no items")
 
+    def test_a_checkout_without_the_kit_is_refused(self):
+        self.write("Package.resolved", '{"pins": [{"identity": "swiftsoup", "state": {"version": "2.0.0"}}]}')
+        self.assert_refused("doesn't pin tabletop-kit")
+
     def test_a_picture_that_is_not_in_the_packs_is_refused(self):
         (self.root / "packs/pack/Two.png").unlink()
         self.assert_refused("1 pictures aren't in")
