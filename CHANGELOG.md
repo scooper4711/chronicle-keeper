@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another, instead of side by side and broken up letter by letter, and a section's buttons go under its title
 - At the largest text sizes, a character's name goes under the portrait, and each line of Gold & Purchases shows its
   name, amount and balance under one another, instead of breaking inside words
+- At the largest text sizes, the list of characters shows each name in full, under the portrait, and is wider on an
+  iPad, instead of cutting names to a few letters
 - On a character's page, a long adventure title is no longer cut off where there is room for a second line, and
   amounts in Gold & Purchases all have the same size
 - At the largest text sizes on an iPhone, the form that adds a purchase stays on the screen, with its price, Add
