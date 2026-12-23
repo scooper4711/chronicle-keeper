@@ -80,7 +80,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tail -n 3
 
       - name: Run the iPad UI tests
-        run: scripts/run-uitests.sh iPad
+        run: make uitest
 
       # The screen recordings and logs show what a test saw when it failed; xcodebuild's log often doesn't say.
       - name: Upload the UI test results
