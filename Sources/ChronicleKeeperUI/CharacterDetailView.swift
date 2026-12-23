@@ -57,44 +57,75 @@ struct CharacterHeader: View {
     let record: CharacterRecord
     let store: CharacterStore
     @Environment(\.portraits) private var portraits
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choosesPortrait = false
     @State private var choosesPhoto = false
     @State private var photo: PhotosPickerItem?
     @State private var hasClipboardImage = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            PortraitButton(
-                record: record,
-                choose: { choosesPortrait = true },
-                drop: dropPortrait,
-                choices: { portraitMenu }
-            )
-            .contextMenu { portraitMenu }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(record.name).font(.title.bold()).fixedSize(horizontal: false, vertical: true)
-                Text("\(record.campaign.displayName) · \(record.id)")
-                    .monospacedDigit().quiet()
-                LevelSummary(level: record.level)
-                if record.unreportedCount > 0 {
-                    Label(UnreportedText.totalsNote(count: record.unreportedCount), systemImage: "clock")
-                        .font(.caption).alerting(.unreported)
-                        .accessibilityIdentifier("unreported-totals")
-                }
-                if let sheet = CharacterSheet.of(record, in: store) {
-                    CharacterSheetOpenButton(sheet: sheet, store: store, title: sheet.headerTitle)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            LevelRibbonPlace(level: record.level.level)
-                .padding(.top, -18)
-        }
+        arrangement
         .fileImporter(isPresented: $choosesPortrait, allowedContentTypes: [.image]) { result in
             if case .success(let url) = result { savePortrait(from: url) }
         }
         .photosPicker(isPresented: $choosesPhoto, selection: $photo, matching: .images)
         .onChange(of: photo) { _, item in Task { await savePortrait(from: item) } }
         .task { await watchClipboard() }
+    }
+
+    /// The portrait, the facts and the pennant side by side; at the accessibility text sizes the facts go under the
+    /// other two, where a name has the page's width (#236).
+    @ViewBuilder private var arrangement: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top) {
+                    portrait
+                    Spacer()
+                    pennant
+                }
+                facts
+            }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                portrait
+                facts
+                pennant
+            }
+        }
+    }
+
+    private var portrait: some View {
+        PortraitButton(
+            record: record,
+            choose: { choosesPortrait = true },
+            drop: dropPortrait,
+            choices: { portraitMenu }
+        )
+        .contextMenu { portraitMenu }
+    }
+
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(record.name).font(.title.bold()).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("character-name")
+            Text("\(record.campaign.displayName) · \(record.id)")
+                .monospacedDigit().quiet()
+            LevelSummary(level: record.level)
+            if record.unreportedCount > 0 {
+                Label(UnreportedText.totalsNote(count: record.unreportedCount), systemImage: "clock")
+                    .font(.caption).alerting(.unreported)
+                    .accessibilityIdentifier("unreported-totals")
+            }
+            if let sheet = CharacterSheet.of(record, in: store) {
+                CharacterSheetOpenButton(sheet: sheet, store: store, title: sheet.headerTitle)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var pennant: some View {
+        LevelRibbonPlace(level: record.level.level)
+            .padding(.top, -18)
     }
 
     private var editor: PortraitEditor {

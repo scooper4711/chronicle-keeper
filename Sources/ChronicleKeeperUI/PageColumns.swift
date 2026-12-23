@@ -27,8 +27,10 @@ struct PageColumnsLayout: Layout {
             subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
         }
         for (subview, frame) in zip(subviews, frames) {
+            // The height is left to the part, as when it was measured. Given that height back, a long part shares it
+            // out among its texts again, and cut or shrank some of them: "Before the…", a small "−1 gp" (#236).
             subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                          proposal: ProposedViewSize(width: frame.width, height: frame.height))
+                          proposal: ProposedViewSize(width: frame.width, height: nil))
         }
     }
 
