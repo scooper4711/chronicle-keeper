@@ -37,13 +37,4 @@ struct LedgerContext {
     func change(_ edit: (inout CharacterWealth, LedgerOrder) -> Void) {
         store.update(record.id) { edit(&$0.wealth, ledger.order) }
     }
-
-    /// Where a purchase or sale can go: starting gold and every adventure, oldest first; with `from`, only from that
-    /// key on.
-    func destinations(from key: String? = nil) -> [LedgerGroup] {
-        ledger.groups.filter { group in
-            group.place != .unlisted && !group.isLocked
-                && key.map { ledger.order.position(of: group.id) >= ledger.order.position(of: $0) } ?? true
-        }
-    }
 }

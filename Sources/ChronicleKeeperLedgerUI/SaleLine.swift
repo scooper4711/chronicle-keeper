@@ -46,7 +46,7 @@ struct DestinationButtons: View {
     let choose: (String) -> Void
 
     var body: some View {
-        let groups = context.destinations(from: from)
+        let groups = context.ledger.destinations(from: from)
         if groups.isEmpty {
             // A purchase whose adventure paizo.com no longer lists can't be placed against the others.
             Text("Move the purchase to an adventure first")

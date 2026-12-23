@@ -178,7 +178,8 @@ struct CharacterRow: View {
     private var stacked: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 10) { portrait; badges }
-            name.fixedSize(horizontal: false, vertical: true)
+            // VoiceOver says the name before the badges, as in the usual row.
+            name.fixedSize(horizontal: false, vertical: true).accessibilitySortPriority(1)
             facts
         }
     }

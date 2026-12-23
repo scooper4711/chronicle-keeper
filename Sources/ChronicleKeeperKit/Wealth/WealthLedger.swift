@@ -99,6 +99,15 @@ public struct WealthLedger: Sendable {
         }.count
     }
 
+    /// Where a purchase or sale can go: starting gold and every adventure, oldest first; with `from`, only from that
+    /// key on.
+    public func destinations(from key: String? = nil) -> [LedgerGroup] {
+        groups.filter { group in
+            group.place != .unlisted && !group.isLocked
+                && key.map { order.position(of: group.id) >= order.position(of: $0) } ?? true
+        }
+    }
+
     private static func places(of record: CharacterRecord) -> [LedgerGroup.Place] {
         let sessions = record.sessions.sorted { $0.applyOrder < $1.applyOrder }
         return [.start] + sessions.map { .session($0) } + [.unlisted]

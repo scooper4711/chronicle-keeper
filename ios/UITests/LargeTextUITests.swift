@@ -20,7 +20,7 @@ final class LargeTextUITests: DemoAppTestCase {
     }
 
     /// A character's name in the list is whole, over the row's width and as many lines as it needs, not cut to a few
-    /// letters beside the portrait (#246).
+    /// letters beside the portrait (#246). VoiceOver says it first, although the badges are above it.
     @MainActor
     func testANameInTheListIsWhole() {
         let name = app.staticTexts["Valeria Stonebrook"].firstMatch
@@ -29,6 +29,10 @@ final class LargeTextUITests: DemoAppTestCase {
         // The name is about 490 points long on one line; two lines are about 125 high.
         let isWhole = name.frame.width > 450 || name.frame.height > 110
         XCTAssertTrue(isWhole, "the name is cut: \(name.frame) \(app.debugDescription)")
+        // The row is one element for VoiceOver, so its label is in the order it is read.
+        let row = NSPredicate(format: "label BEGINSWITH 'Valeria Stonebrook, ' AND label CONTAINS 'free reward'")
+        XCTAssertTrue(app.descendants(matching: .any).matching(row).firstMatch.exists,
+                      "the name isn't read first: \(app.debugDescription)")
     }
 
     /// An adventure's facts are one under the other at the largest text, each inside the window and none broken up
