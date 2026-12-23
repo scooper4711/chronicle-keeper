@@ -162,8 +162,10 @@ but doesn't move it when it moves a session's data, so income can stay under the
 The pregen marks (`pregenLevels`) and the choice to apply a credit at once or hold it (`creditTimings`, R2.13)
 are such maps too. `creditTimings` holds each `CreditTiming` as its raw text, so a value a later version adds is
 kept, and read as no choice. 1.4.0 keeps the whole field as an unknown one: its choices survive a rewrite there and
-a merge after it. Ledger files as released versions wrote them are in `Tests/SavedFormats/<version>/`, and
-`SavedFormatTests` reads each with today's code.
+a merge after it. What released versions saved (the settings, the
+ledger, the account, the sync state and the iCloud record's JSON) is in `Tests/SavedFormats/<version>/`, each file
+written by that version's own code, and `SavedFormatTests` reads each with today's code. It also checks that today's
+code still writes the newest folder. A released version's file is never written again.
 
 The same risk lives inside the ledger: a later version may add fields to a purchase (crafting). So
 `CharacterWealth`, `Purchase` and `AccessLink` keep any field they don't know (`UnknownFields`) and write it back
