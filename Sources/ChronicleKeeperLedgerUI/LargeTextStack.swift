@@ -11,7 +11,8 @@ struct LargeTextStack<Content: View>: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
         layout { content() }
     }
 }
