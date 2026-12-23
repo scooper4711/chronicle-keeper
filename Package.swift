@@ -42,6 +42,7 @@ let package = Package(
             dependencies: [
                 "ChronicleKeeperKit", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
                 .product(name: "AppNotices", package: "tabletop-kit"),
+                .product(name: "DocumentCapture", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "ArtPieces", package: "tabletop-kit"),

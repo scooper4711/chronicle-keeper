@@ -552,12 +552,16 @@ or says that an unmatched name is a custom item. A line falls to two rows (`View
 demo gives Valeria and Zix-7 ledgers (`DemoWealth`) through the in-memory repository's starting settings; Zix-7's
 uncommon drone is linked to his boon.
 
-A paper sheet is scanned with VisionKit's document scanner (`DocumentScanner`), which finds the sheet's edges,
-straightens it, and has its own review screen to rotate, crop or rescan each page. Its pages are drawn upright
-(`UIImage.uprightJPEG`) before `ChroniclePDF` makes them a PDF: Quartz draws a picture's pixels and ignores its
-orientation tag, so a portrait photo would otherwise land sideways (as 1.0.0's camera did). Each JPEG goes into the
-PDF as it is, on a page whose longer side is a letter sheet's 11 inches. The scanner is iOS only and isn't offered
-where `VNDocumentCameraViewController.isSupported` is false, such as the Simulator.
+A paper sheet is scanned with tabletop-kit's `DocumentScanner` (its `document-capture` spec), made from this app's
+own. It is VisionKit's document scanner, which finds the sheet's edges, straightens it, and has its own review screen
+to rotate, crop or rescan each page. The kit makes the pages upright, caps their longer side at 3300 pixels (300 dpi)
+and puts them into a PDF. That is still finer than what text recognition gets (`SheetPage.recognitionWidth`). The
+scanner is iOS only and isn't offered where the device has no camera, such as the Simulator.
+
+A PDF the user picks or drops doesn't go through the kit: `DocumentPDF.document(from:)` writes a new PDF from its
+pages, and the app keeps the player's chronicle byte for byte as they got it (`PDFFile`). The app's menu also keeps
+its own flags, so that the row that presents the scanner or the picker stays alive until the confirmation has the
+sheet (`presentsFromRow`).
 
 ### The toolbar and the app's own symbols
 
