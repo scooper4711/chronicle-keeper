@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage app run install dmg appstore icon artwork covers items simulator uitest ipad-install iphone-install archive clean
+.PHONY: build test lint coverage app run install dmg appstore icon artwork covers items simulator uitest iphone-uitest ipad-install iphone-install archive clean
 
 build:
 	swift build
@@ -64,9 +64,22 @@ ipad-install:
 iphone-install:
 	DEVICE_KIND=iPhone DEVICE="$(IPHONE)" scripts/install-device.sh
 
-# Runs the iPad UI tests in a simulator, against the demo account.
+# Runs the UI tests in an iPad or iPhone simulator, against the demo account, with tabletop-kit's script; its header
+# lists the settings, such as IPAD_SIMULATOR and ONLY. SCREENSHOT_DIR names a folder for the tests' screenshots, in
+# portrait and landscape. The result bundles, with each test's screen recording, are ios/build/UITests*.xcresult. The
+# packages are resolved first, so that after a kit update the script isn't the old version's.
+UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
+UITEST_ARGUMENTS = ios/ChronicleKeeper.xcodeproj ChronicleKeeper-iOS ChronicleKeeperUITests
+
+# xcodebuild hands TEST_RUNNER_-prefixed variables to the test runner without the prefix.
 uitest:
-	scripts/run-uitests.sh
+	swift package resolve
+	TEST_RUNNER_SCREENSHOT_DIR="$(SCREENSHOT_DIR)" $(UITESTS) $(UITEST_ARGUMENTS)
+
+iphone-uitest:
+	swift package resolve
+	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult \
+		TEST_RUNNER_SCREENSHOT_DIR="$(SCREENSHOT_DIR)" $(UITESTS) $(UITEST_ARGUMENTS)
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
@@ -74,6 +87,7 @@ uitest:
 ipad-archive:
 	scripts/add-artwork.sh
 	scripts/import-items.sh
+	swift package resolve
 	.build/checkouts/tabletop-kit/scripts/archive-ios.sh ios/ChronicleKeeper.xcodeproj ChronicleKeeper-iOS build/ipad
 
 # Uploads the newest build (the .ipa from ipad-archive or the .pkg from appstore) to TestFlight, with this release's
@@ -84,6 +98,7 @@ TESTFLIGHT_BUILD ?= $(shell ls -t build/ipad/export/*.ipa build/appstore/*.pkg 2
 testflight:
 	@test -f "$(TESTFLIGHT_NOTES)" || { echo "testflight failed: $(TESTFLIGHT_NOTES) not found; set TABLESIDE_STORE"; exit 1; }
 	@test -n "$(TESTFLIGHT_BUILD)" || { echo "testflight failed: no build; run make ipad-archive or make appstore"; exit 1; }
+	swift package resolve
 	.build/checkouts/tabletop-kit/scripts/testflight.sh io.github.scooper4711.ChronicleKeeper "$(TESTFLIGHT_BUILD)" "$(TESTFLIGHT_NOTES)"
 
 # The old name of ipad-archive.

@@ -1,7 +1,7 @@
 import XCTest
 
 /// Drives the app in the demo account on iPhone and iPad: the characters, one character's details, and the account
-/// menu. Run with `scripts/run-uitests.sh iPhone|iPad`; with SCREENSHOT_DIR set, each test saves screenshots there in
+/// menu. Run with `make uitest` or `make iphone-uitest`; with SCREENSHOT_DIR set, each test saves screenshots there in
 /// portrait and landscape.
 final class DemoAccountUITests: DemoAppTestCase {
     @MainActor
