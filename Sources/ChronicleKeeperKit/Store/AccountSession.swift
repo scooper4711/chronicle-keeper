@@ -17,11 +17,16 @@ public final class AccountSession {
     /// True while paizo.com checks a sign-in.
     public private(set) var isSigningIn = false
 
-    private let live: LiveAccount
+    let live: LiveAccount
     /// The user's own account's store, kept for the whole run so syncing always has it, even during the demo.
     public let liveStore: CharacterStore
     /// Syncing of the user's data between their devices; nil when the build or iCloud doesn't allow it.
-    public private(set) var sync: SettingsSync?
+    public internal(set) var sync: SettingsSync?
+    /// What the user must know about syncing, shown until they close it; nil when there is nothing to say.
+    public var syncNotice: String?
+    /// Why syncing couldn't start for a file that can't be read; nil otherwise (see `retrySync`).
+    var syncRefusal: String?
+    var isStartingSync = false
     /// Looks for chronicle sheets and boons again when iCloud Drive brings a change; nil without iCloud.
     private var chronicleWatcher: ICloudDocumentsWatcher?
 
@@ -58,11 +63,6 @@ public final class AccountSession {
 
     public var isDemo: Bool { mode == .demo }
 
-    /// Starts syncing the user's data through iCloud, when the build and the device allow it.
-    public func startSync(portraits: PortraitStore) async {
-        guard sync == nil, let folder = live.repository.folder else { return }
-        sync = await SettingsSync.start(store: liveStore, portraits: portraits, folder: folder)
-    }
     /// Starts keeping boon PDFs: in iCloud Drive when the build has it, otherwise beside the app's files.
     public func startBoons() async {
         guard liveStore.boonDownloads == nil else { return }

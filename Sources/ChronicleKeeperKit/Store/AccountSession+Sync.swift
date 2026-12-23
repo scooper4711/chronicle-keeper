@@ -1,0 +1,47 @@
+import Foundation
+
+/// Starting to sync, and starting again after a file couldn't be read.
+extension AccountSession {
+    /// Makes the syncing; nil when the build or iCloud doesn't allow it. Throws when a file it needs can't be read.
+    typealias SyncStarter = @MainActor (CharacterStore, URL) async throws -> SettingsSync?
+
+    /// Starts syncing the user's data through iCloud, when the build and the device allow it.
+    public func startSync(portraits: PortraitStore) async {
+        await startSync(with: Self.starter(portraits))
+    }
+
+    /// Tries again when a file couldn't be read, now that the app is in front: iOS may have started it in the
+    /// background after a restart, when its files stay locked until the first unlock.
+    public func retrySync(portraits: PortraitStore) async {
+        await retrySync(with: Self.starter(portraits))
+    }
+
+    func startSync(with start: SyncStarter) async {
+        guard sync == nil, !isStartingSync, let folder = live.repository.folder else { return }
+        isStartingSync = true
+        defer { isStartingSync = false }
+        do {
+            sync = try await start(liveStore, folder)
+            if sync?.startedOver == true { syncNotice = SettingsSync.startedOverMessage }
+        } catch {
+            syncRefusal = error.localizedDescription
+            // The store already says so when it is the settings that can't be read.
+            if liveStore.canSaveSettings { liveStore.reportFailure(error) }
+        }
+    }
+
+    func retrySync(with start: SyncStarter) async {
+        guard let refusal = syncRefusal, !isStartingSync else { return }
+        syncRefusal = nil
+        if !liveStore.canSaveSettings {
+            liveStore.load()
+        } else if liveStore.errorMessage == refusal {
+            liveStore.errorMessage = nil
+        }
+        await startSync(with: start)
+    }
+
+    private static func starter(_ portraits: PortraitStore) -> SyncStarter {
+        { try await SettingsSync.start(store: $0, portraits: portraits, folder: $1) }
+    }
+}

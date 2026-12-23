@@ -31,21 +31,13 @@ public struct SyncLedger: Codable, Sendable {
     }
 
     public init() {}
-}
 
-extension SyncLedger {
-    /// The ledger saved in `file`; an empty one when there is none, and for now also when it can't be read (#232).
-    static func read(from file: URL) -> SyncLedger {
-        guard let data = try? Data(contentsOf: file),
-              let ledger = try? JSONDecoder().decode(SyncLedger.self, from: data) else { return SyncLedger() }
-        return ledger
-    }
-
-    func write(to file: URL) {
-        guard let data = try? JSONEncoder().encode(self) else { return }
-        try? FileManager.default.createDirectory(
-            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: file, options: .atomic)
+    /// The engine's state is Apple's, and its bytes aren't promised across OS versions. When it doesn't decode, only
+    /// it is lost: the engine then fetches everything, and each record merges with what was really agreed.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        engineState = try? container.decodeIfPresent(CKSyncEngine.State.Serialization.self, forKey: .engineState)
+        entries = try container.decode([String: Entry].self, forKey: .entries)
     }
 }
 
@@ -60,9 +52,12 @@ public struct SettingsSyncError: Error, Equatable, LocalizedError {
 /// what a save leaves behind, and which record goes up.
 public struct SettingsSyncCore: Sendable {
     public private(set) var ledger: SyncLedger
+    /// Whether the next sign-in may be the engine meeting the account for the first time, rather than a new account.
+    private var startedWithoutEngineState: Bool
 
     public init(ledger: SyncLedger = SyncLedger()) {
         self.ledger = ledger
+        startedWithoutEngineState = ledger.engineState == nil
     }
 
     /// The outcome of merging a server record: the settings to keep here, and whether they must go back up.
@@ -126,6 +121,12 @@ public struct SettingsSyncCore: Sendable {
     /// The settings here stay, and go up again in full.
     public mutating func forgetServer() {
         ledger = SyncLedger()
+    }
+
+    /// The engine reports a sign-in. One that started without its state knows no account, so it may report the account
+    /// that was there all along: what was agreed with it stays. Any other sign-in forgets the server.
+    public mutating func signedIn() {
+        if startedWithoutEngineState { startedWithoutEngineState = false } else { forgetServer() }
     }
 
     public mutating func setEngineState(_ state: CKSyncEngine.State.Serialization) {

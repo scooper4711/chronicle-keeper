@@ -10,30 +10,45 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     private let store: CharacterStore
     private let portraits: PortraitStore
-    private let ledgerFile: URL
+    private let ledgerFile: SyncLedgerFile
+    /// Whether what was last synced couldn't be read, so this device merges as a new one does: its values win.
+    nonisolated let startedOver: Bool
     private var core: SettingsSyncCore
     private var engine: CKSyncEngine?
     /// Characters whose record on the server this build can't read, such as a ledger saved by a newer version.
     /// Sending this device's copy would overwrite it, so they aren't sent until the app is updated.
     private var unreadable: Set<String> = []
 
-    init(store: CharacterStore, portraits: PortraitStore, ledgerFile: URL) {
+    /// Told once when `startedOver`.
+    static let startedOverMessage = "Chronicle Keeper couldn't read what it last synced with iCloud, so it compares "
+        + "this device with iCloud again. Where they differ, this device's notes, corrections and gold are kept. "
+        + "Check any changes you made lately on another device."
+
+    /// Opens what was last synced. Throws, and nothing may sync then, when it or the user's settings can't be read:
+    /// the engine would pass by records that can't be merged, and never bring them again.
+    @MainActor
+    init(store: CharacterStore, portraits: PortraitStore, folder: URL) throws {
+        guard store.canSaveSettings else { throw SettingsSyncError(failure: "Your settings can't be read.") }
+        let file = SyncLedgerFile(url: folder.appendingPathComponent("sync-state.json"))
+        let opened = try file.open()
         self.store = store
         self.portraits = portraits
-        self.ledgerFile = ledgerFile
-        core = SettingsSyncCore(ledger: .read(from: ledgerFile))
+        ledgerFile = file
+        startedOver = opened.startedOver
+        core = SettingsSyncCore(ledger: opened.ledger)
     }
 
     /// Starts syncing `store`'s settings; nil when the build names no container or iCloud isn't available, and the
     /// app then keeps its data on this device only. No container is made before the name is checked, as one the
-    /// build has no entitlement for stops the app.
-    public static func start(store: CharacterStore, portraits: PortraitStore, folder: URL) async -> SettingsSync? {
+    /// build has no entitlement for stops the app. Throws when a file it needs can't be read now.
+    public static func start(
+        store: CharacterStore, portraits: PortraitStore, folder: URL
+    ) async throws -> SettingsSync? {
         let name = Bundle.main.object(forInfoDictionaryKey: containerKey) as? String ?? ""
         guard !name.isEmpty else { return nil }
         let container = CKContainer(identifier: name)
         guard (try? await container.accountStatus()) == .available else { return nil }
-        let sync = SettingsSync(
-            store: store, portraits: portraits, ledgerFile: folder.appendingPathComponent("sync-state.json"))
+        let sync = try await SettingsSync(store: store, portraits: portraits, folder: folder)
         await sync.attach(to: container.privateCloudDatabase)
         await forwardLocalChanges(of: store, to: sync)
         return sync
@@ -198,7 +213,11 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     private func accountChanged(_ change: CKSyncEngine.Event.AccountChange.ChangeType) async {
         switch change {
-        case .signIn, .switchAccounts:
+        case .signIn:
+            core.signedIn()
+            saveLedger()
+            await uploadEverything()
+        case .switchAccounts:
             core.forgetServer()
             saveLedger()
             await uploadEverything()
@@ -220,6 +239,6 @@ public actor SettingsSync: CKSyncEngineDelegate {
     }
 
     private func saveLedger() {
-        core.ledger.write(to: ledgerFile)
+        try? ledgerFile.write(core.ledger)
     }
 }

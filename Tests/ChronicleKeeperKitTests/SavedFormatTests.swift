@@ -119,7 +119,8 @@ struct SavedFormatTests {
 
     @Test(arguments: withFullSettings)
     func todaysCodeReadsTheSyncStateAVersionWrote(_ version: String) throws {
-        let ledger = SyncLedger.read(from: Self.folder.appending(path: "\(version)/sync-state.json"))
+        let file = Self.folder.appending(path: "\(version)/sync-state.json")
+        let ledger = try JSONDecoder().decode(SyncLedger.self, from: Data(contentsOf: file))
         let entry = try #require(ledger.entries[Self.character])
         #expect(entry.agreed == (try Self.settings(from: version)))
         #expect((entry.ancestorWealth == nil) == (version == "1.0.0"))
@@ -138,7 +139,7 @@ struct SavedFormatTests {
             try Sample.write(to: target)
         }
         let missing = "Tests/SavedFormats/\(Self.current) is missing: run `SAVED_FORMAT_WRITE=1 swift test "
-            + "--filter SavedFormatTests` to write it with today's code"
+            + "--filter theCurrentVersionsFolderIsWhatTodaysCodeWrites` to write it with today's code"
         try #require(files.fileExists(atPath: target.path()), Comment(rawValue: missing))
         let names = try files.contentsOfDirectory(atPath: written.path()).sorted()
         #expect(try files.contentsOfDirectory(atPath: target.path()).filter { !$0.hasPrefix(".") }.sorted() == names)
