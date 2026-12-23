@@ -27,6 +27,7 @@ struct AdventuresTable: View {
     @State private var rowIsPresenting = false
     /// The layout kept while a row has something open, which would close with the row (R12.11).
     @State private var keptRows: AdventureRows?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -79,9 +80,13 @@ struct AdventuresTable: View {
 
     /// Where the five columns don't fit, each session gets two lines instead: on an iPhone, and on an iPad or in a
     /// window with little room (#191).
-    private var isCompact: Bool { (keptRows ?? fittingRows) == .twoLines }
+    private var isCompact: Bool { rows != .columns }
 
+    private var rows: AdventureRows { keptRows ?? fittingRows }
+
+    /// At the accessibility text sizes neither the columns nor the two lines fit, whatever the device (#225).
     private var fittingRows: AdventureRows {
+        if typeSize.isAccessibilitySize { return .stacked }
         #if os(iOS)
         let isCompactDevice = sizeClass == .compact
         #else
@@ -96,7 +101,8 @@ struct AdventuresTable: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(sessions) { progress in
                 Divider()
-                CompactAdventureRow(cells: AdventureCells(progress: progress, record: record, store: store))
+                let cells = AdventureCells(progress: progress, record: record, store: store)
+                if rows == .stacked { StackedAdventureRow(cells: cells) } else { CompactAdventureRow(cells: cells) }
             }
         }
     }
@@ -158,5 +164,31 @@ struct CompactAdventureRow: View {
         }
         .font(.callout)
         .chronicleDropTarget(for: cells.sheet)
+    }
+}
+
+/// One session at the accessibility text sizes: the adventure, then its date, its level and track, its kind, XP and
+/// reputation, and its progress, each on a line of its own that wraps between words (#225).
+struct StackedAdventureRow: View {
+    let cells: AdventureCells
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            cells.title
+            cells.date
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { level; cells.trackMenu }
+                VStack(alignment: .leading, spacing: 8) { level; cells.trackMenu }
+            }
+            cells.caption
+            cells.progressCell
+        }
+        .font(.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .chronicleDropTarget(for: cells.sheet)
+    }
+
+    private var level: some View {
+        HStack(spacing: 8) { Text("Lv"); cells.level }
     }
 }

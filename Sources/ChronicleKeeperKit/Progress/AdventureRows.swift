@@ -1,6 +1,7 @@
-/// How the adventures section shows its sessions: five columns side by side, or two lines for each session.
+/// How the adventures section shows its sessions: five columns side by side, two lines for each session, or
+/// each fact of a session under the one before it, for the accessibility text sizes (#225).
 public enum AdventureRows: Sendable {
-    case columns, twoLines
+    case columns, twoLines, stacked
 
     /// The narrowest section the columns fit in, in points, its edges included. Below it, the date, level, track and
     /// progress leave so little that a badge takes the adventure's title's place (#191). It stays under the width the

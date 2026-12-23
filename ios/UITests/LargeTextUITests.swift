@@ -19,6 +19,30 @@ final class LargeTextUITests: DemoAppTestCase {
         saveScreenshots("large-text")
     }
 
+    /// An adventure's facts are one under the other at the largest text, each inside the window and none broken up
+    /// letter by letter (#225).
+    @MainActor
+    func testAnAdventureIsStacked() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let title = element("session-details")
+        for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp() }
+        XCTAssertTrue(title.isHittable, "no adventure came on screen: \(app.debugDescription)")
+        app.swipeUp(velocity: .slow)
+        saveScreenshots("large-text-adventures")
+        let window = app.windows.firstMatch.frame
+        let track = element("session-track")
+        let date = element("session-date")
+        for (part, fact) in [("date", date), ("track", track)] {
+            XCTAssertTrue(fact.exists, "\(part) is missing: \(app.debugDescription)")
+            XCTAssertGreaterThanOrEqual(fact.frame.minX, window.minX, "\(part) starts off the screen")
+            XCTAssertLessThanOrEqual(fact.frame.maxX, window.maxX, "\(part) runs off the screen")
+        }
+        // Two lines of this text are about 122 points; broken up letter by letter, the date was many times that.
+        XCTAssertLessThan(date.frame.height, 140, "the date breaks inside its words")
+        // Compared sideways, since the page can still be scrolling: beside the date, the track started at its right.
+        XCTAssertLessThan(track.frame.minX, date.frame.maxX, "the track is beside the date, not under it")
+    }
+
     /// Add Purchase and Sell Inventory sit under an adventure: at the largest text on a small iPhone they stack,
     /// each word whole, inside the window and apart.
     @MainActor

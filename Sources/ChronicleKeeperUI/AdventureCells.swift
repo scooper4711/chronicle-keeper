@@ -16,6 +16,7 @@ struct AdventureCells {
 
     var date: some View {
         SessionDateCell(date: progress.date, eventName: session.eventName)
+            .accessibilityIdentifier("session-date")
     }
 
     /// The level the credit landed at: "3", or "3*" when it was a held Chronicle (see `progressCell` for how far
@@ -135,6 +136,7 @@ struct AdventureCells {
             Text(progress.track.displayName + (progress.trackSource == .override ? " •" : ""))
         }
         .fixedSize()
+        .accessibilityIdentifier("session-track")
         .help(TrackExplanation.of(progress.trackSource))
     }
 
