@@ -1,0 +1,94 @@
+{
+  "boons" : [
+    {
+      "characterName" : "Valeria Stonebrook",
+      "downloadURL" : "https:\/\/paizo.example\/boon?character=1&reward=2",
+      "isConsumable" : true,
+      "name" : "A Made-Up Boon",
+      "quantity" : 2,
+      "remainingUses" : 1,
+      "summary" : "Does nothing"
+    }
+  ],
+  "characters" : [
+    {
+      "campaign" : {
+        "pathfinder2" : {
+
+        }
+      },
+      "factions" : [
+        {
+          "name" : "Envoy's Alliance",
+          "value" : 12
+        }
+      ],
+      "name" : "Valeria Stonebrook",
+      "number" : "123456-2001",
+      "standing" : [
+        {
+          "name" : "Fame",
+          "value" : 56
+        }
+      ]
+    }
+  ],
+  "covers" : {
+    "product-1" : "https:\/\/paizo.example\/cover.png"
+  },
+  "fetchedAt" : "2026-05-28T20:26:40Z",
+  "sessions" : [
+    {
+      "adventure" : {
+        "productID" : "product-1",
+        "summary" : "A Pathfinder Society Scenario designed for 1st- through 4th-level characters",
+        "title" : "#6-01: A Made-Up Scenario"
+      },
+      "characterName" : "Valeria Stonebrook",
+      "date" : "2026-05-28T20:26:40Z",
+      "eventCode" : "9001",
+      "eventName" : "A Made-Up Convention",
+      "faction" : "Envoy's Alliance",
+      "gameMaster" : "A. Player",
+      "isGameMaster" : false,
+      "notes" : "A note",
+      "playerNumber" : "123456-2001",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "reputation" : 4,
+      "sessionNumber" : 1
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : ""
+      },
+      "characterName" : "Valeria Stonebrook",
+      "eventCode" : "9002",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : true,
+      "notes" : "",
+      "playerNumber" : "123456",
+      "points" : {
+        "achievementPoints" : 0,
+        "campaign" : {
+          "other" : {
+            "_0" : "XYZ"
+          }
+        },
+        "gmCredits" : 1
+      },
+      "sessionNumber" : 2
+    }
+  ]
+}

@@ -33,6 +33,22 @@ public struct SyncLedger: Codable, Sendable {
     public init() {}
 }
 
+extension SyncLedger {
+    /// The ledger saved in `file`; an empty one when there is none, and for now also when it can't be read (#232).
+    static func read(from file: URL) -> SyncLedger {
+        guard let data = try? Data(contentsOf: file),
+              let ledger = try? JSONDecoder().decode(SyncLedger.self, from: data) else { return SyncLedger() }
+        return ledger
+    }
+
+    func write(to file: URL) {
+        guard let data = try? JSONEncoder().encode(self) else { return }
+        try? FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: file, options: .atomic)
+    }
+}
+
 /// iCloud refused to keep a character's settings, for a reason that trying again won't fix.
 public struct SettingsSyncError: Error, Equatable, LocalizedError {
     public let failure: String

@@ -21,7 +21,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
         self.store = store
         self.portraits = portraits
         self.ledgerFile = ledgerFile
-        core = SettingsSyncCore(ledger: Self.readLedger(from: ledgerFile))
+        core = SettingsSyncCore(ledger: .read(from: ledgerFile))
     }
 
     /// Starts syncing `store`'s settings; nil when the build names no container or iCloud isn't available, and the
@@ -219,18 +219,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
         if deletion.reason != .purged { await uploadEverything() }
     }
 
-    // MARK: - The ledger
-
     private func saveLedger() {
-        guard let data = try? JSONEncoder().encode(core.ledger) else { return }
-        try? FileManager.default.createDirectory(
-            at: ledgerFile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: ledgerFile, options: .atomic)
-    }
-
-    private static func readLedger(from file: URL) -> SyncLedger {
-        guard let data = try? Data(contentsOf: file),
-              let ledger = try? JSONDecoder().decode(SyncLedger.self, from: data) else { return SyncLedger() }
-        return ledger
+        core.ledger.write(to: ledgerFile)
     }
 }
