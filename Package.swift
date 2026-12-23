@@ -19,6 +19,7 @@ let package = Package(
             name: "ChronicleKeeperKit",
             dependencies: [
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
+                .product(name: "OrganizedPlay", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ],
@@ -42,6 +43,7 @@ let package = Package(
             dependencies: [
                 "ChronicleKeeperKit", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
                 .product(name: "AppNotices", package: "tabletop-kit"),
+                .product(name: "DocumentCapture", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "ArtPieces", package: "tabletop-kit"),

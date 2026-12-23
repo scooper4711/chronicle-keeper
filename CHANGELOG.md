@@ -30,11 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- With hundreds of sessions, the app no longer stops for seconds when it opens, refreshes or saves a change: it
+  looks for adventures played twice much faster, and finds the same ones
 - When what was last synced with iCloud can't be read, Chronicle Keeper no longer passes over it in silence, which
   could put an older note or amount over a newer one from another device: it keeps what it can still read, tries
   again later, or tells you that syncing started over
 - At the largest text sizes, each adventure on a character's page shows its date, level, track and XP under one
   another, instead of side by side and broken up letter by letter, and a section's buttons go under its title
+- At the largest text sizes, a character's name goes under the portrait, and each line of Gold & Purchases shows its
+  name, amount and balance under one another, instead of breaking inside words
+- At the largest text sizes, the list of characters shows each name in full, under the portrait, and is wider on an
+  iPad, instead of cutting names to a few letters
+- On a character's page, a long adventure title is no longer cut off where there is room for a second line, and
+  amounts in Gold & Purchases all have the same size
 - At the largest text sizes on an iPhone, the form that adds a purchase stays on the screen, with its price, Add
   and Cancel in reach
 - The note that a purchase is a custom item, one the item data doesn't have, is shown whole on an iPhone instead of

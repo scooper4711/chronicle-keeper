@@ -3,7 +3,7 @@ import Foundation
 
 /// Syncs the user's own data between their devices through CloudKit (plan, "iCloud sync"). The decisions are in
 /// `SettingsSyncCore`; this hands records between it, the store and `CKSyncEngine`. Unit tests can't reach this: a
-/// container without the entitlement stops the process.
+/// container without the entitlement stops the process. So a new decision goes there, not here (#141).
 public actor SettingsSync: CKSyncEngineDelegate {
     /// The `Info.plist` key that names the container, in builds signed with the iCloud entitlement only.
     public static let containerKey = "ChronicleKeeperContainer"
@@ -15,9 +15,6 @@ public actor SettingsSync: CKSyncEngineDelegate {
     nonisolated let startedOver: Bool
     private var core: SettingsSyncCore
     private var engine: CKSyncEngine?
-    /// Characters whose record on the server this build can't read, such as a ledger saved by a newer version.
-    /// Sending this device's copy would overwrite it, so they aren't sent until the app is updated.
-    private var unreadable: Set<String> = []
 
     /// Told once when `startedOver`.
     static let startedOverMessage = "Chronicle Keeper couldn't read what it last synced with iCloud, so it compares "
@@ -60,7 +57,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     /// Queues a character's settings to go up.
     public func changed(_ number: String) {
-        guard !unreadable.contains(number) else { return }
+        guard !core.unreadable.contains(number) else { return }
         engine?.state.add(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
     }
 
@@ -99,7 +96,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
             await merge(changes.modifications.map(\.record))
         case .sentRecordZoneChanges(let sent):
             sent.savedRecords.forEach { core.saved($0) }
-            await settle(sent.failedRecordSaves)
+            await settle(core.settle(sent.failedRecordSaves.map { ($0.record, $0.error) }))
             saveLedger()
         default:
             break
@@ -141,68 +138,30 @@ public actor SettingsSync: CKSyncEngineDelegate {
     private func merge(_ records: [CKRecord]) async {
         // Merging into settings the store couldn't read would record changes the store then refuses.
         guard !records.isEmpty, await MainActor.run(body: { store.canSaveSettings }) else { return }
-        let local = await MainActor.run { store.allSettings }
-        var changes: [String: CharacterSettings] = [:]
-        for record in records {
-            guard let content = SettingsRecord.content(of: record) else {
-                await holdBack(record)
-                continue
-            }
-            guard let merged = core.received(record, local: local[content.number]) else { continue }
-            keepPortrait(of: content, merged: merged.settings, previous: local[content.number])
-            if merged.settings != local[content.number] { changes[content.number] = merged.settings }
-            if merged.needsUpload { changed(content.number) }
-        }
+        let settings = await MainActor.run { store.allSettings }
+        let merged = core.merge(records, into: settings)
+        merged.portraits.forEach { $0.apply(to: portraits) }
+        merged.uploads.forEach(changed)
+        for number in merged.heldBack { await holdBack(number) }
         saveLedger()
-        let toApply = changes
-        await MainActor.run { store.applyRemote(toApply) }
+        await MainActor.run { store.applyRemote(merged.changes) }
     }
 
-    /// Stops sending a character whose server record this build can't read, and says so once. Without this, each
-    /// save conflicts, can't be merged and is sent again, forever.
-    private func holdBack(_ record: CKRecord) async {
-        let number = record.recordID.recordName
-        guard SettingsRecord.isCharacterRecord(record), unreadable.insert(number).inserted else { return }
-        engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+    /// Takes back what was queued for a character whose record this build can't read, and says so.
+    private func holdBack(_ number: String) async {
+        engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
         await report("A newer version of Chronicle Keeper on another device saved character \(number). Update "
             + "this device to sync that character again.")
     }
 
-    private func keepPortrait(of content: SettingsRecord.Content, merged: CharacterSettings,
-                              previous: CharacterSettings?) {
-        let name = merged.portraitFileName
-        if !name.isEmpty, name == content.settings.portraitFileName, let file = content.portraitFile {
-            try? portraits.adopt(file: file, as: name)
+    /// Sends again before merging the conflicts, so that one this build can't read is taken back out.
+    private func settle(_ settlement: SyncSettlement) async {
+        if settlement.isZoneMissing {
+            engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
         }
-        if let old = previous?.portraitFileName, !old.isEmpty, old != name {
-            try? portraits.remove(fileName: old)
-        }
-    }
-
-    /// A conflict is merged as a fetched record is; a record or zone the server lacks goes up again.
-    private func settle(_ failures: [CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave]) async {
-        var conflicts: [CKRecord] = []
-        var rejection: String?
-        for failure in failures {
-            let number = failure.record.recordID.recordName
-            switch failure.error.code {
-            case .serverRecordChanged:
-                if let server = failure.error.serverRecord { conflicts.append(server) }
-                changed(number)
-            case .zoneNotFound:
-                engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
-                core.forgetServerCopy(of: number)
-                changed(number)
-            case .unknownItem:
-                core.forgetServerCopy(of: number)
-                changed(number)
-            default:
-                // The engine retries a temporary failure; anything else goes up again at the next launch.
-                if !SettingsSyncCore.isTemporary(failure.error.code) { rejection = failure.error.localizedDescription }
-            }
-        }
-        await merge(conflicts)
-        if let rejection { await report(rejection) }
+        settlement.resends.forEach(changed)
+        await merge(settlement.conflicts)
+        if !settlement.rejection.isEmpty { await report(settlement.rejection) }
     }
 
     private func report(_ failure: String) async {

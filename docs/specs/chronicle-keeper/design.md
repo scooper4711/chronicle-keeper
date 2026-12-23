@@ -114,7 +114,8 @@ paizo.com is an old WebObjects site.
   `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the
   kit's `AccountSection` and `AccountSignInForm` show it; the window presents the form from a plain Bool, never
   from the signed-in state. `Demo/` holds the fictional account.
-- `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore`, and the
+- `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore` with
+  `SyncDecisions` (what a batch of records or refused saves asks for, all of it tested), and the untested
   `CKSyncEngine` glue in `SettingsSync`. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
   Boon and chronicle PDFs sync through iCloud Documents in the same container (`BoonLibrary`, `ChronicleLibrary`).
   Both stay off in a build without the entitlements; see "Turning iCloud on".
@@ -187,7 +188,7 @@ purchases, and `AccessLinkIndex.conflictNote` says so under both.
 Data this build can't read is never written over. When `settings.json` or `wealth.json` won't decode,
 `CharacterStore` keeps nothing it read, says so, and refuses to save or merge settings until it can read them:
 saving what little was read would overwrite both files, and syncing would spread the loss. A `Character` record on
-the server whose ledger won't decode (saved by a newer version) is held back by `SettingsSync`: this device stops
+the server whose ledger won't decode (saved by a newer version) is held back (`SettingsSyncCore.merge`): this device stops
 sending that character, so its copy doesn't overwrite the newer one, and the user is told to update.
 
 What was last synced (`sync-state.json`, `SyncLedgerFile`) follows the same rule (#232). `CKSyncEngine`'s state in it
@@ -195,8 +196,9 @@ is Apple's: when only that doesn't decode, the agreed copies stay and the engine
 engine may report the account as a sign-in, which then keeps the agreed copies too (`SettingsSyncCore.signedIn`).
 When the bytes of this file or of the user's settings can't be read, syncing doesn't start, and `retrySync` tries
 again when the app comes to the front. A file that doesn't decode is set aside as `sync-state-unreadable.json`.
-Known limit: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
-told.
+Known limits: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
+told. And when the engine's state is lost and the iCloud account was switched while the app was closed, the agreed
+copies of the old account stay, since the engine's sign-in looks the same as for the account that was there all along.
 
 An item the item data sells in batches (candles, 1 cp for 10) is bought by the batch: the purchase is named
 "Candle (10)" (`PricedItem.purchaseName`), its price is the batch's, and its quantity counts batches.
@@ -450,7 +452,7 @@ A numbered adventure is one search of the catalog by its number (`CoverFinder.se
 "Quest (Series 2) #14"), taking the cover of the result that `isSameAdventure`. Warhorn has a cover for every
 numbered adventure it lists, so only one newer than its catalog comes back without.
 
-Warhorn keeps no covers: it stores a cover's address as whoever entered it typed it. So `CoverHost.isAllowed` keeps
+Warhorn keeps no covers: it stores a cover's address as whoever entered it typed it. So the kit's `CoverHost` keeps
 only https covers on Paizo's servers, as PRIVACY.md promises: paizo.com and its subdomains; Paizo's image buckets at
 Amazon, by exact host (`paizo-images` and `paizo`, in both of Amazon's spellings of `us-west-2`); and, on hosts that
 serve many owners, Paizo's own folder: its store's on `cdn11.bigcommerce.com`, and the `paizo-images` bucket in the
@@ -548,16 +550,21 @@ sells, moves or removes it; a sale's menu moves or undoes it. Both lines are als
 its quantity (a short field with a stepper) and the price of one on one line, the price dropping below when the pane is
 too narrow, and lists up to eight matches from `ItemPriceList` right under its field, as plain rows rather than a popover, so focus behaves on the
 Mac and the iPad. A picked item's price stays editable; `PriceNote` shows the item data's price when it is overridden,
-or says that an unmatched name is a custom item. A line falls to two rows (`ViewThatFits`) where one doesn't fit. The
+or says that an unmatched name is a custom item. A line falls to two rows (`ViewThatFits`) where one doesn't fit, and at
+the accessibility text sizes its name, note, amount and balance stand under one another, without column titles. The
 demo gives Valeria and Zix-7 ledgers (`DemoWealth`) through the in-memory repository's starting settings; Zix-7's
 uncommon drone is linked to his boon.
 
-A paper sheet is scanned with VisionKit's document scanner (`DocumentScanner`), which finds the sheet's edges,
-straightens it, and has its own review screen to rotate, crop or rescan each page. Its pages are drawn upright
-(`UIImage.uprightJPEG`) before `ChroniclePDF` makes them a PDF: Quartz draws a picture's pixels and ignores its
-orientation tag, so a portrait photo would otherwise land sideways (as 1.0.0's camera did). Each JPEG goes into the
-PDF as it is, on a page whose longer side is a letter sheet's 11 inches. The scanner is iOS only and isn't offered
-where `VNDocumentCameraViewController.isSupported` is false, such as the Simulator.
+A paper sheet is scanned with tabletop-kit's `DocumentScanner` (its `document-capture` spec), made from this app's
+own. It is VisionKit's document scanner, which finds the sheet's edges, straightens it, and has its own review screen
+to rotate, crop or rescan each page. The kit makes the pages upright, caps their longer side at 3300 pixels (300 dpi)
+and puts them into a PDF. That is still finer than what text recognition gets (`SheetPage.recognitionWidth`). The
+scanner is iOS only and isn't offered where the device has no camera, such as the Simulator.
+
+A PDF the user picks or drops doesn't go through the kit: `DocumentPDF.document(from:)` writes a new PDF from its
+pages, and the app keeps the player's chronicle byte for byte as they got it (`PDFFile`). The app's menu also keeps
+its own flags, so that the row that presents the scanner or the picker stays alive until the confirmation has the
+sheet (`presentsFromRow`).
 
 ### The toolbar and the app's own symbols
 

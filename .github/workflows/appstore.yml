@@ -178,10 +178,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Chronicle Keeper for Android's data, into its private repository. It runs only after an upload, and a failure
-      # turns the run red. The builds are then with Apple but untagged. Finish by hand from the uploaded commit, before
-      # anything else merges: run the two commands of "Pack the Android bundle", then the command below with a token
-      # that may write there, then `scripts/train chronicle-keeper upload` again, which only tags a build Apple already
-      # has.
+      # turns the run red. The builds are then with Apple but untagged. A failed "Deliver to internal testers" leaves
+      # them so too, and this step then didn't run. Finish by hand from the uploaded commit, before anything else
+      # merges:
+      # 1. If the delivery failed, give the build to the internal testers with that step's commands.
+      # 2. Run the two commands of "Pack the Android bundle", then the command below with a token that may write there.
+      # 3. Run `scripts/train chronicle-keeper upload` again, which only tags a build Apple already has.
       - name: Publish the Android bundle
         if: inputs.upload
         env:

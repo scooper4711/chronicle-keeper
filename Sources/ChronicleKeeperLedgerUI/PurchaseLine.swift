@@ -47,7 +47,7 @@ struct PurchaseLine: View {
             HStack(spacing: 4) {
                 ItemIcon(itemID: purchase.itemID)
                 sign
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                LargeTextStack(spacing: 6, alignment: .firstTextBaseline) {
                     Text(purchase.name + (purchase.quantity > 1 ? " ×\(purchase.quantity)" : ""))
                         .modifier(WarnedInk(isWarned: isWarned))
                         .help(isWarned ? PurchaseLegality.warning(for: marks) : "")
