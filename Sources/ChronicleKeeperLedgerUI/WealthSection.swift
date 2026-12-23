@@ -239,24 +239,3 @@ struct GroupTitle: View {
         .accessibilityIdentifier("ledger-group-title")
     }
 }
-
-/// What a dragged purchase or sale line carries: "purchase:<id>" or "sale:<id>".
-struct LedgerDragItem {
-    enum Kind: String { case purchase, sale }
-
-    let kind: Kind
-    let purchaseID: String
-
-    init(kind: Kind, purchaseID: String) {
-        self.kind = kind
-        self.purchaseID = purchaseID
-    }
-
-    init?(_ text: String) {
-        let parts = text.split(separator: ":", maxSplits: 1).map(String.init)
-        guard parts.count == 2, let kind = Kind(rawValue: parts[0]) else { return nil }
-        self.init(kind: kind, purchaseID: parts[1])
-    }
-
-    var text: String { "\(kind.rawValue):\(purchaseID)" }
-}
