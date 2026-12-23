@@ -114,7 +114,8 @@ paizo.com is an old WebObjects site.
   `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the
   kit's `AccountSection` and `AccountSignInForm` show it; the window presents the form from a plain Bool, never
   from the signed-in state. `Demo/` holds the fictional account.
-- `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore`, and the
+- `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore` with
+  `SyncDecisions` (what a batch of records or refused saves asks for, all of it tested), and the untested
   `CKSyncEngine` glue in `SettingsSync`. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
   Boon and chronicle PDFs sync through iCloud Documents in the same container (`BoonLibrary`, `ChronicleLibrary`).
   Both stay off in a build without the entitlements; see "Turning iCloud on".
@@ -187,7 +188,7 @@ purchases, and `AccessLinkIndex.conflictNote` says so under both.
 Data this build can't read is never written over. When `settings.json` or `wealth.json` won't decode,
 `CharacterStore` keeps nothing it read, says so, and refuses to save or merge settings until it can read them:
 saving what little was read would overwrite both files, and syncing would spread the loss. A `Character` record on
-the server whose ledger won't decode (saved by a newer version) is held back by `SettingsSync`: this device stops
+the server whose ledger won't decode (saved by a newer version) is held back (`SettingsSyncCore.merge`): this device stops
 sending that character, so its copy doesn't overwrite the newer one, and the user is told to update.
 
 What was last synced (`sync-state.json`, `SyncLedgerFile`) follows the same rule (#232). `CKSyncEngine`'s state in it
@@ -195,8 +196,9 @@ is Apple's: when only that doesn't decode, the agreed copies stay and the engine
 engine may report the account as a sign-in, which then keeps the agreed copies too (`SettingsSyncCore.signedIn`).
 When the bytes of this file or of the user's settings can't be read, syncing doesn't start, and `retrySync` tries
 again when the app comes to the front. A file that doesn't decode is set aside as `sync-state-unreadable.json`.
-Known limit: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
-told.
+Known limits: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
+told. And when the engine's state is lost and the iCloud account was switched while the app was closed, the agreed
+copies of the old account stay, since the engine's sign-in looks the same as for the account that was there all along.
 
 An item the item data sells in batches (candles, 1 cp for 10) is bought by the batch: the purchase is named
 "Candle (10)" (`PricedItem.purchaseName`), its price is the batch's, and its quantity counts batches.
