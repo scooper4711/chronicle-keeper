@@ -3,7 +3,7 @@ import TablesideShared
 
 /// `HTTPClient` backed by a `URLSession` that keeps paizo.com's session cookies in memory.
 public final class URLSessionHTTPClient: HTTPClient {
-    private let session: URLSession
+    let session: URLSession
 
     public init(configuration: URLSessionConfiguration = URLSessionHTTPClient.makeConfiguration()) {
         session = URLSession(configuration: configuration)

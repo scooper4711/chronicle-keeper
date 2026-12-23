@@ -39,6 +39,17 @@ struct CharacterListTests {
         #expect(names(.lastPlayed) == [["Zed", "Amara", "Bo"], ["Vex"]])
     }
 
+    /// The names in the sort menu, and the words the chosen order is saved as.
+    @Test func eachOrderHasItsNameAndItsSavedWord() {
+        #expect(CharacterSort.allCases.map(\.displayName) == ["Character Number", "Name", "Level", "Last Played"])
+        #expect(CharacterSort.allCases.map(\.id) == ["number", "name", "level", "lastPlayed"])
+    }
+
+    @Test func aSectionIsItsGames() {
+        let sections = roster().sections(sortedBy: .name, filter: CharacterFilter())
+        #expect(sections.map(\.id) == [.pathfinder2, .starfinder1])
+    }
+
     @Test func readsCharacterNumbersAsNumbers() {
         // As text "1001" comes before "701".
         let sorted = [record("123456-1001"), record("123456-701")].sorted(by: CharacterSort.number.isBefore)
