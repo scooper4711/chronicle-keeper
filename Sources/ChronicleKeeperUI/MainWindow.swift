@@ -77,7 +77,7 @@ struct CharacterBrowser: View {
     private var splitView: some View {
         NavigationSplitView {
             CharacterSidebar(roster: store.roster, claimable: store.claimableRewards, selection: $selection)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 280)
+                .modifier(SidebarWidth())
             #if os(iOS)
                 // On the iPhone only the sidebar's own toolbar shows while it is on screen.
                 .toolbar { toolbar }
@@ -128,6 +128,17 @@ struct CharacterBrowser: View {
     private func refreshIfNeverRead() async {
         guard store.lastRefresh == nil, session.canRefresh else { return }
         await store.refresh()
+    }
+}
+
+/// The width of the list of characters. At the accessibility text sizes it is wide enough for a long word of a name,
+/// such as "Bartholomew", which broke in the usual width (#246).
+private struct SidebarWidth: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        content.navigationSplitViewColumnWidth(min: isLarge ? 320 : 240, ideal: isLarge ? 400 : 280)
     }
 }
 

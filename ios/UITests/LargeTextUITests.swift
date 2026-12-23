@@ -19,6 +19,18 @@ final class LargeTextUITests: DemoAppTestCase {
         saveScreenshots("large-text")
     }
 
+    /// A character's name in the list is whole, over the row's width and as many lines as it needs, not cut to a few
+    /// letters beside the portrait (#246).
+    @MainActor
+    func testANameInTheListIsWhole() {
+        let name = app.staticTexts["Valeria Stonebrook"].firstMatch
+        XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("large-text-list")
+        // The name is about 490 points long on one line; two lines are about 125 high.
+        let isWhole = name.frame.width > 450 || name.frame.height > 110
+        XCTAssertTrue(isWhole, "the name is cut: \(name.frame) \(app.debugDescription)")
+    }
+
     /// An adventure's facts are one under the other at the largest text, each inside the window and none broken up
     /// letter by letter (#225).
     @MainActor

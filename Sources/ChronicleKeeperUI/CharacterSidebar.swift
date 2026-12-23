@@ -162,34 +162,56 @@ private struct SkinnedSidebar: ViewModifier {
     }
 }
 
-/// A character's portrait, name, number and level.
+/// A character's portrait, name, number and level. At the accessibility text sizes the name goes under the portrait
+/// and its badges, with the row's whole width, since it was cut to a few letters beside them (#246).
 struct CharacterRow: View {
     let record: CharacterRecord
     var claimable: [ClaimableReward] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        Group { if typeSize.isAccessibilitySize { stacked } else { beside } }
+            .padding(.vertical, 2)
+            .accessibilityElement(children: .combine)
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 10) { portrait; badges }
+            name.fixedSize(horizontal: false, vertical: true)
+            facts
+        }
+    }
+
+    private var beside: some View {
         HStack(spacing: 10) {
-            PortraitView(record: record, side: 36)
+            portrait
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 4) {
-                    Text(record.name).font(.headline).lineLimit(1)
-                    if !claimable.isEmpty {
-                        // Still, as a sidebar full of shimmer would be restless.
-                        SparkleSymbol(isStill: true).font(.caption)
-                            .help(ClaimText.summary(of: claimable))
-                            .accessibilityLabel(ClaimText.summary(of: claimable))
-                    }
-                    if record.unreportedCount > 0 {
-                        UnreportedBadge(
-                            isCompact: true, help: UnreportedText.totalsNote(count: record.unreportedCount))
-                    }
-                }
-                Text(record.id).font(.caption).quiet().monospacedDigit()
-                LevelSummary(level: record.level, compact: true)
+                HStack(spacing: 4) { name.lineLimit(1); badges }
+                facts
             }
         }
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
+    }
+
+    private var portrait: some View { PortraitView(record: record, side: 36) }
+
+    private var name: some View { Text(record.name).font(.headline) }
+
+    @ViewBuilder private var badges: some View {
+        if !claimable.isEmpty {
+            // Still, as a sidebar full of shimmer would be restless.
+            SparkleSymbol(isStill: true).font(.caption)
+                .help(ClaimText.summary(of: claimable))
+                .accessibilityLabel(ClaimText.summary(of: claimable))
+        }
+        if record.unreportedCount > 0 {
+            UnreportedBadge(isCompact: true, help: UnreportedText.totalsNote(count: record.unreportedCount))
+        }
+    }
+
+    @ViewBuilder private var facts: some View {
+        Text(record.id).font(.caption).quiet().monospacedDigit()
+        LevelSummary(level: record.level, compact: true)
     }
 }
 
