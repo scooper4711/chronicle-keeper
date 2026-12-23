@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.51.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.54.0")
     ],
     targets: [
         .target(
@@ -54,6 +54,10 @@ let package = Package(
         ),
         // The macOS entry point; the app itself lives in ChronicleKeeperUI so the iPad app can share it.
         .executableTarget(name: "ChronicleKeeper", dependencies: ["ChronicleKeeperUI"]),
+        // Writes the painted skins as data for Chronicle Keeper for Android (scripts/make-android-bundle.py).
+        .executableTarget(name: "ChronicleKeeperSkinsExport", dependencies: [
+            "ChronicleKeeperSkinUI", .product(name: "PaintedSkins", package: "tabletop-kit")
+        ]),
         // Reads the pf2e item data into the price list (`make items`).
         .target(name: "ItemPriceImport", dependencies: [
             "ChronicleKeeperKit",
