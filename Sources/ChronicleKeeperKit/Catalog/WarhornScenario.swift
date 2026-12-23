@@ -1,4 +1,6 @@
 import Foundation
+// Only this: the kit has a catalog of its own, with the names of ours.
+import enum OrganizedPlay.CoverHost
 
 /// A scenario as Warhorn's catalog lists it. Warhorn serves every game and lets each event add entries of its own,
 /// so only some scenarios are adventures Paizo published for Organized Play.

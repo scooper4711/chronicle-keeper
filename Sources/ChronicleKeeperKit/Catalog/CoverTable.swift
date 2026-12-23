@@ -1,4 +1,6 @@
 import Foundation
+// Only this: the kit has a catalog of its own, with the names of ours.
+import enum OrganizedPlay.CoverHost
 
 /// The covers of the adventures a session names without a scenario number: standalone adventures, Adventure Path
 /// volumes, modules, one-shots, and the intros that only a catalog numbers. The app ships with them, as paizo.com
