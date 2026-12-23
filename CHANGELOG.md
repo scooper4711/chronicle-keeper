@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- With hundreds of sessions, the app no longer stops for seconds when it opens, refreshes or saves a change: it
+  looks for adventures played twice much faster, and finds the same ones
 - When what was last synced with iCloud can't be read, Chronicle Keeper no longer passes over it in silence, which
   could put an older note or amount over a newer one from another device: it keeps what it can still read, tries
   again later, or tells you that syncing started over
