@@ -54,6 +54,9 @@ public struct SettingsSyncCore: Sendable {
     public private(set) var ledger: SyncLedger
     /// Whether the next sign-in may be the engine meeting the account for the first time, rather than a new account.
     private var startedWithoutEngineState: Bool
+    /// Characters whose record on the server this build can't read, such as a ledger saved by a newer version.
+    /// Sending this device's copy would overwrite it, so they aren't sent until the app is updated.
+    var unreadable: Set<String> = []
 
     public init(ledger: SyncLedger = SyncLedger()) {
         self.ledger = ledger
