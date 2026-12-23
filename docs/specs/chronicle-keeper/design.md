@@ -452,7 +452,7 @@ A numbered adventure is one search of the catalog by its number (`CoverFinder.se
 "Quest (Series 2) #14"), taking the cover of the result that `isSameAdventure`. Warhorn has a cover for every
 numbered adventure it lists, so only one newer than its catalog comes back without.
 
-Warhorn keeps no covers: it stores a cover's address as whoever entered it typed it. So `CoverHost.isAllowed` keeps
+Warhorn keeps no covers: it stores a cover's address as whoever entered it typed it. So the kit's `CoverHost` keeps
 only https covers on Paizo's servers, as PRIVACY.md promises: paizo.com and its subdomains; Paizo's image buckets at
 Amazon, by exact host (`paizo-images` and `paizo`, in both of Amazon's spellings of `us-west-2`); and, on hosts that
 serve many owners, Paizo's own folder: its store's on `cdn11.bigcommerce.com`, and the `paizo-images` bucket in the
