@@ -3,7 +3,6 @@ import CoreText
 import Foundation
 import PDFKit
 import Testing
-import Vision
 @testable import ChronicleKeeperKit
 
 /// A text and where its left end and its top are, in fractions of the page.
@@ -67,7 +66,7 @@ enum SheetPDFFactory {
 }
 
 /// Gives the lines it was made with, and counts how often it was asked.
-private final class RecordedRecognizer: TextRecognizer, @unchecked Sendable {
+final class RecordedRecognizer: TextRecognizer, @unchecked Sendable {
     private let lock = NSLock()
     private let recorded: [RecognizedLine]
     private var count = 0
@@ -116,7 +115,7 @@ struct SheetReaderTests {
     @Test func aSheetWrittenByAProgramIsReadFromItsOwnText() async throws {
         let recognizer = RecordedRecognizer([])
         let pdf = try SheetPDFFactory.pdf(SheetPDFFactory.filledSheet())
-        let reading = await SheetReader(recognizer: recognizer).reading(of: pdf)
+        let reading = try await SheetReader(recognizer: recognizer).reading(of: pdf)
         #expect(reading.source == .pdfText)
         #expect(reading.code == "3-03")
         #expect(reading.xp == 4)
@@ -137,7 +136,7 @@ struct SheetReaderTests {
             SheetLineFactory.line("Total XP", left: 0.835, top: 0.375)
         ]
         let recognizer = RecordedRecognizer(seen)
-        let reading = await SheetReader(recognizer: recognizer).reading(of: try SheetPDFFactory.pdf(printed))
+        let reading = try await SheetReader(recognizer: recognizer).reading(of: try SheetPDFFactory.pdf(printed))
         #expect(reading.source == .recognized)
         #expect(reading.xp == 2)
         #expect(recognizer.timesAsked == 1)
@@ -147,7 +146,7 @@ struct SheetReaderTests {
     @Test func aSheetWithoutACodeIsStillReadFromItsOwnText() async throws {
         let recognizer = RecordedRecognizer([])
         let sheet = SheetPDFFactory.filledSheet().filter { $0.text != "Scenario #3-03:" }
-        let reading = await SheetReader(recognizer: recognizer).reading(of: try SheetPDFFactory.pdf(sheet))
+        let reading = try await SheetReader(recognizer: recognizer).reading(of: try SheetPDFFactory.pdf(sheet))
         #expect(reading.source == .pdfText)
         #expect(reading.code == nil)
         #expect(reading.xp == 4)
@@ -156,14 +155,14 @@ struct SheetReaderTests {
 
     @Test func whenRecognitionFindsNothingThePDFsTextStands() async throws {
         let printed = try SheetPDFFactory.pdf(SheetPDFFactory.filledSheet(xp: "", gold: ""))
-        let reading = await SheetReader(recognizer: RecordedRecognizer([])).reading(of: printed)
+        let reading = try await SheetReader(recognizer: RecordedRecognizer([])).reading(of: printed)
         #expect(reading.source == .pdfText)
         #expect(reading.code == "3-03")
         #expect(reading.xp == nil)
     }
 
-    @Test func whatIsNotAPDFReadsAsNothing() async {
-        let reading = await SheetReader(recognizer: RecordedRecognizer([])).reading(of: Data("not a PDF".utf8))
+    @Test func whatIsNotAPDFReadsAsNothing() async throws {
+        let reading = try await SheetReader(recognizer: RecordedRecognizer([])).reading(of: Data("not a PDF".utf8))
         #expect(reading.isEmpty)
     }
 
@@ -171,35 +170,9 @@ struct SheetReaderTests {
         let image = try #require(SheetPage.image(of: try SheetPDFFactory.pdf([PlacedText("XP Gained", 0.5, 0.5)])))
         #expect(CGFloat(image.width) == SheetPage.recognitionWidth)
         #expect(image.height > image.width)
+        #expect(image.colorSpace?.name == CGColorSpace.sRGB, "what is read would depend on the screen")
         #expect(SheetPage.image(of: Data()) == nil)
         let small = try #require(SheetPage.image(of: try SheetPDFFactory.pdf([]), width: 800))
         #expect(small.width == 800)
-    }
-}
-
-/// Whether Vision reads a large printed word on this machine. The desktop session is asked first, since without one
-/// recognition may hang; GitHub's macOS 27 VMs have one, but read nothing at all (no scaler driver). It asks Vision
-/// itself, not the app's recognizer, so a broken recognizer fails its test instead of skipping it.
-func textRecognitionWorks() -> Bool {
-    guard CGSessionCopyCurrentDictionary() != nil,
-          let pdf = try? SheetPDFFactory.pdf([PlacedText("Chronicle", 0.3, 0.3)]),
-          let image = SheetPage.image(of: pdf) else { return false }
-    let request = VNRecognizeTextRequest()
-    request.recognitionLevel = .accurate
-    guard (try? VNImageRequestHandler(cgImage: image).perform([request])) != nil else { return false }
-    return (request.results ?? []).contains { $0.topCandidates(1).first?.string.contains("Chronicle") == true }
-}
-
-/// Vision itself, on a page with large clear text. It needs no window, and runs where the probe reads a word back.
-@Suite(.enabled(if: textRecognitionWorks(), "Text recognition doesn't work on this machine"))
-struct VisionTextRecognizerTests {
-    @Test func printedTextIsRecognizedWhereItIs() async throws {
-        let pdf = try SheetPDFFactory.pdf([PlacedText("XP Gained", 0.3, 0.3), PlacedText("Total XP", 0.3, 0.6)])
-        let image = try #require(SheetPage.image(of: pdf))
-        let lines = try await VisionTextRecognizer().lines(in: image)
-        let upper = try #require(lines.first { $0.text.contains("XP Gained") })
-        let lower = try #require(lines.first { $0.text.contains("Total XP") })
-        #expect(upper.box.minY < lower.box.minY)
-        #expect(abs(upper.box.minY - 0.3) < 0.03)
     }
 }

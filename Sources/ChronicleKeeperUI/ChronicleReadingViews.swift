@@ -126,8 +126,8 @@ struct SheetConfirmation: View {
     /// The first reading fills the fields, with the values kept earlier for a sheet that is read again. A later
     /// one, after a turn, leaves what the user typed.
     private func read() async {
-        let fresh = await store.read(pdf)
-        guard !Task.isCancelled else { return }
+        // Canceled when the page is turned again or the screen closes; there is nothing to show then.
+        guard let fresh = try? await store.read(pdf), !Task.isCancelled else { return }
         if let earlier = located {
             draft.refill(
                 from: SheetDraft(reading: fresh.reading, currency: currency),

@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.54.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.57.0")
     ],
     targets: [
         .target(
@@ -20,6 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
                 .product(name: "OrganizedPlay", package: "tabletop-kit"),
+                .product(name: "PictureText", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ],
@@ -73,7 +74,11 @@ let package = Package(
         ]),
         .testTarget(
             name: "ChronicleKeeperKitTests",
-            dependencies: ["ChronicleKeeperKit", .product(name: "TablesideAccounts", package: "tabletop-kit")],
+            dependencies: [
+                "ChronicleKeeperKit",
+                .product(name: "PictureTextTestSupport", package: "tabletop-kit"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit")
+            ],
             resources: [.copy("Fixtures")]
         )
     ]
