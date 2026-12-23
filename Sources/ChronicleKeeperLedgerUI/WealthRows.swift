@@ -34,7 +34,8 @@ enum LedgerAmountColumn {
 /// a sale, the balance after it, and its menu. The label wraps inside its column, so the figures stay under their
 /// titles; where they don't all fit, the figures go on a second line, without the empty column. A line with a field
 /// first tries its label beside its one amount (`LedgerNarrowLine`, #211). A note (a sheet's, a warning) goes under
-/// the label, and where the label is beside the amount, under the whole line at full width.
+/// the label, and where the label is beside the amount, under the whole line at full width. At the accessibility text
+/// sizes no figure fits its column, so everything goes one under the other and the balance says what it is (#236).
 struct LedgerLineLayout<Label: View, Note: View, Amount: View, Actions: View>: View {
     let balance: Int
     let column: LedgerAmountColumn
@@ -44,8 +45,30 @@ struct LedgerLineLayout<Label: View, Note: View, Amount: View, Actions: View>: V
     @ViewBuilder let note: () -> Note
     @ViewBuilder let amount: () -> Amount
     @ViewBuilder let actions: () -> Actions
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        Group { if typeSize.isAccessibilitySize { stacked } else { columns } }
+            .font(.callout)
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            label()
+            note()
+            amount()
+            HStack(alignment: .firstTextBaseline, spacing: LedgerColumn.spacing) {
+                Text("Balance \(context.format(balance))").monospacedDigit()
+                    .modifier(FigureInk(isNegative: balance < 0))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("ledger-balance")
+                actions()
+            }
+        }
+    }
+
+    private var columns: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: LedgerColumn.spacing) {
                 // A small ideal width, so ViewThatFits measures the label as wrapped rather than on one line.
@@ -83,7 +106,6 @@ struct LedgerLineLayout<Label: View, Note: View, Amount: View, Actions: View>: V
                 }
             }
         }
-        .font(.callout)
     }
 
     init(balance: Int, column: LedgerAmountColumn, context: LedgerContext, narrow: LedgerNarrowLine = .labelAbove,
@@ -128,11 +150,16 @@ extension LedgerLineLayout where Note == EmptyView {
     }
 }
 
-/// The column titles over the ledger's lines.
+/// The column titles over the ledger's lines. At the accessibility text sizes the lines have no columns (#236).
 struct LedgerHeader: View {
     let currency: Currency
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if !typeSize.isAccessibilitySize { titles }
+    }
+
+    private var titles: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .bottom, spacing: LedgerColumn.spacing) {
                 Text("Adventure or Item")

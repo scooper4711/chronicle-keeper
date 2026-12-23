@@ -53,6 +53,7 @@ final class LargeTextUITests: DemoAppTestCase {
         for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp(velocity: .slow) }
         // Whether it is folded is kept across launches: start with it open, and leave it open for the other tests.
         if title.value as? String == "Collapsed" { title.tap() }
+        addTeardownBlock { @MainActor in if title.exists, title.value as? String == "Collapsed" { title.tap() } }
         let adventure = element("session-details")
         XCTAssertTrue(adventure.waitForExistence(timeout: 5), app.debugDescription)
         let left = title.frame.minX
@@ -63,6 +64,39 @@ final class LargeTextUITests: DemoAppTestCase {
         title.tap()
         XCTAssertTrue(adventure.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(foldedLeft, left, accuracy: 2, "the folded section moved sideways")
+    }
+
+    /// The character's name has the page's width, under the portrait, and a line of the ledger is one part under the
+    /// other: what it is, its field, its balance (#236).
+    @MainActor
+    func testTheHeaderAndTheLedgerAreStacked() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let portrait = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' Portrait'")).firstMatch
+        let name = element("character-name")
+        XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("large-text-header")
+        XCTAssertLessThan(name.frame.minX, portrait.frame.maxX, "the name is beside the portrait, not under it")
+        // Two lines of this text are about 140 points; beside the portrait each word broke in two, over four.
+        XCTAssertLessThan(name.frame.height, 180, "the name breaks inside its words")
+
+        let field = app.textFields["Starting funds"].firstMatch
+        for _ in 0..<40 where !field.exists || !field.isHittable { app.swipeUp(velocity: .slow) }
+        saveScreenshots("large-text-ledger-line")
+        let label = app.staticTexts["Starting gold"].firstMatch
+        let balance = element("ledger-balance")
+        XCTAssertLessThan(field.frame.minX, label.frame.maxX, "the field is beside its label, not under it")
+        XCTAssertLessThan(balance.frame.minX, label.frame.maxX, "the balance is beside the label, not under it")
+        XCTAssertLessThan(label.frame.height, 140, "the label breaks inside its words")
+        let window = app.windows.firstMatch.frame
+        for (part, element) in [("label", label), ("field", field), ("balance", balance)] {
+            XCTAssertTrue(element.exists, "\(part) is missing: \(app.debugDescription)")
+            XCTAssertLessThanOrEqual(element.frame.maxX, window.maxX, "\(part) runs off the screen")
+        }
+        XCTAssertFalse(app.staticTexts["Adventure or Item"].exists, "the column titles stand over no columns")
+        // A line of text is as tall as any other of its size, unless the page squeezed it: an amount then shrank.
+        let price = app.staticTexts["−1 gp"].firstMatch
+        XCTAssertTrue(price.exists, app.debugDescription)
+        XCTAssertGreaterThan(price.frame.height, 50, "the price is drawn too small")
     }
 
     /// Add Purchase and Sell Inventory sit under an adventure: at the largest text on a small iPhone they stack,

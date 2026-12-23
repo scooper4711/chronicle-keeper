@@ -53,14 +53,15 @@ struct MoneyField: View {
     @State private var text = ""
     @FocusState private var isFocused: Bool
     @Environment(\.skin) private var skin
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         TextField(label, text: $text, prompt: prompt)
             .labelsHidden()
-            .multilineTextAlignment(.trailing)
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             .monospacedDigit()
             .modifier(SkinnedField())
-            .frame(maxWidth: LedgerColumn.income)
+            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : LedgerColumn.income)
             .focused($isFocused)
             #if os(iOS)
             .keyboardType(.numbersAndPunctuation)

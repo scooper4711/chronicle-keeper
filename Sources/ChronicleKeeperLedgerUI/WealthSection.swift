@@ -212,9 +212,11 @@ struct GroupTitle: View {
                         .font(.caption2.bold()).quiet()
                         .rotationEffect(.degrees(isFolded ? 0 : 90))
                         .accessibilityHidden(true)
-                    Text(group.title).font(.callout.bold()).multilineTextAlignment(.leading)
-                    if case .session = group.place {
-                        Text("Level \(group.characterLevel)").font(.caption).quiet()
+                    LargeTextStack(spacing: 8, alignment: .firstTextBaseline) {
+                        Text(group.title).font(.callout.bold()).multilineTextAlignment(.leading)
+                        if case .session = group.place {
+                            Text("Level \(group.characterLevel)").font(.caption).quiet()
+                        }
                     }
                 }
                 if isFolded {
