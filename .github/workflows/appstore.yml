@@ -103,7 +103,8 @@ jobs:
           CHANNEL: appstore
           REXARD_PACKS: Artwork/rexard
         run: |
-          brew install --quiet webp
+          # The Xcode 27 image has it; brew is only for the day it doesn't.
+          command -v cwebp >/dev/null || brew install --quiet webp
           scripts/prepare-resources.sh
           tag="$(scripts/make-android-bundle.py "${RUNNER_TEMP:?}/android-bundle")"
           echo "ANDROID_BUNDLE_TAG=$tag" >> "$GITHUB_ENV"
