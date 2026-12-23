@@ -55,12 +55,7 @@ struct AdventuresTable: View {
 
     private var section: some View {
         CollapsibleSection(UnreportedText.adventuresTitle(of: record), id: "adventures") {
-            AddChronicleMenu(record: record, store: store, isCompact: isCompact)
-            ShowFolderButton(
-                library: store.chronicleLibrary,
-                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id),
-                isNarrow: isCompact)
-            SortChoice(sort: $sort, width: isCompact ? 120 : 160)
+            controls
         } content: {
             if sessions.isEmpty {
                 Text("No sessions on paizo.com yet.").quiet()
@@ -75,6 +70,23 @@ struct AdventuresTable: View {
                     }
                 }
             }
+        }
+    }
+
+    /// What the section's title has beside it. At the accessibility text sizes the sort order goes under the buttons:
+    /// beside both of them it broke up letter by letter (#225).
+    private var controls: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
+            HStack {
+                AddChronicleMenu(record: record, store: store, isCompact: isCompact)
+                ShowFolderButton(
+                    library: store.chronicleLibrary,
+                    characterFolder: store.chronicleLibrary?.characterFolder(number: record.id),
+                    isNarrow: isCompact)
+            }
+            SortChoice(sort: $sort, width: isCompact ? 120 : 160)
         }
     }
 
@@ -174,7 +186,7 @@ struct StackedAdventureRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            cells.title
+            cells.title.fixedSize(horizontal: false, vertical: true)
             cells.date
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { level; cells.trackMenu }
