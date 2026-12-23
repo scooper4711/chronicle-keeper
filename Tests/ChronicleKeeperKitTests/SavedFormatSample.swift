@@ -18,7 +18,7 @@ enum SavedFormatSample {
         let repository = FileCharacterRepository(folder: folder)
         try repository.saveSettings([character: settings])
         try repository.saveSnapshot(account)
-        syncLedger.write(to: folder.appending(path: "sync-state.json"))
+        try SyncLedgerFile(url: folder.appending(path: "sync-state.json")).write(syncLedger)
         let record = try SettingsSyncCore().record(for: character, settings: settings, portraitFile: nil)
         for (field, file) in recordFiles {
             guard let data = record[field] as? Data else { continue }

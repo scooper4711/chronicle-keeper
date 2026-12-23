@@ -190,6 +190,14 @@ saving what little was read would overwrite both files, and syncing would spread
 the server whose ledger won't decode (saved by a newer version) is held back by `SettingsSync`: this device stops
 sending that character, so its copy doesn't overwrite the newer one, and the user is told to update.
 
+What was last synced (`sync-state.json`, `SyncLedgerFile`) follows the same rule (#232). `CKSyncEngine`'s state in it
+is Apple's: when only that doesn't decode, the agreed copies stay and the engine fetches everything again. Such an
+engine may report the account as a sign-in, which then keeps the agreed copies too (`SettingsSyncCore.signedIn`).
+When the bytes of this file or of the user's settings can't be read, syncing doesn't start, and `retrySync` tries
+again when the app comes to the front. A file that doesn't decode is set aside as `sync-state-unreadable.json`.
+Known limit: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
+told.
+
 An item the item data sells in batches (candles, 1 cp for 10) is bought by the batch: the purchase is named
 "Candle (10)" (`PricedItem.purchaseName`), its price is the batch's, and its quantity counts batches.
 

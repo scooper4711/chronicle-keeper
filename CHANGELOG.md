@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- When what was last synced with iCloud can't be read, Chronicle Keeper no longer passes over it in silence, which
+  could put an older note or amount over a newer one from another device: it keeps what it can still read, tries
+  again later, or tells you that syncing started over
 - At the largest text sizes on an iPhone, the form that adds a purchase stays on the screen, with its price, Add
   and Cancel in reach
 - The note that a purchase is a custom item, one the item data doesn't have, is shown whole on an iPhone instead of

@@ -7,6 +7,7 @@ import SwiftUI
 struct MainWindow: View {
     @Environment(AccountSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.portraits) private var portraits
     @State private var signsIn = false
 
     var body: some View {
@@ -24,8 +25,17 @@ struct MainWindow: View {
         .sheet(isPresented: $signsIn) { PaizoSignInForm() }
         // iCloud Drive may have brought or taken sheets while the app was away (#19).
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { session.lookForChronicleFiles() }
+            guard phase == .active else { return }
+            session.lookForChronicleFiles()
+            Task { await session.retrySync(portraits: portraits) }
         }
+        .alert("Syncing Started Over", isPresented: showsSyncNotice, presenting: session.syncNotice) { _ in
+            Button("OK") { session.syncNotice = nil }
+        } message: { Text($0) }
+    }
+
+    private var showsSyncNotice: Binding<Bool> {
+        Binding { session.syncNotice != nil } set: { if !$0 { session.syncNotice = nil } }
     }
 }
 
