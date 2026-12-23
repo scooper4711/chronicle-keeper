@@ -1,5 +1,6 @@
 import ChronicleKeeperKit
 import ChronicleKeeperSkinUI
+import DocumentCapture
 import QuickLook
 import SwiftUI
 
@@ -105,7 +106,7 @@ struct ChronicleMenu<MenuLabel: View>: View {
             confirm(scanned)
             scanned = nil
         } content: {
-            DocumentScanner { scanned = $0 }.ignoresSafeArea()
+            DocumentScanner { scanned = $0.pdf }.ignoresSafeArea()
         }
         #endif
         .presentsFromRow(isPresenting)
