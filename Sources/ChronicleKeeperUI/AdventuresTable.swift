@@ -27,6 +27,7 @@ struct AdventuresTable: View {
     @State private var rowIsPresenting = false
     /// The layout kept while a row has something open, which would close with the row (R12.11).
     @State private var keptRows: AdventureRows?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -54,12 +55,7 @@ struct AdventuresTable: View {
 
     private var section: some View {
         CollapsibleSection(UnreportedText.adventuresTitle(of: record), id: "adventures") {
-            AddChronicleMenu(record: record, store: store, isCompact: isCompact)
-            ShowFolderButton(
-                library: store.chronicleLibrary,
-                characterFolder: store.chronicleLibrary?.characterFolder(number: record.id),
-                isNarrow: isCompact)
-            SortChoice(sort: $sort, width: isCompact ? 120 : 160)
+            controls
         } content: {
             if sessions.isEmpty {
                 Text("No sessions on paizo.com yet.").quiet()
@@ -77,11 +73,32 @@ struct AdventuresTable: View {
         }
     }
 
+    /// What the section's title has beside it. At the accessibility text sizes the sort order goes under the buttons:
+    /// beside both of them it broke up letter by letter (#225).
+    private var controls: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
+            HStack {
+                AddChronicleMenu(record: record, store: store, isCompact: isCompact)
+                ShowFolderButton(
+                    library: store.chronicleLibrary,
+                    characterFolder: store.chronicleLibrary?.characterFolder(number: record.id),
+                    isNarrow: isCompact)
+            }
+            SortChoice(sort: $sort, width: isCompact ? 120 : 160)
+        }
+    }
+
     /// Where the five columns don't fit, each session gets two lines instead: on an iPhone, and on an iPad or in a
     /// window with little room (#191).
-    private var isCompact: Bool { (keptRows ?? fittingRows) == .twoLines }
+    private var isCompact: Bool { rows != .columns }
 
+    private var rows: AdventureRows { keptRows ?? fittingRows }
+
+    /// At the accessibility text sizes neither the columns nor the two lines fit, whatever the device (#225).
     private var fittingRows: AdventureRows {
+        if typeSize.isAccessibilitySize { return .stacked }
         #if os(iOS)
         let isCompactDevice = sizeClass == .compact
         #else
@@ -96,7 +113,8 @@ struct AdventuresTable: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(sessions) { progress in
                 Divider()
-                CompactAdventureRow(cells: AdventureCells(progress: progress, record: record, store: store))
+                let cells = AdventureCells(progress: progress, record: record, store: store)
+                if rows == .stacked { StackedAdventureRow(cells: cells) } else { CompactAdventureRow(cells: cells) }
             }
         }
     }
@@ -158,5 +176,32 @@ struct CompactAdventureRow: View {
         }
         .font(.callout)
         .chronicleDropTarget(for: cells.sheet)
+    }
+}
+
+/// One session at the accessibility text sizes: the adventure, then its date, its level and track, its kind, XP and
+/// reputation, and its progress, each on a line of its own that wraps between words (#225).
+struct StackedAdventureRow: View {
+    let cells: AdventureCells
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // Without it some titles gave up their second line ("Pathfinder…"): seen on screen, cause unknown.
+            cells.title.fixedSize(horizontal: false, vertical: true)
+            cells.date
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { level; cells.trackMenu }
+                VStack(alignment: .leading, spacing: 8) { level; cells.trackMenu }
+            }
+            cells.caption
+            cells.progressCell
+        }
+        .font(.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .chronicleDropTarget(for: cells.sheet)
+    }
+
+    private var level: some View {
+        HStack(spacing: 8) { Text("Lv"); cells.level }
     }
 }

@@ -19,6 +19,52 @@ final class LargeTextUITests: DemoAppTestCase {
         saveScreenshots("large-text")
     }
 
+    /// An adventure's facts are one under the other at the largest text, each inside the window and none broken up
+    /// letter by letter (#225).
+    @MainActor
+    func testAnAdventureIsStacked() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let title = element("session-details")
+        for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp() }
+        XCTAssertTrue(title.isHittable, "no adventure came on screen: \(app.debugDescription)")
+        app.swipeUp(velocity: .slow)
+        saveScreenshots("large-text-adventures")
+        let window = app.windows.firstMatch.frame
+        // Every row has these two; the first match of each is the first row's.
+        let track = element("session-track")
+        let date = element("session-date")
+        for (part, fact) in [("date", date), ("track", track)] {
+            XCTAssertTrue(fact.exists, "\(part) is missing: \(app.debugDescription)")
+            XCTAssertGreaterThanOrEqual(fact.frame.minX, window.minX, "\(part) starts off the screen")
+            XCTAssertLessThanOrEqual(fact.frame.maxX, window.maxX, "\(part) runs off the screen")
+        }
+        // Two lines of this text are about 122 points; broken up letter by letter, the date was many times that.
+        XCTAssertLessThan(date.frame.height, 140, "the date breaks inside its words")
+        // Compared sideways, since the page can still be scrolling: beside the date, the track started at its right.
+        XCTAssertLessThan(track.frame.minX, date.frame.maxX, "the track is beside the date, not under it")
+    }
+
+    /// A section keeps the page's width when it is folded, so its title stays where it was (#225). Seen in Flat, as
+    /// on CI, which has no painted art: there the folded adventures moved toward the middle.
+    @MainActor
+    func testAFoldedSectionStaysWide() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Adventures ('")).firstMatch
+        for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp(velocity: .slow) }
+        // Whether it is folded is kept across launches: start with it open, and leave it open for the other tests.
+        if title.value as? String == "Collapsed" { title.tap() }
+        let adventure = element("session-details")
+        XCTAssertTrue(adventure.waitForExistence(timeout: 5), app.debugDescription)
+        let left = title.frame.minX
+        title.tap()
+        XCTAssertTrue(adventure.waitForNonExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("large-text-folded")
+        let foldedLeft = title.frame.minX
+        title.tap()
+        XCTAssertTrue(adventure.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(foldedLeft, left, accuracy: 2, "the folded section moved sideways")
+    }
+
     /// Add Purchase and Sell Inventory sit under an adventure: at the largest text on a small iPhone they stack,
     /// each word whole, inside the window and apart.
     @MainActor

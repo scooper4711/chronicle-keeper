@@ -544,6 +544,9 @@ have none.
   window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
   opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
   what is typed there stays when the iPad is turned.
+  At the accessibility text sizes, on every device, each session instead shows its title, date, level and track,
+  kind with XP and reputation, and progress under one another, and none of these wraps inside a word. What a
+  section has beside its title goes under it there, the adventures' sort order on a line of its own (#225).
 - R12.12 The ledger's lines show every column (treasure and earned income, bought and sold, balance) where they
   fit; where they don't, a purchase's figures go on a second line under its name. A line with a field (starting
   gold or credits, gold or credits earned) first keeps its label beside the field and its balance, wrapped between
