@@ -1,8 +1,8 @@
 import CoreGraphics
 import Foundation
 import PDFKit
+import PictureText
 import TablesideShared
-import Vision
 #if os(macOS)
 import AppKit
 #else
@@ -14,29 +14,15 @@ public protocol TextRecognizer: Sendable {
     func lines(in image: CGImage) async throws -> [RecognizedLine]
 }
 
-/// Text recognition by Vision, handwriting included, on the device. The only Vision code in the app.
-public struct VisionTextRecognizer: TextRecognizer {
+/// The system's text recognition, handwriting included, on the device, through the kit's reader: it holds none of the
+/// threads all async work shares while it reads, and stops when its task is canceled (#240).
+public struct SystemTextRecognizer: TextRecognizer {
     public init() {}
 
-    /// Runs away from the caller's actor: a page takes a few tenths of a second, the first one much longer.
     public func lines(in image: CGImage) async throws -> [RecognizedLine] {
-        try await Task.detached(priority: .userInitiated) {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            // The sheet's numbers and codes aren't words to correct.
-            request.usesLanguageCorrection = false
-            try VNImageRequestHandler(cgImage: image).perform([request])
-            return (request.results ?? []).compactMap(Self.line)
-        }.value
-    }
-
-    /// Vision measures from the bottom of the picture; the lines measure from the top.
-    private static func line(_ observation: VNRecognizedTextObservation) -> RecognizedLine? {
-        guard let text = observation.topCandidates(1).first?.string else { return nil }
-        let box = observation.boundingBox
-        return RecognizedLine(
-            text: LatinLookalikes.latinized(text),
-            box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
+        try await TextReader().lines(in: image).map {
+            RecognizedLine(text: LatinLookalikes.latinized($0.text), box: $0.box)
+        }
     }
 }
 
@@ -47,7 +33,19 @@ public enum SheetPage {
     public static let recognitionWidth: CGFloat = 2400
 
     public static func image(of pdf: Data, width: CGFloat = recognitionWidth) -> CGImage? {
-        PDFDocument(data: pdf)?.page(at: 0).flatMap { image(of: $0, width: width) }
+        guard let document = PDFDocument(data: pdf), let page = document.page(at: 0) else { return nil }
+        // A page only refers to its document, which has to stay while the page is drawn.
+        return withExtendedLifetime(document) { image(of: page, width: width).map { inSRGB($0) ?? $0 } }
+    }
+
+    /// PDFKit draws a page in the color profile of the screen, and what is recognized must not depend on that: with
+    /// one screen's, a clearly printed line was missed.
+    private static func inSRGB(_ picture: CGImage) -> CGImage? {
+        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
+            data: nil, width: picture.width, height: picture.height, bitsPerComponent: 8, bytesPerRow: 0,
+            space: sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+        return context.makeImage()
     }
 
     public static func image(of page: PDFPage, width pixelWidth: CGFloat = recognitionWidth) -> CGImage? {
@@ -93,20 +91,22 @@ extension SheetPage {
 public struct SheetReader: Sendable {
     private let recognizer: any TextRecognizer
 
-    public init(recognizer: any TextRecognizer = VisionTextRecognizer()) {
+    public init(recognizer: any TextRecognizer = SystemTextRecognizer()) {
         self.recognizer = recognizer
     }
 
-    public func reading(of pdf: Data) async -> SheetReading {
-        await locatedReading(of: pdf).reading
+    public func reading(of pdf: Data) async throws -> SheetReading {
+        try await locatedReading(of: pdf).reading
     }
 
-    /// The reading with where on the page each value was found (R1.11).
-    public func locatedReading(of pdf: Data) async -> LocatedReading {
+    /// The reading with where on the page each value was found (R1.11). Throws only when its task is canceled: a sheet
+    /// that wasn't read to the end isn't one with nothing on it.
+    public func locatedReading(of pdf: Data) async throws -> LocatedReading {
         let written = SheetInterpreter.locatedReading(of: PDFTextLines.lines(of: pdf), source: .pdfText)
-        guard !Self.isComplete(written.reading), let image = SheetPage.image(of: pdf),
-              let lines = try? await recognizer.lines(in: image) else { return written }
-        let recognized = SheetInterpreter.locatedReading(of: lines, source: .recognized)
+        guard !Self.isComplete(written.reading), let image = SheetPage.image(of: pdf) else { return written }
+        let lines = try? await recognizer.lines(in: image)
+        try Task.checkCancellation()
+        let recognized = SheetInterpreter.locatedReading(of: lines ?? [], source: .recognized)
         // A blank sheet's own text still names the adventure, where recognition may find nothing at all.
         return recognized.reading.isEmpty ? written : recognized
     }

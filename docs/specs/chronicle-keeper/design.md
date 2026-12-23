@@ -210,12 +210,19 @@ A sheet is read in three steps (R1.10), all on the device:
 1. **Lines.** A `RecognizedLine` is a piece of text and its box, in fractions of the page with `y` from the top.
    `PDFTextLines` takes them from the PDF itself: its text and the values of filled form fields. Sheets made for
    online play (rpgchronicles.net and the like) hold their values as page text, so they are read exactly and at
-   once. `VisionTextRecognizer` (the only Vision code, behind the `TextRecognizer` protocol) reads a picture of the
+   once. `SystemTextRecognizer` (the kit's `TextReader`, behind the `TextRecognizer` protocol) reads a picture of the
    page, handwriting included: a scan has no text of its own, as the document scanner hands over pictures.
    `SheetReader` asks the PDF first, and recognition when the PDF's text gives no reward: a scan, or a printed
    sheet filled in by hand. Recognition gets a picture 2,400 pixels wide (`SheetPage`): at 1,600 it missed a lone
-   handwritten "4" on a real sheet. Vision can answer in another alphabet's lookalikes ("Total XP" with a Cyrillic
-   "ХР"), whatever languages it is told to read, so `LatinLookalikes` puts the Latin letters back (#188). PDFKit's `characterBounds(at:)` doesn't count characters the way
+   handwritten "4" on a real sheet. The picture is converted to sRGB: PDFKit draws it in the color profile
+   of the screen, and with one of those a printed "Total XP" was missed. Vision can answer in another alphabet's lookalikes ("Total XP" with a Cyrillic
+   "ХР"), whatever languages it is told to read, so `LatinLookalikes` puts the Latin letters back (#188).
+   `TextReader` asks Vision in another way than the app did before (#240): the older request held one of the threads
+   all async work shares, and the new one stops when its task is canceled, which `SheetReader` passes on, as a sheet
+   not read to the end isn't one with nothing on it. It gives an extra line or two on every chronicle sheet; why isn't
+   known. A line outside a value's box changes nothing, and a second one in the box leaves the value unread (step 3).
+   Only a number found in an empty box would be taken for a value, which the user then sees before it counts (R1.11).
+   PDFKit's `characterBounds(at:)` doesn't count characters the way
    `PDFPage.string` does, so `PDFTextLines` asks a selection of each word where it is, and joins the words of a
    line that have no wide gap between them: PDFKit's own lines run the width of the page.
 2. **Format.** `SheetLabel` knows each box's label in every season's wording; `SheetPrinting` knows the rest of the

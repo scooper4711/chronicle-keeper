@@ -25,7 +25,7 @@ struct SheetStoreTests {
 
     @Test func readingAPDFGivesItsValuesAndWhereTheyAre() async throws {
         let store = await store()
-        let located = await store.read(try SheetPDFFactory.pdf(SheetPDFFactory.filledSheet()))
+        let located = try await store.read(try SheetPDFFactory.pdf(SheetPDFFactory.filledSheet()))
         #expect(located.reading.xp == 4)
         #expect(located.reading.funds == 1_120)
         #expect(Set(located.places.keys) == [.characterNumber, .xp, .funds])

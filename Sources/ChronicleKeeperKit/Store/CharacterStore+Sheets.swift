@@ -3,9 +3,9 @@ import Foundation
 /// What was read from a session's chronicle sheet (R1.10 to R1.12): reading a PDF, keeping the reading the user
 /// confirmed, and the warnings it raises.
 extension CharacterStore {
-    /// Reads a chronicle sheet's PDF on the device, away from the main actor.
-    public func read(_ pdf: Data) async -> LocatedReading {
-        await sheetReader.locatedReading(of: pdf)
+    /// Reads a chronicle sheet's PDF on the device, away from the main actor. Throws only when its task is canceled.
+    public func read(_ pdf: Data) async throws -> LocatedReading {
+        try await sheetReader.locatedReading(of: pdf)
     }
 
     /// The reading kept for a session's sheet, if it has one.
