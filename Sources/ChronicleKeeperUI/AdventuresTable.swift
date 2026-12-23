@@ -186,6 +186,7 @@ struct StackedAdventureRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // Without it some titles gave up their second line ("Pathfinder…"): seen on screen, cause unknown.
             cells.title.fixedSize(horizontal: false, vertical: true)
             cells.date
             ViewThatFits(in: .horizontal) {

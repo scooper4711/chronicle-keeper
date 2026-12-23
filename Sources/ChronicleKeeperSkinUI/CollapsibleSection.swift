@@ -28,8 +28,10 @@ package struct CollapsibleSection<Trailing: View, Content: View>: View {
             titleLayout {
                 CollapsibleTitle(title, isCollapsed: $isCollapsed)
                 if !typeSize.isAccessibilitySize { Spacer() }
-                HStack { trailing }
+                if Trailing.self != EmptyView.self { HStack { trailing } }
             }
+            // As wide as the page also when folded: the stacked title has no spacer to stretch it.
+            .frame(maxWidth: .infinity, alignment: .leading)
             if !isCollapsed { content }
         }
         .edged(.section)

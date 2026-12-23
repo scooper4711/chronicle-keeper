@@ -30,6 +30,7 @@ final class LargeTextUITests: DemoAppTestCase {
         app.swipeUp(velocity: .slow)
         saveScreenshots("large-text-adventures")
         let window = app.windows.firstMatch.frame
+        // Every row has these two; the first match of each is the first row's.
         let track = element("session-track")
         let date = element("session-date")
         for (part, fact) in [("date", date), ("track", track)] {
@@ -41,6 +42,27 @@ final class LargeTextUITests: DemoAppTestCase {
         XCTAssertLessThan(date.frame.height, 140, "the date breaks inside its words")
         // Compared sideways, since the page can still be scrolling: beside the date, the track started at its right.
         XCTAssertLessThan(track.frame.minX, date.frame.maxX, "the track is beside the date, not under it")
+    }
+
+    /// A section keeps the page's width when it is folded, so its title stays where it was (#225). Seen in Flat, as
+    /// on CI, which has no painted art: there the folded adventures moved toward the middle.
+    @MainActor
+    func testAFoldedSectionStaysWide() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Adventures ('")).firstMatch
+        for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp(velocity: .slow) }
+        // Whether it is folded is kept across launches: start with it open, and leave it open for the other tests.
+        if title.value as? String == "Collapsed" { title.tap() }
+        let adventure = element("session-details")
+        XCTAssertTrue(adventure.waitForExistence(timeout: 5), app.debugDescription)
+        let left = title.frame.minX
+        title.tap()
+        XCTAssertTrue(adventure.waitForNonExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("large-text-folded")
+        let foldedLeft = title.frame.minX
+        title.tap()
+        XCTAssertTrue(adventure.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(foldedLeft, left, accuracy: 2, "the folded section moved sideways")
     }
 
     /// Add Purchase and Sell Inventory sit under an adventure: at the largest text on a small iPhone they stack,
