@@ -39,7 +39,7 @@ struct CountedBelowLevelTests {
 
     /// The Guide lets a 1st-level character's player hold a higher pregen's Chronicle, also from an adventure for
     /// 1st level (Stephen, 2026-12-22: "Offer a choice").
-    @Test func aHigherPregenHasTheChoiceWithinTheAdventuresLevels() throws {
+    @Test func aLevel3PregenInAnAdventureForLevels1To4CanBeHeld() throws {
         let played = session(1, summary: "A Pathfinder Society Scenario designed for 1st- through 4th-level characters")
         let now = try progress(of: played, timing: nil, pregen: 3)
         #expect(now.hasFirstLevelChoice && now.heldLevel == 3 && !now.isOutOfLevelRange && now.totalXP == 4)
