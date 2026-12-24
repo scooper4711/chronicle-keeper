@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -33,6 +34,20 @@ struct PortVectorsTests {
         try check(vectors, file: "who-can-play.json")
     }
 
+    /// The levels of made-up adventures, one of each odd kind (#202). Written by hand, unlike the others: the rules
+    /// are the file's to say.
+    @Test func adventureLevelsMatchTheVectors() throws {
+        let data = try Data(contentsOf: Self.folder.appending(path: "adventure-levels.json"))
+        let vectors = try JSONDecoder().decode(LevelVectors.self, from: data)
+        let table = LevelTable(rows: vectors.table)
+        #expect(!vectors.sessions.isEmpty)
+        for session in vectors.sessions {
+            let adventure = AdventureReference(productID: "", title: session.title, summary: session.summary)
+            let levels = AdventureLevels.range(of: adventure, in: Campaign(code: session.campaign), table: table)
+            #expect(levels?.lowest == session.lowest && levels?.highest == session.highest, "\(session.why)")
+        }
+    }
+
     /// The vectors hold every kind of result the port must get right, so none is missing from the demo.
     @Test func theDemoCoversEveryKindOfResult() {
         let characters = PortVectors.characters().values
@@ -63,4 +78,21 @@ struct PortVectorsTests {
         let saved = try Data(contentsOf: url)
         #expect(saved == data, "\(file) differs from what the app works out: write the vectors again")
     }
+}
+
+private struct LevelVectors: Decodable {
+    struct Session: Decodable {
+        /// What the case is for.
+        let why: String
+        /// As paizo.com writes it.
+        let title: String
+        let campaign: String
+        let summary: String
+        /// The levels it must give; neither when they aren't known.
+        let lowest: Int?
+        let highest: Int?
+    }
+
+    let table: [AdventureRow]
+    let sessions: [Session]
 }

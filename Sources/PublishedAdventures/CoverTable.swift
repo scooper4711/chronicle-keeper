@@ -1,56 +1,38 @@
 import Foundation
-// Only this: the kit has a catalog of its own, with the names of ours.
-import enum OrganizedPlay.CoverHost
+import OrganizedPlay
 
 /// The covers of the adventures a session names without a scenario number: standalone adventures, Adventure Path
 /// volumes, modules, one-shots, and the intros that only a catalog numbers. The app ships with them, as paizo.com
 /// and a catalog spell these names too differently to search for one by the other, and Paizo sanctions few more.
-/// `scripts/update-adventure-covers.sh` rewrites the table from Warhorn's catalog.
+/// See `AdventureRow` for the file.
 public struct CoverTable: Sendable {
-    /// One adventure as the table's file lists it, under the name and campaign code Warhorn gives it.
-    struct Row: Decodable, Sendable {
-        let campaign: String
-        let name: String
-        let cover: URL
-    }
-
-    static let resource = "adventure-covers"
-
     /// The table the app ships with.
-    public static let bundled = CoverTable(rows: bundledRows())
+    public static let bundled = CoverTable(rows: AdventureRow.bundled)
     public static let empty = CoverTable(rows: [])
 
     private let entries: [Entry]
 
-    init(rows: [Row]) {
+    public init(rows: [AdventureRow]) {
         entries = rows.compactMap(Entry.init(row:))
     }
 
     public var isEmpty: Bool { entries.isEmpty }
 
     /// The cover of the adventure whose name is most like the session's, or nothing when none is like it.
-    public func cover(of adventure: AdventureEntry) -> URL? {
-        let key = AdventureTitle.nameKey(adventure.title)
+    public func cover(of title: String, in campaign: SocietyCampaign) -> URL? {
+        let key = AdventureTitle.nameKey(title)
         var best: (cover: URL, likeness: Int)?
-        for entry in entries where entry.campaign == adventure.campaign {
+        for entry in entries where entry.campaign == campaign {
             let likeness = entry.likeness(toNameKey: key)
             if likeness > best?.likeness ?? 0 { best = (entry.cover, likeness) }
         }
         return best?.cover
     }
-
-    private static func bundledRows() -> [Row] {
-        guard let url = Bundle.module.url(forResource: resource, withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let rows = try? JSONDecoder().decode([Row].self, from: data)
-        else { return [] }
-        return rows
-    }
 }
 
 /// An adventure of the table, with its name taken apart once so that looking a cover up compares only keys.
 private struct Entry: Sendable {
-    let campaign: Campaign
+    let campaign: SocietyCampaign
     let cover: URL
     /// The whole name's key: "menaceunderotaripart1upperlevelfrompf2beginnerbox".
     private let nameKey: String
@@ -58,13 +40,12 @@ private struct Entry: Sendable {
     /// "menaceunderotari" and "frompf2beginnerbox".
     private let partKeys: [String]
 
-    init?(row: CoverTable.Row) {
-        guard let campaign = WarhornScenario.campaigns[row.campaign], CoverHost.isAllowed(row.cover) else {
-            return nil
-        }
-        let title = WarhornScenario.title(from: row.name)
+    init?(row: AdventureRow) {
+        guard let campaign = SocietyCampaign(code: row.campaign), let cover = row.cover, CoverHost.isAllowed(cover)
+        else { return nil }
+        let title = WarhornName.paizoTitle(of: row.name)
         self.campaign = campaign
-        cover = row.cover
+        self.cover = cover
         nameKey = AdventureTitle.nameKey(title)
         partKeys = title.split(separator: Self.partBreakPattern)
             .map { AdventureTitle.nameKey(String($0)) }

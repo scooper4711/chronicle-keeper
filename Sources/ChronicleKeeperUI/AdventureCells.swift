@@ -63,7 +63,7 @@ struct AdventureCells {
         HStack(alignment: .top, spacing: 4) {
             NavigationLink(value: SessionRoute(sessionID: progress.id)) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(session.adventure.titleWithLevels)
+                    Text(session.titleWithLevels)
                         .lineLimit(2).multilineTextAlignment(.leading)
                         .modifier(TitleInk(isReported: session.isReported))
                     if let status {

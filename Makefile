@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage app run install dmg appstore icon artwork covers items simulator uitest iphone-uitest ipad-install iphone-install archive clean
+.PHONY: build test lint coverage app run install dmg appstore icon artwork adventures items simulator uitest iphone-uitest ipad-install iphone-install archive clean
 
 build:
 	swift build
@@ -44,9 +44,9 @@ icon:
 artwork:
 	scripts/add-artwork.sh
 
-# Rewrites the table of covers the app ships with, from Warhorn's catalog (see scripts/update-adventure-covers.sh).
-covers:
-	scripts/update-adventure-covers.sh
+# Rewrites the table of published adventures the app ships with, from Warhorn's catalog (see scripts/update-adventures.sh).
+adventures:
+	scripts/update-adventures.sh
 
 # Writes the item price list the purchase ledger searches, from pf2e.release (see scripts/import-items.sh).
 items:

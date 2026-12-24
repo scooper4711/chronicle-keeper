@@ -1,14 +1,18 @@
 import Foundation
+import PublishedAdventures
 
 /// Turns a character's sessions into XP and a level, inferring slow track where the site doesn't say.
 public struct ProgressCalculator: Sendable {
     public let rules: CampaignRules
     /// Dates for the sessions paizo.com gave none, worked out from the whole account's sessions.
     public let eventDates: EventDates
+    /// The levels of the adventures paizo.com gives none for.
+    private let table: LevelTable
 
-    public init(campaign: Campaign, eventDates: EventDates = EventDates()) {
+    public init(campaign: Campaign, eventDates: EventDates = EventDates(), table: LevelTable = .bundled) {
         rules = CampaignRules(campaign: campaign)
         self.eventDates = eventDates
+        self.table = table
     }
 
     public func progress(of session: PlayedSession, settings: CharacterSettings) -> SessionProgress {
@@ -26,10 +30,15 @@ public struct ProgressCalculator: Sendable {
             session: session, date: eventDates.date(of: session), kind: kind, track: track,
             trackSource: trackSource, xp: xp, xpSource: xpSource
         )
+        progress.levels = levels(of: session)
         // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
         // hold the credit only to lose it. Levels without a pregen were offered once, and still count.
-        progress.pregenLevel = settings.wealth.pregenLevels[session.keyWithinCharacter]
-            .flatMap { pregenLevels(for: session)?.contains($0) == true ? $0 : nil }
+        let pregenLevels = pregenLevels(for: session)
+        let marked = settings.wealth.pregenLevels[session.keyWithinCharacter]
+            .flatMap { pregenLevels?.contains($0) == true ? $0 : nil }
+        progress.pregenLevel = marked
+        progress.offeredPregenLevels = (pregenLevels.map { Array($0.lowest...$0.highest) } ?? [])
+            .filter { [1, 3, 5].contains($0) || $0 == marked }
         progress.isPregenCredit = progress.pregenLevel != nil || isPregenCredit(session)
         // Without a choice, a pregen's applies at once (Stephen, 2026-12-21); all else waits, as it always did.
         progress.creditTiming = settings.wealth.creditTiming(of: session.keyWithinCharacter)
@@ -37,28 +46,23 @@ public struct ProgressCalculator: Sendable {
         return progress
     }
 
-    /// The pregens' levels to offer for a session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24). Another
-    /// level marked before that was known still counts, so it stays on offer until the player picks a different one.
-    /// Empty where there is nothing to choose.
-    public func offeredPregenLevels(for progress: SessionProgress) -> [Int] {
-        guard let levels = pregenLevels(for: progress.session) else { return [] }
-        return (levels.lowest...levels.highest).filter { [1, 3, 5].contains($0) || $0 == progress.pregenLevel }
-    }
-
     /// The levels of the pregens a session's mark can name (R2.13): the adventure's, or every character level
     /// where paizo.com's description doesn't give them (#265). Nil for GM credit, which nobody earned by playing, and
     /// for a first edition, whose guides weren't read for it.
     func pregenLevels(for session: PlayedSession) -> LevelRange? {
         guard !session.isGameMaster, [.pathfinder2, .starfinder2].contains(rules.campaign) else { return nil }
-        return AdventureClassifier.levelRange(of: session.adventure)
-            ?? LevelRange(lowest: 1, highest: rules.maximumLevel)
+        return levels(of: session) ?? LevelRange(lowest: 1, highest: rules.maximumLevel)
     }
 
     /// Whether the session is GM credit that the Guide treats as a pregen at the adventure's lowest level (R2.13), and
     /// so only for a known range. Second edition only.
     func isPregenCredit(_ session: PlayedSession) -> Bool {
         session.isGameMaster && [.pathfinder2, .starfinder2].contains(rules.campaign)
-            && AdventureClassifier.levelRange(of: session.adventure) != nil
+            && levels(of: session) != nil
+    }
+
+    private func levels(of session: PlayedSession) -> LevelRange? {
+        AdventureLevels.range(of: session.adventure, in: session.campaign, table: table)
     }
 
     /// Every session, newest first, each with the level it was credited at and where that fell in the order
@@ -95,7 +99,7 @@ public struct ProgressCalculator: Sendable {
 
     /// An adventure without a known range sorts as level 1: it is never held.
     private static func lowestLevel(of progress: SessionProgress) -> Int {
-        AdventureClassifier.levelRange(of: progress.session.adventure)?.lowest ?? 1
+        progress.levels?.lowest ?? 1
     }
 
     /// The level a character reaches with this much XP, counting up from the level they began play at.

@@ -58,7 +58,7 @@ public final class CharacterStore {
 
     let repository: CharacterRepository
     private let fetchAccount: @Sendable () async throws -> AccountSnapshot
-    var snapshot: AccountSnapshot?
+    public internal(set) var snapshot: AccountSnapshot?
     private var settings: [String: CharacterSettings] = [:]
     /// Why the user's settings couldn't be read, or nil when they were (see `loadSettings`).
     private var unreadableSettings: String?

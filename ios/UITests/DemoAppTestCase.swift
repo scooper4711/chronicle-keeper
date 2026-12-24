@@ -6,6 +6,8 @@ class DemoAppTestCase: XCTestCase {
     private(set) var app: XCUIApplication!
     /// Launch arguments a test case adds to `-demo`, such as a text size.
     var extraLaunchArguments: [String] { [] }
+    /// What shows that the demo account is there.
+    var firstText: String { "Valeria Stonebrook" }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -13,7 +15,7 @@ class DemoAppTestCase: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-demo", "-resetCharacterList"] + extraLaunchArguments
         app.launch()
-        XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].firstMatch.waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts[firstText].firstMatch.waitForExistence(timeout: 30),
                       "the demo characters did not load: \(app.debugDescription)")
     }
 

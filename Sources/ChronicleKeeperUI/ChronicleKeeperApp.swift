@@ -1,5 +1,6 @@
 import AppNotices
 import ChronicleKeeperKit
+import LevelNotice
 import PaintedSkins
 import SwiftUI
 import TablesideAccounts
@@ -8,13 +9,18 @@ import TablesideShared
 /// The app, shared by the Mac and the iPad.
 public struct ChronicleKeeperApp: App {
     @State private var session: AccountSession
+    @State private var levelNotice: LevelNoticeKeeper
 
     public init() {
         let session = AccountSession(live: .standard())
+        let arguments = ProcessInfo.processInfo.arguments
+        // `-showsLevelNotice` brings up the notice about new levels in the demo, which never shows it otherwise.
+        let showsLevelNotice = arguments.contains("-showsLevelNotice")
+        _levelNotice = State(initialValue: showsLevelNotice ? .demo : .standard(for: session.liveStore))
         // `-demo` opens on the demo account, for UI tests and screenshots.
-        if ProcessInfo.processInfo.arguments.contains("-demo") { session.startDemo() }
+        if arguments.contains("-demo") { session.startDemo(adding: showsLevelNotice ? DemoLevelNotice.sessions : []) }
         // `-resetCharacterList` forgets the list's sort and filters, so one UI test's choices can't hide another's.
-        if ProcessInfo.processInfo.arguments.contains("-resetCharacterList") { CharacterListChoices.reset() }
+        if arguments.contains("-resetCharacterList") { CharacterListChoices.reset() }
         _session = State(initialValue: session)
     }
 
@@ -24,6 +30,7 @@ public struct ChronicleKeeperApp: App {
         WindowGroup("Chronicle Keeper") {
             MainWindow()
                 .environment(session)
+                .environment(levelNotice)
                 .environment(\.portraits, portraits)
                 .task { await session.startSync(portraits: portraits) }
                 .task { await session.startBoons() }
@@ -87,6 +94,19 @@ extension AccountSession.LiveAccount {
             store: KeychainCredentialStore(), settings: UserDefaultsStorage.standard,
             // paizo.com gets a pause between one answer and the next request (R9.7).
             http: PacedHTTPClient(URLSessionHTTPClient()), repository: repository)
+    }
+}
+
+extension LevelNoticeKeeper {
+    /// Shows the notice once on this device. An account that couldn't be read at launch isn't a new one.
+    static func standard(for store: CharacterStore) -> LevelNoticeKeeper {
+        LevelNoticeKeeper(mark: .kept(), isNewInstall: store.lastRefresh == nil && store.errorMessage == nil)
+    }
+
+    /// Shows it at each launch, and leaves the device's own mark alone.
+    static var demo: LevelNoticeKeeper {
+        let forgetful = Mark { false } set: { /* Nothing to remember. */ }
+        return LevelNoticeKeeper(mark: forgetful, isNewInstall: false, isForDemo: true)
     }
 }
 

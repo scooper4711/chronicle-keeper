@@ -23,13 +23,16 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public let trackSource: TrackSource
     public let xp: Double
     public let xpSource: XPSource
+    /// The levels its adventure is for, as far as the reckoning knew them: every rule reads these, so that one
+    /// reckoned with another table (the notice about new levels, #202) holds together.
+    public internal(set) var levels: LevelRange?
     /// The character's level at the start of the session: their starting level plus the XP of every earlier session,
     /// each on its own track.
     public internal(set) var levelWhenPlayed = 1
     /// Whether that level was below the adventure's level range (see "Applying Credit" in the Guide to Organized
     /// Play). The level is still shown, marked, rather than hidden.
     public var isOutOfLevelRange: Bool {
-        guard counts, let range = AdventureClassifier.levelRange(of: session.adventure) else { return false }
+        guard counts, let range = levels else { return false }
         return levelWhenPlayed < range.lowest
     }
     /// The level the credit is treated as applied at: `levelWhenPlayed`, or, when that falls outside the
@@ -57,6 +60,10 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var isReplayed = false
     /// The level of the pregen the session was played as (R2.13), or nil when the character played it.
     public internal(set) var pregenLevel: Int?
+    /// The pregens' levels to offer for the session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24). Another
+    /// level marked before that was known still counts, so it stays on offer until the player picks a different one.
+    /// Empty where there is nothing to choose, as for GM credit and first editions.
+    public internal(set) var offeredPregenLevels: [Int] = []
     /// Whether the Guide lets a 1st-level character apply the credit at once below the range (R2.13).
     var isPregenCredit = false
     /// When the credit applies, should it reach the character below the level it waits for: the player's choice, or

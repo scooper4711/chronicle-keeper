@@ -9,14 +9,8 @@ struct CreditTimingMenu: View {
     let record: CharacterRecord
     let store: CharacterStore
 
-    /// Whether the session has the choice: one that is or was held, or counts below its level. A pregen's Chronicle
-    /// applied at once has it below the adventure's range, or where the range isn't known, since only the player can
-    /// tell there (#265).
-    static func offers(_ progress: SessionProgress) -> Bool {
-        if progress.wasHeld || progress.countsBelowLevel || progress.isOutOfLevelRange { return true }
-        let isRangeKnown = AdventureClassifier.levelRange(of: progress.session.adventure) != nil
-        return progress.hasFirstLevelChoice && !isRangeKnown
-    }
+    /// Whether the session has the choice: any whose credit has a level to wait for, above the character's.
+    static func offers(_ progress: SessionProgress) -> Bool { progress.heldLevel != nil }
 
     var body: some View {
         Menu {

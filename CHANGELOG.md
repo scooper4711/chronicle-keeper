@@ -8,9 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- GM credit or a pregen's Chronicle given to a 1st-level character below the adventure's levels can be applied
-  at once, with gold as if at 1st level, or held until the character reaches the adventure, as the Guide to
-  Organized Play allows
+- GM credit below the adventure's levels, or the Chronicle of a pregen above 1st level, given to a 1st-level
+  character can be applied at once, with gold as if at 1st level, or held until the character reaches that level,
+  as the Guide to Organized Play allows
 - A Sell Inventory button beside Add Purchase lists what the character bought before that adventure and still has,
   so several things can be sold at once, with the total shown first
 - A session's page can say it was played with a pregen, and at which level: its credit then waits until the
@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- Adventures that paizo.com gives no description for now have their levels, as they ship with the app. A chronicle
+  played below them is then held until the character reaches them, as the Guide to Organized Play says, so a
+  character's level or XP can change. The app lists those sessions once, and each one opens its page
+- A chronicle sheet you added before paizo.com lists its session is held the same way: the app now knows the levels of
+  its adventure from the number alone
 - With hundreds of sessions, the app no longer stops for seconds when it opens, refreshes or saves a change: it
   looks for adventures played twice much faster, and finds the same ones
 - When what was last synced with iCloud can't be read, Chronicle Keeper no longer passes over it in silence, which

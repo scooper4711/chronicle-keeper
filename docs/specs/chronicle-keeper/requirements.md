@@ -187,6 +187,10 @@ adventures played, faction reputation, XP and level.
   Credit": "Normally, Chronicles are applied as soon as they are issued" — held ones are the exception). A
   session played within or above its range is never held: it applies immediately, in full, in play order. The player
   can let a held one count when it was played (R2.13).
+  - An adventure's levels come from paizo.com's description of it, and where that gives none, from the table of
+    published adventures the app ships with (Stephen, 2026-12-24, #202). A number counts only within its campaign, and
+    an adventure without one is found only by its whole name. Where neither knows, the levels are unknown, and the
+    session is never held for them.
   - paizo.com gives no time of day, and lists one day's sessions in the order the GMs reported them. So within a
     day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
     rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
@@ -253,8 +257,8 @@ adventures played, faction reputation, XP and level.
   and at which level: only the adventure's levels are offered (Stephen, 2026-12-21, #175), and of those only
   1, 3 and 5: "Pregens are only 1/3/5" (Stephen, 2026-12-24). Where none is left to offer, the page has no Played As.
   Another level marked before then still counts, and stays in the menu until the player picks a different one, so that
-  no character changes by itself. For an adventure whose levels aren't known, as where paizo.com gives no description,
-  all three are offered (#265); a marked session
+  no character changes by itself. For an adventure whose levels aren't known (R2.6), all three are offered (#265); a
+  marked session
   then waits for the pregen's level alone, and loses no XP to a highest level. The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
   > Chronicles earned by playing a pregenerated character can be assigned in one of the following ways:
   > - Assign to a 1st level character: Apply the Chronicle immediately. Award gold as if the earning character is
@@ -282,10 +286,9 @@ adventures played, faction reputation, XP and level.
   The Guides' "GM Chronicles" (both second editions) say: "When a Chronicle is assigned to a character who is below
   the lowest level allowed to play the adventure, treat it as if the GM had played a pregenerated character at the
   lowest level allowed to play the adventure." So GM credit given below the range falls under the first case
-  above as well. Where a credit reaches a character at 1st level below the adventure's range, the session's page
-  offers both: apply it now, or hold it until the level it would wait for. Where the range isn't known, any pregen
-  above 1st level has the choice, since only the player can tell (#265). Otherwise only below the range: a pregen above
-  1st level in an adventure that starts at 1st level applies at once, with no choice. A pregen's applies now unless the player
+  above as well. Where a credit reaches a character at 1st level below the level it would wait for, the session's
+  page offers both: apply it now, or hold it until that level. That includes a pregen above 1st level in an
+  adventure that starts at 1st level, or whose levels aren't known (#265). A pregen's applies now unless the player
   holds it (as before); GM credit is held unless the player applies it now (as before), so nothing recorded
   changes until the player picks. The choice is kept with the ledger (`CharacterWealth.creditTimings`, a
   `CreditTiming` per session as text), merges per session, moves with the session's other data, and stays in the
@@ -326,6 +329,18 @@ adventures played, faction reputation, XP and level.
   `atOnce` was only ever offered at 1st level, so it never turns into the player's word against the Guide's rule. A
   device on a version that doesn't know `whenPlayed` keeps the value and goes on holding the session, so it can show
   another level for the same character until it is updated.
+- **R2.14** When the app learns the levels of adventures paizo.com gives none for (#202), sessions of them can count
+  differently. The app says so once on each device, in a sheet that only lists: each character whose sessions
+  changed, with "now level 2 instead of 3" or "now 4 XP less", and each session, which opens its page inside
+  the sheet: going back returns to the list, brought up to date, until the player is done. A session is
+  listed when its XP waits now, when it loses XP to the adventure's highest level, when more of it counts, or when its
+  pregen mark is outside the levels now known and so does nothing.
+  - It comes once the account and the player's own data are there, after the other devices' changes or 30 seconds,
+    and never over another sheet or alert. It counts as seen when it is on the screen.
+  - A session the player lets count when played isn't listed, nor one that was held and has applied since.
+  - It names Played As only where a listed session's page has it: not for GM credit, nor where no pregen fits (R2.13).
+  - A new install gets none, nor does someone who was signed out at launch, whose saved account is gone, nor the
+    demo account, except for its UI test (`-showsLevelNotice`).
 
 ## 3. Using the record
 
@@ -587,6 +602,8 @@ have none.
   window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
   opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
   what is typed there stays when the iPad is turned.
+  Its facts take one line, or two where one is too short, with the note about its XP beside or below the XP (#270).
+  When that changes, the explanation of an estimated date closes.
   At the accessibility text sizes, on every device, each session instead shows its title, date, level and track,
   kind with XP and reputation, and progress under one another, and none of these wraps inside a word. What a
   section has beside its title goes under it there, the adventures' sort order on a line of its own (#225).

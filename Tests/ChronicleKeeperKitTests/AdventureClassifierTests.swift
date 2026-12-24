@@ -1,4 +1,5 @@
 import Testing
+import PublishedAdventures
 @testable import ChronicleKeeperKit
 
 struct AdventureClassifierTests {
@@ -70,8 +71,8 @@ struct AdventureClassifierTests {
         ("A Pathfinder Society Scenario designed for level 5 pregenerated characters.", 5, 5)
     ])
     func levelRange(summary: String, lowest: Int, highest: Int) {
-        let range = AdventureClassifier.levelRange(of: adventure("", summary))
-        #expect(range == LevelRange(lowest: lowest, highest: highest))
+        let range = DescribedLevels.levels(in: summary)
+        #expect(range == lowest...highest)
     }
 
     @Test(arguments: [
@@ -82,11 +83,11 @@ struct AdventureClassifierTests {
         ("Starfinder Free RPG Day", "", "Starfinder Free RPG Day")
     ])
     func titleWithLevels(title: String, summary: String, expected: String) {
-        #expect(adventure(title, summary).titleWithLevels == expected)
+        #expect(SessionFactory.session(title: title, summary: summary).titleWithLevels == expected)
     }
 
     @Test func noLevelRangeWithoutADescription() {
-        #expect(AdventureClassifier.levelRange(of: adventure("Starfinder Free RPG Day")) == nil)
+        #expect(DescribedLevels.levels(in: "") == nil)
     }
 
     @Test(arguments: [
@@ -111,12 +112,12 @@ struct AdventureClassifierTests {
         ("Bounty #19:", "Bounty 19")
     ])
     func codeFromASheetsTitle(text: String, code: String) {
-        #expect(AdventureClassifier.code(inText: text) == code)
+        #expect(AdventureCode.code(inText: text) == code)
     }
 
     @Test(arguments: ["Pathfinder Society Intro: Year of Immortal Influence", "Intro #1:", "Character Chronicle #", ""])
     func textWithoutACode(text: String) {
-        #expect(AdventureClassifier.code(inText: text) == nil)
+        #expect(AdventureCode.code(inText: text) == nil)
     }
 
     /// A scenario number as the user types it for a sheet added ahead of its report (R1.14).
@@ -125,12 +126,12 @@ struct AdventureClassifierTests {
         ("Quest #14", "Quest 14"), ("BOUNTY19", "Bounty 19"), ("Pathfinder Society Scenario #2-13:", "2-13")
     ])
     func codeAsTyped(text: String, code: String) {
-        #expect(AdventureClassifier.code(typed: text) == code)
+        #expect(AdventureCode.code(typed: text) == code)
     }
 
     @Test(arguments: ["", "six", "6", "6-04b", "Quest", "Module 3"])
     func typedTextThatIsNoScenarioNumber(text: String) {
-        #expect(AdventureClassifier.code(typed: text) == nil)
+        #expect(AdventureCode.code(typed: text) == nil)
     }
 
     /// The title made from a code reads back as that code and as the right kind, like one of paizo.com's own.
@@ -139,14 +140,14 @@ struct AdventureClassifierTests {
         ("Quest 3", "Quest #3", .questSeries1), ("Bounty 19", "Bounty #19", .bounty)
     ])
     func aTitleFromACodeReadsBackAsTheCode(code: String, title: String, kind: AdventureKind) {
-        let adventure = adventure(AdventureClassifier.title(forCode: code))
+        let adventure = adventure(AdventureCode.title(forCode: code))
         #expect(adventure.title == title)
         #expect(AdventureClassifier.code(of: adventure) == code)
-        #expect(AdventureClassifier.code(typed: code) == code)
+        #expect(AdventureCode.code(typed: code) == code)
         #expect(AdventureClassifier.kind(of: adventure) == kind)
     }
 
     @Test func aCodeOfNoKnownShapeIsItsOwnTitle() {
-        #expect(AdventureClassifier.title(forCode: "Special") == "Special")
+        #expect(AdventureCode.title(forCode: "Special") == "Special")
     }
 }

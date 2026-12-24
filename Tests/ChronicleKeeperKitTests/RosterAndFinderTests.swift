@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
 

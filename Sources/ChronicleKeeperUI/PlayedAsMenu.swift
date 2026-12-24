@@ -2,11 +2,10 @@ import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
 
-/// Who played the session: the character, or a pregen of one of `levels` (R2.13). The credit of a pregen's Chronicle
+/// Who played the session: the character, or one of the pregens on offer (R2.13). The credit of a pregen's Chronicle
 /// waits for the character to reach the pregen's level, unless the character is at 1st level.
 struct PlayedAsMenu: View {
     let progress: SessionProgress
-    let levels: [Int]
     let record: CharacterRecord
     let store: CharacterStore
 
@@ -16,7 +15,7 @@ struct PlayedAsMenu: View {
         Menu {
             Picker("Played As", selection: pregenLevel) {
                 Text("This Character").tag(Int?.none)
-                ForEach(levels, id: \.self) { level in
+                ForEach(progress.offeredPregenLevels, id: \.self) { level in
                     Text("A Level \(level) Pregen").tag(Int?.some(level))
                 }
             }

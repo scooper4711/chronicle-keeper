@@ -78,7 +78,7 @@ public struct AccessLinkOptions: Sendable {
     private static func chronicles(of character: CharacterRecord, index: AccessLinkIndex) -> [AccessLinkOption] {
         character.sessions.filter(\.counts).map { progress in
             let link = AccessLink(session: progress.session, of: character)
-            return AccessLinkOption(link: link, title: progress.session.adventure.titleWithLevels,
+            return AccessLinkOption(link: link, title: progress.session.titleWithLevels,
                                     day: progress.date.day, uses: index.uses(of: link))
         }
     }

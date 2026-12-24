@@ -26,7 +26,7 @@ enum SessionExplanation {
     /// The flag on a session the player lets count below its level, in words (Stephen, 2026-12-24).
     private static func belowLevel(_ progress: SessionProgress) -> String {
         let counted = "Counted at level \(progress.levelWhenPlayed), below "
-        if progress.isOutOfLevelRange, let range = AdventureClassifier.levelRange(of: progress.session.adventure) {
+        if progress.isOutOfLevelRange, let range = progress.session.levelRange {
             return counted + "this adventure's levels (\(range.shortText))."
         }
         return counted + "the pregen's level (\(progress.heldLevel ?? 1))."
@@ -69,7 +69,7 @@ enum SessionFactText {
     /// "Scenario · Levels 1–4".
     static func adventure(_ progress: SessionProgress) -> String {
         let kind = progress.kind.displayName
-        guard let range = AdventureClassifier.levelRange(of: progress.session.adventure) else { return kind }
+        guard let range = progress.session.levelRange else { return kind }
         return "\(kind) · \(range.displayText)"
     }
 

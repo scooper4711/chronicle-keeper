@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// Finds the cover of an adventure a session played: in the table the app ships with for an adventure that has no
 /// number, and in the catalog "Who can play…?" searches for one that has.
@@ -15,7 +16,9 @@ public struct CoverFinder: Sendable {
     /// adventure is asked for, by its number.
     public func cover(of adventure: AdventureEntry) async throws -> URL? {
         let number = Self.searchText(for: adventure)
-        guard !number.isEmpty else { return table.cover(of: adventure) }
+        guard !number.isEmpty else {
+            return adventure.campaign.published.flatMap { table.cover(of: adventure.title, in: $0) }
+        }
         let found = try await search.adventures(matching: number, in: [adventure.campaign])
         return found.adventures.first(where: adventure.isSameAdventure)?.coverArt
     }
@@ -23,7 +26,7 @@ public struct CoverFinder: Sendable {
     /// The published adventure with this number, as the catalog names it, with its levels and cover; nothing when
     /// the catalog doesn't list it. For a chronicle sheet whose session paizo.com doesn't list yet (R1.14).
     public func adventure(code: String, in campaign: Campaign) async throws -> AdventureEntry? {
-        let title = AdventureClassifier.title(forCode: code)
+        let title = AdventureCode.title(forCode: code)
         let wanted = AdventureEntry(
             reference: AdventureReference(productID: "", title: title, summary: ""), campaign: campaign)
         let number = Self.searchText(for: wanted)
@@ -52,7 +55,7 @@ public struct CoverFinder: Sendable {
         if adventure.code.firstMatch(of: seasonCodePattern) != nil || adventure.code.hasPrefix("Bounty") {
             return adventure.code
         }
-        let quest = AdventureTitle.withoutEvent(adventure.title).firstMatch(of: AdventureClassifier.questPattern)
+        let quest = AdventureTitle.withoutEvent(adventure.title).firstMatch(of: AdventureCode.questPattern)
         return quest.map { String($0.0) } ?? ""
     }
 

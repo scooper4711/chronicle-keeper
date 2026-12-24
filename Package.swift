@@ -15,17 +15,28 @@ let package = Package(
         .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.63.0")
     ],
     targets: [
+        // The published adventures the app ships with: their numbers, names, levels and covers. It uses only the
+        // kit's types, so that it can move there when a second app wants them (#202).
+        .target(
+            name: "PublishedAdventures",
+            dependencies: [.product(name: "OrganizedPlay", package: "tabletop-kit")],
+            resources: [.copy("Resources/adventures.json")]
+        ),
         .target(
             name: "ChronicleKeeperKit",
             dependencies: [
+                "PublishedAdventures",
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
                 .product(name: "OrganizedPlay", package: "tabletop-kit"),
                 .product(name: "PictureText", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ],
-            resources: [.copy("Resources/adventure-covers.json"), .copy("Resources/Items")]
+            resources: [.copy("Resources/Items")]
         ),
+        // The one-time notice about sessions that count differently since the app knows more levels (#202). It can go
+        // when every player has had it.
+        .target(name: "LevelNotice", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
         // The gold and purchases ledger (R5), apart from the rest of the UI so each package stays a size one can
         // keep in mind (5,000 code lines; Stephen, 2026-12-22). ChronicleKeeperUI uses it, never the reverse.
         // Chronicle Keeper's own ink and sections, which both UI targets use.
@@ -42,7 +53,8 @@ let package = Package(
         .target(
             name: "ChronicleKeeperUI",
             dependencies: [
-                "ChronicleKeeperKit", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
+                "ChronicleKeeperKit", "PublishedAdventures", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
+                "LevelNotice",
                 .product(name: "AppNotices", package: "tabletop-kit"),
                 .product(name: "DocumentCapture", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
@@ -76,6 +88,8 @@ let package = Package(
             name: "ChronicleKeeperKitTests",
             dependencies: [
                 "ChronicleKeeperKit",
+                "PublishedAdventures",
+                "LevelNotice",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
                 "ChronicleKeeperSkinUI",
                 // Only for ItemIconTable, which reads the ledger's icon table.

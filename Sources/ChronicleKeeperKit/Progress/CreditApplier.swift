@@ -70,7 +70,7 @@ struct CreditApplier {
     /// The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13) or
     /// when the adventure's levels aren't known (#265). Nil when the character has it already.
     private func heldLevel(of session: SessionProgress, before: CharacterLevel) -> Int? {
-        let lowest = AdventureClassifier.levelRange(of: session.session.adventure)?.lowest
+        let lowest = session.levels?.lowest
         return [lowest, session.pregenLevel].compactMap { $0 }.max().flatMap { $0 > before.level ? $0 : nil }
     }
 
@@ -103,7 +103,7 @@ struct CreditApplier {
         setCreditedAt(&session, levelOf(bankedXP))
         let start = rules.startingLevel(startingLevel)
         // Without known levels there is no cap (#265).
-        let ceiling = AdventureClassifier.levelRange(of: session.session.adventure).map { range in
+        let ceiling = session.levels.map { range in
             Double(range.highest + 1 - start) * rules.xpPerLevel - Self.levelCapEpsilon
         }
         let applied = max(0, min(session.xp, (ceiling ?? .infinity) - bankedXP))

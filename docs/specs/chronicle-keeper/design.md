@@ -114,7 +114,20 @@ paizo.com is an old WebObjects site.
   repository holds neither.
 - `Sheets/`: reading a chronicle sheet (R1.10); see "Reading a chronicle sheet".
 - `Catalog/`: `AdventureCatalog`, `AdventureFinder`, and the search of the published adventures:
-  `AdventureSearching`, `WarhornCatalog`, `WarhornScenario`, `CoverFinder`, `CoverTable` (see "Published adventures").
+  `AdventureSearching`, `WarhornCatalog`, `WarhornScenario`, `CoverFinder` (see "Published adventures").
+- `Parsing/AdventureLevels`: the one place that says which levels an adventure is for (R2.6): the description's
+  (`DescribedLevels`), else `LevelTable`'s. Everything asks `PlayedSession.levelRange` or an `AdventureEntry`, never the
+  description itself; the rules read `SessionProgress.levels`, which the calculator sets from the table it was given.
+- The package `PublishedAdventures`, below ChronicleKeeperKit: the table the app ships with
+  (`Resources/adventures.json`, one row per adventure with its levels and, without a number, its cover), read by
+  `LevelTable` and `CoverTable`, and how adventures are numbered and named (`AdventureCode`, `AdventureTitle`). It uses
+  only the kit's types, so that it can move there when a second app wants the levels.
+- The package `LevelNotice`, above ChronicleKeeperKit: the one-time notice about sessions that count differently since
+  the app ships with levels (R2.14). `LevelNotice` compares two whole rosters, one made with `LevelTable.empty`, and
+  reads only what each reckoning wrote on its sessions (`SessionProgress.levels`, `waitsForLevel`, `xpLost`,
+  `pregenLevel`), never a session's own `levelRange`: that would mix the two. `LevelNoticeKeeper` decides when; the
+  mark is in the device's defaults and doesn't sync. The sheet is `LevelNoticeSheet` in ChronicleKeeperUI. The package
+  can go once every player has had it.
 - `Storage/`, `Store/`: `CharacterRepository` keeps site data apart from the user's data, keyed by character number
   and a stable session key, so a refresh keeps edits. `CharacterStore` is the `@Observable` model;
   `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the
@@ -478,14 +491,16 @@ An adventure without a number is never asked for: paizo.com and Warhorn name the
 for one by the other ("Pathfinder Beginner Box: Menace Under Otari - Lower Dungeon" is Warhorn's "Menace Under
 Otari, Part 2: Lower Level (from PF2 Beginner Box)"), and a title can carry the event the session was played at
 ("... - [PaizoCon 2024] PFS(2ed) ..."), which `AdventureTitle.withoutEvent` takes off before anything is compared
-or sent. Its cover comes from `CoverTable`, which the app ships as `Resources/adventure-covers.json`: the some 460
+or sent. Its cover comes from `CoverTable`, which the app ships in `PublishedAdventures`' `adventures.json`: the some 460
 adventures of the four campaigns that have no number on the Sessions tab (standalone adventures, Adventure Path
 volumes, modules, one-shots, and each season's intro, which only Warhorn numbers), under Warhorn's names.
-`CoverTable.cover(of:)` takes the entry whose name is most like the session's: the same name key, or else the
+`CoverTable.cover(of:in:)` takes the entry whose name is most like the session's: the same name key, or else the
 most letters of the entry's parts (the stretches between its punctuation, twelve letters or more) that the
 session's name has, so that a volume of an Adventure Path gets its own cover and not the first volume's.
-`scripts/update-adventure-covers.sh` (`make covers`) rewrites the table from Warhorn's catalog; it is run when
-Paizo sanctions another such adventure, and for each season's intro. Warhorn's `globalScenarios` can't be listed
+`LevelTable` reads the same rows more strictly, since wrong levels would change a character: an adventure whose name is
+only alike has none, nor has a number or name that two adventures of different levels share.
+`scripts/update-adventures.sh` (`make adventures`) rewrites the table from Warhorn's catalog; it is run before each
+release, and its changed rows are read. Warhorn's `globalScenarios` can't be listed
 by campaign and returns the entries events make for themselves too (over 15,000), so the script searches for
 each prefix Warhorn starts a name with instead, and the app doesn't list the catalog itself.
 

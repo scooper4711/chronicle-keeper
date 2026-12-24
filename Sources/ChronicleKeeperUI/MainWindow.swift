@@ -63,6 +63,7 @@ struct CharacterBrowser: View {
                 OrganizedPlayCardSheet(pdf: card, title: store.cardTitle ?? "Organized Play")
             }
         }
+        .modifier(LevelNoticePresenter(store: store))
         .skinned(for: selectedGame)
         .focusedSceneValue(\.showsFinder, $showsFinder)
         // Again when the account changes: signing in as someone else forgets the first one's characters.
