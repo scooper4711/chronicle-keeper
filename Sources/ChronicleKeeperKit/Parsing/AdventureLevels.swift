@@ -5,13 +5,12 @@ import PublishedAdventures
 /// `AdventureEntry` where there is one.
 enum AdventureLevels {
     /// paizo.com's description where it gives the levels, else the table the app ships with; nil when neither does.
-    static func range(of adventure: AdventureReference, in campaign: Campaign) -> LevelRange? {
-        described(in: adventure.summary) ?? shipped(for: adventure.title, in: campaign)
-    }
-
-    private static func shipped(for title: String, in campaign: Campaign) -> LevelRange? {
+    static func range(
+        of adventure: AdventureReference, in campaign: Campaign, table: LevelTable = .bundled
+    ) -> LevelRange? {
+        if let described = described(in: adventure.summary) { return described }
         guard let campaign = campaign.published else { return nil }
-        return LevelTable.bundled.levels(of: title, in: campaign)
+        return table.levels(of: adventure.title, in: campaign)
             .map { LevelRange(lowest: $0.lowerBound, highest: $0.upperBound) }
     }
 

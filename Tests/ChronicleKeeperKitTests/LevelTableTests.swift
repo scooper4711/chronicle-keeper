@@ -52,6 +52,16 @@ struct LevelTableTests {
         }
     }
 
+    /// None is lost to another of the same number or name: a refresh that brings such a pair fails here first.
+    @Test func theShippedFilesAdventuresAreFoundUnderTheirOwnNames() {
+        let missing = AdventureRow.bundled.filter { row in
+            guard let campaign = SocietyCampaign(code: row.campaign), let lowest = row.lowest, let highest = row.highest
+            else { return false }
+            return LevelTable.bundled.levels(of: WarhornName.paizoTitle(of: row.name), in: campaign) != lowest...highest
+        }
+        #expect(missing.map(\.name) == [])
+    }
+
     // MARK: - A session's levels
 
     private func session(_ title: String, summary: String = "", campaign: Campaign) -> PlayedSession {
