@@ -86,7 +86,7 @@ struct AdventuresTable: View {
                     characterFolder: store.chronicleLibrary?.characterFolder(number: record.id),
                     isNarrow: isCompact)
             }
-            SortChoice(sort: $sort, width: isCompact ? 120 : 160)
+            SortChoice(sort: $sort, width: isCompact ? 120 : 160, isStacked: isCompact && !typeSize.isAccessibilitySize)
         }
     }
 

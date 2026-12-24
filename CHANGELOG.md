@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPad and iPhone, About shows which version of the app it is, as text that can be copied
 
 ### Changed
+- Played As offers only levels 1, 3 and 5, the pregens there are. Another level you chose before still counts until you
+  pick a different one
 - On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
 - Starfinder Society's first-season scenarios show the same short title as every other adventure
 - Chronicle Keeper names itself to paizo.com as Chronicle Keeper only, instead of as Safari
@@ -67,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   but it isn't shown any more, so add the chronicle sheet and its values again to the right session
 - An adventure's title no longer disappears when its row has a badge and little room, as on an iPad mini in portrait
   with the sidebar open: each adventure then takes two lines, as on an iPhone
+- On an iPhone in the painted look, Date and Level above the list of adventures are one above the other, instead of
+  breaking in the middle of the word
 - Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of
   "Total XP" for the same-looking letter of another alphabet
 - A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a

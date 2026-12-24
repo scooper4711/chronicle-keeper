@@ -6,7 +6,7 @@ import SwiftUI
 /// waits for the character to reach the pregen's level, unless the character is at 1st level.
 struct PlayedAsMenu: View {
     let progress: SessionProgress
-    let levels: LevelRange
+    let levels: [Int]
     let record: CharacterRecord
     let store: CharacterStore
 
@@ -16,7 +16,7 @@ struct PlayedAsMenu: View {
         Menu {
             Picker("Played As", selection: pregenLevel) {
                 Text("This Character").tag(Int?.none)
-                ForEach(levels.lowest...levels.highest, id: \.self) { level in
+                ForEach(levels, id: \.self) { level in
                     Text("A Level \(level) Pregen").tag(Int?.some(level))
                 }
             }
