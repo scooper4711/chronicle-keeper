@@ -12,7 +12,10 @@ final class PregenUITests: DemoAppTestCase {
         row.tap()
         let playedAs = element("played-as")
         scrollIntoView(playedAs)
-        choose("A Level 3 Pregen", in: playedAs)
+        playedAs.tap()
+        XCTAssertTrue(app.buttons["A Level 1 Pregen"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["A Level 2 Pregen"].firstMatch.exists, "there is no level 2 pregen")
+        app.buttons["A Level 3 Pregen"].firstMatch.tap()
         let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'given to a 1st-level character'"))
         XCTAssertTrue(note.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(element("credit-timing").exists, "The Guide lets the player hold it, in range too (R2.13)")
@@ -60,12 +63,11 @@ final class PregenUITests: DemoAppTestCase {
         saveScreenshots("pregen-held-by-choice")
     }
 
-    /// Started at 3rd level, Pip is below a level 4 pregen and earns too little to reach 4th: the Chronicle of the
-    /// #6-02 she played waits, and says for which level. (Valeria's later sessions would catch her up, and apply
-    /// it; the other #6-02 row is her repeated GM credit, which takes no mark.)
+    /// Started at 3rd level, Valeria is at 4th when she plays #6-12, below a level 5 pregen, and earns too little
+    /// afterward to reach 5th: the Chronicle waits, and says for which level.
     @MainActor
     func testAPregenChronicleAboveTheCharactersLevelWaits() {
-        app.staticTexts["Pip Underbough"].firstMatch.tap()
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
         // At the foot of the page, past what `scrollIntoView` swipes on an iPhone.
         let startingLevel = element("starting-level")
         let clearOfTheStatusBar = app.windows.firstMatch.frame.maxY * 0.7
@@ -73,14 +75,14 @@ final class PregenUITests: DemoAppTestCase {
             app.swipeUp()
         }
         choose("Level 3", in: startingLevel)
-        let played = NSPredicate(format: "label CONTAINS '#6-02' AND NOT label CONTAINS 'Replay'")
-        let row = app.buttons.matching(played).firstMatch
-        for _ in 0..<10 where !row.isHittable { app.swipeDown(velocity: .slow) }
+        let row = app.buttons.matching(identifier: "session-details")
+            .matching(NSPredicate(format: "label CONTAINS '#6-12'")).firstMatch
+        for _ in 0..<20 where !row.isHittable { app.swipeDown(velocity: .slow) }
         row.tap()
         let playedAs = element("played-as")
         scrollIntoView(playedAs)
-        choose("A Level 4 Pregen", in: playedAs)
-        let waits = app.staticTexts["Waits for level 4, played at level 3"]
+        choose("A Level 5 Pregen", in: playedAs)
+        let waits = app.staticTexts["Waits for level 5, played at level 4"]
         XCTAssertTrue(waits.waitForExistence(timeout: 5), app.debugDescription)
         let notCounted = NSPredicate(format: "label ENDSWITH 'XP awarded, not counted yet'")
         XCTAssertTrue(app.staticTexts.matching(notCounted).firstMatch.exists, app.debugDescription)

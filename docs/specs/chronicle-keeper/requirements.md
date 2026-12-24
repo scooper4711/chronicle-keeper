@@ -254,8 +254,11 @@ adventures played, faction reputation, XP and level.
     for. An unreported sheet of an adventure the character already has is a repeat too. Color is never the only
     signal.
 - **R2.13** A second-edition session (Pathfinder or Starfinder) can be marked on its page as played with a pregen,
-  and at which level: only the adventure's levels are offered (Stephen, 2026-12-21, #175). For an adventure whose
-  levels aren't known (R2.6), every level from 1 to 20 is (#265); a marked session
+  and at which level: only the adventure's levels are offered (Stephen, 2026-12-21, #175), and of those only
+  1, 3 and 5: "Pregens are only 1/3/5" (Stephen, 2026-12-24). Where none is left to offer, the page has no Played As.
+  Another level marked before then still counts, and stays in the menu until the player picks a different one, so that
+  no character changes by itself. For an adventure whose levels aren't known (R2.6), all three are offered (#265); a
+  marked session
   then waits for the pregen's level alone, and loses no XP to a highest level. The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
   > Chronicles earned by playing a pregenerated character can be assigned in one of the following ways:
   > - Assign to a 1st level character: Apply the Chronicle immediately. Award gold as if the earning character is

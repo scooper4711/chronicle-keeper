@@ -94,6 +94,41 @@ struct PregenCreditTests {
         #expect(pathfinder.pregenLevels(for: pregen) == LevelRange(lowest: 1, highest: 4))
     }
 
+    // MARK: - The levels there are pregens of (Stephen, 2026-12-24)
+
+    private func offered(
+        _ session: PlayedSession, marked: Int? = nil, campaign: Campaign = .pathfinder2
+    ) throws -> [Int] {
+        let calculator = ProgressCalculator(campaign: campaign)
+        let marks = marked.map { [session: $0] } ?? [:]
+        let history = calculator.history(of: [session], settings: settings(pregens: marks))
+        return calculator.offeredPregenLevels(for: try progress(session, in: history))
+    }
+
+    @Test func onlyThePregensThereAreAreOffered() throws {
+        #expect(try offered(scenario(1, levels: "1st- through 4th-level")) == [1, 3])
+        #expect(try offered(scenario(1, levels: "3rd- through 6th-level")) == [3, 5])
+        #expect(try offered(withoutLevels) == [1, 3, 5])
+    }
+
+    @Test func nothingIsOfferedWhereNoPregenFits() throws {
+        #expect(try offered(scenario(1, levels: "2nd-level")).isEmpty)
+        #expect(try offered(scenario(1, levels: "7th- through 10th-level")).isEmpty)
+        #expect(try offered(scenario(1, levels: "1st- through 4th-level"), campaign: .pathfinder1).isEmpty)
+    }
+
+    /// Builds 541 and 643 offered every level. Such a mark counts as before, so that nobody's XP changes, and stays on
+    /// offer, so that the menu shows it.
+    @Test func anotherLevelMarkedBeforeStillCountsAndShows() throws {
+        let pregen = scenario(1, levels: "1st- through 4th-level")
+        #expect(try offered(pregen, marked: 4) == [1, 3, 4])
+        #expect(try offered(pregen, marked: 3) == [1, 3])
+        #expect(try offered(scenario(1, levels: "7th- through 10th-level"), marked: 7) == [7])
+        let history = pathfinder.history(of: [pregen], settings: settings(startingLevel: 3, pregens: [pregen: 4]))
+        let held = try progress(pregen, in: history)
+        #expect(held.pregenLevel == 4 && held.waitsForLevel == 4)
+    }
+
     // MARK: - An adventure whose levels aren't known (#265)
 
     /// Neither paizo.com's description nor the table the app ships with knows its levels, as for one newer than the
