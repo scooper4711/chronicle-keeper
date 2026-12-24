@@ -20,6 +20,10 @@ struct LevelNoticeSheet: View {
         NavigationStack(path: $path) {
             list
                 .navigationTitle(notice.title)
+                #if os(iOS)
+                // Large, the title doesn't fit a phone.
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
@@ -104,32 +108,48 @@ struct LevelNoticePresenter: ViewModifier {
     let store: CharacterStore
     @Environment(AccountSession.self) private var session
     @Environment(LevelNoticeKeeper.self) private var keeper
+    @State private var shown: ShownNotice?
+    @State private var isOnScreen = false
+
     /// The notice this window shows.
-    @State private var notice: LevelNotice?
-    @State private var isShown = false
+    private struct ShownNotice: Identifiable {
+        let id = UUID()
+        let notice: LevelNotice
+    }
 
     func body(content: Content) -> some View {
         content
             .task(id: store.lastRefresh) { await showWhenDue() }
-            .sheet(isPresented: $isShown) {
-                if let notice {
-                    LevelNoticeSheet(notice: notice, store: store).onAppear(perform: keeper.appeared)
+            .sheet(item: $shown) { shown in
+                LevelNoticeSheet(notice: shown.notice, store: store).onAppear {
+                    isOnScreen = true
+                    keeper.appeared()
                 }
             }
     }
 
     private func showWhenDue() async {
-        guard keeper.isDue, session.isDemo == keeper.isForDemo, store.lastRefresh != nil else { return }
+        guard keeper.isDue, !isOnScreen, session.isDemo == keeper.isForDemo, store.lastRefresh != nil else { return }
         do {
             if !session.isDemo { try await waitForSync() }
-            guard keeper.notice(for: store) != nil else { return }
-            while OpenSheets.isAnyOpen { try await Task.sleep(for: .seconds(1)) }
-            // Again: meanwhile another window may have shown it, or the player changed something.
-            notice = keeper.notice(for: store)
-            isShown = notice != nil
+            while !isOnScreen, try await present() { /* Asks again. */ }
         } catch {
             // Canceled: the account was read again or left, and the task for that looks anew.
         }
+    }
+
+    /// Asks for the sheet once nothing else is up; false when no notice is due any more. The system can drop the
+    /// request without a word, as it did in a UI test just after launch, so what isn't up after a moment is taken back.
+    private func present() async throws -> Bool {
+        while OpenSheets.isAnyOpen { try await Task.sleep(for: .seconds(1)) }
+        // Now, not sooner: meanwhile another window may have shown it, or the player changed something.
+        guard let notice = keeper.notice(for: store) else { return false }
+        shown = ShownNotice(notice: notice)
+        try await Task.sleep(for: .seconds(2))
+        guard !isOnScreen else { return true }
+        shown = nil
+        try await Task.sleep(for: .seconds(1))
+        return true
     }
 
     /// A choice made on another device counts, so its changes come first where there are any.

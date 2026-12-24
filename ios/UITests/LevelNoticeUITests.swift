@@ -10,7 +10,7 @@ final class LevelNoticeUITests: DemoAppTestCase {
     @MainActor
     func testTheNoticeOpensTheSessionsPageAndComesBack() {
         let pip = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Pip Underbough' AND label CONTAINS 'now 4 XP less'"))
+            .matching(NSPredicate(format: "label == 'Pip Underbough, now level 1 instead of 2'"))
         XCTAssertTrue(pip.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("level-notice")
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '#6-06'")).firstMatch
@@ -19,7 +19,8 @@ final class LevelNoticeUITests: DemoAppTestCase {
         let waits = app.staticTexts["Waits for level 3, played at level 1"]
         XCTAssertTrue(waits.waitForExistence(timeout: 10), app.debugDescription)
         saveScreenshots("level-notice-session")
-        app.navigationBars.buttons[firstText].firstMatch.tap()
+        // By its identifier: on an iPhone the system may shorten its title to "Back".
+        app.buttons["BackButton"].firstMatch.tap()
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the list is still there: \(app.debugDescription)")
         XCTAssertTrue(app.buttons["Done"].firstMatch.exists)
     }
