@@ -142,7 +142,7 @@ struct SessionFacts: View {
             SessionFact(
                 "Level", text: SessionFactText.level(progress),
                 note: SessionExplanation.heldChronicle(progress))
-            SessionFact("Track", note: TrackExplanation.of(progress.trackSource)) { cells.trackMenu }
+            SessionFact("Track", note: TrackExplanation.of(progress.trackSource)) { cells.trackButton }
             if ProgressCalculator(campaign: cells.record.campaign).offersPregen(for: session) {
                 SessionFact("Played As") { PlayedAsMenu(progress: progress, record: cells.record, store: cells.store) }
             }
