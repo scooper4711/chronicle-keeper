@@ -31,8 +31,9 @@ extension OrganizedPlayClient {
                     return try SignInReply.answer(reply: reply, accountPage: response.text)
                 }
             }
-        } catch KeptPasswordError.refused(let words) {
-            throw OrganizedPlayError.signInRejected(paizoSays: words)
+        } catch KeptPasswordError.refused(saying: "") {
+            // Its message also says that paizo.com's sign-in may have changed (R1.6).
+            throw OrganizedPlayError.signInRejected(paizoSays: "")
         } catch where !(error is CancellationError) {
             throw UnretriedFailure(underlying: error)
         }
