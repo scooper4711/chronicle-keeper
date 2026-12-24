@@ -119,9 +119,11 @@ struct CharacterBrowser: View {
             }
             .help("Show your Organized Play ID card, as paizo.com hands it out")
             .disabled(store.cardPDF == nil)
-            Button { Task { await store.refresh() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                .help("Read your characters and sessions from paizo.com again")
-                .disabled(!session.canRefresh)
+            Button { Task { await session.refreshAsAsked() } } label: {
+                Label("Refresh", systemImage: "arrow.clockwise")
+            }
+            .help("Read your characters and sessions from paizo.com again")
+            .disabled(!session.canRefresh)
         }
     }
 

@@ -1,5 +1,6 @@
 import Foundation
 import TablesideAccounts
+import TablesideShared
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -147,10 +148,9 @@ struct StoredCoverTests {
     @Test func theSessionLooksCoversUpForTheUsersOwnAccount() async throws {
         let repository = InMemoryCharacterRepository()
         try repository.saveSnapshot(snapshot())
-        let credentials = InMemoryCredentialStore()
         let live = AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: StubHTTPClient(), credentials: credentials),
-            credentials: credentials, repository: repository)
+            store: InMemoryCredentialStore(), settings: InMemorySettingsStorage(), http: StubHTTPClient(),
+            repository: repository, retry: .none)
         let account = AccountSession(live: live)
         await account.startCovers(search: StubSearch(Covers.catalog))
         #expect(account.liveStore.cover(of: session) == Covers.carnival)

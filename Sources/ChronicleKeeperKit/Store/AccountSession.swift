@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import TablesideAccounts
+import TablesideShared
 
 /// Which account the app shows: the user's own (signed in or not), or the fictional demo account.
 @MainActor
@@ -33,17 +34,23 @@ public final class AccountSession {
     /// The parts that reach paizo.com and the user's files.
     public struct LiveAccount: Sendable {
         public let client: OrganizedPlayClient
-        public let credentials: CredentialStore
+        /// The one fence around the kept password: the client signs in through it too.
+        public let password: KeptPassword
         public let repository: CharacterRepository
         /// What the client tells of each refresh's requests, for the progress bar; nil where nobody shows one.
         public let progress: RefreshProgress?
 
+        /// `settings` remember that paizo.com refused the password; `retry` is how a step that stumbles is tried
+        /// again (R9.8).
+        @MainActor
         public init(
-            client: OrganizedPlayClient, credentials: CredentialStore, repository: CharacterRepository,
-            progress: RefreshProgress? = nil
+            store: any CredentialStore, settings: any SettingsStorage, http: HTTPClient,
+            repository: CharacterRepository, retry: RetryPolicy = .paizo
         ) {
-            self.client = client
-            self.credentials = credentials
+            let progress = RefreshProgress()
+            password = KeptPassword(
+                store: store, refusals: SignInRefusals(storage: settings, key: "paizoRefusedSignIn"))
+            client = OrganizedPlayClient(http: http, password: password, tally: progress, retry: retry)
             self.repository = repository
             self.progress = progress
         }
@@ -51,7 +58,7 @@ public final class AccountSession {
 
     public init(live: LiveAccount) {
         self.live = live
-        mode = live.credentials.load().map { .signedIn(email: $0.email) } ?? .signedOut
+        mode = live.password.email.map { .signedIn(email: $0) } ?? .signedOut
         let client = live.client
         liveStore = CharacterStore(repository: live.repository) { try await client.fetchAccount() }
         liveStore.useRewardSource(client)
@@ -97,6 +104,12 @@ public final class AccountSession {
         await liveStore.useCoverFinder(CoverFinder(search: search))
     }
 
+    /// Reads the account because the user asked: after answers that got lost, the password may be sent once more.
+    public func refreshAsAsked() async {
+        await live.password.userAsked()
+        await store.refresh()
+    }
+
     public var canRefresh: Bool { mode != .signedOut && !store.isRefreshing }
 
     /// Signs out, or leaves the demo, from a menu: what goes wrong shows in the status bar.
@@ -127,8 +140,7 @@ public final class AccountSession {
 
     public func leaveDemo() {
         guard isDemo else { return }
-        let email = live.credentials.load()?.email
-        show(email.map { .signedIn(email: $0) } ?? .signedOut, store: liveStore)
+        show(live.password.email.map { .signedIn(email: $0) } ?? .signedOut, store: liveStore)
     }
 
     private func show(_ newMode: Mode, store newStore: CharacterStore) {
@@ -176,7 +188,7 @@ extension AccountSession: AccountProvider {
         isSigningIn = true
         defer { isSigningIn = false }
         // The account whose characters the store holds: iCloud Keychain may have changed the kept one meanwhile.
-        let shownEmail = if case .signedIn(let email) = mode { email } else { live.credentials.load()?.email }
+        let shownEmail = if case .signedIn(let email) = mode { email } else { live.password.email }
         do {
             try await live.client.signIn(account)
         } catch let error as CancellationError {
@@ -202,7 +214,7 @@ extension AccountSession: AccountProvider {
             leaveDemo()
             return
         }
-        try live.credentials.delete()
+        try await live.password.forget()
         await live.client.signOut()
         liveStore.signOut()
         store = liveStore

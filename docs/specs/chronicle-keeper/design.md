@@ -46,7 +46,13 @@ paizo.com is an old WebObjects site.
   pictures load through a `URLSession` of their own in `AdventureFinderRows`, with the same user agent),
   `PacedHTTPClient` in front of it for paizo.com (R9.7: a `RequestGate` actor lets one request through at a time,
   in order, half a second after the last answer), `OrganizedPlayClient` (actor: sign-in, paging with a total check,
-  PDFs; each step runs through its `RetryPolicy`, R9.8, which the app sets to `.paizo` and tests leave at `.none`), `KeychainCredentialStore`, `FailureMessage` and `SignInReply` (R1.6).
+  PDFs; each step runs through its `RetryPolicy`, R9.8, which the app sets to `.paizo` and tests leave at `.none`), `FailureMessage` and `SignInReply` (R1.6).
+  - The kept password goes out only through the kit's `KeptPassword` (R9.9). `AccountSession.LiveAccount` makes the
+    one the whole app shares, from the Keychain's store that `ChronicleKeeperApp` hands it, and gives it to the
+    client; nothing else keeps the store, and a SwiftLint rule (`one_keychain_store`) keeps it that way. The client
+    signs in inside `KeptPassword.signIn(with:)`: it submits the form, reads the page that asked for the sign-in,
+    and says how paizo.com answered. The sign-in page is opened before, so its failure doesn't count as a
+    password sent. The window's and the menu's Refresh go through `AccountSession.refreshAsAsked()`.
   - `RefreshProgress` (R1.18) is the client's `RequestTally`: the client says how many requests are coming as it
     learns of them (three for the Summary, the first Sessions page and the Boons tab; the rest of the pages from
     the first page's "1 to 50 of 77"; three for a sign-in; one for the card) and counts each answer,

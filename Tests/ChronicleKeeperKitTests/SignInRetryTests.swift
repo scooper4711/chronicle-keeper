@@ -57,7 +57,7 @@ struct SignInRetryTests {
     }
 
     /// A refresh with the stored password: the Summary tab asks for it, paizo.com refuses it, and the Summary tab
-    /// then fails.
+    /// then fails once. Reading that tab again shows the refusal, without sending the password again.
     @Test func aRefreshSendsARefusedStoredPasswordOnce() async throws {
         let stub = try refusingStub()
         let signIn = try Fixture.text("sign-in")
@@ -67,7 +67,8 @@ struct SignInRetryTests {
             asks.next() ? HTTPResponse(data: Data(signIn.utf8)) : HTTPResponse(data: Data(), statusCode: 503)
         }
         let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
-        await #expect(throws: OrganizedPlayError.http(operation: "Reading the Summary tab", status: 503)) {
+        let refusal = "That email address and password combination is not valid."
+        await #expect(throws: OrganizedPlayError.signInRejected(paizoSays: refusal)) {
             try await client.fetchAccount()
         }
         #expect(posts(stub) == 1)

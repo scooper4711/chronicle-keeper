@@ -3,6 +3,7 @@ import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
 import TablesideAccounts
+import TablesideShared
 
 /// The app, shared by the Mac and the iPad.
 public struct ChronicleKeeperApp: App {
@@ -79,17 +80,13 @@ extension AccountSession.LiveAccount {
     /// The real paizo.com, the Keychain and the app's files.
     @MainActor
     static func standard() -> AccountSession.LiveAccount {
-        let credentials = KeychainCredentialStore()
         let repository: CharacterRepository = (try? FileCharacterRepository.standard())
             ?? FileCharacterRepository(folder: FileManager.default.temporaryDirectory
                 .appendingPathComponent("Chronicle Keeper", isDirectory: true))
-        let progress = RefreshProgress()
-        // paizo.com gets a pause between one answer and the next request (R9.7), and a step that stumbles is tried
-        // again, at most 5 times, after 1 to 5 seconds (R9.8).
-        let http = PacedHTTPClient(URLSessionHTTPClient())
         return AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: http, credentials: credentials, tally: progress, retry: .paizo),
-            credentials: credentials, repository: repository, progress: progress)
+            store: KeychainCredentialStore(), settings: UserDefaultsStorage.standard,
+            // paizo.com gets a pause between one answer and the next request (R9.7).
+            http: PacedHTTPClient(URLSessionHTTPClient()), repository: repository)
     }
 }
 
@@ -112,7 +109,7 @@ struct AccountCommands: Commands {
 
     var body: some Commands {
         CommandMenu("Account") {
-            Button("Refresh") { Task { await session.store.refresh() } }
+            Button("Refresh") { Task { await session.refreshAsAsked() } }
                 .keyboardShortcut("r")
                 .disabled(!session.canRefresh)
             Button("Who Can Play…") { showsFinder?.wrappedValue = true }

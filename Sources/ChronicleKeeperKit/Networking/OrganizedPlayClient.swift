@@ -12,7 +12,7 @@ public protocol BoonSource: Sendable {
 /// only ever reads.
 public actor OrganizedPlayClient {
     let http: HTTPClient
-    let credentials: CredentialStore
+    let password: KeptPassword
     let endpoints: OrganizedPlayEndpoints
     /// Told of each request coming and each answer, for a refresh's progress bar (R1.18).
     let tally: RequestTally?
@@ -24,11 +24,11 @@ public actor OrganizedPlayClient {
     private let maximumPages = 200
 
     public init(
-        http: HTTPClient, credentials: CredentialStore, endpoints: OrganizedPlayEndpoints = .init(),
+        http: HTTPClient, password: KeptPassword, endpoints: OrganizedPlayEndpoints = .init(),
         tally: RequestTally? = nil, retry: RetryPolicy = .none, slowAnswer: Duration = .seconds(5)
     ) {
         self.http = http
-        self.credentials = credentials
+        self.password = password
         self.endpoints = endpoints
         self.tally = tally
         self.retry = retry
@@ -40,20 +40,19 @@ public actor OrganizedPlayClient {
     /// can't leave the working session on another account. Once kept, the working session is dropped.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
-        // One session for the whole sign-in, and each request its own step: a password paizo.com answered is
-        // never sent again (#196). Its POST is tried again at most once, for an answer lost on the way.
+        // One session for the whole sign-in. A password paizo.com answered is never sent again (#196); it is sent at
+        // most once more for an answer lost on the way.
         let checking = http.freshSession()
-        let request = try await retrying { try await signInRequest(account, via: checking) }
-        let reply = try await retrying(with: retry.limited(to: 1)) {
-            try await post(request, via: checking)
-        }
-        let check = try await retrying {
-            try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
+        let request = try await retrying { try await signInForm(via: checking) }(account)
+        let (reply, check) = try await retrying(with: retry.limited(to: 1)) {
+            try await submit(request, via: checking) {
+                try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
+            }
         }
         try SignInReply.check(reply: reply, accountPage: check.text)
         // The user may have canceled the sign-in while paizo.com answered: then nothing is kept.
         try Task.checkCancellation()
-        try credentials.save(account)
+        try await password.keep(account)
         await http.forgetSession()
     }
 
@@ -107,11 +106,8 @@ public actor OrganizedPlayClient {
             return Self.isPDF(response.data) ? response.data : nil
         }
         if counted { await tally?.expect(3) }
-        let reply = try await submitSignIn(try storedAccount(), counted: counted, via: http)
-        let retry = try await read(url, operation: operation, counted: counted, after: reply)
-        if Self.isPDF(retry.data) { return retry.data }
-        try SignInReply.check(reply: reply, accountPage: retry.text)
-        return nil
+        let signedIn = try await signIn(toRead: url, operation: operation, counted: counted)
+        return Self.isPDF(signedIn.data) ? signedIn.data : nil
     }
 
     static func isPDF(_ data: Data) -> Bool {
@@ -217,7 +213,7 @@ public actor OrganizedPlayClient {
 
     /// A step run through the retry policy, with the status bar told while it waits to try again, and then that
     /// it is trying again.
-    private func retrying<Value>(_ body: () async throws -> Value) async throws -> Value {
+    func retrying<Value>(_ body: () async throws -> Value) async throws -> Value {
         try await retrying(with: retry, body)
     }
 

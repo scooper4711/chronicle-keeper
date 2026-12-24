@@ -138,8 +138,8 @@ public final class CharacterStore {
             followMovedSessions()
             locateChronicleFiles()
             findClaimableRewards()
-        } catch {
-            errorMessage = FailureMessage.text(for: error)
+        } catch { // Canceled: the user signed in anew meanwhile (R9.9).
+            errorMessage = error is CancellationError ? nil : FailureMessage.text(for: error)
             return
         }
         await downloadCard()
