@@ -85,21 +85,63 @@ struct PregenCreditTests {
         #expect(applied.pregenLevel == nil && !applied.wasHeld && applied.totalXP == 4)
     }
 
-    @Test func firstEditionAndUnknownRangesGetNoMark() throws {
+    @Test func firstEditionGetsNoMark() throws {
         let pregen = scenario(1, levels: "1st- through 4th-level")
         let first = ProgressCalculator(campaign: .pathfinder1)
-        #expect(!first.offersPregen(for: pregen))
+        #expect(first.pregenLevels(for: pregen) == nil)
         let history = first.history(of: [pregen], settings: settings(pregens: [pregen: 4]))
         #expect(try progress(pregen, in: history).pregenLevel == nil)
-        let noRange = SessionFactory.session(title: "A Special Event", summary: "")
-        #expect(!pathfinder.offersPregen(for: noRange))
-        #expect(pathfinder.offersPregen(for: pregen))
+        #expect(pathfinder.pregenLevels(for: pregen) == LevelRange(lowest: 1, highest: 4))
+    }
+
+    // MARK: - An adventure whose levels aren't known (#265)
+
+    /// paizo.com gives some adventures no description, and so no levels, as Starfinder Society's #1-15.
+    private let withoutLevels = SessionFactory.session(title: "SFS2 #1-15: Ruins of the World Soul", summary: "")
+
+    @Test(arguments: [Campaign.pathfinder2, .starfinder2])
+    func aPregenCanBeMarkedWithoutKnownLevels(campaign: Campaign) {
+        let levels = ProgressCalculator(campaign: campaign).pregenLevels(for: withoutLevels)
+        #expect(levels == LevelRange(lowest: 1, highest: 20))
+    }
+
+    @Test func withoutKnownLevelsItWaitsForThePregensLevel() throws {
+        let history = pathfinder.history(
+            of: [withoutLevels], settings: settings(startingLevel: 3, pregens: [withoutLevels: 5]))
+        let held = try progress(withoutLevels, in: history)
+        #expect(held.pregenLevel == 5 && held.wasHeld && held.waitsForLevel == 5)
+        #expect(held.goldLevel == 5 && held.totalXP == 0)
+    }
+
+    @Test func withoutKnownLevelsAFirstLevelCharacterStillAppliesItAtOnce() throws {
+        let history = pathfinder.history(of: [withoutLevels], settings: settings(pregens: [withoutLevels: 5]))
+        let applied = try progress(withoutLevels, in: history)
+        #expect(applied.pregenLevel == 5 && !applied.wasHeld && applied.totalXP == 4 && applied.goldLevel == 1)
+    }
+
+    /// GM credit is a pregen of the adventure's lowest level (R2.13), which isn't known here: it applies as it did,
+    /// with no mark and nothing to choose.
+    @Test func withoutKnownLevelsGMCreditAppliesAtOnceWithoutAChoice() throws {
+        let credit = SessionFactory.session(
+            title: "SFS2 #1-15: Ruins of the World Soul", summary: "",
+            points: SessionPoints(achievementPoints: 4, gmCredits: 1, campaign: .starfinder2))
+        let applied = try progress(credit, in: pathfinder.history(of: [credit], settings: CharacterSettings()))
+        #expect(applied.pregenLevel == nil && applied.creditTiming == nil)
+        #expect(!applied.wasHeld && applied.totalXP == 4)
+    }
+
+    /// Another device or a file can hold anything: a level no character has is still no mark.
+    @Test(arguments: [0, 21, 99])
+    func withoutKnownLevelsALevelNoCharacterHasIsNoMark(level: Int) throws {
+        let history = pathfinder.history(
+            of: [withoutLevels], settings: settings(startingLevel: 3, pregens: [withoutLevels: level]))
+        #expect(try progress(withoutLevels, in: history).pregenLevel == nil)
     }
 
     @Test func gmCreditIsOfferedNoMarkAndAStoredOneChangesNothing() throws {
         let credit = DuplicateFactory.session("#6-04: An Enkindled Carnival", day: 1, isGameMaster: true)
         #expect(credit.isGameMaster)
-        #expect(!pathfinder.offersPregen(for: credit))
+        #expect(pathfinder.pregenLevels(for: credit) == nil)
         let history = pathfinder.history(of: [credit], settings: settings(startingLevel: 3, pregens: [credit: 4]))
         let applied = try progress(credit, in: history)
         #expect(applied.pregenLevel == nil && !applied.wasHeld && applied.totalXP == 4)

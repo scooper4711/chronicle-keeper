@@ -32,7 +32,6 @@ struct CreditApplier {
 
         for (index, session) in sessions.enumerated() {
             let before = levelOf(bankedXP)
-            let range = AdventureClassifier.levelRange(of: session.session.adventure)
             if !session.counts {
                 order += 1
                 resolved[index] = notCounted(session, before: before, order: order, bankedXP: bankedXP)
@@ -60,13 +59,13 @@ struct CreditApplier {
         return levelOf(bankedXP).level >= level
     }
 
-    /// The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13).
-    /// A credit given to a 1st-level character applies at once when its timing says so; nil when nothing is
-    /// waited for.
+    /// The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13) or
+    /// when the adventure's levels aren't known (#265). A credit given to a 1st-level character applies at once when
+    /// its timing says so; nil when nothing is waited for.
     private func holdLevel(of session: SessionProgress, before: CharacterLevel?) -> Int? {
-        guard let range = AdventureClassifier.levelRange(of: session.session.adventure) else { return nil }
         if before?.level == 1, session.creditTiming == .atOnce { return nil }
-        return max(session.pregenLevel ?? range.lowest, range.lowest)
+        let lowest = AdventureClassifier.levelRange(of: session.session.adventure)?.lowest
+        return [lowest, session.pregenLevel].compactMap { $0 }.max()
     }
 
     private func holding(_ session: SessionProgress, before: CharacterLevel) -> SessionProgress {

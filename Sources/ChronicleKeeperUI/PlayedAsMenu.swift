@@ -2,31 +2,30 @@ import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI
 
-/// Who played the session: the character, or a pregen of one of the adventure's levels (R2.13). The credit of a
-/// pregen's Chronicle waits for the character to reach the pregen's level, unless the character is at 1st level.
+/// Who played the session: the character, or a pregen of one of `levels` (R2.13). The credit of a pregen's Chronicle
+/// waits for the character to reach the pregen's level, unless the character is at 1st level.
 struct PlayedAsMenu: View {
     let progress: SessionProgress
+    let levels: LevelRange
     let record: CharacterRecord
     let store: CharacterStore
 
     private var key: String { progress.session.keyWithinCharacter }
 
     var body: some View {
-        if let range = AdventureClassifier.levelRange(of: progress.session.adventure) {
-            Menu {
-                Picker("Played As", selection: pregenLevel) {
-                    Text("This Character").tag(Int?.none)
-                    ForEach(range.lowest...range.highest, id: \.self) { level in
-                        Text("A Level \(level) Pregen").tag(Int?.some(level))
-                    }
+        Menu {
+            Picker("Played As", selection: pregenLevel) {
+                Text("This Character").tag(Int?.none)
+                ForEach(levels.lowest...levels.highest, id: \.self) { level in
+                    Text("A Level \(level) Pregen").tag(Int?.some(level))
                 }
-                .pickerStyle(.inline)
-            } label: {
-                ChoiceLabel(progress.pregenLevel.map { "A level \($0) pregen" } ?? "This character")
             }
-            .choiceButton()
-            .accessibilityIdentifier("played-as")
+            .pickerStyle(.inline)
+        } label: {
+            ChoiceLabel(progress.pregenLevel.map { "A level \($0) pregen" } ?? "This character")
         }
+        .choiceButton()
+        .accessibilityIdentifier("played-as")
     }
 
     private var pregenLevel: Binding<Int?> {

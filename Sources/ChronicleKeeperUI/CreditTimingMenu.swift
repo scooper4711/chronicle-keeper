@@ -10,9 +10,13 @@ struct CreditTimingMenu: View {
     let store: CharacterStore
 
     /// Whether the session has the choice: one that can have it, which reached the character at 1st level below
-    /// the adventure's range.
+    /// the adventure's range. Where the range isn't known, the player knows it: any pregen above 1st level has
+    /// the choice then (#265).
     static func offers(_ progress: SessionProgress) -> Bool {
-        progress.creditTiming != nil && progress.levelWhenPlayed == 1 && progress.isOutOfLevelRange
+        guard progress.creditTiming != nil, progress.levelWhenPlayed == 1 else { return false }
+        if progress.isOutOfLevelRange { return true }
+        let isRangeKnown = AdventureClassifier.levelRange(of: progress.session.adventure) != nil
+        return !isRangeKnown && (progress.pregenLevel ?? 1) > 1
     }
 
     var body: some View {

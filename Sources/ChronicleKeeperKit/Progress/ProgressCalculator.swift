@@ -31,31 +31,30 @@ public struct ProgressCalculator: Sendable {
         return progress
     }
 
-    /// Whether a session can be marked as played with a pregen (R2.13): a played session, not GM credit, which
-    /// nobody earned by playing; second edition only, whose guides are the ones read; and only for an adventure
-    /// whose level range is known.
-    public func offersPregen(for session: PlayedSession) -> Bool {
-        !session.isGameMaster && [.pathfinder2, .starfinder2].contains(rules.campaign)
-            && AdventureClassifier.levelRange(of: session.adventure) != nil
+    /// The levels of the pregens a session can be marked as played with (R2.13): the adventure's, or every
+    /// character level where paizo.com's description doesn't give them (#265). Nil for GM credit, which nobody
+    /// earned by playing, and for a first edition, whose guides weren't read for it.
+    public func pregenLevels(for session: PlayedSession) -> LevelRange? {
+        guard !session.isGameMaster, [.pathfinder2, .starfinder2].contains(rules.campaign) else { return nil }
+        return AdventureClassifier.levelRange(of: session.adventure)
+            ?? LevelRange(lowest: 1, highest: rules.maximumLevel)
     }
 
-    /// The stored pregen level, where the session can have one and the level is one of the adventure's. Another
-    /// device or a file can hold anything, and a level past the range would hold the credit only to lose it.
+    /// The stored pregen level, where the session can have one and the level is one it offers. Another device or a
+    /// file can hold anything, and a level past the range would hold the credit only to lose it.
     private func pregenLevel(of session: PlayedSession, settings: CharacterSettings) -> Int? {
-        guard offersPregen(for: session), let range = AdventureClassifier.levelRange(of: session.adventure),
-              let level = settings.wealth.pregenLevels[session.keyWithinCharacter],
-              (range.lowest...range.highest).contains(level)
-        else { return nil }
+        guard let level = settings.wealth.pregenLevels[session.keyWithinCharacter],
+              pregenLevels(for: session)?.contains(level) == true else { return nil }
         return level
     }
 
     /// Whether a session's credit can be applied at once or held, should it reach a 1st-level character below its
     /// adventure's range (R2.13): a pregen's Chronicle, or GM credit, which the Guide treats as a pregen at the
-    /// adventure's lowest level. Second edition only, and only for a known range.
+    /// adventure's lowest level, and so only for a known range. Second edition only.
     public func offersCreditTiming(for session: PlayedSession, pregenLevel: Int?) -> Bool {
-        [.pathfinder2, .starfinder2].contains(rules.campaign)
-            && AdventureClassifier.levelRange(of: session.adventure) != nil
-            && (session.isGameMaster || pregenLevel != nil)
+        guard [.pathfinder2, .starfinder2].contains(rules.campaign) else { return false }
+        return session.isGameMaster
+            ? AdventureClassifier.levelRange(of: session.adventure) != nil : pregenLevel != nil
     }
 
     /// The player's choice where the session can have one, else the default: a pregen's applies at once (Stephen,

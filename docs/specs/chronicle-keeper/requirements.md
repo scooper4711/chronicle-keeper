@@ -248,9 +248,10 @@ adventures played, faction reputation, XP and level.
     contact Paizo to have it moved to another character or stricken from this one.", then what it doesn't count
     for. An unreported sheet of an adventure the character already has is a repeat too. Color is never the only
     signal.
-- **R2.13** A second-edition session (Pathfinder or Starfinder) whose adventure has a known level range can be
-  marked on its page as played with a pregen, and at which level: only the adventure's levels are offered (Stephen,
-  2026-12-21, #175). The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
+- **R2.13** A second-edition session (Pathfinder or Starfinder) can be marked on its page as played with a pregen,
+  and at which level: only the adventure's levels are offered (Stephen, 2026-12-21, #175). For an adventure whose
+  levels aren't known, as where paizo.com gives no description, every level from 1 to 20 is (#265); a marked session
+  then waits for the pregen's level alone, and loses no XP to a highest level. The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
   > Chronicles earned by playing a pregenerated character can be assigned in one of the following ways:
   > - Assign to a 1st level character: Apply the Chronicle immediately. Award gold as if the earning character is
   >   at 1st level. If the character is below the lowest level that can play the adventure, they do not benefit
@@ -278,7 +279,8 @@ adventures played, faction reputation, XP and level.
   the lowest level allowed to play the adventure, treat it as if the GM had played a pregenerated character at the
   lowest level allowed to play the adventure." So GM credit given below the range falls under the first case
   above as well. Where a credit reaches a character at 1st level below the adventure's range, the session's page
-  offers both: apply it now, or hold it until the level it would wait for. Only below the range: a pregen above
+  offers both: apply it now, or hold it until the level it would wait for. Where the range isn't known, any pregen
+  above 1st level has the choice, since only the player can tell (#265). Otherwise only below the range: a pregen above
   1st level in an adventure that starts at 1st level applies at once, with no choice. A pregen's applies now unless the player
   holds it (as before); GM credit is held unless the player applies it now (as before), so nothing recorded
   changes until the player picks. The choice is kept with the ledger (`CharacterWealth.creditTimings`, a
