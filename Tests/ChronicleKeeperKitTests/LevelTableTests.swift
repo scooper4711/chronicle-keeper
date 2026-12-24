@@ -40,6 +40,16 @@ struct LevelTableTests {
 
     // MARK: - The shipped file
 
+    /// paizo.com names these too differently from Warhorn (scripts/adventures-by-hand.json).
+    @Test(arguments: [
+        ("Pathfinder Beginner Box (Remastered Edition) - Pathfinder Beginner Box: Menace Under Otari - Upper Dungeon",
+         SocietyCampaign.pathfinder2),
+        ("Starfinder Free RPG Day: Battle for Nova Rush", .starfinder2)
+    ])
+    func theShippedFileKnowsPaizosOwnNames(title: String, campaign: SocietyCampaign) {
+        #expect(LevelTable.bundled.levels(of: title, in: campaign) == 1...1)
+    }
+
     @Test func theShippedFileHasEachAdventureOnceWithLevelsACharacterCanHave() {
         let rows = AdventureRow.bundled
         #expect(rows.count > 1_000)

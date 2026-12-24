@@ -871,6 +871,8 @@
 {"campaign":"PFS2","name":"PFS2 Quest (Series 2) #25: The Greengold Dilemma","lowest":1,"highest":4},
 {"campaign":"PFS2","name":"PFS2 Quest (Series 2) #26: The Dragon's Plea","lowest":1,"highest":4},
 {"campaign":"PFS2","name":"PFS2 Quest (Series 2) #27: Within the Glacier","lowest":1,"highest":4},
+{"campaign":"PFS2","name":"Pathfinder Beginner Box (Remastered Edition) - Pathfinder Beginner Box: Menace Under Otari - Lower Dungeon","lowest":1,"highest":1},
+{"campaign":"PFS2","name":"Pathfinder Beginner Box (Remastered Edition) - Pathfinder Beginner Box: Menace Under Otari - Upper Dungeon","lowest":1,"highest":1},
 {"campaign":"SFS1","name":"SF1 AP 01: Dead Suns, Part 1: Incident at Absalom Station","lowest":1,"highest":2,"cover":"https://paizo.com/image/product/catalog/PZO/PZO7201.jpg"},
 {"campaign":"SFS1","name":"SF1 AP 02: Dead Suns, Part 2: Temple of the Twelve","lowest":3,"highest":4,"cover":"https://paizo.com/image/product/catalog/PZO/PZO7202.jpg"},
 {"campaign":"SFS1","name":"SF1 AP 03: Dead Suns, Part 3: Splintered Worlds","lowest":5,"highest":6,"cover":"https://paizo.com/image/product/catalog/PZO/PZO7203.jpg"},
@@ -1168,5 +1170,6 @@
 {"campaign":"SFS2","name":"SFS2 2-13: Under Broken Boughs","lowest":3,"highest":4},
 {"campaign":"SFS2","name":"SFS2 2-14: Echoes of Rage","lowest":1,"highest":2},
 {"campaign":"SFS2","name":"SFS2 2-15: The Shame of Seekers Past","lowest":3,"highest":4},
-{"campaign":"SFS2","name":"SFS2 2-16: Rainforest Rescue","lowest":5,"highest":6}
+{"campaign":"SFS2","name":"SFS2 2-16: Rainforest Rescue","lowest":5,"highest":6},
+{"campaign":"SFS2","name":"Starfinder Free RPG Day: Battle for Nova Rush","lowest":1,"highest":1}
 ]

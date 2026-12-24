@@ -4,7 +4,8 @@
 # The table holds the levels of every adventure of the four campaigns, for the sessions paizo.com gives none for
 # (LevelTable), and the covers of those a session names without a scenario number: standalone adventures, Adventure
 # Path volumes, modules, one-shots, and the intros that only the catalog numbers (CoverTable). The app asks Warhorn
-# for a numbered adventure's cover. Run it before each release, read the changed rows, then commit the result.
+# for a numbered adventure's cover. adventures-by-hand.json adds adventures without a number that paizo.com names too
+# differently from Warhorn to be found, under paizo.com's name, with the publisher's levels. Run it before each release, read the changed rows, then commit the result.
 #
 #   scripts/update-adventures.sh
 #
@@ -14,6 +15,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 OUT="Sources/PublishedAdventures/Resources/adventures.json"
+BY_HAND="scripts/adventures-by-hand.json"
 ENDPOINT="https://warhorn.net/graphql"
 # Warhorn starts a scenario's name with its campaign ("PFS2 6-04: ...") and any other adventure's with the game
 # ("PF2 Adventure: ..."). The catalog can't be listed by campaign, so each of these is searched for instead.
@@ -97,7 +99,8 @@ mkdir -p "$(dirname "$OUT")"
 # One row to a line, in a fixed order, so that a change shows up as the rows that changed.
 {
     echo "["
-    jq -c --arg hosts "$HOSTS" "$ROWS" "$nodes" | jq -s -r 'unique_by([.campaign, .name]) | map(tojson) | join(",\n")'
+    { jq -c --arg hosts "$HOSTS" "$ROWS" "$nodes"; jq -c '.[]' "$BY_HAND"; } \
+        | jq -s -r 'unique_by([.campaign, .name]) | map(tojson) | join(",\n")'
     echo "]"
 } > "$OUT"
 
