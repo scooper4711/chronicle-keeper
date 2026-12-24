@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
 @testable import ChronicleKeeperKit
@@ -124,7 +125,7 @@ struct SessionSiteTests {
         let site = try SessionSite(passwords: [first.email: first.password])
         site.checksFailingOnce = 1
         let credentials = InMemoryCredentialStore()
-        let retry = RetryPolicy(retries: 1, step: .zero) { _ in /* No wait in a test. */ }
+        let retry = PaizoRetries(retries: 1, step: .zero) { _ in /* No wait in a test. */ }
         let client = OrganizedPlayClient(http: SiteSession(site: site), credentials: credentials, retry: retry)
         try await client.signIn(first)
         #expect(credentials.load() == first)

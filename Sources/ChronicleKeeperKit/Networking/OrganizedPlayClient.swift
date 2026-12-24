@@ -1,4 +1,5 @@
 import Foundation
+import OrganizedPlay
 import TablesideAccounts
 
 /// Where boon PDFs come from: paizo.com, or the demo account.
@@ -16,8 +17,8 @@ public actor OrganizedPlayClient {
     let endpoints: OrganizedPlayEndpoints
     /// Told of each request coming and each answer, for a refresh's progress bar (R1.18).
     let tally: RequestTally?
-    /// How a step is tried again when paizo.com stumbles (R9.8); the app passes `.paizo`.
-    let retry: RetryPolicy
+    /// How a step is tried again when paizo.com stumbles (R9.8); the app passes `.standard`.
+    let retry: PaizoRetries
     /// How long an answer may take before the status bar says paizo.com is slow (#158).
     private let slowAnswer: Duration
     /// A guard against a pager that never ends.
@@ -25,7 +26,7 @@ public actor OrganizedPlayClient {
 
     public init(
         http: HTTPClient, password: KeptPassword, endpoints: OrganizedPlayEndpoints = .init(),
-        tally: RequestTally? = nil, retry: RetryPolicy = .none, slowAnswer: Duration = .seconds(5)
+        tally: RequestTally? = nil, retry: PaizoRetries = .none, slowAnswer: Duration = .seconds(5)
     ) {
         self.http = http
         self.password = password
@@ -190,7 +191,7 @@ public actor OrganizedPlayClient {
         let watch = Task { [tally, slowAnswer] in
             try? await Task.sleep(for: slowAnswer)
             guard !Task.isCancelled else { return false }
-            await tally?.note(CallNote.slow)
+            await tally?.note(PaizoRetries.slowMessage)
             return true
         }
         let response: HTTPResponse
@@ -217,14 +218,14 @@ public actor OrganizedPlayClient {
         try await retrying(with: retry, body)
     }
 
-    func retrying<Value>(with policy: RetryPolicy, _ body: () async throws -> Value) async throws -> Value {
+    func retrying<Value>(with policy: PaizoRetries, _ body: () async throws -> Value) async throws -> Value {
         var retried = 0
         do {
-            let value = try await policy.run(onRetry: { number, wait in
+            let value = try await policy.run(retrying: PaizoRetries.isPassing, onRetry: { number, wait, _ in
                 retried = number
-                await tally?.note(CallNote.retrying(number, of: policy.retries, after: wait))
+                await tally?.note(PaizoRetries.message(retry: number, of: policy.retries, after: wait))
             }, {
-                if retried > 0 { await tally?.note(CallNote.retrying(retried, of: policy.retries)) }
+                if retried > 0 { await tally?.note(PaizoRetries.message(retry: retried, of: policy.retries)) }
                 return try await body()
             })
             if retried > 0 { await tally?.note(nil) }

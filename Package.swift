@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.63.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.64.0")
     ],
     targets: [
         // The published adventures the app ships with: their numbers, names, levels and covers. It uses only the

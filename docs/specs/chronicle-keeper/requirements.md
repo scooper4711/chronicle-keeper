@@ -544,7 +544,8 @@ have none.
 - **R9.5** The repository holds no real account data; fixtures are sanitized.
 - **R9.7** Requests to paizo.com go one at a time, each at least half a second after the last answer
   (chronicle-keeper#125). Its Organized Play pages run on an old server, and a refresh, or a new user's first with
-  every boon to download, is many requests in a row.
+  every boon to download, is many requests in a row. A request canceled before its turn is never sent, and a
+  refresh or sign-in stopped that way shows no error.
 - **R9.8** A step that reads paizo.com (a tab read and parsed, the whole Sessions crawl, a PDF, a reward list, the
   sign-in) is tried again when it fails in a way that passes: a dropped or slow connection, an HTTP 5xx, an outage
   page, or a page that can't be read. At most 5 retries, after 1, 2, 3, 4 and 5 seconds (chronicle-keeper#156, the

@@ -44,9 +44,9 @@ paizo.com is an old WebObjects site.
 
 - `Networking/`: `HTTPClient` and `URLSessionHTTPClient` (sets the user agent, R9.4; the adventure finder's cover
   pictures load through a `URLSession` of their own in `AdventureFinderRows`, with the same user agent),
-  `PacedHTTPClient` in front of it for paizo.com (R9.7: a `RequestGate` actor lets one request through at a time,
-  in order, half a second after the last answer), `OrganizedPlayClient` (actor: sign-in, paging with a total check,
-  PDFs; each step runs through its `RetryPolicy`, R9.8, which the app sets to `.paizo` and tests leave at `.none`), `FailureMessage` and `SignInReply` (R1.6).
+  `PacedHTTPClient` in front of it for paizo.com (R9.7: the kit's `PaizoQueue` lets one request through at a time,
+  in order, half a second after the last answer, and never sends one that was canceled before its turn), `OrganizedPlayClient` (actor: sign-in, paging with a total check,
+  PDFs; each step runs through the kit's `PaizoRetries`, R9.8, which the app sets to `.standard` and tests leave at `.none`; `PaizoRetries.isPassing` in `PassingFailure.swift` says which failures pass), `FailureMessage` and `SignInReply` (R1.6).
   - The kept password goes out only through the kit's `KeptPassword` (R9.9). `AccountSession.LiveAccount` makes the
     one the whole app shares, from the Keychain's store that `ChronicleKeeperApp` hands it, and gives it to the
     client; nothing else keeps the store, and a SwiftLint rule (`one_keychain_store`) keeps it that way. The client

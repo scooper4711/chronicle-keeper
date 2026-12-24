@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
 @testable import ChronicleKeeperKit
@@ -8,7 +9,7 @@ import Testing
 struct SignInRetryTests {
     private let account = Credentials(email: "player@example.com", password: "s3cret pass&")
     /// Five retries that don't wait.
-    private let retry = RetryPolicy(retries: 5, step: .zero) { _ in /* No wait in a test. */ }
+    private let retry = PaizoRetries(retries: 5, step: .zero) { _ in /* No wait in a test. */ }
 
     /// The signed-in site, where paizo.com refuses the password.
     private func refusingStub() throws -> StubHTTPClient {
@@ -152,7 +153,7 @@ private final class Alternation: @unchecked Sendable {
 }
 
 /// True for the first `count` calls, then false.
-private final class Countdown: @unchecked Sendable {
+final class Countdown: @unchecked Sendable {
     private let lock = NSLock()
     private var left: Int
 
