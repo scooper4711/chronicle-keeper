@@ -5,7 +5,8 @@
 # (LevelTable), and the covers of those a session names without a scenario number: standalone adventures, Adventure
 # Path volumes, modules, one-shots, and the intros that only the catalog numbers (CoverTable). The app asks Warhorn
 # for a numbered adventure's cover. adventures-by-hand.json adds adventures without a number that paizo.com names too
-# differently from Warhorn to be found, under paizo.com's name, with the publisher's levels. Run it before each release, read the changed rows, then commit the result.
+# differently from Warhorn to be found, under paizo.com's name, with the publisher's levels. Run it before each
+# release, read the changed rows, then commit the result.
 #
 #   scripts/update-adventures.sh
 #
@@ -39,7 +40,8 @@ HOSTS="^https://($PAIZO|$PAIZO_STORE|$PAIZO_BUCKETS)/"
 
 # The adventures the four campaigns publish, each with its levels and, unless the app looks its cover up by number,
 # its cover on those servers. By number go season scenarios (but not their intros, which the Sessions tab doesn't
-# number), numbered quests and bounties. An adventure with neither levels nor a cover has nothing to tell.
+# number), numbered quests and bounties. Levels count only when Warhorn has both the lowest and the highest: one alone
+# would be a guess at the other. An adventure with neither levels nor a cover has nothing to tell.
 # shellcheck disable=SC2016 # $hosts and the names after it are jq variables, not the shell's.
 ROWS='
   select(.isCustom | not)
@@ -47,10 +49,9 @@ ROWS='
   | select(.name | test("Scenario Pending|Infinite Scenario|SHOULD NOT BE SCHEDULED") | not)
   | (.name | (test("^[PS]FS[12] [0-9]+-[0-9]+") and (test(": Intro:") | not))
       or test("Quest[^#]*#[0-9]+|Bounty [0-9]+")) as $numbered
-  | (.minLevel // .maxLevel // 0) as $lowest
-  | (.maxLevel // $lowest) as $highest
+  | ([.minLevel, .maxLevel] | map(select(. != null and . > 0)) | sort) as $levels
   | {campaign: .campaign.code, name}
-    + (if $lowest > 0 then {lowest: ([$lowest, $highest] | min), highest: ([$lowest, $highest] | max)} else {} end)
+    + (if ($levels | length) == 2 then {lowest: $levels[0], highest: $levels[1]} else {} end)
     + (if ($numbered | not) and ((.coverArtUrl // "") | test($hosts)) then {cover: .coverArtUrl} else {} end)
   | select(has("lowest") or has("cover"))
 '
