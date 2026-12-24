@@ -73,7 +73,7 @@ struct SignInRetryTests {
         }
         let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
         let refusal = "That email address and password combination is not valid."
-        await #expect(throws: OrganizedPlayError.signInRejected(paizoSays: refusal)) {
+        await #expect(throws: KeptPasswordError.refused(saying: refusal)) {
             try await client.fetchAccount()
         }
         #expect(posts(stub) == 1)
@@ -88,6 +88,17 @@ struct SignInRetryTests {
         let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
         await #expect(throws: URLError.self) { try await client.fetchAccount() }
         #expect(posts(stub) == 2)
+    }
+
+    /// A refusal without a reason may also be a change on paizo.com, and says so (R1.6).
+    @Test func aRefusalWithoutAReasonNamesBothCauses() async throws {
+        let stub = try OrganizedPlayClientTests().signedInStub()
+        let signIn = try Fixture.text("sign-in")
+        stub.on("myAccount/player") { HTTPResponse(data: Data(signIn.utf8)) }
+        stub.on("/ajax/", method: "POST") { HTTPResponse(data: Data(signIn.utf8)) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
+        await #expect(throws: OrganizedPlayError.signInRejected(paizoSays: "")) { try await client.fetchAccount() }
+        #expect(posts(stub) == 1)
     }
 
     /// The reward lists are due, and would sign in again after the refused read (#256).
@@ -105,7 +116,8 @@ struct SignInRetryTests {
         store.load()
         await store.refresh()
         await store.waitForRewards()
-        #expect(store.errorMessage?.contains("didn't accept the sign-in") == true)
+        let refusal = "That email address and password combination is not valid."
+        #expect(store.errorMessage == "Signing in failed: “\(refusal)” Update your password under Accounts.")
         #expect(posts(stub) == 1)
     }
 
@@ -120,7 +132,8 @@ struct SignInRetryTests {
         let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
         let link = OrganizedPlayCardLink(
             title: "Organized Play", downloadURL: try #require(URL(string: "https://paizo.com/downloadOrgPlayCard")))
-        await #expect(throws: OrganizedPlayError.self) { _ = try await client.cardPDF(from: link) }
+        let refusal = "That email address and password combination is not valid."
+        await #expect(throws: KeptPasswordError.refused(saying: refusal)) { _ = try await client.cardPDF(from: link) }
         #expect(posts(stub) == 1)
     }
 }

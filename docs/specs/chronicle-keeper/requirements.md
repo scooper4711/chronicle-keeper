@@ -514,7 +514,8 @@ have none.
     one, as they would sign in with a password it may just have refused (#256).
 - **R9.9** Once paizo.com refused the stored password, the app doesn't send it again by itself, also not at a later
   launch (#256; the suite's rule, tabletop-kit's accounts R4.4 to R4.9): a row of refused sign-ins could lock the
-  account. Only signing in or updating the password in Accounts sends one, and the status bar says so. Refresh doesn't.
+  account. Only signing in or updating the password in Accounts sends one, and the status bar says so, with
+  Paizo's own words when the refusal has just come. Refresh doesn't send it.
   - A password that iCloud Keychain brought after the refusal is sent once.
   - Without an answer, the stored password is sent at most twice in one run of the app, whatever asks for it. After
     that, each Refresh the user presses may send it once more.
