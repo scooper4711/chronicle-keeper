@@ -27,7 +27,7 @@ public struct ProgressCalculator: Sendable {
             trackSource: trackSource, xp: xp, xpSource: xpSource
         )
         // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
-        // hold the credit only to lose it. An even one was offered once, and still counts.
+        // hold the credit only to lose it. Levels without a pregen were offered once, and still count.
         progress.pregenLevel = settings.wealth.pregenLevels[session.keyWithinCharacter]
             .flatMap { pregenLevels(for: session)?.contains($0) == true ? $0 : nil }
         progress.isPregenCredit = progress.pregenLevel != nil || isPregenCredit(session)
@@ -37,12 +37,12 @@ public struct ProgressCalculator: Sendable {
         return progress
     }
 
-    /// The pregens' levels to offer for a session (R2.13): the odd ones, as there are no even-level pregens (Stephen,
-    /// 2026-12-24). An even one marked before that was known still counts, so it stays on offer until the player picks
-    /// another. Empty where there is nothing to choose.
+    /// The pregens' levels to offer for a session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24). Another
+    /// level marked before that was known still counts, so it stays on offer until the player picks a different one.
+    /// Empty where there is nothing to choose.
     public func offeredPregenLevels(for progress: SessionProgress) -> [Int] {
         guard let levels = pregenLevels(for: progress.session) else { return [] }
-        return (levels.lowest...levels.highest).filter { !$0.isMultiple(of: 2) || $0 == progress.pregenLevel }
+        return (levels.lowest...levels.highest).filter { [1, 3, 5].contains($0) || $0 == progress.pregenLevel }
     }
 
     /// The levels of the pregens a session's mark can name (R2.13): the adventure's, or every character level

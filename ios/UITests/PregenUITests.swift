@@ -14,7 +14,7 @@ final class PregenUITests: DemoAppTestCase {
         scrollIntoView(playedAs)
         playedAs.tap()
         XCTAssertTrue(app.buttons["A Level 1 Pregen"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertFalse(app.buttons["A Level 2 Pregen"].firstMatch.exists, "there are no even-level pregens")
+        XCTAssertFalse(app.buttons["A Level 2 Pregen"].firstMatch.exists, "there is no level 2 pregen")
         app.buttons["A Level 3 Pregen"].firstMatch.tap()
         let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'given to a 1st-level character'"))
         XCTAssertTrue(note.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
