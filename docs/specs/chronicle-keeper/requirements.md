@@ -508,8 +508,8 @@ have none.
   retried, nor is any step that could have saved something on paizo.com (the app has none).
   - A password paizo.com answered is never sent again because a later request failed: the sign-in's requests are
     retried one by one, and when the page that shows whether it was accepted can't be read, the step ends (#196).
-    The POST of a password, typed or stored, is tried at most once more, as paizo.com may have refused it before its
-    answer was lost, and then ends its step (#256).
+    When its answer gets lost, paizo.com may have refused it already. So a typed password is sent once for each press
+    of Sign In, and the stored one at most once more by itself, which then ends its step (#256, R9.9).
   - A refresh that couldn't read the account asks paizo.com for nothing more: the reward lists wait for the next
     one, as they would sign in with a password it may just have refused (#256).
 - **R9.9** Once paizo.com refused the stored password, the app doesn't send it again by itself, also not at a later

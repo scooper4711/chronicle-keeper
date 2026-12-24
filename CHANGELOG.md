@@ -54,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An account with Adventure Card Society sessions can refresh again. Those sessions aren't shown, as before
 - When paizo.com refuses your password, Chronicle Keeper no longer sends it again by itself, not even the next time
   you open the app, and says to update it under Accounts. When paizo.com's answer gets lost, it no longer sends the
-  same password again and again
+  same password again and again, and a password you just typed goes out only when you press Sign In
 - When paizo.com drops the connection, Chronicle Keeper says that paizo.com didn't answer, instead of that you are not
   connected to the internet
 - A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of

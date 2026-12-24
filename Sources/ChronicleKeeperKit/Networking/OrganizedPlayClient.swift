@@ -40,11 +40,11 @@ public actor OrganizedPlayClient {
     /// can't leave the working session on another account. Once kept, the working session is dropped.
     public func signIn(_ account: Credentials) async throws {
         await tally?.expect(3)
-        // One session for the whole sign-in. A password paizo.com answered is never sent again (#196); it is sent at
-        // most once more for an answer lost on the way.
+        // One session for the whole sign-in. The password is sent once, even when the answer gets lost: paizo.com may
+        // have refused it, and only the user sends it again.
         let checking = http.freshSession()
         let request = try await retrying { try await signInForm(via: checking) }(account)
-        let (reply, check) = try await retrying(with: retry.limited(to: 1)) {
+        let (reply, check) = try await retrying(with: retry.limited(to: 0)) {
             try await submit(request, via: checking) {
                 try await get(endpoints.summaryPage, operation: "Checking the sign-in", via: checking)
             }
