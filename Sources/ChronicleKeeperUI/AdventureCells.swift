@@ -116,14 +116,17 @@ struct AdventureCells {
 
     /// The XP the Chronicle awards, as the Guide's rules give it (slow track already applied). "Progress" (see
     /// `progressCell`) shows what actually counted, which can be less when this was a held Chronicle (R2.7).
-    @ViewBuilder
     var xpAwarded: some View {
-        HStack(spacing: 2) {
-            Text(XPText.of(progress.xp)).monospacedDigit()
-            let note = SessionCaption.note(on: progress)
-            if !note.isEmpty { Text(note).font(.caption2).quiet() }
+        Text(XPText.of(progress.xp)).monospacedDigit().help(SessionExplanation.xp(progress))
+    }
+
+    /// What there is to say about that XP, such as "(not counted yet)"; nothing for an ordinary session.
+    @ViewBuilder
+    var xpNote: some View {
+        let note = SessionCaption.note(on: progress)
+        if !note.isEmpty {
+            Text(note).help(SessionExplanation.xp(progress)).accessibilityIdentifier("xp-note")
         }
-        .help(SessionExplanation.xp(progress))
     }
 
     /// The Track column's menu, plain text in the table's rows.

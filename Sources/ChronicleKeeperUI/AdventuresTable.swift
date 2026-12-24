@@ -155,20 +155,23 @@ struct AdventureRow: View {
 }
 
 /// One session on two lines, for narrow screens: the adventure, then its date, level, kind, reputation, track and XP.
+/// The note about the XP has the line below, as beside it the note broke up the date and the kind on a phone (#270).
+/// Where the facts don't fit on one line, the track and XP get their own, with the note at its end.
 struct CompactAdventureRow: View {
     let cells: AdventureCells
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             cells.title
-            HStack(spacing: 8) {
-                cells.date
-                HStack(spacing: 2) { Text("Lv"); cells.level }
-                Text(cells.progress.kind.displayName)
-                HStack(spacing: 2) { Text("Rep"); cells.reputation }
-                Spacer()
-                cells.trackMenu
-                HStack(spacing: 2) { cells.xpAwarded; Text("XP") }
+            ViewThatFits(in: .horizontal) {
+                VStack(alignment: .trailing, spacing: 4) {
+                    HStack(spacing: 8) { played; Spacer(minLength: 0); counted }
+                    note
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) { played }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) { counted; note }
+                }
             }
             cells.progressCell
             .font(.caption)
@@ -176,6 +179,20 @@ struct CompactAdventureRow: View {
         }
         .font(.callout)
         .chronicleDropTarget(for: cells.sheet)
+    }
+
+    @ViewBuilder private var played: some View {
+        cells.date
+        HStack(spacing: 2) { Text("Lv"); cells.level }
+        Text(cells.progress.kind.displayName)
+        HStack(spacing: 2) { Text("Rep"); cells.reputation }
+    }
+
+    private var note: some View { cells.xpNote.font(.caption).quiet() }
+
+    @ViewBuilder private var counted: some View {
+        cells.trackMenu
+        HStack(spacing: 2) { cells.xpAwarded; Text("XP") }
     }
 }
 
