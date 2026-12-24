@@ -1,11 +1,15 @@
 import Foundation
 
-/// When a credit given to a 1st-level character below its adventure's range applies (R2.13): a pregen's Chronicle,
-/// or GM credit, which the Guide treats as a pregen at the adventure's lowest level. The Guide lets the player
-/// apply it at once, with gold as if at 1st level, or hold it until the character reaches that level.
+/// When a Chronicle below the level it would wait for applies (R2.13).
 public enum CreditTiming: String, Sendable, CaseIterable {
+    /// At once if the character is at 1st level, with gold as if at 1st level, which the Guide allows for a pregen's
+    /// Chronicle and for GM credit. Above 1st level it counts as no choice.
     case atOnce
+    /// Once the character reaches the level, as the Guide says.
     case held
+    /// At the character's level when it was played, by the player's word against the Guide's rule: the app may have
+    /// the level wrong. It is flagged in words wherever it counts below the level (Stephen, 2026-12-24).
+    case whenPlayed
 }
 
 extension CharacterWealth {

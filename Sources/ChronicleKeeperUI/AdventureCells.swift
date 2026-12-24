@@ -22,11 +22,13 @@ struct AdventureCells {
     /// The level the credit landed at: "3", or "3*" when it was a held Chronicle (see `progressCell` for how far
     /// into that level it left the character).
     var level: some View {
-        let isMarked = progress.isOutOfLevelRange || progress.wasHeld
+        let isMarked = progress.isOutOfLevelRange || progress.wasHeld || progress.countsBelowLevel
         return Text(isMarked ? "\(progress.creditLevel)*" : "\(progress.creditLevel)")
             .monospacedDigit()
             .help(SessionExplanation.heldChronicle(progress))
-            .accessibilityLabel(progress.waitsForLevel != nil
+            .accessibilityLabel(progress.countsBelowLevel
+                ? SessionExplanation.heldChronicle(progress)
+                : progress.waitsForLevel != nil
                 ? SessionFactText.level(progress)
                 : isMarked
                 ? "Credited at level \(progress.creditLevel): played at level \(progress.levelWhenPlayed), "
@@ -118,9 +120,8 @@ struct AdventureCells {
     var xpAwarded: some View {
         HStack(spacing: 2) {
             Text(XPText.of(progress.xp)).monospacedDigit()
-            if progress.xpLost > 0 || !progress.counts {
-                Text(SessionCaption.lostText(of: progress)).font(.caption2).quiet()
-            }
+            let note = SessionCaption.note(on: progress)
+            if !note.isEmpty { Text(note).font(.caption2).quiet() }
         }
         .help(SessionExplanation.xp(progress))
     }

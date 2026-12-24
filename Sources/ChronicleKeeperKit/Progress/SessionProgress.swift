@@ -26,10 +26,12 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     /// The character's level at the start of the session: their starting level plus the XP of every earlier session,
     /// each on its own track.
     public internal(set) var levelWhenPlayed = 1
-    /// Whether that level was outside the adventure's level range. A Chronicle applied later than it was earned
-    /// (a pregen, or a held Chronicle credited once the character catches up) can do this; see "Applying Credit"
-    /// in the Guide to Organized Play. The level is still shown, marked, rather than hidden.
-    public internal(set) var isOutOfLevelRange = false
+    /// Whether that level was below the adventure's level range (see "Applying Credit" in the Guide to Organized
+    /// Play). The level is still shown, marked, rather than hidden.
+    public var isOutOfLevelRange: Bool {
+        guard counts, let range = AdventureClassifier.levelRange(of: session.adventure) else { return false }
+        return levelWhenPlayed < range.lowest
+    }
     /// The level the credit is treated as applied at: `levelWhenPlayed`, or, when that falls outside the
     /// adventure's level range, the nearest level inside it. A held Chronicle isn't applied until the character
     /// reaches the pregen's level (Applying Credit), and this is our best stand-in for that level without
@@ -55,9 +57,14 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var isReplayed = false
     /// The level of the pregen the session was played as (R2.13), or nil when the character played it.
     public internal(set) var pregenLevel: Int?
-    /// When a credit given to a 1st-level character below the adventure's range applies (R2.13); nil where the
-    /// session can't have the choice. A pregen's applies at once unless the player chose otherwise, GM credit waits.
-    public internal(set) var creditTiming: CreditTiming?
+    /// Whether the Guide lets a 1st-level character apply the credit at once below the range (R2.13).
+    var isPregenCredit = false
+    /// When the credit applies, should it reach the character below the level it waits for: the player's choice, or
+    /// the default.
+    var creditTiming = CreditTiming.held
+    /// The level the credit waits for, or would have waited for had it not applied early; nil when the character had
+    /// that level already.
+    public internal(set) var heldLevel: Int?
     /// Whether the credit waited for the character to reach a level: below the adventure's range, or below the
     /// pregen's level (R2.6, R2.13).
     public internal(set) var wasHeld = false
@@ -65,13 +72,21 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     /// credited so far, though `xpLost` holds its XP out of the totals until then. Nil once it applied.
     public internal(set) var waitsForLevel: Int?
 
+    /// Whether the Guide's own choice for a 1st-level character is open: now, or held (R2.13).
+    public var hasFirstLevelChoice: Bool { heldLevel != nil && isPregenCredit && levelWhenPlayed == 1 }
+
+    /// Whether the credit counts below the level the Guide holds it for, because the player says so. The app says it
+    /// in words wherever the session shows, for as long as it is so (Stephen, 2026-12-24).
+    public var countsBelowLevel: Bool { heldLevel != nil && !wasHeld && !hasFirstLevelChoice }
+
     /// The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's
     /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13). Held GM credit
     /// is for the level it applies at: "A GM's character receives credit for the level range they are in when the
-    /// Chronicle is applied".
+    /// Chronicle is applied". One that counts below its level is for the character's level, as the Guide's own early
+    /// case is.
     public var goldLevel: Int {
         if session.isGameMaster, wasHeld { return creditLevel }
-        guard let pregenLevel, wasHeld || levelWhenPlayed > 1 else { return levelWhenPlayed }
+        guard let pregenLevel, wasHeld || levelWhenPlayed > 1, !countsBelowLevel else { return levelWhenPlayed }
         return pregenLevel
     }
 

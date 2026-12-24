@@ -75,9 +75,9 @@ struct CreditTimingTests {
         var settings = CharacterSettings()
         settings.wealth.setCreditTiming(.atOnce, of: played.keyWithinCharacter)
         let held = try progress(played, in: pathfinder.history(of: [played], settings: settings))
-        #expect(held.creditTiming == nil && held.waitsForLevel == 3)
+        #expect(held.wasHeld && held.waitsForLevel == 3)
         let firstEdition = ProgressCalculator(campaign: .pathfinder1)
-        #expect(!firstEdition.offersCreditTiming(for: gmCredit(), pregenLevel: nil))
+        #expect(!firstEdition.isPregenCredit(gmCredit()))
         #expect(settings.wealth.creditTimings[played.keyWithinCharacter] == "atOnce")
     }
 
