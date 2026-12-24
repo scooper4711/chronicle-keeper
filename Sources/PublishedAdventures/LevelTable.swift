@@ -13,6 +13,9 @@ public struct LevelTable: Sendable {
     /// The table the app ships with.
     public static let bundled = LevelTable(rows: AdventureRow.bundled)
 
+    /// A table that knows nothing, for what paizo.com's descriptions say alone.
+    public static let empty = LevelTable(rows: [])
+
     private let byCode: [Key: ClosedRange<Int>]
     private let byName: [Key: ClosedRange<Int>]
 

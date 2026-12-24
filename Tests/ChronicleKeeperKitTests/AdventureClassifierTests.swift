@@ -71,8 +71,8 @@ struct AdventureClassifierTests {
         ("A Pathfinder Society Scenario designed for level 5 pregenerated characters.", 5, 5)
     ])
     func levelRange(summary: String, lowest: Int, highest: Int) {
-        let range = AdventureLevels.described(in: summary)
-        #expect(range == LevelRange(lowest: lowest, highest: highest))
+        let range = DescribedLevels.levels(in: summary)
+        #expect(range == lowest...highest)
     }
 
     @Test(arguments: [
@@ -87,7 +87,7 @@ struct AdventureClassifierTests {
     }
 
     @Test func noLevelRangeWithoutADescription() {
-        #expect(AdventureLevels.described(in: "") == nil)
+        #expect(DescribedLevels.levels(in: "") == nil)
     }
 
     @Test(arguments: [

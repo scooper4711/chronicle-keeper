@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// A character with its sessions, XP and level.
 public struct CharacterRecord: Hashable, Sendable, Identifiable {
@@ -29,7 +30,8 @@ public struct CharacterRoster: Sendable {
     public private(set) var unmatchedBoons: [Boon] = []
 
     public init(
-        summaries: [CharacterSummary], sessions: [PlayedSession], settings: [String: CharacterSettings] = [:]
+        summaries: [CharacterSummary], sessions: [PlayedSession], settings: [String: CharacterSettings] = [:],
+        table: LevelTable = .bundled
     ) {
         let matcher = CharacterMatcher(summaries: summaries)
         var byNumber: [String: [PlayedSession]] = [:]
@@ -45,7 +47,7 @@ public struct CharacterRoster: Sendable {
         let eventDates = EventDates(sessions: sessions)
         let unreported = UnreportedSessions(sessions: sessions)
         characters = summaries.map { summary in
-            let calculator = ProgressCalculator(campaign: summary.campaign, eventDates: eventDates)
+            let calculator = ProgressCalculator(campaign: summary.campaign, eventDates: eventDates, table: table)
             let settings = settings[summary.number] ?? CharacterSettings()
             // The sheets added ahead of their report count as sessions (R1.14), newer than the rest of their day.
             let played = unreported.sessions(of: summary, settings: settings) + (byNumber[summary.number] ?? [])

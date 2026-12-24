@@ -23,13 +23,16 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public let trackSource: TrackSource
     public let xp: Double
     public let xpSource: XPSource
+    /// The levels its adventure is for, as far as the reckoning knew them: every rule reads these, so that one
+    /// reckoned with another table (the notice about new levels, #202) holds together.
+    public internal(set) var levels: LevelRange?
     /// The character's level at the start of the session: their starting level plus the XP of every earlier session,
     /// each on its own track.
     public internal(set) var levelWhenPlayed = 1
     /// Whether that level was below the adventure's level range (see "Applying Credit" in the Guide to Organized
     /// Play). The level is still shown, marked, rather than hidden.
     public var isOutOfLevelRange: Bool {
-        guard counts, let range = session.levelRange else { return false }
+        guard counts, let range = levels else { return false }
         return levelWhenPlayed < range.lowest
     }
     /// The level the credit is treated as applied at: `levelWhenPlayed`, or, when that falls outside the

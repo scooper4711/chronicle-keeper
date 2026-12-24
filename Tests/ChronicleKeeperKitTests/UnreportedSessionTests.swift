@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -180,7 +181,7 @@ struct UnreportedSessionTests {
     @Test func aRangesSummaryReadsBackAsTheRange() {
         for range in [LevelRange(lowest: 1, highest: 4), LevelRange(lowest: 5, highest: 5)] {
             let adventure = AdventureReference(productID: "", title: "#1-01", summary: range.summaryText)
-            #expect(AdventureLevels.described(in: adventure.summary) == range)
+            #expect(DescribedLevels.levels(in: adventure.summary) == range.lowest...range.highest)
         }
     }
 
