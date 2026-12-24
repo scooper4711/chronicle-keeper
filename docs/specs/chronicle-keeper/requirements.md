@@ -338,6 +338,7 @@ adventures played, faction reputation, XP and level.
   - It comes once the account and the player's own data are there, after the other devices' changes or 30 seconds,
     and never over another sheet or alert. It counts as seen when it is on the screen.
   - A session the player lets count when played isn't listed, nor one that was held and has applied since.
+  - It names Played As only where a listed session's page has it: not for GM credit, nor where no pregen fits (R2.13).
   - A new install gets none, nor does someone who was signed out at launch, whose saved account is gone, nor the
     demo account, except for its UI test (`-showsLevelNotice`).
 
@@ -601,6 +602,8 @@ have none.
   window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
   opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
   what is typed there stays when the iPad is turned.
+  Its facts take one line, or two where one is too short, with the note about its XP beside or below the XP (#270).
+  When that changes, the explanation of an estimated date closes.
   At the accessibility text sizes, on every device, each session instead shows its title, date, level and track,
   kind with XP and reputation, and progress under one another, and none of these wraps inside a word. What a
   section has beside its title goes under it there, the adventures' sort order on a line of its own (#225).

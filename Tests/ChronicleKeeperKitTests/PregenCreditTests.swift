@@ -102,7 +102,7 @@ struct PregenCreditTests {
         let calculator = ProgressCalculator(campaign: campaign)
         let marks = marked.map { [session: $0] } ?? [:]
         let history = calculator.history(of: [session], settings: settings(pregens: marks))
-        return calculator.offeredPregenLevels(for: try progress(session, in: history))
+        return try progress(session, in: history).offeredPregenLevels
     }
 
     @Test func onlyThePregensThereAreAreOffered() throws {

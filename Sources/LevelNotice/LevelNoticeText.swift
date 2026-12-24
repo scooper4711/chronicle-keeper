@@ -19,10 +19,9 @@ extension LevelNotice {
     /// What the player can do, a paragraph each.
     public var advice: [String] {
         if isEmpty { return [] }
-        return hasWaitingXP ? [
-            "Played with a pregen? Open the session and choose it under Played As.",
-            "Was your character a higher level than shown here? Open the session and change Applies."
-        ] : ["Open a session to see why, or to change it."]
+        guard hasWaitingXP else { return ["Open a session to see why, or to change it."] }
+        return (canBePregens ? ["Played with a pregen? Open the session and choose it under Played As."] : [])
+            + ["Was your character a higher level than shown here? Open the session and change Applies."]
     }
 }
 
@@ -36,7 +35,7 @@ extension SessionChange {
         case .gains(let xp): "\(XPText.of(xp)) XP more counts now"
         case .dropsPregen(let level, let levels, let waitsFor):
             "Marked as a level \(level) pregen, but this adventure is for \(levels.displayText.lowercased()), so "
-                + "the mark no longer counts. You can choose another under Played As."
+                + "the mark no longer counts." + (offersPregens ? " You can choose another under Played As." : "")
                 + (waitsFor.map { " Held until level \($0)." } ?? "")
         }
     }

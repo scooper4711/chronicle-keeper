@@ -28,6 +28,11 @@ public struct LevelNotice: Equatable, Sendable {
     public var hasWaitingXP: Bool {
         characters.contains { $0.sessions.contains(where: \.waitsNow) }
     }
+
+    /// Whether any of the XP that waits can be a pregen's, by what its session's page offers.
+    var canBePregens: Bool {
+        characters.contains { $0.sessions.contains { $0.waitsNow && $0.offersPregens } }
+    }
 }
 
 /// One character's part of the notice.
@@ -76,6 +81,8 @@ public struct SessionChange: Equatable, Sendable, Identifiable {
     /// The adventure's title with its levels.
     public let title: String
     public let effect: Effect
+    /// Whether its page has Played As, which it hasn't for GM credit, nor where no pregen fits the levels.
+    let offersPregens: Bool
 
     /// Whether its XP waits now and didn't before.
     var waitsNow: Bool {
@@ -92,6 +99,7 @@ public struct SessionChange: Equatable, Sendable, Identifiable {
         let levels = now.levels.map { " (\($0.shortText))" } ?? ""
         title = now.session.adventure.shownTitle + levels
         self.effect = effect
+        offersPregens = !now.offeredPregenLevels.isEmpty
     }
 
     private static func effect(_ before: SessionProgress, _ now: SessionProgress) -> Effect? {

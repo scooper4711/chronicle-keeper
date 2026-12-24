@@ -8,7 +8,7 @@ import Testing
 struct LevelNoticeTests {
     private let table = LevelTable(rows: (1...4).map {
         AdventureRow(campaign: "PFS2", name: "PFS2 9-0\($0): For Third Level", levels: 3...3)
-    })
+    } + [AdventureRow(campaign: "PFS2", name: "PFS2 9-07: For Seventh Level", levels: 7...10)])
     private let who = CharacterSummary(
         number: "123456-2001", campaign: .pathfinder2, name: "Valeria Stonebrook", factions: [], standing: [])
 
@@ -88,23 +88,34 @@ struct LevelNoticeTests {
         #expect(notice.characters.flatMap(\.sessions).map(\.effect) == [.loses(xp: 4)])
     }
 
-    /// A pregen's level the adventure turns out not to have: the mark waited for level 7, and now does nothing.
+    /// A pregen's level the adventure turns out not to have: the mark waited for level 5, and now does nothing.
     @Test func aPregenMarkOutsideTheLevelsIsNamed() {
         let played = unknown(1, day: 1)
         let notice = notice([played]) {
-            $0.wealth.pregenLevels[played.keyWithinCharacter] = 7
+            $0.wealth.pregenLevels[played.keyWithinCharacter] = 5
             $0.wealth.creditTimings[played.keyWithinCharacter] = "held"
         }
         #expect(notice.characters.flatMap(\.sessions).map(\.explanation) == [
-            "Marked as a level 7 pregen, but this adventure is for level 3, so the mark no longer counts. "
+            "Marked as a level 5 pregen, but this adventure is for level 3, so the mark no longer counts. "
                 + "You can choose another under Played As."
+        ])
+    }
+
+    /// No pregen fits levels 7 to 10, so the session's page has no Played As and the notice doesn't send anyone there.
+    @Test func whereNoPregenFitsPlayedAsIsNotNamed() {
+        let played = unknown(7, day: 1)
+        #expect(notice([played]).advice.map { $0.contains("Played As") } == [false])
+        let marked = notice([played]) { $0.wealth.pregenLevels[played.keyWithinCharacter] = 5 }
+        #expect(marked.characters.flatMap(\.sessions).map(\.explanation) == [
+            "Marked as a level 5 pregen, but this adventure is for levels 7–10, so the mark no longer counts. "
+                + "Held until level 7."
         ])
     }
 
     /// At 1st level a pregen's Chronicle applied at once; without the mark, the session's own levels hold it.
     @Test func aDroppedMarkThatLeavesTheXPWaitingSaysSo() {
         let played = unknown(1, day: 1)
-        let notice = notice([played]) { $0.wealth.pregenLevels[played.keyWithinCharacter] = 7 }
+        let notice = notice([played]) { $0.wealth.pregenLevels[played.keyWithinCharacter] = 5 }
         #expect(notice.hasWaitingXP && notice.characters.map(\.total) == ["now 4 XP less"])
         #expect(notice.characters.first?.sessions.first?.explanation.hasSuffix(" Held until level 3.") == true)
     }
@@ -114,7 +125,7 @@ struct LevelNoticeTests {
         let played = unknown(1, day: 5)
         let notice = notice([played]) {
             $0.startingLevel = 3
-            $0.wealth.pregenLevels[played.keyWithinCharacter] = 7
+            $0.wealth.pregenLevels[played.keyWithinCharacter] = 5
         }
         #expect(notice.characters.map(\.total) == ["now 4 XP more"])
     }

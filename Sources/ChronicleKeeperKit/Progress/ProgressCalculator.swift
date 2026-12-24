@@ -33,21 +33,17 @@ public struct ProgressCalculator: Sendable {
         progress.levels = levels(of: session)
         // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
         // hold the credit only to lose it. Levels without a pregen were offered once, and still count.
-        progress.pregenLevel = settings.wealth.pregenLevels[session.keyWithinCharacter]
-            .flatMap { pregenLevels(for: session)?.contains($0) == true ? $0 : nil }
+        let pregenLevels = pregenLevels(for: session)
+        let marked = settings.wealth.pregenLevels[session.keyWithinCharacter]
+            .flatMap { pregenLevels?.contains($0) == true ? $0 : nil }
+        progress.pregenLevel = marked
+        progress.offeredPregenLevels = (pregenLevels.map { Array($0.lowest...$0.highest) } ?? [])
+            .filter { [1, 3, 5].contains($0) || $0 == marked }
         progress.isPregenCredit = progress.pregenLevel != nil || isPregenCredit(session)
         // Without a choice, a pregen's applies at once (Stephen, 2026-12-21); all else waits, as it always did.
         progress.creditTiming = settings.wealth.creditTiming(of: session.keyWithinCharacter)
             ?? (progress.pregenLevel != nil ? .atOnce : .held)
         return progress
-    }
-
-    /// The pregens' levels to offer for a session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24). Another
-    /// level marked before that was known still counts, so it stays on offer until the player picks a different one.
-    /// Empty where there is nothing to choose.
-    public func offeredPregenLevels(for progress: SessionProgress) -> [Int] {
-        guard let levels = pregenLevels(for: progress.session) else { return [] }
-        return (levels.lowest...levels.highest).filter { [1, 3, 5].contains($0) || $0 == progress.pregenLevel }
     }
 
     /// The levels of the pregens a session's mark can name (R2.13): the adventure's, or every character level

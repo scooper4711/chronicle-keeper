@@ -143,10 +143,9 @@ struct SessionFacts: View {
                 "Level", text: SessionFactText.level(progress),
                 note: SessionExplanation.heldChronicle(progress))
             SessionFact("Track", note: TrackExplanation.of(progress.trackSource)) { cells.trackButton }
-            let levels = ProgressCalculator(campaign: cells.record.campaign).offeredPregenLevels(for: progress)
-            if !levels.isEmpty {
+            if !progress.offeredPregenLevels.isEmpty {
                 SessionFact("Played As") {
-                    PlayedAsMenu(progress: progress, levels: levels, record: cells.record, store: cells.store)
+                    PlayedAsMenu(progress: progress, record: cells.record, store: cells.store)
                 }
             }
             if CreditTimingMenu.offers(progress) {
