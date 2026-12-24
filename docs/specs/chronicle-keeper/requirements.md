@@ -283,10 +283,9 @@ adventures played, faction reputation, XP and level.
   The Guides' "GM Chronicles" (both second editions) say: "When a Chronicle is assigned to a character who is below
   the lowest level allowed to play the adventure, treat it as if the GM had played a pregenerated character at the
   lowest level allowed to play the adventure." So GM credit given below the range falls under the first case
-  above as well. Where a credit reaches a character at 1st level below the adventure's range, the session's page
-  offers both: apply it now, or hold it until the level it would wait for. Where the range isn't known, any pregen
-  above 1st level has the choice, since only the player can tell (#265). Otherwise only below the range: a pregen above
-  1st level in an adventure that starts at 1st level applies at once, with no choice. A pregen's applies now unless the player
+  above as well. Where a credit reaches a character at 1st level below the level it would wait for, the session's
+  page offers both: apply it now, or hold it until that level. That includes a pregen above 1st level in an
+  adventure that starts at 1st level, or whose levels aren't known (#265). A pregen's applies now unless the player
   holds it (as before); GM credit is held unless the player applies it now (as before), so nothing recorded
   changes until the player picks. The choice is kept with the ledger (`CharacterWealth.creditTimings`, a
   `CreditTiming` per session as text), merges per session, moves with the session's other data, and stays in the

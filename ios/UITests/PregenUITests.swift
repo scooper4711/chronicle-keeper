@@ -15,6 +15,7 @@ final class PregenUITests: DemoAppTestCase {
         choose("A Level 3 Pregen", in: playedAs)
         let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'given to a 1st-level character'"))
         XCTAssertTrue(note.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(element("credit-timing").exists, "The Guide lets the player hold it, in range too (R2.13)")
         saveScreenshots("pregen")
     }
 

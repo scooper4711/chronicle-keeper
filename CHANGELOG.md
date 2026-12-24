@@ -8,9 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- GM credit or a pregen's Chronicle given to a 1st-level character below the adventure's levels can be applied
-  at once, with gold as if at 1st level, or held until the character reaches the adventure, as the Guide to
-  Organized Play allows
+- GM credit below the adventure's levels, or the Chronicle of a pregen above 1st level, given to a 1st-level
+  character can be applied at once, with gold as if at 1st level, or held until the character reaches that level,
+  as the Guide to Organized Play allows
 - A Sell Inventory button beside Add Purchase lists what the character bought before that adventure and still has,
   so several things can be sold at once, with the total shown first
 - A session's page can say it was played with a pregen, and at which level: its credit then waits until the
