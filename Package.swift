@@ -78,6 +78,8 @@ let package = Package(
                 "ChronicleKeeperKit",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
                 "ChronicleKeeperSkinUI",
+                // Only for ItemIconTable, which reads the ledger's icon table.
+                "ChronicleKeeperLedgerUI",
                 .product(name: "ArtPieces", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "PictureTextTestSupport", package: "tabletop-kit"),

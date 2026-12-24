@@ -1,5 +1,5 @@
 import Testing
-@testable import ChronicleKeeperKit
+@testable import ChronicleKeeperLedgerUI
 
 struct ItemIconTableTests {
     private let table = ItemIconTable(tsv: """
