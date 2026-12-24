@@ -195,6 +195,61 @@ struct LevelNoticeKeeperTests {
         #expect(keeper().notice(for: store) == nil && !memory.isSet)
     }
 
+    /// A window that drops the first requests, and is busy for a while.
+    @MainActor
+    private final class FakeWindow {
+        var requestsToDrop = 0
+        var busyFor = 0
+        private(set) var requests = 0
+        private(set) var isShowing = false
+        /// Told when the notice comes on the screen, and at each wait.
+        var appeared: () -> Void = { /* Nobody asked. */ }
+        var waited: () -> Void = { /* Nobody asked. */ }
+
+        var window: LevelNoticeKeeper.Window {
+            LevelNoticeKeeper.Window(
+                isBusy: { self.busyFor > 0 }, show: show, isShowing: { self.isShowing },
+                wait: { _ in
+                    self.busyFor -= 1
+                    self.waited()
+                })
+        }
+
+        private func show(_ notice: LevelNotice?) {
+            guard notice != nil else { return }
+            requests += 1
+            guard requests > requestsToDrop else { return }
+            isShowing = true
+            appeared()
+        }
+    }
+
+    /// The system dropped the request once, on an iPhone just after launch.
+    @Test(arguments: [0, 1, 3])
+    func itAsksAgainUntilItIsOnTheScreen(dropped: Int) async throws {
+        let (keeper, fake) = (keeper(), FakeWindow())
+        fake.requestsToDrop = dropped
+        fake.appeared = keeper.appeared
+        try await keeper.bringUp(for: try store(), on: fake.window)
+        #expect(fake.isShowing && fake.requests == dropped + 1 && memory.isSet)
+    }
+
+    @Test func itWaitsForAnotherSheetToClose() async throws {
+        let fake = FakeWindow()
+        fake.busyFor = 5
+        try await keeper().bringUp(for: try store(), on: fake.window)
+        #expect(fake.isShowing && fake.requests == 1 && fake.busyFor <= 0)
+    }
+
+    /// While this window waits for another one's sheet, the player sees the notice in that one.
+    @Test func aNoticeSeenInAnotherWindowDoesNotComeAgain() async throws {
+        let fake = FakeWindow()
+        fake.busyFor = 3
+        fake.waited = { [memory] in memory.isSet = true }
+        try await keeper().bringUp(for: try store(), on: fake.window)
+        #expect(fake.requests == 0 && !fake.isShowing)
+    }
+
     @Test func theMarkIsKeptOnTheDevice() throws {
         let name = "LevelNoticeKeeperTests"
         let defaults = try #require(UserDefaults(suiteName: name))

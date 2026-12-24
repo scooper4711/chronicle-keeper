@@ -115,6 +115,8 @@ struct LevelNoticePresenter: ViewModifier {
     private struct ShownNotice: Identifiable {
         let id = UUID()
         let notice: LevelNotice
+
+        init(_ notice: LevelNotice) { self.notice = notice }
     }
 
     func body(content: Content) -> some View {
@@ -132,24 +134,18 @@ struct LevelNoticePresenter: ViewModifier {
         guard keeper.isDue, !isOnScreen, session.isDemo == keeper.isForDemo, store.lastRefresh != nil else { return }
         do {
             if !session.isDemo { try await waitForSync() }
-            while !isOnScreen, try await present() { /* Asks again. */ }
+            try await keeper.bringUp(for: store, on: window)
         } catch {
             // Canceled: the account was read again or left, and the task for that looks anew.
         }
     }
 
-    /// Asks for the sheet once nothing else is up; false when no notice is due any more. The system can drop the
-    /// request without a word, as it did in a UI test just after launch, so what isn't up after a moment is taken back.
-    private func present() async throws -> Bool {
-        while OpenSheets.isAnyOpen { try await Task.sleep(for: .seconds(1)) }
-        // Now, not sooner: meanwhile another window may have shown it, or the player changed something.
-        guard let notice = keeper.notice(for: store) else { return false }
-        shown = ShownNotice(notice: notice)
-        try await Task.sleep(for: .seconds(2))
-        guard !isOnScreen else { return true }
-        shown = nil
-        try await Task.sleep(for: .seconds(1))
-        return true
+    private var window: LevelNoticeKeeper.Window {
+        LevelNoticeKeeper.Window(
+            isBusy: { OpenSheets.isAnyOpen },
+            show: { shown = $0.map(ShownNotice.init) },
+            isShowing: { isOnScreen },
+            wait: { try await Task.sleep(for: $0) })
     }
 
     /// A choice made on another device counts, so its changes come first where there are any.
