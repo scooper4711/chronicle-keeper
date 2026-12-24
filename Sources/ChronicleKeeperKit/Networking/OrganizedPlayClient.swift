@@ -17,7 +17,7 @@ public actor OrganizedPlayClient {
     /// Told of each request coming and each answer, for a refresh's progress bar (R1.18).
     let tally: RequestTally?
     /// How a step is tried again when paizo.com stumbles (R9.8); the app passes `.paizo`.
-    private let retry: RetryPolicy
+    let retry: RetryPolicy
     /// How long an answer may take before the status bar says paizo.com is slow (#158).
     private let slowAnswer: Duration
     /// A guard against a pager that never ends.
@@ -221,7 +221,7 @@ public actor OrganizedPlayClient {
         try await retrying(with: retry, body)
     }
 
-    private func retrying<Value>(with policy: RetryPolicy, _ body: () async throws -> Value) async throws -> Value {
+    func retrying<Value>(with policy: RetryPolicy, _ body: () async throws -> Value) async throws -> Value {
         var retried = 0
         do {
             let value = try await policy.run(onRetry: { number, wait in

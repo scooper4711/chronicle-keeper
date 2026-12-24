@@ -21,7 +21,8 @@ extension CharacterStore {
 
     /// Reads the lists again when they are due, without holding up whoever asked. One reading runs at a time, and
     /// only for an account that has been read. A reading that fails leaves the saved lists and says nothing: the
-    /// lists are an extra, and the next refresh tries again.
+    /// lists are an extra, and the next refresh tries again. Only a refresh that read the account asks for them: after
+    /// one that didn't, they would sign in with a password paizo.com may just have refused (#256).
     func startRewardFetch() {
         guard let source = rewardSource, rewardFetch == nil, lastRefresh != nil,
               rewardCatalog?.isStale(at: Date()) ?? true else { return }

@@ -117,7 +117,6 @@ public final class CharacterStore {
         await readAccount()
         startCoverPass()
         nameUnreportedSheets()
-        startRewardFetch()
     }
 
     private func readAccount() async {
@@ -146,6 +145,7 @@ public final class CharacterStore {
         await downloadCard()
         // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
         startBoonDownloads()
+        startRewardFetch()
     }
 
     /// Starts looking covers up, beginning with the adventures of the account that is already saved, and waits for

@@ -73,6 +73,36 @@ struct SignInRetryTests {
         #expect(posts(stub) == 1)
     }
 
+    /// The stored password may have been refused before the answer was lost too (#256).
+    @Test func aStoredPasswordWhosePostTimesOutIsSentTwice() async throws {
+        let stub = try OrganizedPlayClientTests().signedInStub()
+        let signIn = try Fixture.text("sign-in")
+        stub.on("myAccount/player") { HTTPResponse(data: Data(signIn.utf8)) }
+        stub.on("/ajax/", method: "POST") { throw URLError(.timedOut) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
+        await #expect(throws: URLError.self) { try await client.fetchAccount() }
+        #expect(posts(stub) == 2)
+    }
+
+    /// The reward lists are due, and would sign in again after the refused read (#256).
+    @Test @MainActor func aRefreshThatWasRefusedReadsNothingMore() async throws {
+        let repository = InMemoryCharacterRepository()
+        let reader = OrganizedPlayClient(
+            http: try OrganizedPlayClientTests().signedInStub(), credentials: InMemoryCredentialStore())
+        try repository.saveSnapshot(try await reader.fetchAccount())
+        let stub = try refusingStub()
+        let signIn = try Fixture.text("sign-in")
+        stub.on("myAccount/") { HTTPResponse(data: Data(signIn.utf8)) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account), retry: retry)
+        let store = CharacterStore(repository: repository) { try await client.fetchAccount() }
+        store.useRewardSource(client)
+        store.load()
+        await store.refresh()
+        await store.waitForRewards()
+        #expect(store.errorMessage?.contains("didn't accept the sign-in") == true)
+        #expect(posts(stub) == 1)
+    }
+
     @Test func aPDFSendsARefusedStoredPasswordOnce() async throws {
         let stub = try refusingStub()
         let signIn = try Fixture.text("sign-in")

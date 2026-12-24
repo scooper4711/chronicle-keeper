@@ -32,12 +32,18 @@ extension OrganizedPlayClient {
         }
     }
 
-    /// Submits the sign-in form and returns paizo.com's answer.
-    func submitSignIn(
-        _ account: Credentials, counted: Bool = true, via client: HTTPClient
-    ) async throws -> String {
+    /// Submits the sign-in form with the stored password and returns paizo.com's answer. Like a password just typed,
+    /// it is sent at most once more when the answer is lost, as paizo.com may have refused it already; then the step
+    /// ends, since a retry of the whole step would send it again (#256).
+    func submitSignIn(_ account: Credentials, counted: Bool = true, via client: HTTPClient) async throws -> String {
         let request = try await signInRequest(account, counted: counted, via: client)
-        return try await post(request, counted: counted, via: client)
+        do {
+            return try await retrying(with: retry.limited(to: 1)) {
+                try await post(request, counted: counted, via: client)
+            }
+        } catch where !(error is CancellationError) {
+            throw UnretriedFailure(underlying: error)
+        }
     }
 
     /// Opens the sign-in page and fills in its form.
