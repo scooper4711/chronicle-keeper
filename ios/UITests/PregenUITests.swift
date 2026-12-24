@@ -12,7 +12,10 @@ final class PregenUITests: DemoAppTestCase {
         row.tap()
         let playedAs = element("played-as")
         scrollIntoView(playedAs)
-        choose("A Level 3 Pregen", in: playedAs)
+        playedAs.tap()
+        XCTAssertTrue(app.buttons["A Level 1 Pregen"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["A Level 2 Pregen"].firstMatch.exists, "there are no even-level pregens")
+        app.buttons["A Level 3 Pregen"].firstMatch.tap()
         let note = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'given to a 1st-level character'"))
         XCTAssertTrue(note.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("pregen")
@@ -59,7 +62,7 @@ final class PregenUITests: DemoAppTestCase {
         saveScreenshots("pregen-held-by-choice")
     }
 
-    /// Started at 3rd level, Pip is below a level 4 pregen and earns too little to reach 4th: the Chronicle of the
+    /// Started at 2nd level, Pip is below a level 3 pregen and earns too little to reach 3rd: the Chronicle of the
     /// #6-02 she played waits, and says for which level. (Valeria's later sessions would catch her up, and apply
     /// it; the other #6-02 row is her repeated GM credit, which takes no mark.)
     @MainActor
@@ -71,15 +74,15 @@ final class PregenUITests: DemoAppTestCase {
         for _ in 0..<15 where !startingLevel.exists || startingLevel.frame.midY > clearOfTheStatusBar {
             app.swipeUp()
         }
-        choose("Level 3", in: startingLevel)
+        choose("Level 2", in: startingLevel)
         let played = NSPredicate(format: "label CONTAINS '#6-02' AND NOT label CONTAINS 'Replay'")
         let row = app.buttons.matching(played).firstMatch
         for _ in 0..<10 where !row.isHittable { app.swipeDown(velocity: .slow) }
         row.tap()
         let playedAs = element("played-as")
         scrollIntoView(playedAs)
-        choose("A Level 4 Pregen", in: playedAs)
-        let waits = app.staticTexts["Waits for level 4, played at level 3"]
+        choose("A Level 3 Pregen", in: playedAs)
+        let waits = app.staticTexts["Waits for level 3, played at level 2"]
         XCTAssertTrue(waits.waitForExistence(timeout: 5), app.debugDescription)
         let notCounted = NSPredicate(format: "label ENDSWITH 'XP awarded, not counted yet'")
         XCTAssertTrue(app.staticTexts.matching(notCounted).firstMatch.exists, app.debugDescription)

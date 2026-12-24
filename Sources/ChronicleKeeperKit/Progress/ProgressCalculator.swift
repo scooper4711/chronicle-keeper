@@ -34,10 +34,18 @@ public struct ProgressCalculator: Sendable {
         return progress
     }
 
-    /// The levels of the pregens a session can be marked as played with (R2.13): the adventure's, or every
+    /// The pregens' levels to offer for a session (R2.13): the odd ones, as there are no even-level pregens (Stephen,
+    /// 2026-12-24). An even one marked before that was known still counts, so it stays on offer until the player picks
+    /// another. Empty where there is nothing to choose.
+    public func offeredPregenLevels(for progress: SessionProgress) -> [Int] {
+        guard let levels = pregenLevels(for: progress.session) else { return [] }
+        return (levels.lowest...levels.highest).filter { !$0.isMultiple(of: 2) || $0 == progress.pregenLevel }
+    }
+
+    /// The levels of the pregens a session's mark can name (R2.13): the adventure's, or every
     /// character level where paizo.com's description doesn't give them (#265). Nil for GM credit, which nobody
     /// earned by playing, and for a first edition, whose guides weren't read for it.
-    public func pregenLevels(for session: PlayedSession) -> LevelRange? {
+    func pregenLevels(for session: PlayedSession) -> LevelRange? {
         guard !session.isGameMaster, [.pathfinder2, .starfinder2].contains(rules.campaign) else { return nil }
         return AdventureClassifier.levelRange(of: session.adventure)
             ?? LevelRange(lowest: 1, highest: rules.maximumLevel)

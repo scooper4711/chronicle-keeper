@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPad and iPhone, About shows which version of the app it is, as text that can be copied
 
 ### Changed
+- Played As offers only odd levels, as there are no pregens of an even level. One you chose before still counts until
+  you pick another
 - On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
 - Starfinder Society's first-season scenarios show the same short title as every other adventure
 - Chronicle Keeper names itself to paizo.com as Chronicle Keeper only, instead of as Safari
