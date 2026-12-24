@@ -52,8 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On an iPad in landscape and on an iPhone, Starting gold, Gold earned and Income earned (or credits) keep their
   label beside the field
 - An account with Adventure Card Society sessions can refresh again. Those sessions aren't shown, as before
-- When paizo.com refuses your password and then stumbles, Chronicle Keeper no longer sends the same password
-  again and again
+- When paizo.com refuses your password and then stumbles, or its answer gets lost, Chronicle Keeper no longer sends
+  the same password again and again, and Refresh no longer sends a refused password twice
 - A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
   being read as session 0, and what you kept for it moves along with it. If one character played two such
   sessions in the same event, what you kept for them was shared and can't be told apart: nothing of it is deleted,

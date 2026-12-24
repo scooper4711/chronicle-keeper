@@ -507,9 +507,10 @@ have none.
   retried, nor is any step that could have saved something on paizo.com (the app has none).
   - A password paizo.com answered is never sent again because a later request failed: the sign-in's requests are
     retried one by one, and a page read after the stored password got the sign-in form back ends its step when it
-    fails (#196). The POST of a password the user just typed is tried at most once more, as paizo.com may have
-    refused it before its answer was lost. The stored password's POST keeps the 5 retries: it was accepted once,
-    so it is wrong only if it was changed elsewhere, and a timeout after paizo.com refused it could send it again.
+    fails (#196). The POST of a password, typed or stored, is tried at most once more, as paizo.com may have
+    refused it before its answer was lost, and then ends its step (#256).
+  - A refresh that couldn't read the account asks paizo.com for nothing more: the reward lists wait for the next
+    one, as they would sign in with a password it may just have refused (#256).
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
   ships: the ORC License's attribution notice or the Open Game License's Section 15. An import that meets a
   source it can't attribute fails, so no item ships without its book's notice.
