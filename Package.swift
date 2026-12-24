@@ -76,6 +76,10 @@ let package = Package(
             name: "ChronicleKeeperKitTests",
             dependencies: [
                 "ChronicleKeeperKit",
+                // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
+                "ChronicleKeeperSkinUI",
+                .product(name: "ArtPieces", package: "tabletop-kit"),
+                .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "PictureTextTestSupport", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit")
             ],

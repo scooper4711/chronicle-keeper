@@ -164,6 +164,29 @@ struct SyncStartTests {
         #expect(session.liveStore.canSaveSettings)
     }
 
+    /// The tests name no iCloud container, like a build without one.
+    @Test func aBuildWithoutICloudKeepsItsDataHereAndSaysNothing() async throws {
+        let folder = try SyncFolder()
+        defer { folder.remove() }
+        let session = session(in: folder)
+        await session.startSync(portraits: PortraitStore(folder: folder.url))
+        #expect(session.sync == nil)
+        #expect(session.syncNotice == nil)
+        #expect(session.liveStore.errorMessage == nil)
+    }
+
+    @Test func tryingAgainClearsTheOldRefusal() async throws {
+        let folder = try SyncFolder()
+        defer { folder.remove() }
+        try folder.blockState()
+        let session = session(in: folder)
+        await session.startSync(with: start)
+        #expect(session.syncRefusal != nil)
+        await session.retrySync(portraits: PortraitStore(folder: folder.url))
+        #expect(session.syncRefusal == nil)
+        #expect(session.liveStore.errorMessage == nil)
+    }
+
     @Test func nothingIsTriedAgainWithoutARefusal() async throws {
         let folder = try SyncFolder()
         defer { folder.remove() }
