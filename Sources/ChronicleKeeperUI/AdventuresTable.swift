@@ -156,7 +156,7 @@ struct AdventureRow: View {
 
 /// One session on two lines, for narrow screens: the adventure, then its date, level, kind, reputation, track and XP.
 /// Its progress is below, with the note about its XP at the end: beside the XP, on a phone, the note broke up the date
-/// and the kind (#270). Where larger text leaves the facts too little room for one line, the track and XP get their own.
+/// and the kind (#270). Where larger text leaves the facts no room on one line, the track and XP get their own.
 struct CompactAdventureRow: View {
     let cells: AdventureCells
 
