@@ -156,21 +156,19 @@ struct AdventureRow: View {
 
 /// One session on two lines, for narrow screens: the adventure, then its date, level, kind, reputation, track and XP.
 /// Its progress is below, with the note about its XP at the end: beside the XP, on a phone, the note broke up the date
-/// and the kind (#270).
+/// and the kind (#270). Where larger text leaves the facts too little room for one line, the track and XP get their own.
 struct CompactAdventureRow: View {
     let cells: AdventureCells
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             cells.title
-            HStack(spacing: 8) {
-                cells.date
-                HStack(spacing: 2) { Text("Lv"); cells.level }
-                Text(cells.progress.kind.displayName)
-                HStack(spacing: 2) { Text("Rep"); cells.reputation }
-                Spacer()
-                cells.trackMenu
-                HStack(spacing: 2) { cells.xpAwarded; Text("XP") }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { played; Spacer(minLength: 0); counted }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) { played }
+                    HStack(spacing: 8) { counted }
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 cells.progressCell
@@ -182,6 +180,18 @@ struct CompactAdventureRow: View {
         }
         .font(.callout)
         .chronicleDropTarget(for: cells.sheet)
+    }
+
+    @ViewBuilder private var played: some View {
+        cells.date
+        HStack(spacing: 2) { Text("Lv"); cells.level }
+        Text(cells.progress.kind.displayName)
+        HStack(spacing: 2) { Text("Rep"); cells.reputation }
+    }
+
+    @ViewBuilder private var counted: some View {
+        cells.trackMenu
+        HStack(spacing: 2) { cells.xpAwarded; Text("XP") }
     }
 }
 
