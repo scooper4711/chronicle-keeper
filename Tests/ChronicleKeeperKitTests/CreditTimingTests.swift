@@ -226,6 +226,28 @@ struct CountedBelowLevelTests {
         #expect(outcome(below) == .countsBelow && SessionCaption.note(on: below) == "(counted at level 3)")
     }
 
+    /// A held session beside held GM credit, both applied since: letting the played one count from when it was played
+    /// flags that one alone, and the character ends with the same XP.
+    @Test func lettingOneCountLeavesTheOtherHeldAndTheTotalAlone() throws {
+        let credit = session(1, summary: levels3To6, gmCredits: 1)
+        let played = session(2, summary: levels3To6)
+        let catchUp = session(3, summary: "A Pathfinder Society Scenario designed for 1st- through 4th-level characters")
+        var settings = CharacterSettings()
+        settings.overrides[catchUp.keyWithinCharacter] = SessionOverride(xp: 24)
+        func history() throws -> (credit: SessionProgress, played: SessionProgress, total: Double?) {
+            let history = pathfinder.history(of: [catchUp, played, credit], settings: settings)
+            return (try #require(history.first { $0.session.id == credit.id }),
+                    try #require(history.first { $0.session.id == played.id }), history.map(\.totalXP).max())
+        }
+        let before = try history()
+        #expect(before.credit.wasHeld && before.played.wasHeld && before.played.creditLevel == 3)
+        settings.wealth.setCreditTiming(.whenPlayed, of: played.keyWithinCharacter)
+        let after = try history()
+        #expect(after.credit.wasHeld && after.credit.waitsForLevel == nil && !after.credit.countsBelowLevel)
+        #expect(after.played.countsBelowLevel && after.played.creditLevel == 1)
+        #expect(before.total == 32 && after.total == before.total)
+    }
+
     /// Only a session the player let count says so: not an ordinary one, nor a pregen's applied at once.
     @Test func theListFlagsOnlyWhatThePlayerLetCount() throws {
         let counted = try progress(of: session(1), startingLevel: 3, timing: "whenPlayed")
