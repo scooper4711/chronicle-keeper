@@ -43,7 +43,7 @@ struct LevelNoticeTests {
         #expect(character.sessions.map(\.effect) == [.waits(level: 3)])
         #expect(character.sessions.map(\.explanation) == ["Held until level 3"])
         #expect(character.sessions.map(\.title) == ["#9-01: A Scenario (3)"])
-        #expect(notice.title == "Some XP Is Now Waiting" && notice.introduction.contains("waits until"))
+        #expect(notice.title == "Some XP Is Now Waiting" && notice.introduction.contains("XP waits until"))
         #expect(notice.advice.count == 2)
     }
 
@@ -145,34 +145,37 @@ struct LevelNoticeKeeperTests {
     }
 
     @Test func itComesUntilItWasOnTheScreen() throws {
-        let first = keeper()
-        first.look(at: try store())
-        #expect(first.notice?.characters.map(\.name) == ["Pip Underbough"])
-        #expect(!memory.isSet && first.isDue)
+        let (first, store) = (keeper(), try store())
+        #expect(first.notice(for: store)?.characters.map(\.name) == ["Pip Underbough"])
+        #expect(!memory.isSet && first.notice(for: store) != nil)
         first.appeared()
-        first.close()
-        #expect(memory.isSet && first.notice == nil)
-        let next = keeper()
-        next.look(at: try store())
-        #expect(next.notice == nil && !next.isDue)
+        #expect(memory.isSet && first.notice(for: store) == nil)
+        #expect(!keeper().isDue)
     }
 
     @Test func withNothingToListItIsDoneAtOnce() throws {
-        let keeper = keeper()
-        keeper.look(at: try store(adding: []))
-        #expect(keeper.notice == nil && memory.isSet)
+        let store = try store(adding: [])
+        #expect(keeper().notice(for: store) == nil && memory.isSet)
     }
 
     @Test func aNewInstallShowsNothing() throws {
-        let keeper = keeper(isNewInstall: true)
-        keeper.look(at: try store())
-        #expect(keeper.notice == nil && memory.isSet)
+        let store = try store()
+        #expect(keeper(isNewInstall: true).notice(for: store) == nil && memory.isSet)
     }
 
     @Test func withoutAnAccountItWaits() {
-        let keeper = keeper()
-        keeper.look(at: CharacterStore(repository: InMemoryCharacterRepository()) { throw CancellationError() })
-        #expect(keeper.notice == nil && !memory.isSet)
+        let empty = CharacterStore(repository: InMemoryCharacterRepository()) { throw CancellationError() }
+        #expect(keeper().notice(for: empty) == nil && !memory.isSet)
+    }
+
+    /// Back in the list after a choice, the session is gone from it, and an empty list says so.
+    @Test func aSessionThePlayerLetsCountLeavesTheList() throws {
+        let store = try store()
+        let played = try #require(DemoLevelNotice.sessions.first)
+        store.update("123456-2002") { $0.wealth.creditTimings[played.keyWithinCharacter] = "whenPlayed" }
+        let notice = LevelNotice(for: store)
+        #expect(notice.isEmpty && notice.title == "Nothing Left to Check" && notice.advice.isEmpty)
+        #expect(notice.introduction == "Every session here counts as it did before.")
     }
 
     /// The player's choices are missing then, so the comparison would be wrong.
@@ -189,9 +192,7 @@ struct LevelNoticeKeeperTests {
         let store = CharacterStore(repository: repository) { throw CancellationError() }
         store.load()
         try #require(!store.canSaveSettings && store.lastRefresh != nil)
-        let keeper = keeper()
-        keeper.look(at: store)
-        #expect(keeper.notice == nil && !memory.isSet)
+        #expect(keeper().notice(for: store) == nil && !memory.isSet)
     }
 
     @Test func theMarkIsKeptOnTheDevice() throws {

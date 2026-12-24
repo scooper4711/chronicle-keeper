@@ -46,8 +46,6 @@ struct CharacterBrowser: View {
     @State private var selection: CharacterRecord.ID?
     @State private var showsFinder = false
     @State private var showsCard = false
-    /// The session the notice about new levels opened, until another character is chosen.
-    @State private var opened: OpenedSession?
 
     var body: some View {
         // A stack, not a safe area inset: a split view's columns don't all make room for an inset, which hid the
@@ -65,8 +63,7 @@ struct CharacterBrowser: View {
                 OrganizedPlayCardSheet(pdf: card, title: store.cardTitle ?? "Organized Play")
             }
         }
-        .modifier(LevelNoticePresenter(store: store) { opened = $0; selection = $0.characterID })
-        .onChange(of: selection) { _, number in if opened?.characterID != number { opened = nil } }
+        .modifier(LevelNoticePresenter(store: store))
         .skinned(for: selectedGame)
         .focusedSceneValue(\.showsFinder, $showsFinder)
         // Again when the account changes: signing in as someone else forgets the first one's characters.
@@ -99,10 +96,11 @@ struct CharacterBrowser: View {
         if let record = store.roster.characters.first(where: { $0.id == selection }) {
             // A stack, so an adventure opens its session's details over the character; another character starts
             // again at its own overview.
-            let opened = opened?.characterID == record.id ? opened : nil
-            CharacterPage(record: record, store: store, opened: opened)
-                .id(PageID(characterID: record.id, opened: opened))
-                .skinned(for: record.campaign.skinGame)
+            NavigationStack {
+                CharacterDetailView(record: record, store: store)
+            }
+            .id(record.id)
+            .skinned(for: record.campaign.skinGame)
         } else {
             EmptyPage(card: store.cardPDF, message: store.roster.characters.isEmpty
                 ? "Refresh to read your characters from paizo.com." : "Pick a character in the sidebar.")

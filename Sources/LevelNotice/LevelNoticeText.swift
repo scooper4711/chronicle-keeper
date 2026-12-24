@@ -3,20 +3,25 @@ import Foundation
 
 /// The notice's words.
 extension LevelNotice {
-    public var title: String { hasWaitingXP ? "Some XP Is Now Waiting" : "Some XP Counts Differently" }
+    public var title: String {
+        if isEmpty { return "Nothing Left to Check" }
+        return hasWaitingXP ? "Some XP Is Now Waiting" : "Some XP Counts Differently"
+    }
 
     public var introduction: String {
+        if isEmpty { return "Every session here counts as it did before." }
         let known = "Chronicle Keeper now knows the levels of more adventures. "
         guard hasWaitingXP else { return known + "These sessions now count as the Guide to Organized Play says." }
-        return known + "You played these below their level, so their XP waits until your character reaches it, as the "
-            + "Guide to Organized Play says."
+        return known + "These are for a higher level than your character had, so their XP waits until your character "
+            + "reaches it, as the Guide to Organized Play says."
     }
 
     /// What the player can do, a paragraph each.
     public var advice: [String] {
-        hasWaitingXP ? [
+        if isEmpty { return [] }
+        return hasWaitingXP ? [
             "Played with a pregen? Open the session and choose it under Played As.",
-            "Was your character a higher level than shown here? Open the session and set Applies to When Played."
+            "Was your character a higher level than shown here? Open the session and change Applies."
         ] : ["Open a session to see why, or to change it."]
     }
 }

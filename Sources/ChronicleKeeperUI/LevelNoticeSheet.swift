@@ -3,36 +3,61 @@ import LevelNotice
 import SwiftUI
 
 /// Tells the player once which sessions count differently since the app knows more adventures' levels (#202). Each
-/// one opens its page, where the choices are.
+/// one opens its page here, where the choices are, and going back returns to the list until the player is done.
 struct LevelNoticeSheet: View {
-    let notice: LevelNotice
-    let open: (OpenedSession) -> Void
+    let store: CharacterStore
+    /// This sheet's own copy, so that closing the notice in another window leaves this one whole.
+    @State private var notice: LevelNotice
+    @State private var path: [NoticedSession] = []
     @Environment(\.dismiss) private var dismiss
 
+    init(notice: LevelNotice, store: CharacterStore) {
+        self.store = store
+        _notice = State(initialValue: notice)
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
-                Section { Text(notice.introduction) }
-                ForEach(notice.characters) { character in
-                    Section {
-                        ForEach(character.sessions) { row($0, of: character) }
-                    } header: {
-                        header(character)
-                    }
+        NavigationStack(path: $path) {
+            list
+                .navigationTitle(notice.title)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
                 }
+                .navigationDestination(for: NoticedSession.self, destination: page)
+        }
+        // What the player chose on a session's page shows in the list.
+        .onChange(of: path) { _, path in if path.isEmpty { notice = LevelNotice(for: store) } }
+        #if os(macOS)
+        .frame(minWidth: 640, minHeight: 560)
+        #endif
+    }
+
+    private var list: some View {
+        List {
+            Section { Text(notice.introduction) }
+            ForEach(notice.characters) { character in
                 Section {
-                    ForEach(notice.advice, id: \.self) { Text($0).font(.callout) }
+                    ForEach(character.sessions) { row($0, of: character) }
+                } header: {
+                    header(character)
                 }
             }
-            .accessibilityIdentifier("level-notice")
-            .navigationTitle(notice.title)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            if !notice.advice.isEmpty {
+                Section { ForEach(notice.advice, id: \.self) { Text($0).font(.callout) } }
             }
         }
-        #if os(macOS)
-        .frame(minWidth: 480, minHeight: 440)
-        #endif
+        .accessibilityIdentifier("level-notice")
+    }
+
+    private func page(_ session: NoticedSession) -> some View {
+        let game = store.roster.characters.first { $0.id == session.characterID }?.campaign.skinGame
+        return SessionDetailView(characterID: session.characterID, route: session.route, store: store)
+            .skinned(for: game ?? .pathfinder)
+            #if os(macOS)
+            // A Mac's sheet has no title bar for the system's own way back.
+            .navigationBarBackButtonHidden()
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Back") { path = [] } } }
+            #endif
     }
 
     private func header(_ character: CharacterChange) -> some View {
@@ -46,8 +71,7 @@ struct LevelNoticeSheet: View {
 
     private func row(_ session: SessionChange, of character: CharacterChange) -> some View {
         Button {
-            open(OpenedSession(characterID: character.id, route: SessionRoute(sessionID: session.id)))
-            dismiss()
+            path = [NoticedSession(characterID: character.id, route: SessionRoute(sessionID: session.id))]
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -65,8 +89,8 @@ struct LevelNoticeSheet: View {
     }
 }
 
-/// A session to open on its character's page from elsewhere in the app.
-struct OpenedSession: Hashable {
+/// A session opened from the list, with the character it belongs to.
+private struct NoticedSession: Hashable {
     let characterID: CharacterRecord.ID
     let route: SessionRoute
 }
@@ -78,17 +102,18 @@ struct LevelNoticePresenter: ViewModifier {
     private static let longestWait = 30
 
     let store: CharacterStore
-    let open: (OpenedSession) -> Void
     @Environment(AccountSession.self) private var session
     @Environment(LevelNoticeKeeper.self) private var keeper
+    /// The notice this window shows.
+    @State private var notice: LevelNotice?
     @State private var isShown = false
 
     func body(content: Content) -> some View {
         content
             .task(id: store.lastRefresh) { await showWhenDue() }
-            .sheet(isPresented: $isShown, onDismiss: keeper.close) {
-                if let notice = keeper.notice {
-                    LevelNoticeSheet(notice: notice, open: open).onAppear(perform: keeper.appeared)
+            .sheet(isPresented: $isShown) {
+                if let notice {
+                    LevelNoticeSheet(notice: notice, store: store).onAppear(perform: keeper.appeared)
                 }
             }
     }
@@ -97,10 +122,11 @@ struct LevelNoticePresenter: ViewModifier {
         guard keeper.isDue, session.isDemo == keeper.isForDemo, store.lastRefresh != nil else { return }
         do {
             if !session.isDemo { try await waitForSync() }
-            keeper.look(at: store)
-            guard keeper.notice != nil else { return }
+            guard keeper.notice(for: store) != nil else { return }
             while OpenSheets.isAnyOpen { try await Task.sleep(for: .seconds(1)) }
-            isShown = true
+            // Again: meanwhile another window may have shown it, or the player changed something.
+            notice = keeper.notice(for: store)
+            isShown = notice != nil
         } catch {
             // Canceled: the account was read again or left, and the task for that looks anew.
         }

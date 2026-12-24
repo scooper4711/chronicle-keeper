@@ -6,9 +6,9 @@ final class LevelNoticeUITests: DemoAppTestCase {
     override var extraLaunchArguments: [String] { ["-showsLevelNotice"] }
     override var firstText: String { "Some XP Is Now Waiting" }
 
-    /// The notice names the character and what changed, and a session in it opens its page.
+    /// The notice names the character and what changed. A session in it opens its page, and Back returns to the list.
     @MainActor
-    func testTheNoticeOpensTheSessionsPage() {
+    func testTheNoticeOpensTheSessionsPageAndComesBack() {
         let pip = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Pip Underbough' AND label CONTAINS 'now 4 XP less'"))
         XCTAssertTrue(pip.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
@@ -18,7 +18,10 @@ final class LevelNoticeUITests: DemoAppTestCase {
         row.tap()
         let waits = app.staticTexts["Waits for level 3, played at level 1"]
         XCTAssertTrue(waits.waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(app.navigationBars[firstText].exists, "the notice closed")
+        saveScreenshots("level-notice-session")
+        app.navigationBars.buttons[firstText].firstMatch.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "the list is still there: \(app.debugDescription)")
+        XCTAssertTrue(app.buttons["Done"].firstMatch.exists)
     }
 
     @MainActor

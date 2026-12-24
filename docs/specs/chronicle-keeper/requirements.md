@@ -328,13 +328,15 @@ adventures played, faction reputation, XP and level.
   another level for the same character until it is updated.
 - **R2.14** When the app learns the levels of adventures paizo.com gives none for (#202), sessions of them can count
   differently. The app says so once on each device, in a sheet that only lists: each character whose sessions
-  changed, with "now level 2 instead of 3" or "now 4 XP less", and each session, which opens its page. A session is
+  changed, with "now level 2 instead of 3" or "now 4 XP less", and each session, which opens its page inside
+  the sheet: going back returns to the list, brought up to date, until the player is done. A session is
   listed when its XP waits now, when it loses XP to the adventure's highest level, when more of it counts, or when its
   pregen mark is outside the levels now known and so does nothing.
   - It comes once the account and the player's own data are there, after the other devices' changes or 30 seconds,
     and never over another sheet or alert. It counts as seen when it is on the screen.
   - A session the player lets count when played isn't listed, nor one that was held and has applied since.
-  - A new install gets none, nor does the demo account, except for its UI test (`-showsLevelNotice`).
+  - A new install gets none, nor does someone who was signed out at launch, whose saved account is gone, nor the
+    demo account, except for its UI test (`-showsLevelNotice`).
 
 ## 3. Using the record
 
