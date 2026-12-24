@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   levels, and searched by name or number
 - A session that waits because it was played below its adventure's levels can count from when it was played: choose
   When Played under Applies on its page. The page and the character's list then say that it counts below its levels
+- On iPad and iPhone, About shows which version of the app it is, as text that can be copied
 
 ### Changed
 - On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
