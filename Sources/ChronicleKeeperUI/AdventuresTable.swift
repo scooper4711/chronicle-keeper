@@ -155,6 +155,8 @@ struct AdventureRow: View {
 }
 
 /// One session on two lines, for narrow screens: the adventure, then its date, level, kind, reputation, track and XP.
+/// Its progress is below, with the note about its XP at the end: beside the XP, on a phone, the note broke up the date
+/// and the kind (#270).
 struct CompactAdventureRow: View {
     let cells: AdventureCells
 
@@ -170,7 +172,11 @@ struct CompactAdventureRow: View {
                 cells.trackMenu
                 HStack(spacing: 2) { cells.xpAwarded; Text("XP") }
             }
-            cells.progressCell
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                cells.progressCell
+                Spacer(minLength: 8)
+                cells.xpNote
+            }
             .font(.caption)
             .quiet()
         }
