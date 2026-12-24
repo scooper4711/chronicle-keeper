@@ -80,7 +80,7 @@ struct SessionHeader: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 14) {
                 if let cover { CoverArt(url: cover, width: 72) }
-                Text(session.adventure.titleWithLevels)
+                Text(session.titleWithLevels)
                     .font(.title2.bold())
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
 
 ### Fixed
+- Adventures that paizo.com gives no description for now have their levels, as they ship with the app. A chronicle
+  played below them is then held until the character reaches them, as the Guide to Organized Play says, so a
+  character's level or XP can change
 - With hundreds of sessions, the app no longer stops for seconds when it opens, refreshes or saves a change: it
   looks for adventures played twice much faster, and finds the same ones
 - When what was last synced with iCloud can't be read, Chronicle Keeper no longer passes over it in silence, which

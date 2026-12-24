@@ -1,4 +1,6 @@
 import Foundation
+// Only this: the kit has a catalog of its own, with the names of ours.
+import enum OrganizedPlay.SocietyCampaign
 
 /// An Organized Play campaign, as the My Organized Play pages name it.
 public enum Campaign: Hashable, Codable, Sendable {
@@ -39,6 +41,9 @@ public enum Campaign: Hashable, Codable, Sendable {
         case .other(let code): code
         }
     }
+
+    /// The campaign in the table of published adventures; nil for one Paizo doesn't publish for.
+    var published: SocietyCampaign? { SocietyCampaign(code: shortName) }
 
     /// The order campaigns appear in the sidebar.
     public var sortOrder: Int {

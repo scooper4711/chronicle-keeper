@@ -186,6 +186,10 @@ adventures played, faction reputation, XP and level.
   range, then applied as a batch, in the order the held sessions were earned (Guide to Organized Play, "Applying
   Credit": "Normally, Chronicles are applied as soon as they are issued" — held ones are the exception). A
   session played within or above its range is never held: it applies immediately, in full, in play order.
+  - An adventure's levels come from paizo.com's description of it, and where that gives none, from the table of
+    published adventures the app ships with (Stephen, 2026-12-24, #202). A number counts only within its campaign, and
+    an adventure without one is found only by its whole name. Where neither knows, the levels are unknown, and the
+    session is never held for them.
   - paizo.com gives no time of day, and lists one day's sessions in the order the GMs reported them. So within a
     day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
     rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
@@ -250,7 +254,7 @@ adventures played, faction reputation, XP and level.
     signal.
 - **R2.13** A second-edition session (Pathfinder or Starfinder) can be marked on its page as played with a pregen,
   and at which level: only the adventure's levels are offered (Stephen, 2026-12-21, #175). For an adventure whose
-  levels aren't known, as where paizo.com gives no description, every level from 1 to 20 is (#265); a marked session
+  levels aren't known (R2.6), every level from 1 to 20 is (#265); a marked session
   then waits for the pregen's level alone, and loses no XP to a highest level. The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
   > Chronicles earned by playing a pregenerated character can be assigned in one of the following ways:
   > - Assign to a 1st level character: Apply the Chronicle immediately. Award gold as if the earning character is

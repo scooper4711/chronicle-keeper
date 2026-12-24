@@ -59,7 +59,7 @@ enum SessionFactText {
     /// "Scenario · Levels 1–4".
     static func adventure(_ progress: SessionProgress) -> String {
         let kind = progress.kind.displayName
-        guard let range = AdventureClassifier.levelRange(of: progress.session.adventure) else { return kind }
+        guard let range = progress.session.levelRange else { return kind }
         return "\(kind) · \(range.displayText)"
     }
 

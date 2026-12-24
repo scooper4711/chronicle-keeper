@@ -1,28 +1,28 @@
 #!/bin/sh
-# Rewrites the table of covers the app ships with, from Warhorn's catalog (warhorn.net).
+# Rewrites the table of published adventures the app ships with, from Warhorn's catalog (warhorn.net).
 #
-# The table holds the adventures a session names without a scenario number: standalone adventures, Adventure Path
-# volumes, modules, one-shots, and the intros that only the catalog numbers. The app finds their covers here and
-# asks Warhorn only for numbered adventures (see CoverTable and CoverFinder). Run it when Paizo sanctions another
-# such adventure or a season gets its intro, then commit the result.
+# The table holds the levels of every adventure of the four campaigns, for the sessions paizo.com gives none for
+# (LevelTable), and the covers of those a session names without a scenario number: standalone adventures, Adventure
+# Path volumes, modules, one-shots, and the intros that only the catalog numbers (CoverTable). The app asks Warhorn
+# for a numbered adventure's cover. Run it before each release, read the changed rows, then commit the result.
 #
-#   scripts/update-adventure-covers.sh
+#   scripts/update-adventures.sh
 #
 # Needs curl and jq. Makes about thirty requests; Warhorn allows an address 300 in five minutes.
 set -eu
 
 cd "$(dirname "$0")/.."
 
-OUT="Sources/ChronicleKeeperKit/Resources/adventure-covers.json"
+OUT="Sources/PublishedAdventures/Resources/adventures.json"
 ENDPOINT="https://warhorn.net/graphql"
 # Warhorn starts a scenario's name with its campaign ("PFS2 6-04: ...") and any other adventure's with the game
 # ("PF2 Adventure: ..."). The catalog can't be listed by campaign, so each of these is searched for instead.
 PREFIXES="PFS1 PFS2 SFS1 SFS2 PF1 PF2 SF1 SF2"
 LONGEST_LIST=40
 # shellcheck disable=SC2016 # $query and $after are GraphQL variables, not the shell's.
-QUERY='query Covers($query: String, $after: String) {
+QUERY='query Adventures($query: String, $after: String) {
   globalScenarios(query: $query, first: 100, after: $after) {
-    nodes { name isCustom coverArtUrl campaign { code } }
+    nodes { name minLevel maxLevel isCustom coverArtUrl campaign { code } }
     pageInfo { hasNextPage endCursor }
   }
 }'
@@ -35,19 +35,24 @@ PAIZO_STORE='cdn11\.bigcommerce\.com/s-e0sdfpgiwh'
 PAIZO_BUCKETS='(paizo-images|paizo)\.s3[.-]us-west-2\.amazonaws\.com|s3-us-west-2\.amazonaws\.com/paizo-images'
 HOSTS="^https://($PAIZO|$PAIZO_STORE|$PAIZO_BUCKETS)/"
 
-# The adventures with a cover on those servers that the four campaigns publish, without the ones the app looks up
-# by number: season scenarios (but not their intros, which the Sessions tab doesn't number), numbered quests and
-# bounties.
-# shellcheck disable=SC2016 # $hosts is a jq variable, not the shell's.
+# The adventures the four campaigns publish, each with its levels and, unless the app looks its cover up by number,
+# its cover on those servers. By number go season scenarios (but not their intros, which the Sessions tab doesn't
+# number), numbered quests and bounties. An adventure with neither levels nor a cover has nothing to tell.
+# shellcheck disable=SC2016 # $hosts and the names after it are jq variables, not the shell's.
 ROWS='
   select(.isCustom | not)
   | select(.campaign.code // "" | test("^[PS]FS[12]$"))
-  | select((.coverArtUrl // "") | test($hosts))
-  | select(.name | test("Scenario Pending|Infinite Scenario") | not)
-  | select(.name | (test("^[PS]FS[12] [0-9]+-[0-9]+") and (test(": Intro:") | not)) | not)
-  | select(.name | test("Quest[^#]*#[0-9]+|Bounty [0-9]+") | not)
-  | {campaign: .campaign.code, name, cover: .coverArtUrl}
+  | select(.name | test("Scenario Pending|Infinite Scenario|SHOULD NOT BE SCHEDULED") | not)
+  | (.name | (test("^[PS]FS[12] [0-9]+-[0-9]+") and (test(": Intro:") | not))
+      or test("Quest[^#]*#[0-9]+|Bounty [0-9]+")) as $numbered
+  | (.minLevel // .maxLevel // 0) as $lowest
+  | (.maxLevel // $lowest) as $highest
+  | {campaign: .campaign.code, name}
+    + (if $lowest > 0 then {lowest: ([$lowest, $highest] | min), highest: ([$lowest, $highest] | max)} else {} end)
+    + (if ($numbered | not) and ((.coverArtUrl // "") | test($hosts)) then {cover: .coverArtUrl} else {} end)
+  | select(has("lowest") or has("cover"))
 '
+VERSION="$(cat VERSION)"
 
 # Prints one page of the scenarios whose name contains $1, after the cursor $2 (empty for the first page).
 page() {
@@ -57,7 +62,7 @@ page() {
         '{query: $query, variables: {query: $text, after: (if $after == "" then null else $after end)}}')"
     curl --silent --show-error --fail \
         --header "Content-Type: application/json" --header "Accept: application/json" \
-        --user-agent "ChronicleKeeper cover table script" \
+        --user-agent "ChronicleKeeper/$VERSION (Tableside Toolkit; +https://www.tablesidetoolkit.com)" \
         --data "$body" "$ENDPOINT"
 }
 
@@ -96,4 +101,4 @@ mkdir -p "$(dirname "$OUT")"
     echo "]"
 } > "$OUT"
 
-echo "Wrote $(jq length "$OUT") covers to $OUT"
+echo "Wrote $(jq length "$OUT") adventures to $OUT"

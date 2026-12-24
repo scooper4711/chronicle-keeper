@@ -64,14 +64,14 @@ struct CreditApplier {
     /// its timing says so; nil when nothing is waited for.
     private func holdLevel(of session: SessionProgress, before: CharacterLevel?) -> Int? {
         if before?.level == 1, session.creditTiming == .atOnce { return nil }
-        let lowest = AdventureClassifier.levelRange(of: session.session.adventure)?.lowest
+        let lowest = session.session.levelRange?.lowest
         return [lowest, session.pregenLevel].compactMap { $0 }.max()
     }
 
     private func holding(_ session: SessionProgress, before: CharacterLevel) -> SessionProgress {
         var session = session
         session.levelWhenPlayed = before.level
-        let range = AdventureClassifier.levelRange(of: session.session.adventure)
+        let range = session.session.levelRange
         session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
         session.wasHeld = true
         return session
@@ -83,7 +83,7 @@ struct CreditApplier {
         var session = session
         session.levelWhenPlayed = before.level
         // Only a credit given at once to a 1st-level character applies below the range (R2.13).
-        let range = AdventureClassifier.levelRange(of: session.session.adventure)
+        let range = session.session.levelRange
         session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
         setCreditedAt(&session, before)
         bankedXP += session.xp
@@ -98,7 +98,7 @@ struct CreditApplier {
     private func applyHeld(_ session: SessionProgress, order: Int, bankedXP: inout Double) -> SessionProgress {
         var session = session
         setCreditedAt(&session, levelOf(bankedXP))
-        guard let range = AdventureClassifier.levelRange(of: session.session.adventure) else {
+        guard let range = session.session.levelRange else {
             bankedXP += session.xp
             session.totalXP = bankedXP
             session.applyOrder = order

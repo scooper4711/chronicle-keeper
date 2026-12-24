@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// A chronicle sheet the user added before paizo.com lists its session (R1.14). What was read from it is kept with
 /// the other readings, under a key of its own, and the app shows it as a session until the report arrives.
@@ -33,7 +34,7 @@ public enum UnreportedSheet {
 
     /// The adventure as the reading alone gives it: the name and levels a catalog gave, or only the number.
     private static func ownAdventure(of reading: SheetReading) -> AdventureReference {
-        let title = reading.title ?? reading.code.map(AdventureClassifier.title(forCode:)) ?? "Chronicle Sheet"
+        let title = reading.title ?? reading.code.map(AdventureCode.title(forCode:)) ?? "Chronicle Sheet"
         return AdventureReference(productID: "", title: title, summary: reading.levels?.summaryText ?? "")
     }
 }

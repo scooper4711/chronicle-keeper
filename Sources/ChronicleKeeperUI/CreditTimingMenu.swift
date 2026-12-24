@@ -15,7 +15,7 @@ struct CreditTimingMenu: View {
     static func offers(_ progress: SessionProgress) -> Bool {
         guard progress.creditTiming != nil, progress.levelWhenPlayed == 1 else { return false }
         if progress.isOutOfLevelRange { return true }
-        let isRangeKnown = AdventureClassifier.levelRange(of: progress.session.adventure) != nil
+        let isRangeKnown = progress.session.levelRange != nil
         return !isRangeKnown && (progress.pregenLevel ?? 1) > 1
     }
 
@@ -35,7 +35,7 @@ struct CreditTimingMenu: View {
 
     /// The level a held credit waits for: the adventure's lowest, or a pregen's level when higher.
     private var heldLevel: Int {
-        let lowest = AdventureClassifier.levelRange(of: progress.session.adventure)?.lowest ?? 1
+        let lowest = progress.session.levelRange?.lowest ?? 1
         return max(progress.pregenLevel ?? lowest, lowest)
     }
 

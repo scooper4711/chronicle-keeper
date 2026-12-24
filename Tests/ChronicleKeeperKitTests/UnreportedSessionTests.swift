@@ -26,7 +26,7 @@ struct UnreportedSessionTests {
     }
 
     @Test func itsXPCountsTowardTheLevelRightAway() {
-        let sheets = ["a": UnreportedFactory.reading(), "b": UnreportedFactory.reading(code: "6-06")]
+        let sheets = ["a": UnreportedFactory.reading(), "b": UnreportedFactory.reading(code: "6-08")]
         let record = valeria(sheets)
         #expect(record.level.xp == 12)
         #expect(record.level.level == 2)
@@ -59,7 +59,7 @@ struct UnreportedSessionTests {
         let pips = UnreportedFactory.pipsSession("#6-05: Ashes Over Highhelm", eventCode: "9")
         let record = valeria(["a": UnreportedFactory.reading()], sessions: [SessionFactory.session(), pips])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.adventure.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(unreported.session.adventure.productID == pips.adventure.productID)
     }
 
@@ -71,7 +71,7 @@ struct UnreportedSessionTests {
         }
         let record = valeria(["a": named])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.adventure.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
+        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
         #expect(unreported.isOutOfLevelRange)
         #expect(unreported.xpLost == 4)
         #expect(record.level.xp == 4)
@@ -85,7 +85,7 @@ struct UnreportedSessionTests {
 
     @Test func theSheetAddedLastIsListedFirstAmongSheetsOfOneDay() {
         let dayBefore = Date(timeIntervalSince1970: 1_780_300_000)
-        let earlier = UnreportedFactory.reading(code: "6-06") { $0.addedAt = dayBefore }
+        let earlier = UnreportedFactory.reading(code: "6-08") { $0.addedAt = dayBefore }
         let record = valeria(["z": earlier, "a": UnreportedFactory.reading()])
         #expect(record.sessions.map(\.id) == ["unreported/a", "unreported/z", "1234#1#Valeria Stonebrook"])
     }
@@ -180,7 +180,7 @@ struct UnreportedSessionTests {
     @Test func aRangesSummaryReadsBackAsTheRange() {
         for range in [LevelRange(lowest: 1, highest: 4), LevelRange(lowest: 5, highest: 5)] {
             let adventure = AdventureReference(productID: "", title: "#1-01", summary: range.summaryText)
-            #expect(AdventureClassifier.levelRange(of: adventure) == range)
+            #expect(AdventureLevels.described(in: adventure.summary) == range)
         }
     }
 

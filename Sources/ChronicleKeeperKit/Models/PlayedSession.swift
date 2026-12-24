@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// An adventure as a session row links to it.
 public struct AdventureReference: Hashable, Codable, Sendable {
@@ -16,13 +17,6 @@ public struct AdventureReference: Hashable, Codable, Sendable {
 }
 
 extension AdventureReference {
-    /// The title with the levels it is for after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
-    /// title when its levels aren't known.
-    public var titleWithLevels: String {
-        guard let range = AdventureClassifier.levelRange(of: self) else { return shownTitle }
-        return "\(shownTitle) (\(range.shortText))"
-    }
-
     /// The title as the app shows it (`AdventureTitle.shown`).
     public var shownTitle: String { AdventureTitle.shown(title) }
 }
@@ -127,4 +121,16 @@ public struct PlayedSessionFields: Sendable {
     public var unreportedID: String?
 
     public init() {}
+}
+
+extension PlayedSession {
+    /// The levels its adventure is for; nil when they aren't known (#202).
+    public var levelRange: LevelRange? { AdventureLevels.range(of: adventure, in: campaign) }
+
+    /// The adventure's title with its levels after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
+    /// title when its levels aren't known.
+    public var titleWithLevels: String {
+        guard let range = levelRange else { return adventure.shownTitle }
+        return "\(adventure.shownTitle) (\(range.shortText))"
+    }
 }

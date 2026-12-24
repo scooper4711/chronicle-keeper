@@ -36,7 +36,7 @@ public struct ProgressCalculator: Sendable {
     /// earned by playing, and for a first edition, whose guides weren't read for it.
     public func pregenLevels(for session: PlayedSession) -> LevelRange? {
         guard !session.isGameMaster, [.pathfinder2, .starfinder2].contains(rules.campaign) else { return nil }
-        return AdventureClassifier.levelRange(of: session.adventure)
+        return session.levelRange
             ?? LevelRange(lowest: 1, highest: rules.maximumLevel)
     }
 
@@ -54,7 +54,7 @@ public struct ProgressCalculator: Sendable {
     public func offersCreditTiming(for session: PlayedSession, pregenLevel: Int?) -> Bool {
         guard [.pathfinder2, .starfinder2].contains(rules.campaign) else { return false }
         return session.isGameMaster
-            ? AdventureClassifier.levelRange(of: session.adventure) != nil : pregenLevel != nil
+            ? session.levelRange != nil : pregenLevel != nil
     }
 
     /// The player's choice where the session can have one, else the default: a pregen's applies at once (Stephen,
@@ -99,7 +99,7 @@ public struct ProgressCalculator: Sendable {
 
     /// An adventure without a known range sorts as level 1: it is never held.
     private static func lowestLevel(of progress: SessionProgress) -> Int {
-        AdventureClassifier.levelRange(of: progress.session.adventure)?.lowest ?? 1
+        progress.session.levelRange?.lowest ?? 1
     }
 
     /// The level a character reaches with this much XP, counting up from the level they began play at.

@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// The confirmation's fields as the user sees and edits them (R1.11): text, filled with what was read and empty
 /// where nothing was. An empty field is a value left unread, which changes nothing in the app. A sheet added ahead
@@ -80,7 +81,7 @@ public struct SheetDraft: Hashable, Sendable {
 
     private var xpValue: Double? { SheetNumber.xp(xp) }
 
-    private var codeValue: String? { AdventureClassifier.code(typed: code) }
+    private var codeValue: String? { AdventureCode.code(typed: code) }
 
     private func fundsValue(in currency: Currency) -> Int? {
         Money.parse(funds, in: currency)

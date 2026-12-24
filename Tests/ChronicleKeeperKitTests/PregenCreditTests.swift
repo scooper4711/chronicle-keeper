@@ -96,8 +96,9 @@ struct PregenCreditTests {
 
     // MARK: - An adventure whose levels aren't known (#265)
 
-    /// paizo.com gives some adventures no description, and so no levels, as Starfinder Society's #1-15.
-    private let withoutLevels = SessionFactory.session(title: "SFS2 #1-15: Ruins of the World Soul", summary: "")
+    /// Neither paizo.com's description nor the table the app ships with knows its levels, as for one newer than the
+    /// app.
+    private let withoutLevels = SessionFactory.session(title: "#99-15: Not Published Yet", summary: "")
 
     @Test(arguments: [Campaign.pathfinder2, .starfinder2])
     func aPregenCanBeMarkedWithoutKnownLevels(campaign: Campaign) {
@@ -123,7 +124,7 @@ struct PregenCreditTests {
     /// with no mark and nothing to choose.
     @Test func withoutKnownLevelsGMCreditAppliesAtOnceWithoutAChoice() throws {
         let credit = SessionFactory.session(
-            title: "SFS2 #1-15: Ruins of the World Soul", summary: "",
+            title: "#99-15: Not Published Yet", summary: "",
             points: SessionPoints(achievementPoints: 4, gmCredits: 1, campaign: .starfinder2))
         let applied = try progress(credit, in: pathfinder.history(of: [credit], settings: CharacterSettings()))
         #expect(applied.pregenLevel == nil && applied.creditTiming == nil)
