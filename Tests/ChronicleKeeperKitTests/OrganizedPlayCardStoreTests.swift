@@ -9,6 +9,11 @@ private struct FixedCardSource: OrganizedPlayCardSource {
     func cardPDF(from _: OrganizedPlayCardLink) async throws -> Data? { pdf }
 }
 
+/// Ends the download the way a sign-in does when the user signs in anew meanwhile.
+private struct CanceledCardSource: OrganizedPlayCardSource {
+    func cardPDF(from _: OrganizedPlayCardLink) async throws -> Data? { throw CancellationError() }
+}
+
 @MainActor
 struct OrganizedPlayCardStoreTests {
     private func store(repository: CharacterRepository, hasCard: Bool = true) -> CharacterStore {
@@ -52,6 +57,14 @@ struct OrganizedPlayCardStoreTests {
         store.useCardSource(FixedCardSource(pdf: nil))
         await store.refresh()
         #expect(store.cardPDF == Data("%PDF kept".utf8))
+    }
+
+    @Test func aCardCanceledByANewSignInSaysNothing() async throws {
+        let store = store(repository: InMemoryCharacterRepository())
+        store.useCardSource(CanceledCardSource())
+        await store.refresh()
+        #expect(store.cardPDF == nil)
+        #expect(store.errorMessage == nil)
     }
 
     @Test func aSummaryWithoutTheButtonAsksForNoCard() async throws {

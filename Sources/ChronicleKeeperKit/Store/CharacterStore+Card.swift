@@ -24,7 +24,7 @@ extension CharacterStore {
             try repository.saveCard(card)
             cardPDF = card
         } catch {
-            errorMessage = FailureMessage.text(for: error)
+            if !(error is CancellationError) { errorMessage = FailureMessage.text(for: error) }
         }
     }
 }
