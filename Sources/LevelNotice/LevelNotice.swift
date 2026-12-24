@@ -26,7 +26,7 @@ public struct LevelNotice: Equatable, Sendable {
 
     /// Whether any XP waits that counted before, which the title and the introduction are about.
     public var hasWaitingXP: Bool {
-        characters.contains { $0.sessions.contains { if case .waits = $0.effect { true } else { false } } }
+        characters.contains { $0.sessions.contains(where: \.waitsNow) }
     }
 }
 
@@ -67,14 +67,24 @@ public struct SessionChange: Equatable, Sendable, Identifiable {
         case loses(xp: Double)
         /// More of its XP counts, as another session of the character changed.
         case gains(xp: Double)
-        /// The pregen it is marked with isn't one of the adventure's levels, so the mark does nothing.
-        case dropsPregen(level: Int, levels: LevelRange)
+        /// The pregen it is marked with isn't one of the adventure's levels, so the mark does nothing. Without it, the
+        /// XP can wait for a level where it didn't before.
+        case dropsPregen(level: Int, levels: LevelRange, waitsFor: Int?)
     }
 
     public let id: SessionProgress.ID
     /// The adventure's title with its levels.
     public let title: String
     public let effect: Effect
+
+    /// Whether its XP waits now and didn't before.
+    var waitsNow: Bool {
+        switch effect {
+        case .waits: true
+        case .dropsPregen(_, _, let level): level != nil
+        case .loses, .gains: false
+        }
+    }
 
     init?(before: SessionProgress, now: SessionProgress) {
         guard let effect = Self.effect(before, now) else { return nil }
@@ -87,7 +97,8 @@ public struct SessionChange: Equatable, Sendable, Identifiable {
     private static func effect(_ before: SessionProgress, _ now: SessionProgress) -> Effect? {
         // First: it says why the session counts as it does now, and what to do about it.
         if let pregen = before.pregenLevel, now.pregenLevel == nil, let levels = now.levels {
-            return .dropsPregen(level: pregen, levels: levels)
+            let level = before.waitsForLevel == nil ? now.waitsForLevel : nil
+            return .dropsPregen(level: pregen, levels: levels, waitsFor: level)
         }
         let lost = now.xpLost - before.xpLost
         if lost > leastXP { return now.waitsForLevel.map { .waits(level: $0) } ?? .loses(xp: lost) }

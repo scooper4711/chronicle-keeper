@@ -72,9 +72,20 @@ struct LevelNoticeTests {
         #expect(character.total == "now level 3 instead of 4")
         #expect(character.sessions.map(\.title) == ["#9-04: A Scenario (3)"])
         #expect(character.sessions.first?.explanation
-            == "4 XP no longer counts: it would pass the adventure's highest level")
+            == "4 XP no longer counts: this adventure can't take a character above its levels.")
         #expect(notice.title == "Some XP Counts Differently" && !notice.introduction.contains("waits"))
         #expect(notice.advice.count == 1)
+    }
+
+    /// The first in line waits for level 5 and holds the other back, so the character is past level 3 when that one
+    /// comes: all of its XP is lost.
+    @Test func xpLostAboveTheLevelsAlreadyIsListedToo() {
+        let first = session("#7-01", day: 1, summary: "designed for 5th- through 8th-level characters")
+        let enough = (1...9).map { known($0, day: $0 + 4) }
+        let notice = notice([first, unknown(1, day: 2)] + enough) {
+            $0.overrides[enough[0].keyWithinCharacter] = SessionOverride(xp: 24)
+        }
+        #expect(notice.characters.flatMap(\.sessions).map(\.effect) == [.loses(xp: 4)])
     }
 
     /// A pregen's level the adventure turns out not to have: the mark waited for level 7, and now does nothing.
@@ -85,8 +96,17 @@ struct LevelNoticeTests {
             $0.wealth.creditTimings[played.keyWithinCharacter] = "held"
         }
         #expect(notice.characters.flatMap(\.sessions).map(\.explanation) == [
-            "Marked as a level 7 pregen, but this adventure is for level 3. The mark no longer counts."
+            "Marked as a level 7 pregen, but this adventure is for level 3, so the mark no longer counts. "
+                + "You can choose another under Played As."
         ])
+    }
+
+    /// At 1st level a pregen's Chronicle applied at once; without the mark, the session's own levels hold it.
+    @Test func aDroppedMarkThatLeavesTheXPWaitingSaysSo() {
+        let played = unknown(1, day: 1)
+        let notice = notice([played]) { $0.wealth.pregenLevels[played.keyWithinCharacter] = 7 }
+        #expect(notice.hasWaitingXP && notice.characters.map(\.total) == ["now 4 XP less"])
+        #expect(notice.characters.first?.sessions.first?.explanation.hasSuffix(" Held until level 3.") == true)
     }
 
     /// The mark held its XP before, and without it the session counts: more XP, and it says which way.

@@ -7,7 +7,7 @@ extension LevelNotice {
 
     public var introduction: String {
         let known = "Chronicle Keeper now knows the levels of more adventures. "
-        guard hasWaitingXP else { return known + "That changes how these count, as the Guide to Organized Play says." }
+        guard hasWaitingXP else { return known + "These sessions now count as the Guide to Organized Play says." }
         return known + "You played these below their level, so their XP waits until your character reaches it, as the "
             + "Guide to Organized Play says."
     }
@@ -25,11 +25,14 @@ extension SessionChange {
     public var explanation: String {
         switch effect {
         case .waits(let level): "Held until level \(level)"
-        case .loses(let xp): "\(XPText.of(xp)) XP no longer counts: it would pass the adventure's highest level"
+        // Said as a rule: the character can be above the levels already, when an earlier held Chronicle came first.
+        case .loses(let xp):
+            "\(XPText.of(xp)) XP no longer counts: this adventure can't take a character above its levels."
         case .gains(let xp): "\(XPText.of(xp)) XP more counts now"
-        case .dropsPregen(let level, let levels):
-            "Marked as a level \(level) pregen, but this adventure is for \(levels.displayText.lowercased()). "
-                + "The mark no longer counts."
+        case .dropsPregen(let level, let levels, let waitsFor):
+            "Marked as a level \(level) pregen, but this adventure is for \(levels.displayText.lowercased()), so "
+                + "the mark no longer counts. You can choose another under Played As."
+                + (waitsFor.map { " Held until level \($0)." } ?? "")
         }
     }
 }
