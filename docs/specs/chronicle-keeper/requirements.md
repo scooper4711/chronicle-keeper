@@ -185,7 +185,8 @@ adventures played, faction reputation, XP and level.
   where it was played. Instead it is queued, in the order played, until the character's level reaches that
   range, then applied as a batch, in the order the held sessions were earned (Guide to Organized Play, "Applying
   Credit": "Normally, Chronicles are applied as soon as they are issued" — held ones are the exception). A
-  session played within or above its range is never held: it applies immediately, in full, in play order.
+  session played within or above its range is never held: it applies immediately, in full, in play order. The player
+  can let a held one count when it was played (R2.13).
   - An adventure's levels come from paizo.com's description of it, and where that gives none, from the table of
     published adventures the app ships with (Stephen, 2026-12-24, #202). A number counts only within its campaign, and
     an adventure without one is found only by its whole name. Where neither knows, the levels are unknown, and the
@@ -302,6 +303,30 @@ adventures played, faction reputation, XP and level.
     what the player typed (R5.14), so this is the player's to follow.
   - Items and Boons: "they do not benefit from any Boons or item unlocks on the Chronicle until they reach the
     lowest level allowed to play the adventure." The app doesn't track those, so this is the player's too.
+
+  **Counting a held session when it was played** (Stephen, 2026-12-24, #202: "Yes, but flag it in text"). The level a
+  session was played at is the app's reckoning, and wrong when a Chronicle is missing or a track is off. So the page
+  of every session that is or was held offers Applies too, in every campaign: "Hold Until Level 3", as the Guide says
+  and as it stays until the player picks, or "When Played". Then it applies in full where it was played, at the level
+  reckoned there, and the app says so in words for as long as that level is below the one it would wait for: on its
+  page, "Counted at level 2, below this adventure's levels (3–4)." or "Counted at level 3, below the pregen's level
+  (5).", and in the character's list, "4 XP (counted at level 2)". Nothing else is flagged. The flag follows the
+  reckoning, not the stored choice: it goes when the level comes into range, and comes back when it falls out of it.
+  The gold hint is for the character's level then, a pregen's too: the one case where the Guides apply a credit early
+  awards gold for the earning character's level.
+
+  What each stored `CreditTiming` does, by where the credit reaches the character:
+
+  | Stored | Pregen's Chronicle or GM credit, at 1st level below the range | Any other, below the level it waits for | In range |
+  | --- | --- | --- | --- |
+  | none, or a later version's value | pregen: applies at once; GM credit: waits | waits | applies |
+  | `atOnce` | applies at once | waits | applies |
+  | `held` | waits | waits | applies |
+  | `whenPlayed` | applies at once, not flagged: the Guides allow it | counts, flagged | applies |
+
+  `atOnce` was only ever offered at 1st level, so it never turns into the player's word against the Guide's rule. A
+  device on a version that doesn't know `whenPlayed` keeps the value and goes on holding the session, so it can show
+  another level for the same character until it is updated.
 
 ## 3. Using the record
 

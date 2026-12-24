@@ -27,7 +27,10 @@ public struct ProgressCalculator: Sendable {
             trackSource: trackSource, xp: xp, xpSource: xpSource
         )
         progress.pregenLevel = pregenLevel(of: session, settings: settings)
-        progress.creditTiming = creditTiming(of: progress, settings: settings)
+        progress.isPregenCredit = progress.pregenLevel != nil || isPregenCredit(session)
+        // Without a choice, a pregen's applies at once (Stephen, 2026-12-21); all else waits, as it always did.
+        progress.creditTiming = settings.wealth.creditTiming(of: session.keyWithinCharacter)
+            ?? (progress.pregenLevel != nil ? .atOnce : .held)
         return progress
     }
 
@@ -48,21 +51,11 @@ public struct ProgressCalculator: Sendable {
         return level
     }
 
-    /// Whether a session's credit can be applied at once or held, should it reach a 1st-level character below its
-    /// adventure's range (R2.13): a pregen's Chronicle, or GM credit, which the Guide treats as a pregen at the
-    /// adventure's lowest level, and so only for a known range. Second edition only.
-    public func offersCreditTiming(for session: PlayedSession, pregenLevel: Int?) -> Bool {
-        guard [.pathfinder2, .starfinder2].contains(rules.campaign) else { return false }
-        return session.isGameMaster
-            ? session.levelRange != nil : pregenLevel != nil
-    }
-
-    /// The player's choice where the session can have one, else the default: a pregen's applies at once (Stephen,
-    /// 2026-12-21), GM credit waits, as it always did. A stored choice that doesn't qualify counts as none.
-    private func creditTiming(of progress: SessionProgress, settings: CharacterSettings) -> CreditTiming? {
-        guard offersCreditTiming(for: progress.session, pregenLevel: progress.pregenLevel) else { return nil }
-        let chosen = settings.wealth.creditTiming(of: progress.session.keyWithinCharacter)
-        return chosen ?? (progress.pregenLevel != nil ? .atOnce : .held)
+    /// Whether the session is GM credit that the Guide treats as a pregen at the adventure's lowest level (R2.13), and
+    /// so only for a known range. Second edition only.
+    func isPregenCredit(_ session: PlayedSession) -> Bool {
+        session.isGameMaster && [.pathfinder2, .starfinder2].contains(rules.campaign)
+            && session.levelRange != nil
     }
 
     /// Every session, newest first, each with the level it was credited at and where that fell in the order

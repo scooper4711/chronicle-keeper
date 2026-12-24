@@ -5,7 +5,8 @@ import Foundation
 ///
 /// - A session played within, or above, its adventure's own level range is applied immediately, in full, as
 ///   it's played ("Normally, Chronicles are applied as soon as they are issued").
-/// - A session played *below* its adventure's range is held (queued, in the order played) until the character's
+/// - A session played *below* its adventure's range is held, unless the player lets it count when played (R2.13):
+///   queued, in the order played, until the character's
 ///   level reaches that range. Held sessions are then applied as a batch, in the order they were earned, each
 ///   capped so it can't carry the character's level past that specific adventure's own highest level: "a
 ///   character's level cannot exceed the level of any Chronicle applied to them, [so] any out-of-level
@@ -35,7 +36,7 @@ struct CreditApplier {
             if !session.counts {
                 order += 1
                 resolved[index] = notCounted(session, before: before, order: order, bankedXP: bankedXP)
-            } else if let level = holdLevel(of: session, before: before), before.level < level {
+            } else if waits(session, before: before) {
                 held.append((index, holding(session, before: before)))
             } else {
                 order += 1
@@ -55,24 +56,28 @@ struct CreditApplier {
     }
 
     private func isEligible(_ session: SessionProgress, bankedXP: Double) -> Bool {
-        guard let level = holdLevel(of: session, before: nil) else { return true }
-        return levelOf(bankedXP).level >= level
+        levelOf(bankedXP).level >= session.heldLevel ?? 0
+    }
+
+    /// Whether the credit waits: the character is below its level, and neither the player nor, for a 1st-level
+    /// character, the Guide applies it early (R2.13).
+    private func waits(_ session: SessionProgress, before: CharacterLevel) -> Bool {
+        let isAppliedByTheGuide = before.level == 1 && session.isPregenCredit && session.creditTiming == .atOnce
+        return heldLevel(of: session, before: before) != nil && session.creditTiming != .whenPlayed
+            && !isAppliedByTheGuide
     }
 
     /// The level a session's credit waits for: the adventure's lowest, or a pregen's level when higher (R2.13) or
-    /// when the adventure's levels aren't known (#265). A credit given to a 1st-level character applies at once when
-    /// its timing says so; nil when nothing is waited for.
-    private func holdLevel(of session: SessionProgress, before: CharacterLevel?) -> Int? {
-        if before?.level == 1, session.creditTiming == .atOnce { return nil }
+    /// when the adventure's levels aren't known (#265). Nil when the character has it already.
+    private func heldLevel(of session: SessionProgress, before: CharacterLevel) -> Int? {
         let lowest = session.session.levelRange?.lowest
-        return [lowest, session.pregenLevel].compactMap { $0 }.max()
+        return [lowest, session.pregenLevel].compactMap { $0 }.max().flatMap { $0 > before.level ? $0 : nil }
     }
 
     private func holding(_ session: SessionProgress, before: CharacterLevel) -> SessionProgress {
         var session = session
         session.levelWhenPlayed = before.level
-        let range = session.session.levelRange
-        session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
+        session.heldLevel = heldLevel(of: session, before: before)
         session.wasHeld = true
         return session
     }
@@ -82,9 +87,7 @@ struct CreditApplier {
     ) -> SessionProgress {
         var session = session
         session.levelWhenPlayed = before.level
-        // Only a credit given at once to a 1st-level character applies below the range (R2.13).
-        let range = session.session.levelRange
-        session.isOutOfLevelRange = range.map { before.level < $0.lowest } ?? false
+        session.heldLevel = heldLevel(of: session, before: before)
         setCreditedAt(&session, before)
         bankedXP += session.xp
         session.totalXP = bankedXP
@@ -98,15 +101,12 @@ struct CreditApplier {
     private func applyHeld(_ session: SessionProgress, order: Int, bankedXP: inout Double) -> SessionProgress {
         var session = session
         setCreditedAt(&session, levelOf(bankedXP))
-        guard let range = session.session.levelRange else {
-            bankedXP += session.xp
-            session.totalXP = bankedXP
-            session.applyOrder = order
-            return session
-        }
         let start = rules.startingLevel(startingLevel)
-        let ceiling = Double(range.highest + 1 - start) * rules.xpPerLevel - Self.levelCapEpsilon
-        let applied = max(0, min(session.xp, ceiling - bankedXP))
+        // Without known levels there is no cap (#265).
+        let ceiling = session.session.levelRange.map { range in
+            Double(range.highest + 1 - start) * rules.xpPerLevel - Self.levelCapEpsilon
+        }
+        let applied = max(0, min(session.xp, (ceiling ?? .infinity) - bankedXP))
         session.xpLost = session.xp - applied
         bankedXP += applied
         session.totalXP = bankedXP
@@ -130,10 +130,8 @@ struct CreditApplier {
     /// A held session the character hasn't caught up to yet: its credit isn't banked, and waits for that level.
     private func neverReached(_ session: SessionProgress, order: Int, bankedXP: Double) -> SessionProgress {
         var session = session
-        if let level = holdLevel(of: session, before: nil) {
-            session.creditLevel = level
-            session.waitsForLevel = level
-        }
+        session.creditLevel = session.heldLevel ?? session.creditLevel
+        session.waitsForLevel = session.heldLevel
         session.xpLost = session.xp
         session.totalXP = bankedXP
         session.applyOrder = order

@@ -5,6 +5,7 @@ import Foundation
 enum SessionExplanation {
     /// Why a held Chronicle, or a pregen's, shows the level it does (R2.6, R2.13); empty when there's nothing to say.
     static func heldChronicle(_ progress: SessionProgress) -> String {
+        if progress.countsBelowLevel { return belowLevel(progress) }
         if let pregen = progress.pregenLevel { return pregenNote(progress, pregen: pregen) }
         if let level = progress.waitsForLevel {
             return "The character was level \(progress.levelWhenPlayed) when this was played, below the "
@@ -20,6 +21,15 @@ enum SessionExplanation {
         return "The character was level \(progress.levelWhenPlayed) when this was played, below the adventure's "
             + "level range. The Guide to Organized Play held its Chronicle until the character reached level "
             + "\(progress.creditLevel), and it applied then."
+    }
+
+    /// The flag on a session the player lets count below its level, in words (Stephen, 2026-12-24).
+    private static func belowLevel(_ progress: SessionProgress) -> String {
+        let counted = "Counted at level \(progress.levelWhenPlayed), below "
+        if progress.isOutOfLevelRange, let range = progress.session.levelRange {
+            return counted + "this adventure's levels (\(range.shortText))."
+        }
+        return counted + "the pregen's level (\(progress.heldLevel ?? 1))."
     }
 
     private static func pregenNote(_ progress: SessionProgress, pregen: Int) -> String {
@@ -67,7 +77,8 @@ enum SessionFactText {
         if let level = progress.waitsForLevel {
             return "Waits for level \(level), played at level \(progress.levelWhenPlayed)"
         }
-        return progress.isOutOfLevelRange || progress.wasHeld
+        let isMarked = (progress.isOutOfLevelRange || progress.wasHeld) && !progress.countsBelowLevel
+        return isMarked
             ? "Credited at level \(progress.creditLevel), played at level \(progress.levelWhenPlayed)"
             : "Level \(progress.creditLevel) when played"
     }
