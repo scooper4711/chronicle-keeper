@@ -1,5 +1,6 @@
 import Foundation
 import TablesideAccounts
+import TablesideShared
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -27,8 +28,8 @@ struct AccountSessionTests {
         let reply = acceptsSignIn ? "<html></html>" : signIn
         stub.on("/ajax/", method: "POST") { HTTPResponse(data: Data(reply.utf8)) }
         return AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: stub, credentials: credentials),
-            credentials: credentials, repository: InMemoryCharacterRepository())
+            store: credentials, settings: InMemorySettingsStorage(), http: stub,
+            repository: InMemoryCharacterRepository(), retry: .none)
     }
 
     @Test func startsSignedOutWithoutSavedCredentials() throws {

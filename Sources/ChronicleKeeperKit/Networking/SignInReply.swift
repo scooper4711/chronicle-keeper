@@ -1,5 +1,6 @@
 import Foundation
 import SwiftSoup
+import TablesideAccounts
 
 /// Tells a refused sign-in from a sign-in that paizo.com no longer handles the way the app expects, so that a
 /// change on the site never looks like a wrong password.
@@ -15,6 +16,16 @@ public enum SignInReply {
                 reason: "paizo.com took the sign-in but still asks for a password, so its sign-in has changed")
         }
         throw OrganizedPlayError.signInRejected(paizoSays: errorText(in: reply))
+    }
+
+    /// Whether paizo.com took the kept password. Throws when its answer can't be told, which isn't a refusal.
+    static func answer(reply: String, accountPage: String) throws -> SignInAnswer {
+        do {
+            try check(reply: reply, accountPage: accountPage)
+            return .accepted
+        } catch OrganizedPlayError.signInRejected(let words) {
+            return .refused(saying: words)
+        }
     }
 
     /// Throws when the sign-in page asks for something the app can't give, such as a captcha.

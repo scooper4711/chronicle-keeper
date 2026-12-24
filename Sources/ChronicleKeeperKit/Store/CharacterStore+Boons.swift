@@ -62,7 +62,7 @@ extension CharacterStore {
     }
 
     /// Downloads the boons in turn, and says whether it got through them all. The first failure stops them and says
-    /// why; signing out stops them quietly and keeps nothing more.
+    /// why; signing out or in anew stops them quietly and keeps nothing more.
     private func download(
         _ missing: [(Boon, URL)], with downloads: BoonDownloads, signOutsBefore: Int
     ) async -> Bool {
@@ -80,7 +80,8 @@ extension CharacterStore {
                 unavailableBoons.remove(boon.id)
                 boonDownload?.done += 1
             } catch {
-                if signOuts == signOutsBefore, !Task.isCancelled { errorMessage = FailureMessage.text(for: error) }
+                let isCanceled = Task.isCancelled || error is CancellationError
+                if signOuts == signOutsBefore, !isCanceled { errorMessage = FailureMessage.text(for: error) }
                 return false
             }
         }

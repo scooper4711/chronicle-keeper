@@ -506,11 +506,21 @@ have none.
   leading elsewhere, a page that may say the account is locked), missing credentials and being offline are never
   retried, nor is any step that could have saved something on paizo.com (the app has none).
   - A password paizo.com answered is never sent again because a later request failed: the sign-in's requests are
-    retried one by one, and a page read after the stored password got the sign-in form back ends its step when it
-    fails (#196). The POST of a password, typed or stored, is tried at most once more, as paizo.com may have
-    refused it before its answer was lost, and then ends its step (#256).
+    retried one by one, and when the page that shows whether it was accepted can't be read, the step ends (#196).
+    The POST of a password, typed or stored, is tried at most once more, as paizo.com may have refused it before its
+    answer was lost, and then ends its step (#256).
   - A refresh that couldn't read the account asks paizo.com for nothing more: the reward lists wait for the next
     one, as they would sign in with a password it may just have refused (#256).
+- **R9.9** Once paizo.com refused the stored password, the app doesn't send it again by itself, also not at a later
+  launch (#256; the suite's rule, tabletop-kit's accounts R4.4 to R4.9): a row of refused sign-ins could lock the
+  account. Only signing in or updating the password in Accounts sends one, and the status bar says so. Refresh doesn't.
+  - A password that iCloud Keychain brought after the refusal is sent once.
+  - Without an answer, the stored password is sent at most twice in one run of the app, whatever asks for it. After
+    that, each Refresh the user presses may send it once more.
+  - A refusal is an answer with paizo.com's sign-in form, after which the account page still asks for a password. An
+    answer the app can't tell counts as a lost one.
+  - Requests that need a sign-in at the same time share one.
+  - Only a yes, or the date of the refused Keychain item, is kept, in the app's settings on the device.
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
   ships: the ORC License's attribution notice or the Open Game License's Section 15. An import that meets a
   source it can't attribute fails, so no item ships without its book's notice.

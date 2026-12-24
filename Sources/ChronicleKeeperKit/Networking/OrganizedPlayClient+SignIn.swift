@@ -1,55 +1,64 @@
 import Foundation
+import os
 import TablesideAccounts
 
 /// Signing in to paizo.com: with the password the user typed, or the stored one when a page asks for it.
 extension OrganizedPlayClient {
-    /// A page's HTML, signing in with the stored credentials first when paizo.com asks for them.
+    /// A page's HTML, signing in with the kept password first when paizo.com asks for it.
     func signedInPage(_ url: URL, operation: String) async throws -> String {
         let response = try await get(url, operation: operation, via: http)
         guard SignInFormParser.isSignInPage(response.text) else { return response.text }
         await tally?.expect(3)
-        let reply = try await submitSignIn(try storedAccount(), via: http)
-        let retry = try await read(url, operation: operation, after: reply)
-        try SignInReply.check(reply: reply, accountPage: retry.text)
-        return retry.text
+        return try await signIn(toRead: url, operation: operation).text
     }
 
-    func storedAccount() throws -> Credentials {
-        guard let account = credentials.load(), account.isComplete else { throw OrganizedPlayError.noCredentials }
-        return account
-    }
-
-    /// Reads a page after the stored password was sent. When paizo.com answered with its sign-in form, the
-    /// password may have been refused, so a failure here ends the step: a retry would send it again (#196).
-    func read(
-        _ url: URL, operation: String, counted: Bool = true, after reply: String
-    ) async throws -> HTTPResponse {
+    /// Signs in with the kept password and returns the page that asked for it. `KeptPassword` decides whether the
+    /// password may be sent, and is told what became of it. When the answer is lost it is sent at most once more, as
+    /// paizo.com may have refused it already; then the step ends, whatever retries it (#256).
+    func signIn(toRead url: URL, operation: String, counted: Bool = true) async throws -> HTTPResponse {
+        guard password.email != nil else { throw OrganizedPlayError.noCredentials }
+        // Refused earlier: paizo.com isn't even asked for its sign-in page.
+        guard !password.isRefused else { throw KeptPasswordError.refused(saying: "") }
+        let form = try await signInForm(counted: counted, via: http)
+        let page = OSAllocatedUnfairLock<HTTPResponse?>(initialState: nil)
         do {
-            return try await get(url, operation: operation, counted: counted, via: http)
-        } catch {
-            guard !(error is CancellationError), SignInFormParser.isSignInPage(reply) else { throw error }
+            try await retrying(with: retry.limited(to: 1)) {
+                try await password.signIn { account in
+                    let (reply, response) = try await self.submit(form(account), counted: counted, via: self.http) {
+                        try await self.get(url, operation: operation, counted: counted, via: self.http)
+                    }
+                    page.withLock { $0 = response }
+                    return try SignInReply.answer(reply: reply, accountPage: response.text)
+                }
+            }
+        } catch KeptPasswordError.refused(let words) {
+            throw OrganizedPlayError.signInRejected(paizoSays: words)
+        } catch where !(error is CancellationError) {
             throw UnretriedFailure(underlying: error)
         }
+        if let read = page.withLock({ $0 }) { return read }
+        // Another request signed in while this one waited for it.
+        return try await get(url, operation: operation, counted: counted, via: http)
     }
 
-    /// Submits the sign-in form with the stored password and returns paizo.com's answer. Like a password just typed,
-    /// it is sent at most once more when the answer is lost, as paizo.com may have refused it already; then the step
-    /// ends, since a retry of the whole step would send it again (#256).
-    func submitSignIn(_ account: Credentials, counted: Bool = true, via client: HTTPClient) async throws -> String {
-        let request = try await signInRequest(account, counted: counted, via: client)
+    /// Submits the filled-in form once, then reads a page that shows whether paizo.com took it. Only the reading is
+    /// retried, and its failure ends the sign-in: a retry of that would send the password again (#196).
+    func submit(
+        _ request: URLRequest, counted: Bool = true, via client: HTTPClient,
+        thenRead read: () async throws -> HTTPResponse
+    ) async throws -> (reply: String, page: HTTPResponse) {
+        let reply = try await answer(to: request, counted: counted, via: client).validated(operation: "Signing in").text
         do {
-            return try await retrying(with: retry.limited(to: 1)) {
-                try await post(request, counted: counted, via: client)
-            }
+            return (reply, try await retrying(read))
         } catch where !(error is CancellationError) {
             throw UnretriedFailure(underlying: error)
         }
     }
 
-    /// Opens the sign-in page and fills in its form.
-    func signInRequest(
-        _ account: Credentials, counted: Bool = true, via client: HTTPClient
-    ) async throws -> URLRequest {
+    /// Opens the sign-in page, and returns what fills in its form.
+    func signInForm(
+        counted: Bool = true, via client: HTTPClient
+    ) async throws -> @Sendable (Credentials) -> URLRequest {
         let page = try await get(endpoints.signInPage, operation: "Opening the sign-in page", counted: counted,
                                  via: client)
         try SignInReply.checkSupported(signInPage: page.text)
@@ -61,12 +70,7 @@ extension OrganizedPlayClient {
         guard endpoints.isOnSite(url) else {
             throw OrganizedPlayError.signInChanged(reason: "the sign-in form now leads away from paizo.com")
         }
-        return URLRequest.postAjaxForm(url, fields: form.fields(for: account))
-    }
-
-    /// Sends the filled-in sign-in form and returns paizo.com's answer.
-    func post(_ request: URLRequest, counted: Bool = true, via client: HTTPClient) async throws -> String {
-        try await answer(to: request, counted: counted, via: client).validated(operation: "Signing in").text
+        return { URLRequest.postAjaxForm(url, fields: form.fields(for: $0)) }
     }
 }
 

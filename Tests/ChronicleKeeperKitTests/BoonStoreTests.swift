@@ -21,6 +21,11 @@ private final class CountingBoonSource: BoonSource, @unchecked Sendable {
     }
 }
 
+/// Ends each download the way a sign-in does when the user signs in anew meanwhile.
+private struct CanceledBoonSource: BoonSource {
+    func pdf(for _: Boon) async throws -> Data? { throw CancellationError() }
+}
+
 /// Hands out a PDF for each boon only once let go, so a test can look at the store while the downloads wait.
 private final class GatedBoonSource: BoonSource, @unchecked Sendable {
     private let lock = NSLock()
@@ -88,6 +93,16 @@ struct BoonStoreTests {
         let snapshot = AccountSnapshot(
             characters: plain.characters, sessions: plain.sessions, boons: boons, fetchedAt: plain.fetchedAt)
         return CharacterStore(repository: InMemoryCharacterRepository()) { snapshot }
+    }
+
+    @Test func aDownloadCanceledByANewSignInSaysNothing() async throws {
+        let store = store(boons: [boon("Wayfinder", reward: "r1")])
+        let library = BoonLibrary(folder: temporaryBoonFolder())
+        await store.useBoonDownloads(BoonDownloads(library: library, source: CanceledBoonSource()))
+        await store.refresh()
+        await store.waitForBoons()
+        #expect(store.boonFiles.isEmpty)
+        #expect(store.errorMessage == nil)
     }
 
     @Test func aRefreshDownloadsEachMissingBoonOnce() async throws {

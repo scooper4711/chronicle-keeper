@@ -1,6 +1,7 @@
 import CloudKit
 import Foundation
 import TablesideAccounts
+import TablesideShared
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -105,10 +106,9 @@ struct SignInTests {
 @MainActor
 struct SyncStartTests {
     private func session(in folder: SyncFolder) -> AccountSession {
-        let credentials = InMemoryCredentialStore()
-        return AccountSession(live: AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: StubHTTPClient(), credentials: credentials),
-            credentials: credentials, repository: FileCharacterRepository(folder: folder.url)))
+        AccountSession(live: AccountSession.LiveAccount(
+            store: InMemoryCredentialStore(), settings: InMemorySettingsStorage(), http: StubHTTPClient(),
+            repository: FileCharacterRepository(folder: folder.url), retry: .none))
     }
 
     /// Starts as the app does, without CloudKit's engine, which a test can't have.

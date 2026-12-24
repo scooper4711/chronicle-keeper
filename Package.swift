@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.57.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.61.0")
     ],
     targets: [
         .target(
@@ -78,10 +78,14 @@ let package = Package(
                 "ChronicleKeeperKit",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
                 "ChronicleKeeperSkinUI",
+                // Only for ItemIconTable, which reads the ledger's icon table.
+                "ChronicleKeeperLedgerUI",
                 .product(name: "ArtPieces", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
                 .product(name: "PictureTextTestSupport", package: "tabletop-kit"),
-                .product(name: "TablesideAccounts", package: "tabletop-kit")
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
+                .product(name: "TablesideAccountsTestSupport", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit")
             ],
             resources: [.copy("Fixtures")]
         )

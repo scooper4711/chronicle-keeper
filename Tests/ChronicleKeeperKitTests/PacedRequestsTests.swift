@@ -1,5 +1,6 @@
 import Foundation
 import TablesideAccounts
+import TablesideShared
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -205,11 +206,10 @@ struct RefreshProgressCountTests {
     }
 
     @Test func aRefreshStartsTheBarOver() async throws {
-        let credentials = InMemoryCredentialStore(account)
-        let progress = RefreshProgress()
         let live = AccountSession.LiveAccount(
-            client: OrganizedPlayClient(http: try stub(), credentials: credentials, tally: progress),
-            credentials: credentials, repository: InMemoryCharacterRepository(), progress: progress)
+            store: InMemoryCredentialStore(account), settings: InMemorySettingsStorage(), http: try stub(),
+            repository: InMemoryCharacterRepository(), retry: .none)
+        let progress = try #require(live.progress)
         let session = AccountSession(live: live)
         #expect(session.store.refreshProgress === progress)
         await session.store.refresh()
