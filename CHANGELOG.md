@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Adventures that paizo.com gives no description for now have their levels, as they ship with the app. A chronicle
   played below them is then held until the character reaches them, as the Guide to Organized Play says, so a
-  character's level or XP can change
+  character's level or XP can change. The app lists those sessions once, and each one opens its page
 - A chronicle sheet you added before paizo.com lists its session is held the same way: the app now knows the levels of
   its adventure from the number alone
 - With hundreds of sessions, the app no longer stops for seconds when it opens, refreshes or saves a change: it

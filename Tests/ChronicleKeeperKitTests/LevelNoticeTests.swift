@@ -1,0 +1,187 @@
+import Foundation
+import LevelNotice
+import PublishedAdventures
+import Testing
+@testable import ChronicleKeeperKit
+
+/// What the notice about new levels lists (#202), from a table of made-up adventures.
+struct LevelNoticeTests {
+    private let table = LevelTable(rows: (1...4).map {
+        AdventureRow(campaign: "PFS2", name: "PFS2 9-0\($0): For Third Level", levels: 3...3)
+    })
+    private let who = CharacterSummary(
+        number: "123456-2001", campaign: .pathfinder2, name: "Valeria Stonebrook", factions: [], standing: [])
+
+    /// An adventure whose levels only the table knows.
+    private func unknown(_ number: Int, day: Int) -> PlayedSession { session("#9-0\(number)", day: day, summary: "") }
+
+    private func known(_ number: Int, day: Int) -> PlayedSession {
+        session("#8-0\(number)", day: day, summary: "designed for 1st- through 4th-level characters")
+    }
+
+    private func session(_ code: String, day: Int, summary: String) -> PlayedSession {
+        SessionFactory.session(
+            title: "\(code): A Scenario", summary: summary,
+            date: Date(timeIntervalSince1970: 1_780_000_000 + Double(day) * 86_400), eventCode: code)
+    }
+
+    private func notice(
+        _ sessions: [PlayedSession], _ change: (inout CharacterSettings) -> Void = { _ in }
+    ) -> LevelNotice {
+        var settings = CharacterSettings()
+        change(&settings)
+        let rosters = [LevelTable.empty, table].map {
+            CharacterRoster(summaries: [who], sessions: sessions, settings: [who.number: settings], table: $0)
+        }
+        return LevelNotice(before: rosters[0], now: rosters[1])
+    }
+
+    @Test func aSessionThatWaitsNowIsListedWithWhatItDoes() throws {
+        let notice = notice([unknown(1, day: 1), known(1, day: 2)])
+        let character = try #require(notice.characters.first)
+        #expect(character.name == "Valeria Stonebrook" && character.total == "now 4 XP less")
+        #expect(character.sessions.map(\.effect) == [.waits(level: 3)])
+        #expect(character.sessions.map(\.explanation) == ["Held until level 3"])
+        #expect(character.sessions.map(\.title) == ["#9-01: A Scenario (3)"])
+        #expect(notice.title == "Some XP Is Now Waiting" && notice.introduction.contains("waits until"))
+        #expect(notice.advice.count == 2)
+    }
+
+    @Test func aLostLevelIsNamed() {
+        let notice = notice([unknown(1, day: 1), known(1, day: 2), known(2, day: 3)])
+        #expect(notice.characters.map(\.total) == ["now level 1 instead of 2"])
+    }
+
+    @Test func aSessionThePlayerLetsCountIsNotListed() {
+        let played = unknown(1, day: 1)
+        #expect(notice([played]) { $0.wealth.creditTimings[played.keyWithinCharacter] = "whenPlayed" }.isEmpty)
+    }
+
+    /// Held, and applied since: the character has the same XP, so there is nothing to tell.
+    @Test func aSessionThatHasAppliedSinceIsNotListed() {
+        let enough = (1...6).map { known($0, day: $0 + 1) }
+        #expect(notice([unknown(1, day: 1)] + enough).isEmpty)
+    }
+
+    /// Four held Chronicles for 3rd level apply at 3rd level; the last would take the character past it, so its XP is
+    /// lost without waiting (Maud).
+    @Test func xpLostToTheHighestLevelIsListedToo() throws {
+        let enough = (1...6).map { known($0, day: $0 + 4) }
+        let notice = notice((1...4).map { unknown($0, day: $0) } + enough)
+        let character = try #require(notice.characters.first)
+        #expect(character.total == "now level 3 instead of 4")
+        #expect(character.sessions.map(\.title) == ["#9-04: A Scenario (3)"])
+        #expect(character.sessions.first?.explanation
+            == "4 XP no longer counts: it would pass the adventure's highest level")
+        #expect(notice.title == "Some XP Counts Differently" && !notice.introduction.contains("waits"))
+        #expect(notice.advice.count == 1)
+    }
+
+    /// A pregen's level the adventure turns out not to have: the mark waited for level 7, and now does nothing.
+    @Test func aPregenMarkOutsideTheLevelsIsNamed() {
+        let played = unknown(1, day: 1)
+        let notice = notice([played]) {
+            $0.wealth.pregenLevels[played.keyWithinCharacter] = 7
+            $0.wealth.creditTimings[played.keyWithinCharacter] = "held"
+        }
+        #expect(notice.characters.flatMap(\.sessions).map(\.explanation) == [
+            "Marked as a level 7 pregen, but this adventure is for level 3. The mark no longer counts."
+        ])
+    }
+
+    /// The mark held its XP before, and without it the session counts: more XP, and it says which way.
+    @Test func moreXPIsToldAsMore() {
+        let played = unknown(1, day: 5)
+        let notice = notice([played]) {
+            $0.startingLevel = 3
+            $0.wealth.pregenLevels[played.keyWithinCharacter] = 7
+        }
+        #expect(notice.characters.map(\.total) == ["now 4 XP more"])
+    }
+
+    @Test func nothingChangesWhereTheLevelsWereKnown() {
+        #expect(notice([known(1, day: 1), known(2, day: 2)]).isEmpty)
+    }
+}
+
+/// When the notice comes: once on each device.
+@MainActor
+struct LevelNoticeKeeperTests {
+    private final class Memory { var isSet = false }
+
+    private let memory = Memory()
+
+    private func keeper(isNewInstall: Bool = false) -> LevelNoticeKeeper {
+        let mark = LevelNoticeKeeper.Mark { [memory] in memory.isSet } set: { [memory] in memory.isSet = true }
+        return LevelNoticeKeeper(mark: mark, isNewInstall: isNewInstall)
+    }
+
+    private func store(adding sessions: [PlayedSession] = DemoLevelNotice.sessions) throws -> CharacterStore {
+        let repository = InMemoryCharacterRepository()
+        try repository.saveSnapshot(DemoAccount.snapshot(adding: sessions))
+        let store = CharacterStore(repository: repository) { throw CancellationError() }
+        store.load()
+        return store
+    }
+
+    @Test func itComesUntilItWasOnTheScreen() throws {
+        let first = keeper()
+        first.look(at: try store())
+        #expect(first.notice?.characters.map(\.name) == ["Pip Underbough"])
+        #expect(!memory.isSet && first.isDue)
+        first.appeared()
+        first.close()
+        #expect(memory.isSet && first.notice == nil)
+        let next = keeper()
+        next.look(at: try store())
+        #expect(next.notice == nil && !next.isDue)
+    }
+
+    @Test func withNothingToListItIsDoneAtOnce() throws {
+        let keeper = keeper()
+        keeper.look(at: try store(adding: []))
+        #expect(keeper.notice == nil && memory.isSet)
+    }
+
+    @Test func aNewInstallShowsNothing() throws {
+        let keeper = keeper(isNewInstall: true)
+        keeper.look(at: try store())
+        #expect(keeper.notice == nil && memory.isSet)
+    }
+
+    @Test func withoutAnAccountItWaits() {
+        let keeper = keeper()
+        keeper.look(at: CharacterStore(repository: InMemoryCharacterRepository()) { throw CancellationError() })
+        #expect(keeper.notice == nil && !memory.isSet)
+    }
+
+    /// The player's choices are missing then, so the comparison would be wrong.
+    @Test func withoutTheSettingsItWaitsForAnotherLaunch() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let repository = FileCharacterRepository(folder: folder)
+        try repository.saveSnapshot(DemoAccount.snapshot(adding: DemoLevelNotice.sessions))
+        try repository.saveSettings(["123456-2002": CharacterSettings()])
+        let files = try #require(FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil))
+        for case let file as URL in files where file.path.contains("ettings") && !file.hasDirectoryPath {
+            try Data("not JSON".utf8).write(to: file)
+        }
+        let store = CharacterStore(repository: repository) { throw CancellationError() }
+        store.load()
+        try #require(!store.canSaveSettings && store.lastRefresh != nil)
+        let keeper = keeper()
+        keeper.look(at: store)
+        #expect(keeper.notice == nil && !memory.isSet)
+    }
+
+    @Test func theMarkIsKeptOnTheDevice() throws {
+        let name = "LevelNoticeKeeperTests"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let mark = LevelNoticeKeeper.Mark.kept(in: defaults)
+        let first = LevelNoticeKeeper(mark: mark, isNewInstall: false)
+        #expect(first.isDue)
+        first.appeared()
+        #expect(!LevelNoticeKeeper(mark: mark, isNewInstall: false).isDue)
+    }
+}

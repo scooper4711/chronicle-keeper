@@ -115,12 +115,19 @@ paizo.com is an old WebObjects site.
 - `Sheets/`: reading a chronicle sheet (R1.10); see "Reading a chronicle sheet".
 - `Catalog/`: `AdventureCatalog`, `AdventureFinder`, and the search of the published adventures:
   `AdventureSearching`, `WarhornCatalog`, `WarhornScenario`, `CoverFinder` (see "Published adventures").
-- `Parsing/AdventureLevels`: the one place that says which levels an adventure is for (R2.6): the description's, else
-  `LevelTable`'s. Everything asks `PlayedSession.levelRange` or an `AdventureEntry`, never the description itself.
+- `Parsing/AdventureLevels`: the one place that says which levels an adventure is for (R2.6): the description's
+  (`DescribedLevels`), else `LevelTable`'s. Everything asks `PlayedSession.levelRange` or an `AdventureEntry`, never the
+  description itself; the rules read `SessionProgress.levels`, which the calculator sets from the table it was given.
 - The package `PublishedAdventures`, below ChronicleKeeperKit: the table the app ships with
   (`Resources/adventures.json`, one row per adventure with its levels and, without a number, its cover), read by
   `LevelTable` and `CoverTable`, and how adventures are numbered and named (`AdventureCode`, `AdventureTitle`). It uses
   only the kit's types, so that it can move there when a second app wants the levels.
+- The package `LevelNotice`, above ChronicleKeeperKit: the one-time notice about sessions that count differently since
+  the app ships with levels (R2.14). `LevelNotice` compares two whole rosters, one made with `LevelTable.empty`, and
+  reads only what each reckoning wrote on its sessions (`SessionProgress.levels`, `waitsForLevel`, `xpLost`,
+  `pregenLevel`), never a session's own `levelRange`: that would mix the two. `LevelNoticeKeeper` decides when; the
+  mark is in the device's defaults and doesn't sync. The sheet is `LevelNoticeSheet` in ChronicleKeeperUI. The package
+  can go once every player has had it.
 - `Storage/`, `Store/`: `CharacterRepository` keeps site data apart from the user's data, keyed by character number
   and a stable session key, so a refresh keeps edits. `CharacterStore` is the `@Observable` model;
   `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the

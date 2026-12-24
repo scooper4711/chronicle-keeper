@@ -16,10 +16,16 @@ extension AccountSession {
         await retrySync(with: Self.starter(portraits))
     }
 
+    /// Whether the other devices' changes are in, or none will come as nothing syncs here.
+    public func hasOtherDevicesChanges() async -> Bool {
+        guard let sync else { return hasTriedSync }
+        return await sync.hasFetched
+    }
+
     func startSync(with start: SyncStarter) async {
         guard sync == nil, !isStartingSync, let folder = live.repository.folder else { return }
         isStartingSync = true
-        defer { isStartingSync = false }
+        defer { (isStartingSync, hasTriedSync) = (false, true) }
         do {
             sync = try await start(liveStore, folder)
             if sync?.startedOver == true { syncNotice = SettingsSync.startedOverMessage }

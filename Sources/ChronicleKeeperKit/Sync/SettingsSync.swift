@@ -15,6 +15,8 @@ public actor SettingsSync: CKSyncEngineDelegate {
     nonisolated let startedOver: Bool
     private var core: SettingsSyncCore
     private var engine: CKSyncEngine?
+    /// Whether the other devices' changes have come in since the app started.
+    public private(set) var hasFetched = false
 
     /// Told once when `startedOver`.
     static let startedOverMessage = "Chronicle Keeper couldn't read what it last synced with iCloud, so it compares "
@@ -98,6 +100,8 @@ public actor SettingsSync: CKSyncEngineDelegate {
             sent.savedRecords.forEach { core.saved($0) }
             await settle(core.settle(sent.failedRecordSaves.map { ($0.record, $0.error) }))
             saveLedger()
+        case .didFetchChanges:
+            hasFetched = true
         default:
             break
         }

@@ -28,6 +28,8 @@ public final class AccountSession {
     /// Why syncing couldn't start for a file that can't be read; nil otherwise (see `retrySync`).
     var syncRefusal: String?
     var isStartingSync = false
+    /// Whether starting to sync has been tried, however it ended.
+    var hasTriedSync = false
     /// Looks for chronicle sheets and boons again when iCloud Drive brings a change; nil without iCloud.
     private var chronicleWatcher: ICloudDocumentsWatcher?
 
@@ -117,9 +119,10 @@ public final class AccountSession {
         do { try await signOut() } catch { store.errorMessage = error.localizedDescription }
     }
 
-    public func startDemo() {
+    /// `sessions` are added to the demo account's own, for a UI test that needs them.
+    public func startDemo(adding sessions: [PlayedSession] = []) {
         let demo = CharacterStore(repository: InMemoryCharacterRepository(settings: DemoWealth.settings)) {
-            DemoAccount.snapshot(fetchedAt: Date())
+            DemoAccount.snapshot(fetchedAt: Date(), adding: sessions)
         }
         demo.useRewardSource(DemoRewards.Source())
         show(.demo, store: demo)

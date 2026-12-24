@@ -5,8 +5,11 @@ import Foundation
 public enum DemoAccount {
     public static let playerNumber = "123456"
 
-    public static func snapshot(fetchedAt: Date = Date(timeIntervalSince1970: 1_795_000_000)) -> AccountSnapshot {
-        AccountSnapshot(characters: characters, sessions: sessions, boons: DemoBoons.boons, fetchedAt: fetchedAt)
+    public static func snapshot(
+        fetchedAt: Date = Date(timeIntervalSince1970: 1_795_000_000), adding extra: [PlayedSession] = []
+    ) -> AccountSnapshot {
+        let all = sessions + extra
+        return AccountSnapshot(characters: characters, sessions: all, boons: DemoBoons.boons, fetchedAt: fetchedAt)
     }
 
     static let characters: [CharacterSummary] = [
