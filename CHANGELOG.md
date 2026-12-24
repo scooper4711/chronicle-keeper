@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opens the folder with the character's chronicle sheets or boons
 - The character list can be sorted by number, name, level or last played, filtered to some games or a range of
   levels, and searched by name or number
+- On iPad and iPhone, About shows which version of the app it is, as text that can be copied
 
 ### Changed
 - On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
