@@ -23,9 +23,9 @@ struct CreditTimingMenu: View {
             }
             .pickerStyle(.inline)
         } label: {
-            Text(progress.creditTiming == .atOnce ? "Now, at level 1" : "Held until level \(heldLevel)")
+            ChoiceLabel(progress.creditTiming == .atOnce ? "Now, at level 1" : "Held until level \(heldLevel)")
         }
-        .fixedSize()
+        .choiceButton()
         .accessibilityIdentifier("credit-timing")
     }
 

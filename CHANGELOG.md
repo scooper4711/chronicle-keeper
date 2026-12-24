@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   levels, and searched by name or number
 
 ### Changed
+- On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed
 - Starfinder Society's first-season scenarios show the same short title as every other adventure
 - Chronicle Keeper names itself to paizo.com as Chronicle Keeper only, instead of as Safari
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame

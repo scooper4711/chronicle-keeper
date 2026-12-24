@@ -125,7 +125,17 @@ struct AdventureCells {
         .help(SessionExplanation.xp(progress))
     }
 
+    /// The Track column's menu, plain text in the table's rows.
     var trackMenu: some View {
+        trackMenu { Text($0) }.fixedSize()
+    }
+
+    /// The same menu on the session's page, as a button there (#264).
+    var trackButton: some View {
+        trackMenu { ChoiceLabel($0) }.choiceButton()
+    }
+
+    private func trackMenu(@ViewBuilder label: (String) -> some View) -> some View {
         Menu {
             Picker("Track", selection: overrideBinding) {
                 Text("Work It Out").tag(Track?.none)
@@ -133,9 +143,8 @@ struct AdventureCells {
             }
             .pickerStyle(.inline)
         } label: {
-            Text(progress.track.displayName + (progress.trackSource == .override ? " •" : ""))
+            label(progress.track.displayName + (progress.trackSource == .override ? " •" : ""))
         }
-        .fixedSize()
         .accessibilityIdentifier("session-track")
         .help(TrackExplanation.of(progress.trackSource))
     }
