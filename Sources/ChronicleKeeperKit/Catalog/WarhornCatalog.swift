@@ -118,6 +118,6 @@ public enum AdventureSearchFailure {
     }
 
     private static let offlineCodes: Set<URLError.Code> = [
-        .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff
+        .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff
     ]
 }

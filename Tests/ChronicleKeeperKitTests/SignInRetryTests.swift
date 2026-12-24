@@ -46,12 +46,17 @@ struct SignInRetryTests {
         #expect(store.load() == account)
     }
 
-    /// A typed password's POST that times out is tried once more, not five times: paizo.com may have refused it
-    /// before the answer was lost.
-    @Test func aTypedPasswordWhosePostTimesOutIsSentTwice() async throws {
+    /// paizo.com may have refused a typed password before its answer was lost, so only the user sends it again.
+    @Test(arguments: [URLError.Code.timedOut, .networkConnectionLost])
+    func aTypedPasswordWithoutAnAnswerIsSentOnce(code: URLError.Code) async throws {
         let stub = try OrganizedPlayClientTests().signedInStub()
-        stub.on("/ajax/", method: "POST") { throw URLError(.timedOut) }
-        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(), retry: retry)
+        stub.on("/ajax/", method: "POST") { throw URLError(code) }
+        let store = InMemoryCredentialStore()
+        let client = OrganizedPlayClient(http: stub, credentials: store, retry: retry)
+        let failure = await #expect(throws: URLError.self) { try await client.signIn(account) }
+        #expect(posts(stub) == 1)
+        #expect(store.load() == nil)
+        #expect(FailureMessage.text(for: try #require(failure)).hasSuffix("or try again later."))
         await #expect(throws: URLError.self) { try await client.signIn(account) }
         #expect(posts(stub) == 2)
     }

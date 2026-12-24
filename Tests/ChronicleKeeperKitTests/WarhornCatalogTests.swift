@@ -249,6 +249,7 @@ struct WarhornCatalogTests {
         #expect(refused == "The published adventures couldn't be searched (Warhorn answered with HTTP 500), "
             + "so only your own are listed.")
         #expect(AdventureSearchFailure.text(for: URLError(.timedOut)).contains("couldn't be searched"))
+        #expect(AdventureSearchFailure.text(for: URLError(.networkConnectionLost)).contains("couldn't be searched"))
     }
 }
 
