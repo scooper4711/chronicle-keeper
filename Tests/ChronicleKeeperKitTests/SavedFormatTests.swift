@@ -76,6 +76,23 @@ struct SavedFormatTests {
         #expect(try Self.settings(from: "1.5.0").wealth.creditTiming(of: "9005#5") == .atOnce)
     }
 
+    /// "At once" was only ever offered at 1st level. Should the session now be reckoned above it, the stored choice
+    /// doesn't turn into one the player never made (`whenPlayed`): the credit waits, as in the version that wrote it.
+    @Test func anAtOnceFrom150IsNoChoiceAboveFirstLevel() throws {
+        var settings = try Self.settings(from: "1.5.0")
+        let credit = SessionFactory.session(
+            summary: "A Pathfinder Society Scenario designed for 5th- through 8th-level characters",
+            points: SessionPoints(achievementPoints: 4, gmCredits: 1, campaign: .pathfinder2),
+            sessionNumber: 5, eventCode: "9005")
+        #expect(credit.keyWithinCharacter == "9005#5")
+        for (startingLevel, waitsForLevel) in [(1, nil), (3, 5)] {
+            settings.startingLevel = startingLevel
+            let progress = try #require(
+                ProgressCalculator(campaign: .pathfinder2).history(of: [credit], settings: settings).first)
+            #expect(progress.waitsForLevel == waitsForLevel && !progress.countsBelowLevel)
+        }
+    }
+
     @Test(arguments: withFullSettings)
     func todaysCodeReadsTheSettingsAVersionWrote(_ version: String) throws {
         try Self.expectTheSample(in: Self.settings(from: version))

@@ -87,6 +87,30 @@ final class PregenUITests: DemoAppTestCase {
         saveScreenshots("pregen-waits")
     }
 
+    /// Valeria played #6-09 (levels 3 to 6) at 1st level, so its credit waits; she lets it count when played, and the
+    /// page and her list say so in words (R2.13).
+    @MainActor
+    func testAHeldSessionCanCountWhenPlayedAndSaysSo() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS '#6-09'")).firstMatch
+        scrollIntoView(row)
+        XCTAssertTrue(row.waitForExistence(timeout: 5), app.debugDescription)
+        let flagInTheList = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '(counted at level 1)'"))
+        XCTAssertFalse(flagInTheList.firstMatch.exists, app.debugDescription)
+        row.tap()
+        let applies = element("credit-timing")
+        scrollIntoView(applies)
+        choose("When Played", in: applies)
+        let flag = app.staticTexts["Counted at level 1, below this adventure's levels (3–6)."]
+        XCTAssertTrue(flag.waitForExistence(timeout: 5), app.debugDescription)
+        saveScreenshots("counted-when-played")
+        app.buttons["BackButton"].firstMatch.tap()
+        scrollIntoView(flagInTheList.firstMatch)
+        XCTAssertTrue(flagInTheList.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(flagInTheList.count, 1, app.debugDescription)
+        saveScreenshots("counted-when-played-list")
+    }
+
     @MainActor
     private func choose(_ option: String, in menu: XCUIElement) {
         XCTAssertTrue(menu.waitForExistence(timeout: 5), app.debugDescription)

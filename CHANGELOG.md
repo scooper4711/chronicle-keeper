@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opens the folder with the character's chronicle sheets or boons
 - The character list can be sorted by number, name, level or last played, filtered to some games or a range of
   levels, and searched by name or number
+- A session that waits because it was played below its adventure's levels can count from when it was played: choose
+  When Played under Applies on its page. The page and the character's list then say that it counts below its levels
 
 ### Changed
 - On an adventure's page, Track, Played As and Applies are buttons, so it shows that they can be changed

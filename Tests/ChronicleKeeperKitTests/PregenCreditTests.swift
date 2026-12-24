@@ -32,7 +32,7 @@ struct PregenCreditTests {
         // Nothing is credited yet: it waits for level 4, and its XP stays out of the totals until then.
         #expect(held.waitsForLevel == 4 && held.creditLevel == 4)
         #expect(held.totalXP == 0)
-        #expect(SessionCaption.lostText(of: held) == "(not counted yet)")
+        #expect(SessionCaption.note(on: held) == "(not counted yet)")
         #expect(held.goldLevel == 4)
     }
 
@@ -72,7 +72,7 @@ struct PregenCreditTests {
         settings.overrides[catchUp.keyWithinCharacter] = SessionOverride(xp: 12)
         let held = try progress(pregen, in: pathfinder.history(of: [pregen, catchUp], settings: settings))
         #expect(held.wasHeld && held.xpLost > 0 && held.waitsForLevel == nil)
-        #expect(SessionCaption.lostText(of: held).hasSuffix("lost)"))
+        #expect(SessionCaption.note(on: held).hasSuffix("lost)"))
     }
 
     /// Outside the adventure's own levels (1st to 4th here), whether no character has it or the catalog's range
@@ -126,7 +126,7 @@ struct PregenCreditTests {
             title: "SFS2 #1-15: Ruins of the World Soul", summary: "",
             points: SessionPoints(achievementPoints: 4, gmCredits: 1, campaign: .starfinder2))
         let applied = try progress(credit, in: pathfinder.history(of: [credit], settings: CharacterSettings()))
-        #expect(applied.pregenLevel == nil && applied.creditTiming == nil)
+        #expect(applied.pregenLevel == nil && applied.heldLevel == nil)
         #expect(!applied.wasHeld && applied.totalXP == 4)
     }
 
