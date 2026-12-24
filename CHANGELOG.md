@@ -55,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When paizo.com refuses your password, Chronicle Keeper no longer sends it again by itself, not even the next time
   you open the app, and says to update it under Accounts. When paizo.com's answer gets lost, it no longer sends the
   same password again and again
+- When paizo.com drops the connection, Chronicle Keeper says that paizo.com didn't answer, instead of that you are not
+  connected to the internet
 - A session whose number paizo.com writes with commas, such as 1,234,567, keeps its own number instead of
   being read as session 0, and what you kept for it moves along with it. If one character played two such
   sessions in the same event, what you kept for them was shared and can't be told apart: nothing of it is deleted,
