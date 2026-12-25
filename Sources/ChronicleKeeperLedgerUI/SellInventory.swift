@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// Sell Inventory, beside Add Purchase (R5.15): opens a list of what was bought before this adventure and isn't
@@ -48,7 +49,9 @@ struct SellInventorySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(sellTitle) { sell() }.disabled(ticked.isEmpty).accessibilityIdentifier("sell-chosen")
                 }

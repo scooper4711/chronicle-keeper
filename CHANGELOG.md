@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   white on white
 - An amount typed in Gold & Purchases without pressing Return is kept when you tap another character on the iPad, or
   leave the app on iPad or iPhone
+- On the Mac, in the painted look with a light screen, the Cancel button can be seen when you add a chronicle sheet
+  or link a purchase to what allows it: it was white on white
 
 ## [1.4.0] - 2026-12-17
 

@@ -1,5 +1,6 @@
 import ChronicleKeeperDemo
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// "Who can play…?": search every published adventure, pick one, see which characters haven't played it and are
@@ -162,7 +163,7 @@ struct AdventureFinderView: View {
         }
         if adventure != nil {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Other Adventures") { adventure = nil }
+                Button("Other Adventures") { adventure = nil }.readableAtSheetFoot()
             }
         }
     }

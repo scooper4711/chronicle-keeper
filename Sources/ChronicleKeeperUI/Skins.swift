@@ -50,25 +50,36 @@ private struct SkinScope: ViewModifier {
 
 private struct SkinnedPage: ViewModifier {
     @Environment(\.skin) private var skin
+    @Environment(\.paintsBar) private var paintsBar
 
     func body(content: Content) -> some View {
         if let bar = skin.face(.bar) {
-            content
+            let page = content
                 .scrollContentBackground(.hidden)
                 .background { SkinBackground { Color.clear }.ignoresSafeArea() }
-                #if os(iOS)
-                .toolbarBackground(bar.ground.color, for: .navigationBar)
-                .toolbarBackground(.visible, for: .navigationBar)
-                .toolbarColorScheme(.dark, for: .navigationBar)
-                #else
-                .toolbarBackground(bar.ground.color, for: .windowToolbar)
-                .toolbarBackground(.visible, for: .windowToolbar)
-                .toolbarColorScheme(.dark, for: .windowToolbar)
-                #endif
+            if paintsBar { painted(page, bar: bar) } else { page }
         } else {
             content
         }
     }
+
+    private func painted(_ page: some View, bar: SkinFace) -> some View {
+        page
+            #if os(iOS)
+            .toolbarBackground(bar.ground.color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            #else
+            .toolbarBackground(bar.ground.color, for: .windowToolbar)
+            .toolbarBackground(.visible, for: .windowToolbar)
+            .toolbarColorScheme(.dark, for: .windowToolbar)
+            #endif
+    }
+}
+
+extension EnvironmentValues {
+    /// Whether a painted page paints the bar over it as well. Not in a Mac's sheet, where the title stays black.
+    @Entry var paintsBar = true
 }
 
 /// How far something has come. A painted bar is taller than the system's line, which would leave it no room.
