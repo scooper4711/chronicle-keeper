@@ -33,6 +33,10 @@ public struct LevelRange: Hashable, Codable, Sendable {
         self.highest = max(lowest, highest)
     }
 
+    init(_ levels: ClosedRange<Int>) {
+        self.init(lowest: levels.lowerBound, highest: levels.upperBound)
+    }
+
     public func contains(_ level: Int) -> Bool {
         (lowest...highest).contains(level)
     }

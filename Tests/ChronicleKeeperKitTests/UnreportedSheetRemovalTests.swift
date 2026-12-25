@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -131,7 +132,7 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
 
     private var ashes: PublishedAdventure {
         var adventure = Covers.published("#6-05: Ashes Over Highhelm", cover: Covers.enough)
-        adventure.levelRange = LevelRange(lowest: 1, highest: 4)
+        adventure.levelRange = 1...4
         return adventure
     }
 

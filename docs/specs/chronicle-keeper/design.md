@@ -114,7 +114,7 @@ paizo.com is an old WebObjects site.
   repository holds neither.
 - `Sheets/`: reading a chronicle sheet (R1.10); see "Reading a chronicle sheet".
 - `Catalog/`: `AdventureCatalog`, `AdventureFinder`, and the search of the published adventures:
-  `AdventureSearching`, `WarhornCatalog`, `WarhornScenario`, `CoverFinder` (see "Published adventures").
+  `AdventureSearching`, `WarhornSearch`, `CoverFinder` (see "Published adventures").
 - `Parsing/AdventureLevels`: the one place that says which levels an adventure is for (R2.6): the description's
   (`DescribedLevels`), else `LevelTable`'s. Everything asks `PlayedSession.levelRange` or an `AdventureEntry`, never the
   description itself; the rules read `SessionProgress.levels`, which the calculator sets from the table it was given.
@@ -429,17 +429,20 @@ earlier attempt at that same build.
 ## Published adventures
 
 "Who can play...?" (R3.7) lists the adventures the player's sessions name (`AdventureCatalog`) and adds the
-published ones a search finds (`AdventureSearching`). `WarhornCatalog` is the search: it posts a GraphQL query to
+published ones a search finds (`AdventureSearching`). `WarhornSearch` is the search, over the kit's `WarhornCatalog`
+(`OrganizedPlay`), which Turnkeeper uses too: it turns the kit's adventures into entries and lists a number once
+where Warhorn has it under two titles. It sends through the app's own `HTTPClient` (`CatalogConnection`), so each
+request names the app as every other does. The kit's catalog posts a GraphQL query to
 `https://warhorn.net/graphql`, which needs no sign-in, for `globalScenarios(query:first:after:)`, whose `query`
 matches any part of a scenario's name, a hundred to a page in the order of the names. The app keeps no copy.
 
 Warhorn answers with every game's scenarios and with the entries events made for themselves, so
-`WarhornScenario.adventure` keeps only those that are not `isCustom` and whose campaign code is PFS1, PFS2, SFS1
+the kit keeps only those that are not `isCustom` and whose campaign code is PFS1, PFS2, SFS1
 or SFS2, and drops the stand-ins ("Scenario Pending", "Infinite Scenario"). The search has no campaign filter, so:
 
 - Text that starts with a number ("6-04", "7-1") is asked for under each campaign's code ("PFS2 6-04"), as
   Warhorn names a scenario "PFS2 6-04: An Enkindled Carnival". That is one small page per campaign.
-- Other text is asked for as typed, from three characters on, and read for at most `longestSearch` pages; the
+- Other text is asked for as typed, from three characters on, and read for at most 15 pages; the
   adventures behind a common word come after pages of other games' scenarios. When pages are left unread the
   results say so (`isComplete`) and the finder asks for more of the title. Warhorn allows an address 300 requests
   in five minutes, which bounds this; a refusal (HTTP 429) is reported as such.
@@ -452,9 +455,9 @@ adventures listed, with the reason (`AdventureSearchFailure`). The finder builds
 opens and again after a refresh or a new cover, and works the list out when the question, the answer or the
 catalog changes, not on every redraw; each `AdventureEntry` works its name key out once.
 
-`WarhornScenario.title` spells a name the way the Sessions tab does ("#6-04: An Enkindled Carnival", "Bounty #10:
+The kit spells a name the way the Sessions tab does ("#6-04: An Enkindled Carnival", "Bounty #10:
 Hillcross Roundup"), so `AdventureClassifier.code` reads the same code from both. Levels come from `minLevel` and
-`maxLevel`, Repeatable from the campaign's tags, the cover from `coverArtUrl` (Paizo's own image servers), and
+`maxLevel` (lowest first, should Warhorn have them backwards), Repeatable from the campaign's tags, the cover from `coverArtUrl` (Paizo's own image servers), and
 the kind from the title (`AdventureClassifier.kind(ofPublished:)`).
 
 `AdventureEntry.isSameAdventure` decides both "already played" and which entries are one adventure: the same
@@ -483,7 +486,7 @@ only https covers on Paizo's servers, as PRIVACY.md promises: paizo.com and its 
 Amazon, by exact host (`paizo-images` and `paizo`, in both of Amazon's spellings of `us-west-2`); and, on hosts that
 serve many owners, Paizo's own folder: its store's on `cdn11.bigcommerce.com`, and the `paizo-images` bucket in the
 path on `s3-us-west-2.amazonaws.com`. On those shared hosts a path with a `.` or `..` segment, plain or
-percent-encoded, is refused, since it could lead out of Paizo's folder. `WarhornScenario` drops any other
+percent-encoded, is refused, since it could lead out of Paizo's folder. The kit's catalog drops any other
 cover, `CoverTable` any other row, and the update script applies the same list. In November 2026 that left out
 one cover, on imgur.
 
