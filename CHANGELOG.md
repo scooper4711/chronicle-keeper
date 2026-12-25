@@ -89,6 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wayfinder claimed for four characters doesn't look as if one character had it four times
 - In the painted look with a light screen, the license texts in About on iPad and iPhone can be read: they were
   white on white
+- An amount you are still typing in Gold & Purchases is kept when you leave the app and end it before pressing Return
 
 ## [1.4.0] - 2026-12-17
 

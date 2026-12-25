@@ -43,20 +43,21 @@ struct FigureInk: ViewModifier {
 }
 
 /// A money amount typed by hand. Empty means none (nil); text that doesn't read as money is put back as it was.
-/// Saved on Return and when the field loses focus.
+/// Saved on Return, when the field loses focus and, as far as it is typed, when the app leaves the foreground.
 struct MoneyField: View {
     let label: String
     let amount: Int?
     let placeholder: String
     let currency: Currency
     let commit: (Int?) -> Void
-    @State private var text = ""
+    @State private var typed = TypedAmount()
     @FocusState private var isFocused: Bool
     @Environment(\.skin) private var skin
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        TextField(label, text: $text, prompt: prompt)
+        TextField(label, text: $typed.text, prompt: prompt)
             .labelsHidden()
             .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             .monospacedDigit()
@@ -68,8 +69,9 @@ struct MoneyField: View {
             #endif
             .onSubmit(save)
             .onChange(of: isFocused) { _, focused in if !focused { save() } }
-            .onChange(of: amount) { _, _ in if !isFocused { text = shown } }
-            .onAppear { text = shown }
+            .onChange(of: scenePhase) { _, phase in if phase != .active { keep() } }
+            .onChange(of: amount) { _, _ in if !isFocused { typed.show(amount, in: currency) } }
+            .onAppear { typed.show(amount, in: currency) }
             .accessibilityLabel(label)
     }
 
@@ -78,19 +80,21 @@ struct MoneyField: View {
         skin.id == .flat ? Text(placeholder) : Text(placeholder).foregroundStyle(Color.primary.opacity(0.7))
     }
 
-    private var shown: String {
-        amount.map { Money.format($0, in: currency) } ?? ""
-    }
-
     private func save() {
-        let typed = text.trimmingCharacters(in: .whitespaces)
-        guard typed != shown else { return }
-        if typed.isEmpty { return commit(nil) }
-        guard let value = Money.parse(typed, in: currency) else {
-            text = shown
-            return
+        guard typed.isEdited else { return typed.show(amount, in: currency) }
+        if typed.trimmedText.isEmpty {
+            commit(nil)
+            return typed.show(nil, in: currency)
+        }
+        guard let value = Money.parse(typed.trimmedText, in: currency) else {
+            return typed.show(amount, in: currency)
         }
         commit(value)
-        text = Money.format(value, in: currency)
+        typed.show(value, in: currency)
+    }
+
+    /// Someone can go to the Home Screen in the middle of typing and end the app there.
+    private func keep() {
+        if let value = typed.amountToKeep(over: amount, in: currency) { commit(value) }
     }
 }
