@@ -83,7 +83,7 @@ struct AdventureClassifierTests {
         ("Starfinder Free RPG Day", "", "Starfinder Free RPG Day")
     ])
     func titleWithLevels(title: String, summary: String, expected: String) {
-        #expect(SessionFactory.session(title: title, summary: summary).titleWithLevels == expected)
+        #expect(SessionFactory.session(title: title, summary: summary).reckoned().titleWithLevels == expected)
     }
 
     @Test func noLevelRangeWithoutADescription() {

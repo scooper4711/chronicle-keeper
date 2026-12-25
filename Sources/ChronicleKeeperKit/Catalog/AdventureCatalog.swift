@@ -11,7 +11,9 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
     public let code: String
     public let title: String
     public let kind: AdventureKind
-    public let levelRange: LevelRange?
+    /// For a session's adventure, what its description or the shipped table says; `AdventureCatalog` gives it the
+    /// levels its session was reckoned with.
+    public internal(set) var levelRange: LevelRange?
     public var isRepeatable: Bool
     /// Where the cover is, for an adventure a catalog knows or whose cover was looked up.
     public var coverArt: URL?
@@ -28,7 +30,7 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
         title = reference.title
         nameKey = AdventureTitle.nameKey(reference.title)
         kind = AdventureClassifier.kind(of: reference)
-        levelRange = AdventureLevels.range(of: reference, in: campaign)
+        levelRange = AdventureLevels.range(of: reference, in: campaign, table: .bundled)
         isRepeatable = kind.isRepeatable
         coverArt = nil
     }
@@ -44,6 +46,11 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
         levelRange = adventure.levelRange.map(LevelRange.init)
         isRepeatable = adventure.isRepeatable || kind.isRepeatable
         coverArt = adventure.coverArt
+    }
+
+    /// Whether both have the same number in the same campaign, which levels need: a name can be alike by chance.
+    func hasSameNumber(as other: AdventureEntry) -> Bool {
+        campaign == other.campaign && !code.isEmpty && code == other.code
     }
 
     /// Whether a session was this adventure.
@@ -76,7 +83,13 @@ public struct AdventureCatalog: Sendable {
     }
 
     public init(roster: CharacterRoster, covers: [String: URL] = [:]) {
-        self.init(sessions: roster.characters.flatMap { $0.sessions.map(\.session) }, covers: covers)
+        let played = roster.characters.flatMap(\.sessions).map { progress in
+            var entry = progress.session.adventureEntry
+            entry.levelRange = progress.levels
+            entry.coverArt = covers[entry.id]
+            return entry
+        }
+        entries = Self.merged(published: [], own: played)
     }
 
     /// Entries whose title or code contains the text, in the given campaign or all of them.

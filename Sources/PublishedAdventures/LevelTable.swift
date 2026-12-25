@@ -18,6 +18,8 @@ public struct LevelTable: Sendable {
 
     private let byCode: [Key: ClosedRange<Int>]
     private let byName: [Key: ClosedRange<Int>]
+    /// The levels Warhorn gave for adventures the shipped rows don't know, by number alone.
+    private var learned: [Key: ClosedRange<Int>] = [:]
 
     public init(rows: [AdventureRow]) {
         let adventures = rows.compactMap(Adventure.init(row:))
@@ -27,8 +29,29 @@ public struct LevelTable: Sendable {
 
     /// By number within the campaign, as "1-15" is an adventure in three of them; without a number, by the whole name.
     public func levels(of title: String, in campaign: SocietyCampaign) -> ClosedRange<Int>? {
-        if let code = AdventureCode.code(inText: title) { return byCode[Key(campaign: campaign, name: code)] }
+        if let code = AdventureCode.code(inText: title) {
+            let key = Key(campaign: campaign, name: code)
+            return byCode[key] ?? learned[key]
+        }
         return byName[Key(campaign: campaign, name: AdventureTitle.nameKey(title))]
+    }
+
+    /// This table with rows Warhorn gave since the app shipped. They count only for a numbered adventure that this
+    /// table has no levels for: a name that is only alike must never change a character.
+    public func learning(_ rows: [AdventureRow]) -> LevelTable {
+        var table = self
+        for adventure in rows.compactMap(Adventure.init(row:)) {
+            guard let code = AdventureCode.code(inText: adventure.title) else { continue }
+            table.learned[Key(campaign: adventure.campaign, name: code)] = adventure.levels
+        }
+        return table
+    }
+
+    /// Whether the levels this gives for the adventure are ones it learned, and not the shipped ones.
+    public func hasLearned(_ title: String, in campaign: SocietyCampaign) -> Bool {
+        guard let code = AdventureCode.code(inText: title) else { return false }
+        let key = Key(campaign: campaign, name: code)
+        return byCode[key] == nil && learned[key] != nil
     }
 
     /// The levels by what `name` makes of each title, without a name that two adventures of different levels share.
@@ -44,17 +67,16 @@ public struct LevelTable: Sendable {
     }
 }
 
-/// A row that has levels, with its title spelled as paizo.com does.
+/// A row with levels a character can have, with its title spelled as paizo.com does.
 private struct Adventure {
     let campaign: SocietyCampaign
     let title: String
     let levels: ClosedRange<Int>
 
     init?(row: AdventureRow) {
-        guard let campaign = SocietyCampaign(code: row.campaign), let lowest = row.lowest, let highest = row.highest,
-              lowest <= highest else { return nil }
+        guard let campaign = SocietyCampaign(code: row.campaign), let levels = row.levels else { return nil }
         self.campaign = campaign
         title = WarhornName.paizoTitle(of: row.name)
-        levels = lowest...highest
+        self.levels = levels
     }
 }

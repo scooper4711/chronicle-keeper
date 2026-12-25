@@ -235,6 +235,17 @@ struct WarhornSearchTests {
         #expect(found.adventures.map(\.title) == ["#6-04: An Enkindled Carnival"])
     }
 
+    /// Which title is right nobody knows, so neither one's levels count (#202).
+    @Test func aNumberWithTwoTitlesAndDifferentLevelsHasNone() async throws {
+        let stub = WarhornStub()
+        stub.answer("PFS2 6-04", pages: [[
+            Listed(name: "PFS2 6-04: The Enkindled Carnival", levels: [5, 8]), carnival,
+            Listed(name: "PFS2 6-05: Another", levels: [1, 4])
+        ]])
+        let found = try await WarhornSearch(http: stub).adventures(matching: "6-04", in: [.pathfinder2])
+        #expect(found.adventures.map(\.levelRange) == [nil, LevelRange(lowest: 1, highest: 4)])
+    }
+
     @Test func stopsReadingACommonWordAndSaysThereIsMore() async throws {
         let stub = WarhornStub()
         stub.isEndless = true

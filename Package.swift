@@ -34,6 +34,11 @@ let package = Package(
             ],
             resources: [.copy("Resources/Items")]
         ),
+        // The fictional account for trying the app without signing in, for App Review, screenshots and UI tests.
+        .target(
+            name: "ChronicleKeeperDemo",
+            dependencies: ["ChronicleKeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit")]
+        ),
         // The one-time notice about sessions that count differently since the app knows more levels (#202). It can go
         // when every player has had it.
         .target(name: "LevelNotice", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
@@ -54,7 +59,7 @@ let package = Package(
             name: "ChronicleKeeperUI",
             dependencies: [
                 "ChronicleKeeperKit", "PublishedAdventures", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
-                "LevelNotice",
+                "ChronicleKeeperDemo", "LevelNotice",
                 .product(name: "AppNotices", package: "tabletop-kit"),
                 .product(name: "DocumentCapture", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
@@ -88,6 +93,7 @@ let package = Package(
             name: "ChronicleKeeperKitTests",
             dependencies: [
                 "ChronicleKeeperKit",
+                "ChronicleKeeperDemo",
                 "PublishedAdventures",
                 "LevelNotice",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.

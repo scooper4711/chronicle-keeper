@@ -191,7 +191,7 @@ struct AdventureChooser: View {
                     dismiss()
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(progress.session.titleWithLevels).multilineTextAlignment(.leading)
+                        Text(progress.titleWithLevels).multilineTextAlignment(.leading)
                         Text(SessionDateText.day(progress.date)).font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())

@@ -1,4 +1,5 @@
 import AppNotices
+import ChronicleKeeperDemo
 import ChronicleKeeperKit
 import LevelNotice
 import PaintedSkins

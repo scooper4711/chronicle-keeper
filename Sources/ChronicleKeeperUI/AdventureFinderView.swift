@@ -1,3 +1,4 @@
+import ChronicleKeeperDemo
 import ChronicleKeeperKit
 import SwiftUI
 

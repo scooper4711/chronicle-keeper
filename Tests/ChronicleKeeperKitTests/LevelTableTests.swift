@@ -83,8 +83,9 @@ struct LevelTableTests {
     /// The adventure the ticket is about: paizo.com gives it no description.
     @Test func aSessionWithoutADescriptionGetsTheShippedLevels() {
         let played = session("SFS2 #1-15: Ruins of the World Soul", campaign: .starfinder2)
-        #expect(played.levelRange == LevelRange(lowest: 3, highest: 4))
-        #expect(played.titleWithLevels == "SFS2 #1-15: Ruins of the World Soul (3–4)")
+        #expect(played.reckoned().levels == LevelRange(lowest: 3, highest: 4))
+        #expect(!played.reckoned().hasWarhornsLevels)
+        #expect(played.reckoned().titleWithLevels == "SFS2 #1-15: Ruins of the World Soul (3–4)")
         #expect(played.adventureEntry.levelRange == LevelRange(lowest: 3, highest: 4))
         let calculator = ProgressCalculator(campaign: .starfinder2)
         #expect(calculator.pregenLevels(for: played) == LevelRange(lowest: 3, highest: 4))
@@ -93,11 +94,11 @@ struct LevelTableTests {
     @Test func paizosDescriptionWins() {
         let summary = "A Starfinder Society Scenario designed for 5th- through 6th-level characters"
         let played = session("SFS2 #1-15: Ruins of the World Soul", summary: summary, campaign: .starfinder2)
-        #expect(played.levelRange == LevelRange(lowest: 5, highest: 6))
+        #expect(played.reckoned().levels == LevelRange(lowest: 5, highest: 6))
     }
 
     @Test func anotherCampaignsSessionHasNoShippedLevels() {
-        #expect(session("#1-15: Ruins of the World Soul", campaign: .other("ACG")).levelRange == nil)
+        #expect(session("#1-15: Ruins of the World Soul", campaign: .other("ACG")).reckoned().levels == nil)
     }
 
     /// Played at 1st level, the scenario for levels 3 and 4 waits, as it would with a description (R2.6).

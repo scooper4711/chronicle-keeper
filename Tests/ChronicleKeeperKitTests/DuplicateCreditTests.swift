@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 /// A character's sessions for the tests of R2.12 and R5.12: each one a day after the last, played unless it says GM.

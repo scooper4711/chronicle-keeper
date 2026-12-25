@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 @testable import ChronicleKeeperKit
 
 /// Sanitized copies of the My Organized Play pages (fictional names, player 123456, made-up events).
@@ -20,6 +21,13 @@ enum Fixture {
 }
 
 /// Builds sessions for tests that don't need a page.
+extension PlayedSession {
+    /// The session as the calculator reckons it, alone and with this table.
+    func reckoned(with table: LevelTable = .bundled) -> SessionProgress {
+        ProgressCalculator(campaign: campaign, table: table).progress(of: self, settings: CharacterSettings())
+    }
+}
+
 enum SessionFactory {
     /// A title of its own for each number, as a character's sessions are of different adventures unless a test
     /// means a repeat (R2.12): "#6-01: Scenario 1".

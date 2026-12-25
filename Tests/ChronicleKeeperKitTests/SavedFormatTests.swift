@@ -13,6 +13,8 @@ import Testing
 ///   state is identical in all three. It speaks for 1.1.0's settings as well: that version began filing a correction
 ///   under both the session's key and its ID, and 1.2.0 only added the ledger, outside the settings.
 /// - 1.4.0 has the account, whose format changed after 1.2.0, and a ledger with settings that are all defaults.
+/// - 1.5.0-649 is what build 649 of 1.5.0 wrote, which the public beta's testers have: an account without the levels
+///   learned from Warhorn (#202).
 ///
 /// A file in the folder of a released version is never written again, and a new one comes only from that version's
 /// own tag. A format change after a release fails for want of the next version's folder, and `SAVED_FORMAT_WRITE=1`
@@ -117,6 +119,7 @@ struct SavedFormatTests {
         #expect(account.boons.map(\.id) == ["1/2"])
         #expect(account.covers.keys.sorted() == ["product-1"])
         #expect((account.card == nil) == (version == "1.0.0"))
+        #expect(account.learnedLevels == (version == Self.current ? Sample.learnedLevels : []))
     }
 
     // MARK: - iCloud

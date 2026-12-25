@@ -1,4 +1,5 @@
 import Foundation
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 /// What the app works out for the demo account, in plain JSON, for a port of the app to compute from the same demo

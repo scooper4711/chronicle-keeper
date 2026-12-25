@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import Foundation
 
 /// Free rewards for the demo account to find waiting, worded the way paizo.com words its own. The chronicle boons

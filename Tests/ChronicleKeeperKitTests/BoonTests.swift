@@ -1,6 +1,7 @@
 import Foundation
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 private let base = URL(string: "https://paizo.com")!  // swiftlint:disable:this force_unwrapping

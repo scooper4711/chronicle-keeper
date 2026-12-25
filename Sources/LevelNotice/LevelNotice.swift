@@ -96,8 +96,7 @@ public struct SessionChange: Equatable, Sendable, Identifiable {
     init?(before: SessionProgress, now: SessionProgress) {
         guard let effect = Self.effect(before, now) else { return nil }
         id = now.id
-        let levels = now.levels.map { " (\($0.shortText))" } ?? ""
-        title = now.session.adventure.shownTitle + levels
+        title = now.titleWithLevels
         self.effect = effect
         offersPregens = !now.offeredPregenLevels.isEmpty
     }
