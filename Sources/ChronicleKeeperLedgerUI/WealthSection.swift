@@ -87,7 +87,7 @@ extension LedgerGroup {
         switch place {
         case .start: "Before the First Adventure"
         case .session(let progress):
-            progress.session.titleWithLevels + (progress.isReported ? "" : " · not reported")
+            progress.titleWithLevels + (progress.isReported ? "" : " · not reported")
         case .unlisted: "Adventures paizo.com no longer lists"
         }
     }

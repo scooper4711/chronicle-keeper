@@ -9,8 +9,8 @@ enum SessionExplanation {
         if let pregen = progress.pregenLevel { return pregenNote(progress, pregen: pregen) }
         if let level = progress.waitsForLevel {
             return "The character was level \(progress.levelWhenPlayed) when this was played, below the "
-                + "adventure's level range. The Guide to Organized Play holds a Chronicle like this until the "
-                + "character reaches level \(level). It applies then."
+                + "adventure's level range\(source(progress)). The Guide to Organized Play holds a Chronicle like "
+                + "this until the character reaches level \(level). It applies then."
         }
         guard progress.isOutOfLevelRange else { return "" }
         if !progress.wasHeld {
@@ -19,17 +19,23 @@ enum SessionExplanation {
                 + "can apply at once, with gold as if at 1st level."
         }
         return "The character was level \(progress.levelWhenPlayed) when this was played, below the adventure's "
-            + "level range. The Guide to Organized Play held its Chronicle until the character reached level "
-            + "\(progress.creditLevel), and it applied then."
+            + "level range\(source(progress)). The Guide to Organized Play held its Chronicle until the character "
+            + "reached level \(progress.creditLevel), and it applied then."
     }
 
     /// The flag on a session the player lets count below its level, in words (Stephen, 2026-12-24).
     private static func belowLevel(_ progress: SessionProgress) -> String {
         let counted = "Counted at level \(progress.levelWhenPlayed), below "
-        if progress.isOutOfLevelRange, let range = progress.session.levelRange {
-            return counted + "this adventure's levels (\(range.shortText))."
+        if progress.isOutOfLevelRange, let range = progress.levels {
+            let source = progress.hasWarhornsLevels ? ", from Warhorn" : ""
+            return counted + "this adventure's levels (\(range.shortText)\(source))."
         }
         return counted + "the pregen's level (\(progress.heldLevel ?? 1))."
+    }
+
+    /// Says that the levels are Warhorn's, where paizo.com gives none and the app doesn't have them itself (#202).
+    private static func source(_ progress: SessionProgress) -> String {
+        progress.hasWarhornsLevels ? " as Warhorn gives it" : ""
     }
 
     private static func pregenNote(_ progress: SessionProgress, pregen: Int) -> String {
@@ -69,8 +75,8 @@ enum SessionFactText {
     /// "Scenario · Levels 1–4".
     static func adventure(_ progress: SessionProgress) -> String {
         let kind = progress.kind.displayName
-        guard let range = progress.session.levelRange else { return kind }
-        return "\(kind) · \(range.displayText)"
+        guard let range = progress.levels else { return kind }
+        return "\(kind) · \(range.displayText)" + (progress.hasWarhornsLevels ? ", from Warhorn" : "")
     }
 
     static func level(_ progress: SessionProgress) -> String {

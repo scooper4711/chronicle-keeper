@@ -26,6 +26,8 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     /// The levels its adventure is for, as far as the reckoning knew them: every rule reads these, so that one
     /// reckoned with another table (the notice about new levels, #202) holds together.
     public internal(set) var levels: LevelRange?
+    /// Whether the levels are from Warhorn, as neither paizo.com's description nor the app's own table has them.
+    public internal(set) var hasWarhornsLevels = false
     /// The character's level at the start of the session: their starting level plus the XP of every earlier session,
     /// each on its own track.
     public internal(set) var levelWhenPlayed = 1
@@ -95,6 +97,12 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
         if session.isGameMaster, wasHeld { return creditLevel }
         guard let pregenLevel, wasHeld || levelWhenPlayed > 1, !countsBelowLevel else { return levelWhenPlayed }
         return pregenLevel
+    }
+
+    /// The adventure's title with its levels after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
+    /// title when its levels aren't known.
+    public var titleWithLevels: String {
+        session.adventure.shownTitle + (levels.map { " (\($0.shortText))" } ?? "")
     }
 
     public var id: String { session.id }

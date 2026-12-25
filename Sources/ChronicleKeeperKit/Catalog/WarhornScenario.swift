@@ -49,9 +49,11 @@ struct WarhornScenario: Decodable, Sendable {
         name.contains("Scenario Pending") || name.contains("Infinite Scenario")
     }
 
+    /// Unknown when they can't be a character's levels: someone typed these in.
     private var levelRange: LevelRange? {
-        guard let lowest = minLevel ?? maxLevel, lowest > 0 else { return nil }
-        return LevelRange(lowest: lowest, highest: maxLevel ?? lowest)
+        guard let lowest = minLevel ?? maxLevel, let highest = maxLevel ?? minLevel,
+              1 <= lowest, lowest <= highest, highest <= 20 else { return nil }
+        return LevelRange(lowest: lowest, highest: highest)
     }
 
     // Regex is not Sendable, but these literals are never mutated, so sharing them is safe.

@@ -1,8 +1,14 @@
 import Foundation
 import PublishedAdventures
 
-/// Finds the cover of an adventure a session played: in the table the app ships with for an adventure that has no
-/// number, and in the catalog "Who can play…?" searches for one that has.
+/// What was found about adventures: their covers by `AdventureEntry.id`, and the levels the app didn't know.
+public struct AdventureFacts: Sendable {
+    public var covers: [String: URL] = [:]
+    public var levels: [AdventureRow] = []
+}
+
+/// Finds the cover of an adventure a session played, and its levels where the app doesn't know them: in the table the
+/// app ships with for an adventure that has no number, and in the catalog "Who can play…?" searches for one that has.
 public struct CoverFinder: Sendable {
     private let search: any AdventureSearching
     private let table: CoverTable
@@ -12,15 +18,26 @@ public struct CoverFinder: Sendable {
         self.table = table
     }
 
-    /// The cover, or nothing when neither the table nor the catalog lists the adventure with one. Only a numbered
-    /// adventure is asked for, by its number.
-    public func cover(of adventure: AdventureEntry) async throws -> URL? {
+    /// What the table or the catalog has of the adventure. Only a numbered adventure is asked for, by its number.
+    public func facts(of adventure: AdventureEntry) async throws -> AdventureFacts {
+        var facts = AdventureFacts()
         let number = Self.searchText(for: adventure)
         guard !number.isEmpty else {
-            return adventure.campaign.published.flatMap { table.cover(of: adventure.title, in: $0) }
+            facts.covers[adventure.id] = adventure.campaign.published
+                .flatMap { table.cover(of: adventure.title, in: $0) }
+            return facts
         }
-        let found = try await search.adventures(matching: number, in: [adventure.campaign])
-        return found.adventures.first(where: adventure.isSameAdventure)?.coverArt
+        let found = try await search.adventures(matching: number, in: [adventure.campaign]).adventures
+        facts.covers[adventure.id] = found.first(where: adventure.isSameAdventure)?.coverArt
+        if adventure.levelRange == nil {
+            facts.levels = found.filter(adventure.hasSameNumber).compactMap(\.row)
+        }
+        return facts
+    }
+
+    /// Whether the catalog may know levels the app doesn't: only for an adventure with a number.
+    static func asksForLevels(of adventure: AdventureEntry) -> Bool {
+        adventure.levelRange == nil && !searchText(for: adventure).isEmpty
     }
 
     /// The published adventure with this number, as the catalog names it, with its levels and cover; nothing when
@@ -35,18 +52,16 @@ public struct CoverFinder: Sendable {
             .first(where: wanted.isSameAdventure)
     }
 
-    /// The covers of these adventures by ID, looked up one after another until the task is canceled or the catalog
-    /// can't be reached. A cover is decoration: the ones not found wait for another time, and nobody is told.
-    public func covers(of adventures: [AdventureEntry]) async -> [String: URL] {
-        var found: [String: URL] = [:]
+    /// What there is of these adventures, looked up one after another until the task is canceled or the catalog can't
+    /// be reached. Nothing is asked for twice: what isn't found waits for another time, and nobody is told.
+    public func facts(of adventures: [AdventureEntry]) async -> AdventureFacts {
+        var all = AdventureFacts()
         for adventure in adventures where !Task.isCancelled {
-            do {
-                if let cover = try await cover(of: adventure) { found[adventure.id] = cover }
-            } catch {
-                break
-            }
+            guard let found = try? await facts(of: adventure) else { break }
+            all.covers.merge(found.covers) { _, new in new }
+            all.levels += found.levels
         }
-        return found
+        return all
     }
 
     /// The number that finds the adventure in the catalog ("6-04", "Bounty 14", "Quest (Series 2) #14"), or
@@ -62,4 +77,13 @@ public struct CoverFinder: Sendable {
     // Regex is not Sendable, but this literal is never mutated, so sharing it is safe.
 
     nonisolated(unsafe) private static let seasonCodePattern = /^\d+-\d+$/
+}
+
+extension AdventureEntry {
+    /// The adventure as the account keeps its levels; nil when the catalog gives none.
+    fileprivate var row: AdventureRow? {
+        guard let campaign = campaign.published, let levelRange else { return nil }
+        return AdventureRow(
+            campaign: campaign.shortName, name: title, levels: levelRange.lowest...levelRange.highest)
+    }
 }

@@ -122,15 +122,3 @@ public struct PlayedSessionFields: Sendable {
 
     public init() {}
 }
-
-extension PlayedSession {
-    /// The levels its adventure is for; nil when they aren't known (#202).
-    public var levelRange: LevelRange? { AdventureLevels.range(of: adventure, in: campaign) }
-
-    /// The adventure's title with its levels after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
-    /// title when its levels aren't known.
-    public var titleWithLevels: String {
-        guard let range = levelRange else { return adventure.shownTitle }
-        return "\(adventure.shownTitle) (\(range.shortText))"
-    }
-}
