@@ -79,7 +79,9 @@ extension AboutInfo {
             + "XP and level, read from your My Organized Play page on paizo.com.",
         credits: [
             "Item names and prices come from the pf2e system for Foundry VTT and are used under the ORC License "
-                + "and the Open Game License 1.0a, whose notices ship with the app."
+                + "and the Open Game License 1.0a, whose notices ship with the app.",
+            "Item icons, the rosette beside Fame and the painted look's parchment, frames and panels are Rexard game "
+                + "dev assets, used under license."
         ],
         contactURL: contactURL)
 }
