@@ -233,8 +233,9 @@ A sheet is read in three steps (R1.10), all on the device:
    page, handwriting included: a scan has no text of its own, as the document scanner hands over pictures.
    `SheetReader` asks the PDF first, and recognition when the PDF's text gives no reward: a scan, or a printed
    sheet filled in by hand. Recognition gets a picture 2,400 pixels wide (`SheetPage`): at 1,600 it missed a lone
-   handwritten "4" on a real sheet. The picture is converted to sRGB: PDFKit draws it in the color profile
-   of the screen, and with one of those a printed "Total XP" was missed. Vision can answer in another alphabet's lookalikes ("Total XP" with a Cyrillic
+   handwritten "4" on a real sheet. `SheetPage` draws the page itself, in sRGB, as PDFKit's thumbnail has the color
+   profile of the screen: with some screens a printed "Total XP" or a lone "4" was missed, also once the thumbnail was
+   converted (#279). A lone digit can still be missed, and its field then stays empty. Vision can answer in another alphabet's lookalikes ("Total XP" with a Cyrillic
    "ХР"), whatever languages it is told to read, so `LatinLookalikes` puts the Latin letters back (#188).
    `TextReader` asks Vision in another way than the app did before (#240): the older request held one of the threads
    all async work shares, and the new one stops when its task is canceled, which `SheetReader` passes on, as a sheet

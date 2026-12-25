@@ -3,11 +3,6 @@ import Foundation
 import PDFKit
 import PictureText
 import TablesideShared
-#if os(macOS)
-import AppKit
-#else
-import UIKit
-#endif
 
 /// Finds the lines of text in a picture of a page.
 public protocol TextRecognizer: Sendable {
@@ -35,31 +30,26 @@ public enum SheetPage {
     public static func image(of pdf: Data, width: CGFloat = recognitionWidth) -> CGImage? {
         guard let document = PDFDocument(data: pdf), let page = document.page(at: 0) else { return nil }
         // A page only refers to its document, which has to stay while the page is drawn.
-        return withExtendedLifetime(document) { image(of: page, width: width).map { inSRGB($0) ?? $0 } }
+        return withExtendedLifetime(document) { image(of: page, width: width) }
     }
 
-    /// PDFKit draws a page in the color profile of the screen, and what is recognized must not depend on that: with
-    /// one screen's, a clearly printed line was missed.
-    private static func inSRGB(_ picture: CGImage) -> CGImage? {
-        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
-            data: nil, width: picture.width, height: picture.height, bitsPerComponent: 8, bytesPerRow: 0,
-            space: sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        context.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
-        return context.makeImage()
-    }
-
-    public static func image(of page: PDFPage, width pixelWidth: CGFloat = recognitionWidth) -> CGImage? {
+    /// Drawn here in sRGB: PDFKit's own thumbnail has the color profile of the screen, and with some screens the same
+    /// sheet gave fewer values, also once converted (#279).
+    public static func image(of page: PDFPage, width: CGFloat = recognitionWidth) -> CGImage? {
         let bounds = page.bounds(for: .mediaBox)
         let isSideways = page.rotation % 180 != 0
         let size = isSideways ? CGSize(width: bounds.height, height: bounds.width) : bounds.size
         guard size.width > 0 else { return nil }
-        let picture = page.thumbnail(
-            of: CGSize(width: pixelWidth, height: pixelWidth * size.height / size.width), for: .mediaBox)
-        #if os(macOS)
-        return picture.cgImage(forProposedRect: nil, context: nil, hints: nil)
-        #else
-        return picture.cgImage
-        #endif
+        let scale = width / size.width
+        let paper = CGRect(x: 0, y: 0, width: width.rounded(), height: (size.height * scale).rounded())
+        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
+            data: nil, width: Int(paper.width), height: Int(paper.height), bitsPerComponent: 8, bytesPerRow: 0,
+            space: sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.setFillColor(CGColor(gray: 1, alpha: 1))
+        context.fill(paper)
+        context.scaleBy(x: scale, y: scale)
+        page.draw(with: .mediaBox, to: context)
+        return context.makeImage()
     }
 }
 

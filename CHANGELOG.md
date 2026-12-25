@@ -78,6 +78,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   breaking in the middle of the word
 - On an iPhone, a note such as "(not counted yet)" in the list of adventures no longer breaks up the date and the kind
   of adventure. The track and XP go on a second line, with the note, where one line is too short
+- What a scanned chronicle sheet gives no longer depends on the screen of your Mac: beside some
+  screens, a clearly printed XP was missed and its field stayed empty
 - Reading a scanned chronicle sheet finds its XP and gold again when the Mac, iPad or iPhone takes the X or P of
   "Total XP" for the same-looking letter of another alphabet
 - A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
