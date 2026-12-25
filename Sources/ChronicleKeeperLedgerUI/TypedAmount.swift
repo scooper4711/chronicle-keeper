@@ -30,4 +30,10 @@ struct TypedAmount {
         startingAmount = amount
         return amount
     }
+
+    /// Saves what's typed so far, when there's something to keep. An app that quits is gone right after this, so
+    /// nothing here may wait.
+    mutating func keep(over savedAmount: Int?, in currency: Currency, commit: (Int?) -> Void) {
+        if let amount = amountToKeep(over: savedAmount, in: currency) { commit(amount) }
+    }
 }

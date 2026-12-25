@@ -44,7 +44,7 @@ struct FigureInk: ViewModifier {
 
 /// A money amount typed by hand. Empty means none (nil); text that doesn't read as money is put back as it was.
 /// Saved on Return, when the field loses focus or goes away and, as far as it is typed, when an iPad or iPhone
-/// leaves the app.
+/// leaves the app or the Mac app quits.
 struct MoneyField: View {
     let label: String
     let amount: Int?
@@ -69,6 +69,10 @@ struct MoneyField: View {
             .keyboardType(.numbersAndPunctuation)
             // Not on the Mac, where this comes with every look at another window, such as the sheet's PDF.
             .onChange(of: scenePhase) { _, phase in if phase != .active { keep() } }
+            #else
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+                keep()
+            }
             #endif
             .onSubmit(save)
             .onChange(of: isFocused) { _, focused in if !focused { save() } }
@@ -97,8 +101,8 @@ struct MoneyField: View {
         typed.show(value, in: currency)
     }
 
-    /// Someone can go to the Home Screen in the middle of typing and end the app there.
+    /// Someone can go to the Home Screen in the middle of typing and end the app there, or quit the Mac app.
     private func keep() {
-        if let value = typed.amountToKeep(over: amount, in: currency) { commit(value) }
+        typed.keep(over: amount, in: currency, commit: commit)
     }
 }
