@@ -1,19 +1,6 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
 import PublishedAdventures
-
-/// A published adventure as a catalog names it, before the app works out its code and kind.
-public struct PublishedAdventure: Hashable, Sendable {
-    public let campaign: Campaign
-    public let title: String
-    public var levelRange: LevelRange?
-    public var isRepeatable = false
-    public var coverArt: URL?
-
-    public init(campaign: Campaign, title: String) {
-        self.campaign = campaign
-        self.title = title
-    }
-}
 
 /// An adventure a character might play.
 public struct AdventureEntry: Hashable, Sendable, Identifiable {
@@ -48,13 +35,13 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
 
     public init(published adventure: PublishedAdventure) {
         let reference = AdventureReference(productID: "", title: adventure.title, summary: "")
-        campaign = adventure.campaign
+        campaign = Campaign(code: adventure.campaign.shortName)
         productID = ""
         code = AdventureClassifier.code(of: reference) ?? ""
         title = adventure.title
         nameKey = AdventureTitle.nameKey(adventure.title)
         kind = AdventureClassifier.kind(ofPublished: adventure.title)
-        levelRange = adventure.levelRange
+        levelRange = adventure.levelRange.map(LevelRange.init)
         isRepeatable = adventure.isRepeatable || kind.isRepeatable
         coverArt = adventure.coverArt
     }

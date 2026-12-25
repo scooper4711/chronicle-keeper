@@ -1,4 +1,6 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
+import enum OrganizedPlay.SocietyCampaign
 import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
@@ -105,10 +107,10 @@ struct RosterAndFinderTests {
     // MARK: - Published adventures
 
     private func published(
-        _ title: String, campaign: Campaign = .pathfinder2, isRepeatable: Bool = false
+        _ title: String, campaign: SocietyCampaign = .pathfinder2, isRepeatable: Bool = false
     ) -> AdventureEntry {
         var adventure = PublishedAdventure(campaign: campaign, title: title)
-        adventure.levelRange = LevelRange(lowest: 1, highest: 4)
+        adventure.levelRange = 1...4
         adventure.isRepeatable = isRepeatable
         return AdventureEntry(published: adventure)
     }
