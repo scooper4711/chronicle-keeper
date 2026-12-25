@@ -135,6 +135,24 @@ struct LearnedLevelsStoreTests {
         #expect(store.snapshot?.learnedLevels.isEmpty == true)
     }
 
+    /// More adventures than one pass asks for want their levels each time; the one without a cover still gets its turn.
+    @Test func adventuresWithoutACoverComeFirst() async throws {
+        let novelties = (1...CharacterStore.coversPerPass + 5).map {
+            SessionFactory.session(title: "#98-\($0): Novelty", summary: "", sessionNumber: $0)
+        }
+        let coverless = SessionFactory.session(sessionNumber: 999)
+        let base = SnapshotFactory.snapshot()
+        var account = AccountSnapshot(
+            characters: base.characters, sessions: novelties + [coverless], fetchedAt: base.fetchedAt)
+        account.covers = Dictionary(uniqueKeysWithValues: novelties.map { ($0.adventureEntry.id, cover) })
+        let store = try store(account)
+        let search = StubSearch(Covers.catalog)
+        await store.useCoverFinder(CoverFinder(search: search))
+        #expect(search.questions.first == "6-04")
+        #expect(search.questions.count == CharacterStore.coversPerPass)
+        #expect(store.cover(of: coverless) == Covers.carnival)
+    }
+
     @Test func aRefreshKeepsTheLevelsAndTakesACorrection() async throws {
         let store = try store(snapshot())
         await store.useCoverFinder(CoverFinder(search: StubSearch(listed(3...6))))

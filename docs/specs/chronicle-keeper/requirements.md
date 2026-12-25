@@ -194,7 +194,7 @@ adventures played, faction reputation, XP and level.
     held for them.
   - Levels from Warhorn count only by the adventure's number, never by its name, and only from 1 to 20. Where Warhorn
     has one number under two titles with different levels, it gives none. The app names Warhorn as their source on the
-    session's page: "Scenario · Levels 3–6, from Warhorn", and where the page says why a Chronicle is held or flagged
+    session's page, that of a sheet added ahead of its report too (R1.14): "Scenario · Levels 3–6, from Warhorn", and where the page says why a Chronicle is held or flagged
     (R2.13).
   - Such levels can arrive some seconds after the session itself, when Warhorn has answered. The notice of R2.14 doesn't
     come for them again. Until each device has asked Warhorn, two devices can show another level for a character.

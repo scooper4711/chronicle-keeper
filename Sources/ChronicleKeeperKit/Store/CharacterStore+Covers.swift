@@ -59,11 +59,12 @@ extension CharacterStore {
     /// allows an address in a few minutes; the rest follow on later refreshes.
     static let coversPerPass = 100
 
+    /// Those without a cover first: the ones asked for again at each pass must not keep them waiting.
     private func adventuresToLookUp() -> [AdventureEntry] {
         let covers = covers
         var asked = Set<String>()
-        return (snapshot?.sessions ?? []).map(\.adventureEntry)
-            .filter { covers[$0.id] == nil || CoverFinder.asksForLevels(of: $0) }
-            .filter { asked.insert($0.id).inserted }
+        let played = (snapshot?.sessions ?? []).map(\.adventureEntry)
+        let coverless = played.filter { covers[$0.id] == nil }
+        return (coverless + played.filter(CoverFinder.asksForLevels)).filter { asked.insert($0.id).inserted }
     }
 }

@@ -31,8 +31,7 @@ public struct ProgressCalculator: Sendable {
             trackSource: trackSource, xp: xp, xpSource: xpSource
         )
         progress.levels = levels(of: session)
-        progress.hasWarhornsLevels = AdventureLevels.areLearned(
-            of: session.adventure, in: session.campaign, table: table)
+        progress.hasWarhornsLevels = AdventureLevels.areWarhorns(for: session, table: table)
         // Only a level the adventure has: another device or a file can hold anything, and a level past the range would
         // hold the credit only to lose it. Levels without a pregen were offered once, and still count.
         let pregenLevels = pregenLevels(for: session)

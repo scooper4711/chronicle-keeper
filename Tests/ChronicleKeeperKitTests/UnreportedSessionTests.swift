@@ -64,6 +64,22 @@ struct UnreportedSessionTests {
         #expect(unreported.session.adventure.productID == pips.adventure.productID)
     }
 
+    /// The levels a sheet got from Warhorn are named as such, unless the app or a session on paizo.com has them.
+    @Test(arguments: [("99-01", true), ("6-05", false)])
+    func aSheetsLevelsFromTheCatalogAreWarhorns(code: String, areWarhorns: Bool) throws {
+        let reading = UnreportedFactory.reading {
+            $0.code = code
+            $0.title = "#\(code): A Novelty"
+            $0.levels = LevelRange(lowest: 1, highest: 4)
+        }
+        let unreported = try #require(valeria(["a": reading]).sessions.first)
+        #expect(unreported.levels == LevelRange(lowest: 1, highest: 4))
+        #expect(unreported.hasWarhornsLevels == areWarhorns)
+        let pips = UnreportedFactory.pipsSession("#\(code): A Novelty", eventCode: "9")
+        let named = try #require(valeria(["a": reading], sessions: [SessionFactory.session(), pips]).sessions.first)
+        #expect(!named.isReported && !named.hasWarhornsLevels)
+    }
+
     /// The name and levels a catalog gave: a sheet played below its adventure's levels is held like any session.
     @Test func aSheetOfAnAdventureAboveTheCharactersLevelIsHeld() throws {
         let named = UnreportedFactory.reading {

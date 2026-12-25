@@ -523,7 +523,7 @@ The pass is a task of its own: the refresh, and so signing in, doesn't wait for 
 adventures takes about a quarter of a minute, later ones a request or two. One pass runs at a time, and an
 adventure that is new while it runs waits for the next refresh. The covers are added to the account as it is
 when the pass ends, which loading it again meanwhile may have replaced, and saved then. Signing out cancels the
-pass, which then keeps nothing. A pass asks for at most `coversPerPass` adventures, to stay well inside the
+pass, which then keeps nothing. A pass asks for at most `coversPerPass` adventures, those without a cover first, to stay well inside the
 requests Warhorn allows; the rest follow on later refreshes. A numbered adventure the catalog doesn't list is
 asked for again on the next refresh; an error stops the pass quietly. `AccountSession.startCovers` gives the
 user's own store its finder at launch, and waits for that first pass, which also covers an account saved by an

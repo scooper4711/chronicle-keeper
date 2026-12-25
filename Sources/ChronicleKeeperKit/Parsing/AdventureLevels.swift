@@ -14,9 +14,14 @@ enum AdventureLevels {
             .map(LevelRange.init)
     }
 
-    /// Whether those levels are only Warhorn's word, which the app says wherever they hold a Chronicle.
-    static func areLearned(of adventure: AdventureReference, in campaign: Campaign, table: LevelTable) -> Bool {
-        DescribedLevels.levels(in: adventure.summary) == nil
-            && campaign.published.map { table.hasLearned(adventure.title, in: $0) } == true
+    /// Whether the session's levels are only Warhorn's word, neither paizo.com's nor the shipped table's. The app says
+    /// so where it shows them. A sheet added ahead of its report has Warhorn's in place of a description (R1.14).
+    static func areWarhorns(for session: PlayedSession, table: LevelTable) -> Bool {
+        let adventure = session.adventure
+        guard let campaign = session.campaign.published else { return false }
+        let isDescribed = DescribedLevels.levels(in: adventure.summary) != nil
+        if table.hasLearned(adventure.title, in: campaign) { return !isDescribed }
+        return isDescribed && !session.isReported && adventure.productID.isEmpty
+            && table.levels(of: adventure.title, in: campaign) == nil
     }
 }
