@@ -61,6 +61,9 @@ jobs:
       - name: Test the Android bundle's packer
         run: scripts/test-make-android-bundle.py
 
+      - name: Test the check of the notices' size
+        run: scripts/test-check-notices.py
+
       - name: Test with coverage gate
         run: scripts/coverage.sh
 

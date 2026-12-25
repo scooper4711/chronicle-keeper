@@ -17,5 +17,12 @@ else
 fi
 
 swift build -c release --product ItemPrices
-"$(swift build -c release --show-bin-path)/ItemPrices" --pf2e "$PF2E_REPO" \
-    --out Sources/ChronicleKeeperKit/Resources/Items
+ITEMS=Sources/ChronicleKeeperKit/Resources/Items
+"$(swift build -c release --show-bin-path)/ItemPrices" --pf2e "$PF2E_REPO" --out "$ITEMS"
+
+# The notices are made from the kit's source catalog, which build-app.sh also copies into the Mac app with the other
+# resource bundles. A list that fails the check doesn't stay for a later build to reuse.
+scripts/check-notices.sh "$ITEMS" .build/checkouts/tabletop-kit/Sources/SourceAttribution || {
+    rm -rf "$ITEMS/items.json" "$ITEMS/Licenses"
+    exit 1
+}
