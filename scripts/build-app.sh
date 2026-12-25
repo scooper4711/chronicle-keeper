@@ -54,6 +54,10 @@ for bundle in "$(dirname "$BINARY")"/*.bundle; do
         cp -R "$bundle" "$APP/Contents/Resources/"
     fi
 done
+ls -d "$APP/Contents/Resources"/*.bundle >/dev/null 2>&1 || {
+    echo "Building the app failed: $BINARY names none of the resource bundles beside it." >&2
+    exit 1
+}
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp ios/App/PrivacyInfo.xcprivacy "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
 
