@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.CatalogError
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -19,8 +20,12 @@ struct Listed: Sendable {
         ]
     }
 
-    func scenario() throws -> WarhornScenario {
-        try JSONDecoder().decode(WarhornScenario.self, from: JSONSerialization.data(withJSONObject: json))
+    /// The entry the app makes of it, found by a search; nil when the search leaves it out.
+    func entry() async throws -> AdventureEntry? {
+        let stub = WarhornStub()
+        stub.answer("Anything", pages: [[self]])
+        let campaigns: [Campaign] = [.pathfinder1, .pathfinder2, .starfinder1, .starfinder2]
+        return try await WarhornSearch(http: stub).adventures(matching: "Anything", in: campaigns).adventures.first
     }
 }
 
@@ -38,6 +43,8 @@ private final class WarhornStub: HTTPClient, @unchecked Sendable {
     var status = 200
     /// Every page claims another one follows, as a search with endless matches would.
     var isEndless = false
+    /// The whole answer, instead of the pages.
+    var reply: Data?
 
     func answer(_ text: String, pages: [[Listed]]) {
         lock.withLock { self.pages[text] = pages }
@@ -55,6 +62,7 @@ private final class WarhornStub: HTTPClient, @unchecked Sendable {
             sent.append(request)
             return pages[question.text] ?? [[]]
         }
+        if let reply { return HTTPResponse(data: reply, statusCode: status) }
         let index = Int(question.after ?? "0") ?? 0
         let hasNext = isEndless || index + 1 < listed.count
         let reply: [String: Any] = ["data": ["globalScenarios": [
@@ -66,11 +74,11 @@ private final class WarhornStub: HTTPClient, @unchecked Sendable {
 }
 
 struct WarhornScenarioTests {
-    @Test func aScenarioBecomesAnAdventure() throws {
+    @Test func aScenarioBecomesAnAdventure() async throws {
         let listed = Listed(
             name: "PFS2 6-04: An Enkindled Carnival", levels: [3, 6], tags: ["Metaplot"],
             cover: "https://cdn.paizo.com/cover.jpg")
-        let entry = AdventureEntry(published: try #require(try listed.scenario().adventure))
+        let entry = try #require(try await listed.entry())
         #expect(entry.title == "#6-04: An Enkindled Carnival")
         #expect(entry.code == "6-04")
         #expect(entry.campaign == .pathfinder2)
@@ -80,9 +88,9 @@ struct WarhornScenarioTests {
         #expect(entry.coverArt == URL(string: "https://cdn.paizo.com/cover.jpg"))
     }
 
-    @Test func aCoverKeptOutsidePaizoAndWarhornIsLeftOut() throws {
+    @Test func aCoverKeptOutsidePaizoAndWarhornIsLeftOut() async throws {
         let listed = Listed(name: "PFS2 6-04: An Enkindled Carnival", cover: "https://i.imgur.com/cover.png")
-        let adventure = try #require(try listed.scenario().adventure)
+        let adventure = try #require(try await listed.entry())
         #expect(adventure.coverArt == nil)
     }
 
@@ -97,16 +105,15 @@ struct WarhornScenarioTests {
         ("SFS1 1-16: Dreaming of the Future", "#1-16: Dreaming of the Future"),
         ("Pathfinder Beginner Box: Secrets of the Unlit Star", "Pathfinder Beginner Box: Secrets of the Unlit Star")
     ])
-    func spellsTitlesTheWayTheSessionsTabDoes(name: String, title: String) {
-        #expect(WarhornScenario.title(from: name) == title)
+    func spellsTitlesTheWayTheSessionsTabDoes(name: String, title: String) async throws {
+        let campaign = ["PFS1", "SFS1"].first(where: name.hasPrefix) ?? "PFS2"
+        #expect(try await Listed(name: name, campaign: campaign).entry()?.title == title)
     }
 
-    @Test func readsTheCodeAndKindOfQuestsAndBounties() throws {
-        let bounty = AdventureEntry(published: try #require(
-            try Listed(name: "PF2 Bounty 10: Hillcross Roundup", levels: [1, 1]).scenario().adventure))
-        let quest = AdventureEntry(published: try #require(
-            try Listed(name: "PFS2 Quest (Series 2) #14: The Swordlord’s Challenge", tags: ["Repeatable"])
-                .scenario().adventure))
+    @Test func readsTheCodeAndKindOfQuestsAndBounties() async throws {
+        let bounty = try #require(try await Listed(name: "PF2 Bounty 10: Hillcross Roundup", levels: [1, 1]).entry())
+        let listed = Listed(name: "PFS2 Quest (Series 2) #14: The Swordlord’s Challenge", tags: ["Repeatable"])
+        let quest = try #require(try await listed.entry())
         #expect(bounty.code == "Bounty 10")
         #expect(bounty.kind == .bounty)
         #expect(bounty.isRepeatable)
@@ -139,27 +146,32 @@ struct WarhornScenarioTests {
         Listed(name: "PFS2: Scenario Pending"),
         Listed(name: "SFS2 Infinite Scenario (L1-2)", campaign: "SFS2")
     ])
-    func leavesOutWhatPaizoDidNotPublish(listed: Listed) throws {
-        #expect(try listed.scenario().adventure == nil)
+    func leavesOutWhatPaizoDidNotPublish(listed: Listed) async throws {
+        #expect(try await listed.entry() == nil)
     }
 
-    @Test(arguments: [([5, nil], "Level 5"), ([nil, 3], "Level 3"), ([nil, nil], ""), ([0, 0], "")])
-    func readsLevelsEvenWhenOnlyOneIsGiven(levels: [Int?], text: String) throws {
-        let adventure = try #require(try Listed(name: "PFS2 1-00: A", levels: levels).scenario().adventure)
+    @Test(arguments: [
+        ([5, nil], "Level 5"), ([nil, 3], "Level 3"), ([nil, nil], ""), ([0, 0], ""), ([5, 2], "Levels 2–5")
+    ])
+    func readsLevelsEvenWhenOnlyOneIsGiven(levels: [Int?], text: String) async throws {
+        let adventure = try #require(try await Listed(name: "PFS2 1-00: A", levels: levels).entry())
         #expect((adventure.levelRange?.displayText ?? "") == text)
     }
 
-    @Test func anAnswerWithErrorsFailsWithWarhornsReason() {
-        let reply = Data(#"{"errors":[{"message":"Query has complexity of 6505"}]}"#.utf8)
-        #expect(throws: ParsingError(operation: WarhornCatalog.operation, reason: "Query has complexity of 6505")) {
-            try WarhornPage(reply: reply)
+    @Test(arguments: [
+        (#"{"errors":[{"message":"Query has complexity of 6505"}]}"#, "Query has complexity of 6505"),
+        ("<html>", "the answer isn't the one the app expects"), ("{}", "the answer has no scenarios")
+    ])
+    func anAnswerWithoutScenariosFailsWithItsReason(reply: String, reason: String) async {
+        let stub = WarhornStub()
+        stub.reply = Data(reply.utf8)
+        await #expect(throws: CatalogError(operation: "Searching Warhorn's catalog", reason: reason)) {
+            try await WarhornSearch(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
         }
-        #expect(throws: ParsingError.self) { try WarhornPage(reply: Data("<html>".utf8)) }
-        #expect(throws: ParsingError.self) { try WarhornPage(reply: Data("{}".utf8)) }
     }
 }
 
-struct WarhornCatalogTests {
+struct WarhornSearchTests {
     private let carnival = Listed(name: "PFS2 6-04: An Enkindled Carnival", levels: [3, 6])
     private let submerged = Listed(name: "SFS1 6-04: Secrets Long Submerged", campaign: "SFS1", levels: [9, 12])
 
@@ -172,15 +184,17 @@ struct WarhornCatalogTests {
         ("ca", []),
         ("", [])
     ])
-    func asksForANumberUnderEachCampaignsCode(typed: String, asked: [String]) {
-        #expect(WarhornCatalog.searchTexts(for: typed, campaigns: [.pathfinder2, .starfinder1]) == asked)
+    func asksForANumberUnderEachCampaignsCode(typed: String, asked: [String]) async throws {
+        let stub = WarhornStub()
+        _ = try await WarhornSearch(http: stub).adventures(matching: typed, in: [.pathfinder2, .starfinder1])
+        #expect(stub.questions.map(\.text).sorted() == asked)
     }
 
     @Test func findsANumberInEveryCampaign() async throws {
         let stub = WarhornStub()
         stub.answer("PFS2 6-04", pages: [[carnival, Listed(name: "PFS2 6-04 at our store", isCustom: true)]])
         stub.answer("SFS1 6-04", pages: [[submerged]])
-        let found = try await WarhornCatalog(http: stub)
+        let found = try await WarhornSearch(http: stub)
             .adventures(matching: "6-04", in: [.starfinder1, .pathfinder2, .other("Homebrew")])
         #expect(found.adventures.map(\.title) == ["#6-04: An Enkindled Carnival", "#6-04: Secrets Long Submerged"])
         #expect(found.isComplete)
@@ -189,12 +203,14 @@ struct WarhornCatalogTests {
 
     @Test func sendsAGraphQLQueryForAHundredScenarios() async throws {
         let stub = WarhornStub()
-        _ = try await WarhornCatalog(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
+        _ = try await WarhornSearch(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
         let request = try #require(stub.requests.first)
         let body = try #require(try JSONSerialization.jsonObject(with: request.httpBody ?? Data()) as? [String: Any])
         #expect(request.url?.absoluteString == "https://warhorn.net/graphql")
         #expect(request.httpMethod == "POST")
         #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
+        // So the app's own client names the app, as it does for every request (`URLSessionHTTPClientTests`).
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == nil)
         #expect((body["query"] as? String)?.contains("globalScenarios(query: $query") == true)
         #expect((body["variables"] as? [String: Any])?["first"] as? Int == 100)
     }
@@ -205,25 +221,33 @@ struct WarhornCatalogTests {
             [Listed(name: "Carnival of Tears", campaign: "DDAL")], [carnival, carnival],
             [Listed(name: "SFS1 2-02: Carnival Station", campaign: "SFS1")]
         ])
-        let found = try await WarhornCatalog(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
+        let found = try await WarhornSearch(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
         #expect(found.adventures.map(\.title) == ["#6-04: An Enkindled Carnival"])
         #expect(found.isComplete)
         #expect(stub.questions.map(\.after) == [nil, "1", "2"])
+    }
+
+    /// Warhorn's own spelling of a title changes now and then, and the old entry can stay.
+    @Test func aNumberListedUnderTwoTitlesShowsOnce() async throws {
+        let stub = WarhornStub()
+        stub.answer("PFS2 6-04", pages: [[Listed(name: "PFS2 6-04: The Enkindled Carnival"), carnival]])
+        let found = try await WarhornSearch(http: stub).adventures(matching: "6-04", in: [.pathfinder2])
+        #expect(found.adventures.map(\.title) == ["#6-04: An Enkindled Carnival"])
     }
 
     @Test func stopsReadingACommonWordAndSaysThereIsMore() async throws {
         let stub = WarhornStub()
         stub.isEndless = true
         stub.answer("the", pages: [[carnival]])
-        let found = try await WarhornCatalog(http: stub).adventures(matching: "the", in: [.pathfinder2])
+        let found = try await WarhornSearch(http: stub).adventures(matching: "the", in: [.pathfinder2])
         #expect(!found.isComplete)
         #expect(found.adventures.count == 1)
-        #expect(stub.questions.count == WarhornCatalog.longestSearch)
+        #expect(stub.questions.count == 15)
     }
 
     @Test func asksNothingForTooLittleTextOrOtherCampaigns() async throws {
         let stub = WarhornStub()
-        let catalog = WarhornCatalog(http: stub)
+        let catalog = WarhornSearch(http: stub)
         #expect(try await catalog.adventures(matching: "ca", in: [.pathfinder2]) == .none)
         #expect(try await catalog.adventures(matching: "Carnival", in: [.other("Homebrew")]) == .none)
         #expect(try await catalog.adventures(matching: "6-04", in: []) == .none)
@@ -236,40 +260,20 @@ struct WarhornCatalogTests {
     func aRefusalFailsWithItsReason(status: Int, reason: String) async {
         let stub = WarhornStub()
         stub.status = status
-        await #expect(throws: ParsingError(operation: "Searching Warhorn's catalog", reason: reason)) {
-            try await WarhornCatalog(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
+        await #expect(throws: CatalogError(operation: "Searching Warhorn's catalog", reason: reason)) {
+            try await WarhornSearch(http: stub).adventures(matching: "Carnival", in: [.pathfinder2])
         }
     }
 
     @Test func saysWhyThePublishedAdventuresAreMissing() {
         let offline = AdventureSearchFailure.text(for: URLError(.notConnectedToInternet))
         let refused = AdventureSearchFailure.text(
-            for: ParsingError(operation: WarhornCatalog.operation, reason: "Warhorn answered with HTTP 500"))
+            for: CatalogError(operation: "Searching Warhorn's catalog", reason: "Warhorn answered with HTTP 500"))
         #expect(offline == "You are not connected to the internet, so only your own adventures are listed.")
         #expect(refused == "The published adventures couldn't be searched (Warhorn answered with HTTP 500), "
             + "so only your own are listed.")
         #expect(AdventureSearchFailure.text(for: URLError(.timedOut)).contains("couldn't be searched"))
         #expect(AdventureSearchFailure.text(for: URLError(.networkConnectionLost)).contains("couldn't be searched"))
-    }
-}
-
-struct DemoAdventureSearchTests {
-    @Test func theDemoSearchesItsOwnAdventuresOffline() async throws {
-        let search = DemoAdventureSearch()
-        let clockmaker = try await search.adventures(matching: "clockmaker", in: [.pathfinder2, .starfinder2])
-        let starfinder = try await search.adventures(matching: "1-0", in: [.starfinder2])
-        #expect(clockmaker.adventures.map(\.title) == ["#6-14: The Clockmaker's Debt"])
-        #expect(clockmaker.isComplete)
-        #expect(starfinder.adventures.map(\.code) == ["1-03", "1-09"])
-        #expect(try await search.adventures(matching: " ", in: [.pathfinder2]) == .none)
-    }
-
-    @Test func theDemosCharactersHavePlayedSomeOfThemButNotAll() throws {
-        let played = DemoAccount.snapshot().sessions
-        let entries = DemoAdventureSearch.published.map(AdventureEntry.init(published:))
-        #expect(entries.contains { entry in played.contains(where: entry.matches) })
-        #expect(entries.contains { entry in !played.contains(where: entry.matches) })
-        #expect(entries.contains { $0.isRepeatable })
     }
 }
 

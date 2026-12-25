@@ -10,6 +10,6 @@ enum AdventureLevels {
     ) -> LevelRange? {
         (DescribedLevels.levels(in: adventure.summary)
             ?? campaign.published.flatMap { table.levels(of: adventure.title, in: $0) })
-            .map { LevelRange(lowest: $0.lowerBound, highest: $0.upperBound) }
+            .map(LevelRange.init)
     }
 }

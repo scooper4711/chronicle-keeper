@@ -1,4 +1,6 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
+import enum OrganizedPlay.SocietyCampaign
 
 /// The demo's stand-in for Warhorn's catalog: a few made-up published adventures, searched without the network.
 public struct DemoAdventureSearch: AdventureSearching {
@@ -6,10 +8,10 @@ public struct DemoAdventureSearch: AdventureSearching {
 
     public func adventures(matching text: String, in campaigns: [Campaign]) async throws -> AdventureSearchResults {
         let needle = text.trimmingCharacters(in: .whitespaces)
-        let matches = Self.published.filter { adventure in
+        let matches = Self.published.map(AdventureEntry.init(published:)).filter { adventure in
             campaigns.contains(adventure.campaign) && adventure.title.localizedCaseInsensitiveContains(needle)
         }
-        return AdventureSearchResults(adventures: matches.map(AdventureEntry.init(published:)), isComplete: true)
+        return AdventureSearchResults(adventures: matches, isComplete: true)
     }
 
     /// Some the demo's characters have played, under the titles their sessions use, and some nobody has.
@@ -24,10 +26,10 @@ public struct DemoAdventureSearch: AdventureSearching {
     ]
 
     private static func adventure(
-        _ title: String, levels: ClosedRange<Int>, campaign: Campaign = .pathfinder2, isRepeatable: Bool = false
+        _ title: String, levels: ClosedRange<Int>, campaign: SocietyCampaign = .pathfinder2, isRepeatable: Bool = false
     ) -> PublishedAdventure {
         var adventure = PublishedAdventure(campaign: campaign, title: title)
-        adventure.levelRange = LevelRange(lowest: levels.lowerBound, highest: levels.upperBound)
+        adventure.levelRange = levels
         adventure.isRepeatable = isRepeatable
         return adventure
     }

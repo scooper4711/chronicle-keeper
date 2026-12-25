@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
 import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit

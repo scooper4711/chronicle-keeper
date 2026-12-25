@@ -170,11 +170,11 @@ struct AdventureFinderView: View {
 extension AccountSession {
     /// Where "Who can play…?" looks up the published adventures: Warhorn, or the demo's own made-up few.
     var adventureSearch: any AdventureSearching {
-        isDemo ? DemoAdventureSearch() : WarhornCatalog.forApp
+        isDemo ? DemoAdventureSearch() : WarhornSearch.forApp
     }
 }
 
-extension WarhornCatalog {
+extension WarhornSearch {
     /// One connection for the whole run, apart from the one that carries the paizo.com sign-in.
-    static let forApp = WarhornCatalog(http: URLSessionHTTPClient())
+    static let forApp = WarhornSearch(http: URLSessionHTTPClient())
 }
