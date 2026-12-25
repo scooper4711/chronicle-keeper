@@ -47,14 +47,12 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
 # Without this, macOS takes the app for one built before the current design (see the kit's script).
 .build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
-# The packages' resources are bundles beside the executable; Bundle.module looks for them in Resources.
+# The packages' resources are bundles beside the executable; Bundle.module looks for them in Resources, by a name the
+# executable holds. The other bundles belong to the tests and the import tool and stay out (#282).
 for bundle in "$(dirname "$BINARY")"/*.bundle; do
-    # The test target's fixtures stay out of the app, and so does the catalog only the item import reads (#282).
-    case "$bundle" in
-        *Tests.bundle | */TabletopKit_SourceAttribution.bundle) continue ;;
-        *) ;;
-    esac
-    [ -d "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/"
+    if LC_ALL=C grep -aqF "$(basename "$bundle" .bundle)" "$BINARY"; then
+        cp -R "$bundle" "$APP/Contents/Resources/"
+    fi
 done
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp ios/App/PrivacyInfo.xcprivacy "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
