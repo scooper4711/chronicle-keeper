@@ -104,7 +104,8 @@ paizo.com is an old WebObjects site.
 - Item prices: `make items` (`scripts/import-items.sh`) runs the `ItemPrices` tool (`ItemPriceImport` target) on the
   pf2e release pinned in `pf2e.release`. It reads both games' `equipment` packs (not `virtual-items` or
   `bestiary-items`; weapons, armor, shields, gear, consumables, backpacks and kits that have a coin or credit price)
-  and writes `Resources/Items/items.json` and the ORC and OGL notices, which git ignores. App and archive builds
+  and writes `Resources/Items/items.json` and the ORC and OGL notices, which git ignores. `scripts/check-notices.sh`
+  then stops the import when a notice or the kit's source catalog is too large. App and archive builds
   run it; a `CHANNEL=appstore` build fails without it. `ItemPriceList.bundled` loads it through `Bundle.module`.
   The notices come from tabletop-kit's `SourceAttribution` (R9.6): the import tallies each item's `source`, and
   `NoticeWriter` writes the ORC notice and the OGL's Section 15 naming every one of those books from the kit's source

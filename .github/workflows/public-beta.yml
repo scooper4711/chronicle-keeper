@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: scooper4711/tabletop-kit
-          ref: 78dab773259acb53f81146e49cca09f49c9fb10b # tabletop-kit v1.64.0
+          ref: 47a76027d36e6cd68944eb3f1cda1a2dc38a54d4 # tabletop-kit v1.64.2
           path: .store-tools
           persist-credentials: false
 
