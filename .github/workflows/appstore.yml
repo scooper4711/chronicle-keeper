@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: scooper4711/tabletop-kit
-          ref: 47a76027d36e6cd68944eb3f1cda1a2dc38a54d4 # tabletop-kit v1.64.2
+          ref: 88f4314f3970bd0fbb18f1fe3b9a3652ffba75ee # tabletop-kit v1.65.0
           path: .store-tools
           persist-credentials: false
 
@@ -106,6 +106,7 @@ jobs:
           # The Xcode 27 image has it; brew is only for the day it doesn't.
           command -v cwebp >/dev/null || brew install --quiet webp
           scripts/prepare-resources.sh
+          scripts/test-notices.sh
           tag="$(scripts/make-android-bundle.py "${RUNNER_TEMP:?}/android-bundle")"
           echo "ANDROID_BUNDLE_TAG=$tag" >> "$GITHUB_ENV"
 
