@@ -35,8 +35,15 @@ public struct WarhornSearch: AdventureSearching {
         let found = try await catalog.adventures(matching: text, in: campaigns.compactMap(\.published))
         let entries = found.adventures.map(AdventureEntry.init(published:))
         // Warhorn can list one number under two titles, which the kit keeps apart.
-        return AdventureSearchResults(
-            adventures: AdventureCatalog.merged(published: entries, own: []), isComplete: found.isComplete)
+        let adventures = AdventureCatalog.merged(published: entries, own: []).map { adventure in
+            var adventure = adventure
+            // Which of two titles is right nobody knows, and wrong levels would change a character.
+            if entries.filter(adventure.hasSameNumber).contains(where: { $0.levelRange != adventure.levelRange }) {
+                adventure.levelRange = nil
+            }
+            return adventure
+        }
+        return AdventureSearchResults(adventures: adventures, isComplete: found.isComplete)
     }
 }
 
