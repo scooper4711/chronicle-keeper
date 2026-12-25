@@ -3,7 +3,7 @@
 Effective December 25, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
 
 **Chronicle Keeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and
-no third-party code that reports anything. Your email address and password go only to paizo.com. Beyond paizo.com,
+no third-party code that reports anything. It sends your email address and password only to paizo.com. Beyond paizo.com,
 it sends the names of adventures: what you type into "Who can play...?" and the adventures in your sessions, which go
 to Warhorn to be looked up (see "Network"). A file paizo.com hands out, such as a boon's PDF or your ID card, is
 downloaded from the address paizo.com gives for it.
@@ -12,11 +12,12 @@ downloaded from the address paizo.com gives for it.
 
 Chronicle Keeper signs in to paizo.com with the email address and password you give it, to read your characters,
 the adventures they have played, your boons and your Organized Play ID card. Your email address and password are kept in the Keychain on your
-device and go only to Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what
+device (and in iCloud Keychain, if you use it), and the app sends them only to Paizo. The sign-in session is kept in memory and ends when the app closes. Paizo learns what
 any sign-in and page request tells it, under Paizo's own privacy policy; the developer sees none of it. Every
 request names the app and its project page, so Paizo can tell the traffic apart; it carries no email address.
 
-Signing out removes your email address and password from the Keychain, and your ID card from your device. The demo account needs no Paizo account and
+Signing out removes your email address and password from the Keychain (with iCloud Keychain, on your other devices too),
+and your ID card from your device. The demo account needs no Paizo account and
 contacts no one.
 
 ## What stays on your device
@@ -28,6 +29,9 @@ contacts no one.
   copies your player number to the clipboard.
 - **Your boon PDFs** are saved on your device, or in your iCloud Drive when you use a build with iCloud turned on.
 - **Your settings**, such as the view you last used, are saved on your device.
+- **Whether Paizo refused your saved password** is remembered on your device from version 1.5.0 on, so Chronicle Keeper
+  doesn't keep sending it. When the Keychain's entry changes, as when iCloud Keychain brings one from another device, it
+  is tried once more. Signing in or signing out clears it.
 
 ## iCloud
 

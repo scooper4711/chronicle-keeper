@@ -4,7 +4,7 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=scooper4711_chronicle-keeper&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=scooper4711_chronicle-keeper)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=scooper4711_chronicle-keeper&metric=coverage)](https://sonarcloud.io/summary/new_code?id=scooper4711_chronicle-keeper)
 [![GitHub Release](https://img.shields.io/github/v/release/scooper4711/chronicle-keeper)](https://github.com/scooper4711/chronicle-keeper/releases)
-[![Platforms](https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20iPadOS%2017%2B%20%7C%20iOS%2017%2B-informational)](#requirements)
+[![Platforms](https://img.shields.io/badge/platforms-macOS%2015%2B%20%7C%20iPadOS%2018%2B%20%7C%20iOS%2018%2B-informational)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 Paizo's My Organized Play page lists your characters, but it doesn't show their XP or level, hides each character's
@@ -38,10 +38,12 @@ reputation and Fame, and XP and level. It is free and open source, and it reads 
 
 macOS 15 or later, iPadOS 18 or later, or iOS 18 or later.
 
-## Installing a release
+## Installing
 
-Download the disk image from the [releases page](https://github.com/scooper4711/chronicle-keeper/releases), open it
-and drag Chronicle Keeper to Applications.
+Get Chronicle Keeper from the [App Store](https://apps.apple.com/app/id6837733050), for the Mac, the iPad and the
+iPhone. Updates come from there too.
+
+The [releases page](https://github.com/scooper4711/chronicle-keeper/releases) says what each version brought.
 
 ## Building
 
