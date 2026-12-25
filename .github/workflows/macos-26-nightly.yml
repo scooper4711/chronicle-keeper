@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '11 3 * * *'
   workflow_dispatch:
+    inputs:
+      apple-silicon:
+        description: Use an Apple silicon Mac, which GitHub is often short of, and not an Intel one
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,4 +23,6 @@ concurrency:
 
 jobs:
   nightly:
-    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@742bc8ca607ec7eb22f9aa423b98ae1c234272a3 # main, 2026-12-22
+    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@edeb062efeba2dcf604a8f596e1483b59a07f7a2 # main, 2026-12-25
+    with:
+      apple-silicon: ${{ inputs.apple-silicon || false }}
