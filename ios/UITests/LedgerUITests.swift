@@ -73,6 +73,40 @@ final class LedgerUITests: DemoAppTestCase {
         saveScreenshots("ledger-income")
     }
 
+    /// An amount typed without Return is kept, for its own character, when another one is tapped in the sidebar; and
+    /// also when the app is left, since it may be ended there (#289).
+    @MainActor
+    func testATypedAmountStaysWithItsCharacter() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Only an iPad has the sidebar beside the page")
+        let balance = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Balance: '")).firstMatch
+        app.staticTexts["Pip Underbough"].firstMatch.tap()
+        XCTAssertTrue(balance.waitForExistence(timeout: 5), app.debugDescription)
+        let otherBalance = balance.label
+
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Balance: 96 gp"].waitForExistence(timeout: 5), app.debugDescription)
+        let incomes = app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Income earned after'"))
+        typeWithoutReturn("10 gp", in: incomes.element(boundBy: 0))
+        app.staticTexts["Pip Underbough"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[otherBalance].waitForExistence(timeout: 5), app.debugDescription)
+
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Balance: 106 gp"].waitForExistence(timeout: 5), app.debugDescription)
+        typeWithoutReturn("5 gp", in: incomes.element(boundBy: 1))
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Balance: 111 gp"].waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    @MainActor
+    private func typeWithoutReturn(_ text: String, in field: XCUIElement) {
+        scrollIntoView(field)
+        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
+        field.tap()
+        field.typeText(text)
+        XCTAssertEqual(field.value as? String, text)
+    }
+
     /// Sell Inventory beside Add Purchase lists what was bought earlier and still owned; what's ticked sells in one
     /// go after that adventure (R5.15).
     @MainActor

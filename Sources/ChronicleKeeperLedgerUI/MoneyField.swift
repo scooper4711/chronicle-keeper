@@ -43,7 +43,8 @@ struct FigureInk: ViewModifier {
 }
 
 /// A money amount typed by hand. Empty means none (nil); text that doesn't read as money is put back as it was.
-/// Saved on Return, when the field loses focus and, as far as it is typed, when an iPad or iPhone leaves the app.
+/// Saved on Return, when the field loses focus or goes away and, as far as it is typed, when an iPad or iPhone
+/// leaves the app.
 struct MoneyField: View {
     let label: String
     let amount: Int?
@@ -73,6 +74,8 @@ struct MoneyField: View {
             .onChange(of: isFocused) { _, focused in if !focused { save() } }
             .onChange(of: amount) { _, _ in if !isFocused { typed.show(amount, in: currency) } }
             .onAppear { typed.show(amount, in: currency) }
+            // Another character chosen in the sidebar takes the field away without its focus being lost first.
+            .onDisappear(perform: save)
             .accessibilityLabel(label)
     }
 
