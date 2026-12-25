@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A session that waits because it was played below its adventure's levels can count from when it was played: choose
   When Played under Applies on its page. The page and the character's list then say that it counts below its levels
 - On iPad and iPhone, About shows which version of the app it is, as text that can be copied
+- About credits Rexard for the item icons, the rosette beside Fame and the painted look's art
 
 ### Changed
 - Played As offers only levels 1, 3 and 5, the pregens there are. Another level you chose before still counts until you
