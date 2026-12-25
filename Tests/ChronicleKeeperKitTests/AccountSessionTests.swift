@@ -224,7 +224,7 @@ struct DemoChroniclesTests {
         let pip = try #require(store.roster.characters.first { $0.name == "Pip Underbough" })
         let unreported = try #require(pip.sessions.first { !$0.isReported })
         #expect(pip.unreportedCount == 1)
-        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(pip.settings.wealth.earned[DemoChronicles.unreportedKey] == 1_400)
         #expect(store.chronicleFiles[unreported.id] != nil)
         #expect(store.chronicleFiles.count == 2)

@@ -108,3 +108,10 @@ extension CoverTable {
         adventure.campaign.published.flatMap { cover(of: adventure.title, in: $0) }
     }
 }
+
+extension CoverFinder {
+    /// The cover alone.
+    func cover(of adventure: AdventureEntry) async throws -> URL? {
+        try await facts(of: adventure).covers[adventure.id]
+    }
+}

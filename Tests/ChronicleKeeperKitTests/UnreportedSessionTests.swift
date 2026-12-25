@@ -60,7 +60,7 @@ struct UnreportedSessionTests {
         let pips = UnreportedFactory.pipsSession("#6-05: Ashes Over Highhelm", eventCode: "9")
         let record = valeria(["a": UnreportedFactory.reading()], sessions: [SessionFactory.session(), pips])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(unreported.session.adventure.productID == pips.adventure.productID)
     }
 
@@ -72,7 +72,7 @@ struct UnreportedSessionTests {
         }
         let record = valeria(["a": named])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
         #expect(unreported.isOutOfLevelRange)
         #expect(unreported.xpLost == 4)
         #expect(record.level.xp == 4)

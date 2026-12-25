@@ -19,7 +19,7 @@ extension [AdventureRow] {
 
 extension AdventureRow {
     /// "PFS2 6-04"; nil for an adventure without a number.
-    private var number: String? {
+    fileprivate var number: String? {
         AdventureCode.code(inText: WarhornName.paizoTitle(of: name)).map { "\(campaign) \($0)" }
     }
 

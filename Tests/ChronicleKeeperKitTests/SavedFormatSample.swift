@@ -1,5 +1,6 @@
 import CloudKit
 import Foundation
+import PublishedAdventures
 @testable import ChronicleKeeperKit
 
 /// What `SavedFormatTests` saves with today's code: one character's data with something in every field. All of it is
@@ -72,8 +73,11 @@ enum SavedFormatSample {
         account.card = OrganizedPlayCardLink(
             title: "Organized Play", downloadURL: web("card"))
         account.covers = ["product-1": web("cover.png")]
+        account.learnedLevels = learnedLevels
         return account
     }
+
+    static let learnedLevels = [AdventureRow(campaign: "PFS2", name: "#99-01: A Made-Up Novelty", levels: 3...6)]
 
     static var session: PlayedSession {
         var fields = PlayedSessionFields()
