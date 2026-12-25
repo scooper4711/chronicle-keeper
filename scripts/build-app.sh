@@ -49,9 +49,9 @@ cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
 .build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
 # The packages' resources are bundles beside the executable; Bundle.module looks for them in Resources.
 for bundle in "$(dirname "$BINARY")"/*.bundle; do
-    # The test target's fixtures stay out of the app.
+    # The test target's fixtures stay out of the app, and so does the catalog only the item import reads (#282).
     case "$bundle" in
-        *Tests.bundle) continue ;;
+        *Tests.bundle | */TabletopKit_SourceAttribution.bundle) continue ;;
         *) ;;
     esac
     [ -d "$bundle" ] && cp -R "$bundle" "$APP/Contents/Resources/"
