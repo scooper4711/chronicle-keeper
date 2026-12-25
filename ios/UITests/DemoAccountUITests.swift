@@ -185,6 +185,25 @@ final class DemoAccountUITests: DemoAppTestCase {
         saveScreenshots("about")
     }
 
+    /// The page is read off the screen: white text on white is still there for a test that asks for it.
+    @MainActor
+    func testALicenseCanBeReadInThePaintedLook() throws {
+        app.buttons["Account"].firstMatch.tap()
+        app.buttons["About Chronicle Keeper"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), app.debugDescription)
+        let license = app.buttons["ORC License"].firstMatch
+        for _ in 0..<5 where !(license.exists && license.isHittable) { app.swipeUp() }
+        license.tap()
+        let text = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'ATTRIBUTION NOTICE'")).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5), app.debugDescription)
+        sleep(1)
+        // Its first lines: on an iPad the text goes on below the sheet, where the page behind it would count.
+        let firstLines = CGRect(origin: text.frame.origin, size: CGSize(width: text.frame.width, height: 200))
+        let share = try XCUIScreen.main.screenshot().image.shareOfInk(in: firstLines)
+        XCTAssertGreaterThan(share, 0.02, "the license's text can't be told from its page")
+        saveScreenshots("license")
+    }
+
     @MainActor
     func testTheFinderOffersAnAdventureNobodyHasPlayed() {
         app.buttons["Who Can Play…"].firstMatch.tap()
