@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// A PDF that waits for the user's confirmation as a session's chronicle sheet.
@@ -51,7 +52,9 @@ struct SheetConfirmation: View {
             }
             .navigationTitle("Chronicle Sheet")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Keep", action: keep).disabled(!canKeep)
                         .accessibilityIdentifier("sheet-keep")

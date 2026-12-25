@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import LevelNotice
 import SwiftUI
 
@@ -60,7 +61,10 @@ struct LevelNoticeSheet: View {
             #if os(macOS)
             // A Mac's sheet has no title bar for the system's own way back.
             .navigationBarBackButtonHidden()
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Back") { path = [] } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Back") { path = [] }.readableAtSheetFoot() }
+            }
+            .environment(\.paintsBar, false)
             #endif
     }
 

@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// Chooses the boon or the Chronicle Sheet that makes a purchase legal (R5.10): those of the buyer first, then of
@@ -22,7 +23,9 @@ struct AccessLinkPicker: View {
             }
             .navigationTitle("Link \(purchase.name)")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
             }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

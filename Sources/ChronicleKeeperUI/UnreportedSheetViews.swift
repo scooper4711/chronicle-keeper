@@ -1,5 +1,6 @@
 import ArtPieces
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PaintedSkins
 import SwiftUI
 
@@ -200,7 +201,9 @@ struct AdventureChooser: View {
             }
             .navigationTitle("Attach the Chronicle To")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
             }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

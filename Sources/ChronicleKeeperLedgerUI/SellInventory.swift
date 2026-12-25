@@ -1,4 +1,6 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
+import PaintedSkins
 import SwiftUI
 
 /// Sell Inventory, beside Add Purchase (R5.15): opens a list of what was bought before this adventure and isn't
@@ -16,6 +18,10 @@ struct SellInventoryButton: View {
                 .accessibilityIdentifier("sell-inventory")
                 .sheet(isPresented: $isChoosing) {
                     SellInventorySheet(group: group, items: sellable, context: context)
+                        #if os(macOS)
+                        // Its foot is the system's, so the page's reddish buttons aren't readable there in dark.
+                        .systemLook()
+                        #endif
                 }
         }
     }
@@ -48,7 +54,9 @@ struct SellInventorySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(sellTitle) { sell() }.disabled(ticked.isEmpty).accessibilityIdentifier("sell-chosen")
                 }

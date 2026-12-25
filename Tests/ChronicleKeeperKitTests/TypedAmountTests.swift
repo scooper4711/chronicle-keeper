@@ -1,5 +1,7 @@
 import ChronicleKeeperKit
 @testable import ChronicleKeeperLedgerUI
+import Foundation
+import SwiftUI
 import Testing
 
 /// What a money field keeps when the app leaves the foreground in the middle of typing.
@@ -46,6 +48,29 @@ struct TypedAmountTests {
     @Test func theSameAmountInOtherWordsIsNoChange() {
         var typed = Self.field(showing: 1400, thenTyped: "14")
         #expect(typed.amountToKeep(over: 1400, in: .gold) == nil)
+    }
+
+    /// The way an amount takes when the Mac app quits: a new start reads it from the file, though nothing waited.
+    @MainActor
+    @Test func anAmountKeptAtQuittingIsThereAtTheNextStart() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("typed-amount-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileCharacterRepository(folder: folder).saveSnapshot(SnapshotFactory.snapshot())
+        let store = Self.start(in: folder)
+        let record = try #require(store.roster.characters.first)
+        let context = LedgerContext(record: record, store: store) { _ in AnyView(EmptyView()) }
+
+        var typed = Self.field(showing: nil, thenTyped: "10")
+        typed.keep(over: nil, in: .gold) { amount in context.change { wealth, _ in wealth.earnedIncome["a"] = amount } }
+
+        #expect(Self.start(in: folder).allSettings[record.id]?.wealth.earnedIncome == ["a": 1000])
+    }
+
+    @MainActor
+    private static func start(in folder: URL) -> CharacterStore {
+        let store = CharacterStore(repository: FileCharacterRepository(folder: folder)) { SnapshotFactory.snapshot() }
+        store.load()
+        return store
     }
 
     private static func field(showing amount: Int?, thenTyped text: String) -> TypedAmount {
