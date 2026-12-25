@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import Foundation
 
 /// Made-up chronicle sheets for the demo account: its first character's newest session has one attached, and its

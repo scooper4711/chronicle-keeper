@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import Foundation
 import struct OrganizedPlay.PublishedAdventure
 import enum OrganizedPlay.SocietyCampaign

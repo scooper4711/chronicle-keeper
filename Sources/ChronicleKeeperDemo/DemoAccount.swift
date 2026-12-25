@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import Foundation
 
 /// A fictional account for trying the app without signing in, for App Review, screenshots and UI tests.

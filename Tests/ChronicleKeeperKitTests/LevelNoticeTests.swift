@@ -2,6 +2,7 @@ import Foundation
 import LevelNotice
 import PublishedAdventures
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 /// What the notice about new levels lists (#202), from a table of made-up adventures.

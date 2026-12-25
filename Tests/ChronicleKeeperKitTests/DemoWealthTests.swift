@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 @MainActor
