@@ -82,7 +82,7 @@ struct CharacterBrowser: View {
             #if os(iOS)
                 // On the iPhone only the sidebar's own toolbar shows while it is on screen.
                 .toolbar { toolbar }
-                .toolbar { ToolbarItem(placement: .topBarLeading) { AccountMenu() } }
+                .modifier(AccountMenuItem())
             #endif
         } detail: {
             detail

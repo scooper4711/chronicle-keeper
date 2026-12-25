@@ -87,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Total XP" for the same-looking letter of another alphabet
 - A boon on a character's page no longer shows a count like "×4" that paizo.com gives for the whole account, so a
   wayfinder claimed for four characters doesn't look as if one character had it four times
+- In the painted look with a light screen, the license texts in About on iPad and iPhone can be read: they were
+  white on white
 
 ## [1.4.0] - 2026-12-17
 
