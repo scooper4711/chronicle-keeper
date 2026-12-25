@@ -120,26 +120,9 @@ public final class AccountSession {
         do { try await signOut() } catch { store.errorMessage = error.localizedDescription }
     }
 
-    /// `sessions` are added to the demo account's own, for a UI test that needs them.
-    public func startDemo(adding sessions: [PlayedSession] = []) {
-        let demo = CharacterStore(repository: InMemoryCharacterRepository(settings: DemoWealth.settings)) {
-            DemoAccount.snapshot(fetchedAt: Date(), adding: sessions)
-        }
-        demo.useRewardSource(DemoRewards.Source())
+    /// Shows the demo account, which `ChronicleKeeperDemo` makes.
+    public func showDemo(_ demo: CharacterStore) {
         show(.demo, store: demo)
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Demo Boons", isDirectory: true)
-        try? FileManager.default.removeItem(at: folder)
-        let downloads = BoonDownloads(library: BoonLibrary(folder: folder), source: DemoBoons.Source())
-        let chronicleFolder = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Demo Chronicles", isDirectory: true)
-        try? FileManager.default.removeItem(at: chronicleFolder)
-        Task {
-            await demo.refresh()
-            await demo.useBoonDownloads(downloads)
-            let chronicles = ChronicleLibrary(folder: chronicleFolder)
-            demo.attempt { try DemoChronicles.addSheet(to: chronicles) }
-            demo.useChronicleLibrary(chronicles)
-        }
     }
 
     public func leaveDemo() {

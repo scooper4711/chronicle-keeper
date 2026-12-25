@@ -1,4 +1,5 @@
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 struct DemoAdventureSearchTests {

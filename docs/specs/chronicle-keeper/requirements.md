@@ -189,8 +189,15 @@ adventures played, faction reputation, XP and level.
   can let a held one count when it was played (R2.13).
   - An adventure's levels come from paizo.com's description of it, and where that gives none, from the table of
     published adventures the app ships with (Stephen, 2026-12-24, #202). A number counts only within its campaign, and
-    an adventure without one is found only by its whole name. Where neither knows, the levels are unknown, and the
-    session is never held for them.
+    an adventure without one is found only by its whole name. Where neither knows, as for an adventure newer than the
+    app, a numbered one has the levels Warhorn gives it (R3.8). Else the levels are unknown, and the session is never
+    held for them.
+  - Levels from Warhorn count only by the adventure's number, never by its name, and only from 1 to 20. Where Warhorn
+    has one number under two titles with different levels, it gives none. The app names Warhorn as their source on the
+    session's page, that of a sheet added ahead of its report too (R1.14): "Scenario · Levels 3–6, from Warhorn", and where the page says why a Chronicle is held or flagged
+    (R2.13).
+  - Such levels can arrive some seconds after the session itself, when Warhorn has answered. The notice of R2.14 doesn't
+    come for them again. Until each device has asked Warhorn, two devices can show another level for a character.
   - paizo.com gives no time of day, and lists one day's sessions in the order the GMs reported them. So within a
     day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
     rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
@@ -311,7 +318,7 @@ adventures played, faction reputation, XP and level.
   of every session that is or was held offers Applies too, in every campaign: "Hold Until Level 3", as the Guide says
   and as it stays until the player picks, or "When Played". Then it applies in full where it was played, at the level
   reckoned there, and the app says so in words for as long as that level is below the one it would wait for: on its
-  page, "Counted at level 2, below this adventure's levels (3–4)." or "Counted at level 3, below the pregen's level
+  page, "Counted at level 2, below this adventure's levels (3–4)." ("(3–6, from Warhorn)" for Warhorn's) or "Counted at level 3, below the pregen's level
   (5).", and in the character's list, "4 XP (counted at level 2)". Nothing else is flagged. The flag follows the
   reckoning, not the stored choice: it goes when the level comes into range, and comes back when it falls out of it.
   The gold hint is for the character's level then, a pregen's too: the one case where the Guides apply a credit early
@@ -383,8 +390,11 @@ adventures played, faction reputation, XP and level.
   the app says which it is showing. The demo searches a few made-up adventures of its own (R3.5).
 - **R3.8** A session's details show its adventure's cover, whole and with square corners, as Paizo's Community
   Use Policy asks: never cropped or rounded, here or in "Who can play...?". The covers of the numbered adventures in the player's
-  sessions are looked up in Warhorn's catalog once, by number, after the account is read, and saved with it, so
-  showing one asks nobody; a later refresh looks up only the adventures that are new or had no cover. An
+  sessions are looked up in Warhorn's catalog, by number, after the account is read, and saved with it, so
+  showing one asks nobody; a later refresh looks up only the adventures that are new or had no cover. The same answer
+  gives the levels of an adventure that neither paizo.com's description nor the app's own table has them for (R2.6).
+  Such an adventure is looked up at every launch and refresh, so that a correction at Warhorn arrives, until a version of the app
+  ships with its levels. An answer without levels leaves the ones it had. An
   adventure without a number (a standalone adventure, an Adventure Path volume, an intro) gets its cover from a
   table the app ships with, and is never asked for. A catalog that can't be reached leaves the account as it is,
   without a message. Warhorn is sent the text typed into "Who can play...?" and the numbers of the adventures in

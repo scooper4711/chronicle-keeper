@@ -20,6 +20,6 @@ struct ShownTitleTests {
             title: "Starfinder Society Scenario #1-10: Rites of Rekindling",
             summary: "A Starfinder Society Scenario designed for 1st- through 2nd-level characters")
         #expect(session.adventure.title == "Starfinder Society Scenario #1-10: Rites of Rekindling")
-        #expect(session.titleWithLevels == "#1-10: Rites of Rekindling (1–2)")
+        #expect(session.reckoned().titleWithLevels == "#1-10: Rites of Rekindling (1–2)")
     }
 }

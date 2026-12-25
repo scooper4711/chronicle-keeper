@@ -1,6 +1,6 @@
 # Chronicle Keeper Privacy Policy
 
-Effective December 10, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
+Effective December 25, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
 
 **Chronicle Keeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and
 no third-party code that reports anything. Your email address and password go only to paizo.com. Beyond paizo.com,
@@ -45,9 +45,11 @@ Chronicle Keeper looks adventures up in the catalog of published adventures at [
 for organizing games run by the Organized Play Foundation, under its own privacy policy. The developer of Chronicle
 Keeper is also a volunteer developer of Warhorn for the Organized Play Foundation. Two things are sent to Warhorn: the
 text you type into "Who can play...?", and, after your account is read, the number of each numbered adventure in your
-sessions and in the chronicle sheets you add (such as "6-04"), to find its cover and, for a sheet whose session
-paizo.com doesn't list yet, its name and levels. The addresses of the covers of adventures without a number come with
-the app. Each request carries the app's name and project page and, as any request does, your internet address. Nothing
+sessions and in the chronicle sheets you add (such as "6-04"), to find its cover, its levels where neither paizo.com
+nor the app has them, and, for a sheet whose session paizo.com doesn't list yet, its name and levels. A number whose
+cover or levels are still missing is sent again each time the app opens or reads your account, and so is one whose
+levels came from Warhorn, in case they were corrected there. The addresses of the covers of adventures without a number
+come with the app. Each request carries the app's name and project page and, as any request does, your internet address. Nothing
 else from your Paizo account goes with it: no email address, player number, character, date or event. Warhorn, like any
 website, sees your internet address and handles it under the Organized Play Foundation's privacy policy. Chronicle
 Keeper sends it nothing else that identifies you. Warhorn keeps no covers of its own: the covers are loaded only from

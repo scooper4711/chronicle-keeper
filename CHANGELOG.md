@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   character's level or XP can change. The app lists those sessions once, and each one opens its page
 - A chronicle sheet you added before paizo.com lists its session is held the same way: the app now knows the levels of
   its adventure from the number alone
+- An adventure newer than the app gets its levels from Warhorn after a refresh, where paizo.com gives none. A
+  chronicle played below them is held the same way, and the session's page says that the levels are from Warhorn
 - With hundreds of sessions, the app no longer stops for seconds when it opens, refreshes or saves a change: it
   looks for adventures played twice much faster, and finds the same ones
 - When what was last synced with iCloud can't be read, Chronicle Keeper no longer passes over it in silence, which

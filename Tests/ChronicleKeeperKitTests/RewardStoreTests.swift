@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 /// Hands out a catalog, or fails, and counts how often it was asked.

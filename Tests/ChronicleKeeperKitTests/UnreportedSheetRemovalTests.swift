@@ -144,7 +144,7 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
         await store.waitForNames()
         let named = try sheet(in: store)
         #expect(search.questions.contains("6-05"))
-        #expect(named.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(named.reckoned().titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(store.cover(of: named) == Covers.enough)
         #expect(store.settings(for: valeria).wealth.sheetReadings[key]?.title == "#6-05: Ashes Over Highhelm")
     }

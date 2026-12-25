@@ -41,6 +41,14 @@
     "product-1" : "https:\/\/paizo.example\/cover.png"
   },
   "fetchedAt" : "2026-05-28T20:26:40Z",
+  "learnedLevels" : [
+    {
+      "campaign" : "PFS2",
+      "highest" : 6,
+      "lowest" : 3,
+      "name" : "#99-01: A Made-Up Novelty"
+    }
+  ],
   "sessions" : [
     {
       "adventure" : {

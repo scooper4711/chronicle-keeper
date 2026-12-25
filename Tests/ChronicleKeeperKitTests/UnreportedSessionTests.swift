@@ -60,8 +60,24 @@ struct UnreportedSessionTests {
         let pips = UnreportedFactory.pipsSession("#6-05: Ashes Over Highhelm", eventCode: "9")
         let record = valeria(["a": UnreportedFactory.reading()], sessions: [SessionFactory.session(), pips])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(unreported.session.adventure.productID == pips.adventure.productID)
+    }
+
+    /// The levels a sheet got from Warhorn are named as such, unless the app or a session on paizo.com has them.
+    @Test(arguments: [("99-01", true), ("6-05", false)])
+    func aSheetsLevelsFromTheCatalogAreWarhorns(code: String, areWarhorns: Bool) throws {
+        let reading = UnreportedFactory.reading {
+            $0.code = code
+            $0.title = "#\(code): A Novelty"
+            $0.levels = LevelRange(lowest: 1, highest: 4)
+        }
+        let unreported = try #require(valeria(["a": reading]).sessions.first)
+        #expect(unreported.levels == LevelRange(lowest: 1, highest: 4))
+        #expect(unreported.hasWarhornsLevels == areWarhorns)
+        let pips = UnreportedFactory.pipsSession("#\(code): A Novelty", eventCode: "9")
+        let named = try #require(valeria(["a": reading], sessions: [SessionFactory.session(), pips]).sessions.first)
+        #expect(!named.isReported && !named.hasWarhornsLevels)
     }
 
     /// The name and levels a catalog gave: a sheet played below its adventure's levels is held like any session.
@@ -72,7 +88,7 @@ struct UnreportedSessionTests {
         }
         let record = valeria(["a": named])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
         #expect(unreported.isOutOfLevelRange)
         #expect(unreported.xpLost == 4)
         #expect(record.level.xp == 4)

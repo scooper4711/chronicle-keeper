@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 import Observation
 
 /// What the app shows: the roster, built from the saved site data and the user's settings.
@@ -50,9 +51,9 @@ public final class CharacterStore {
     var rewardFetch: Task<Void, Never>?
 
     /// Looks covers up; nil for an account that has none to find, such as the demo.
-    private(set) var coverFinder: CoverFinder?
+    var coverFinder: CoverFinder?
     /// The cover pass under way, which signing out stops.
-    private(set) var coverPass: Task<Void, Never>?
+    var coverPass: Task<Void, Never>?
     /// The lookup of unreported sheets' adventures under way (see `CharacterStore+Unreported`).
     var namingPass: Task<Void, Never>?
 
@@ -129,6 +130,7 @@ public final class CharacterStore {
             var fresh = try await fetchAccount()
             guard signOuts == signOutsBefore else { return }
             fresh.covers = snapshot?.covers ?? [:]
+            fresh.learnedLevels = snapshot?.learnedLevels ?? []
             try repository.saveSnapshot(fresh)
             snapshot = fresh
             lastRefresh = fresh.fetchedAt
@@ -146,60 +148,6 @@ public final class CharacterStore {
         // A new user may have hundreds: they download after the refresh, which ends here (R1.7).
         startBoonDownloads()
         startRewardFetch()
-    }
-
-    /// Starts looking covers up, beginning with the adventures of the account that is already saved, and waits for
-    /// that pass.
-    public func useCoverFinder(_ finder: CoverFinder) async {
-        coverFinder = finder
-        startCoverPass()
-        nameUnreportedSheets()
-        await waitForCovers()
-    }
-
-    /// Waits for the cover pass under way, if there is one.
-    func waitForCovers() async {
-        await coverPass?.value
-    }
-
-    /// Where the cover of a session's adventure is, once it has been looked up.
-    public func cover(of session: PlayedSession) -> URL? {
-        snapshot?.covers[session.adventureEntry.id]
-    }
-
-    /// The covers saved with the account, by adventure.
-    public var covers: [String: URL] { snapshot?.covers ?? [:] }
-
-    /// Looks up the cover of each adventure in the sessions that has none yet and saves them with the account, so
-    /// that showing one later asks nobody. A numbered adventure the catalog doesn't have is asked for again next time.
-    /// One pass runs at a time; adventures that are new while it runs wait for the next refresh.
-    private func startCoverPass() {
-        guard let finder = coverFinder, coverPass == nil else { return }
-        let adventures = Array(adventuresWithoutCover().prefix(Self.coversPerPass))
-        guard !adventures.isEmpty else { return }
-        coverPass = Task {
-            keep(await finder.covers(of: adventures))
-        }
-    }
-
-    /// Adds the covers a pass found to the account as it is now, which loading it again during the pass may have
-    /// replaced, and saves them. A pass that signing out canceled keeps nothing.
-    private func keep(_ found: [String: URL]) {
-        guard !Task.isCancelled else { return }
-        coverPass = nil
-        guard !found.isEmpty, var current = snapshot else { return }
-        current.covers.merge(found) { _, new in new }
-        snapshot = current
-        attempt { try repository.saveSnapshot(current) }
-    }
-
-    /// The adventures one pass asks for at most, so that a long history doesn't use up the requests the catalog
-    /// allows an address in a few minutes; the rest follow on later refreshes.
-    static let coversPerPass = 100
-
-    private func adventuresWithoutCover() -> [AdventureEntry] {
-        var known = Set(covers.keys)
-        return (snapshot?.sessions ?? []).map(\.adventureEntry).filter { known.insert($0.id).inserted }
     }
 
     /// Forgets the site data (the user's settings stay).
@@ -291,9 +239,10 @@ public final class CharacterStore {
         errorMessage = error.localizedDescription
     }
 
-    private func rebuild() {
+    func rebuild() {
         var roster = CharacterRoster(
-            summaries: snapshot?.characters ?? [], sessions: snapshot?.sessions ?? [], settings: settings)
+            summaries: snapshot?.characters ?? [], sessions: snapshot?.sessions ?? [], settings: settings,
+            table: .bundled.learning(snapshot?.learnedLevels ?? []))
         roster.attach(snapshot?.boons ?? [])
         self.roster = roster
     }

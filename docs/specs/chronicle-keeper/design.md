@@ -116,8 +116,10 @@ paizo.com is an old WebObjects site.
 - `Catalog/`: `AdventureCatalog`, `AdventureFinder`, and the search of the published adventures:
   `AdventureSearching`, `WarhornSearch`, `CoverFinder` (see "Published adventures").
 - `Parsing/AdventureLevels`: the one place that says which levels an adventure is for (R2.6): the description's
-  (`DescribedLevels`), else `LevelTable`'s. Everything asks `PlayedSession.levelRange` or an `AdventureEntry`, never the
-  description itself; the rules read `SessionProgress.levels`, which the calculator sets from the table it was given.
+  (`DescribedLevels`), else `LevelTable`'s. Everything reads `SessionProgress.levels`, which the calculator sets from the
+  table it was given, and `hasWarhornsLevels`, whether they are only Warhorn's word. An `AdventureEntry` made from a
+  session has what the description or the shipped table says, which tells `CoverFinder` whether to ask for levels;
+  `AdventureCatalog(roster:)` gives it the session's own.
 - The package `PublishedAdventures`, below ChronicleKeeperKit: the table the app ships with
   (`Resources/adventures.json`, one row per adventure with its levels and, without a number, its cover), read by
   `LevelTable` and `CoverTable`, and how adventures are numbered and named (`AdventureCode`, `AdventureTitle`). It uses
@@ -125,14 +127,15 @@ paizo.com is an old WebObjects site.
 - The package `LevelNotice`, above ChronicleKeeperKit: the one-time notice about sessions that count differently since
   the app ships with levels (R2.14). `LevelNotice` compares two whole rosters, one made with `LevelTable.empty`, and
   reads only what each reckoning wrote on its sessions (`SessionProgress.levels`, `waitsForLevel`, `xpLost`,
-  `pregenLevel`), never a session's own `levelRange`: that would mix the two. `LevelNoticeKeeper` decides when; the
+  `pregenLevel`). `LevelNoticeKeeper` decides when; the
   mark is in the device's defaults and doesn't sync. The sheet is `LevelNoticeSheet` in ChronicleKeeperUI. The package
   can go once every player has had it.
 - `Storage/`, `Store/`: `CharacterRepository` keeps site data apart from the user's data, keyed by character number
   and a stable session key, so a refresh keeps edits. `CharacterStore` is the `@Observable` model;
   `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the
   kit's `AccountSection` and `AccountSignInForm` show it; the window presents the form from a plain Bool, never
-  from the signed-in state. `Demo/` holds the fictional account.
+  from the signed-in state. The package `ChronicleKeeperDemo`, above ChronicleKeeperKit, holds the fictional account and
+  starts it (`AccountSession.startDemo`).
 - `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore` with
   `SyncDecisions` (what a batch of records or refused saves asks for, all of it tested), and the untested
   `CKSyncEngine` glue in `SettingsSync`. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
@@ -185,7 +188,8 @@ kept, and read as no choice. 1.4.0 keeps the whole field as an unknown one: its 
 a merge after it. What released versions saved (the settings, the
 ledger, the account, the sync state and the iCloud record's JSON) is in `Tests/SavedFormats/<version>/`, each file
 written by that version's own code, and `SavedFormatTests` reads each with today's code. It also checks that today's
-code still writes the newest folder. A released version's file is never written again.
+code still writes the newest folder. A released version's file is never written again. `1.5.0-649` is what build 649
+wrote, which the public beta's testers have.
 
 The same risk lives inside the ledger: a later version may add fields to a purchase (crafting). So
 `CharacterWealth`, `Purchase` and `AccessLink` keep any field they don't know (`UnknownFields`) and write it back
@@ -508,11 +512,19 @@ release, and its changed rows are read. Warhorn's `globalScenarios` can't be lis
 by campaign and returns the entries events make for themselves too (over 15,000), so the script searches for
 each prefix Warhorn starts a name with instead, and the app doesn't list the catalog itself.
 
+The same search answers with the adventure's levels. `CoverFinder.facts(of:)` keeps them, as an `AdventureRow` like the
+shipped table's, when the entry has none of its own and the number is the same (`hasSameNumber`), and
+`CharacterStore` saves them in `AccountSnapshot.learnedLevels`, where a newer row replaces the one with its number
+(`corrected(by:)`). `CharacterStore.rebuild` reckons with `LevelTable.bundled.learning(_:)`, in which a learned row counts
+only where the shipped rows have none. New rows rebuild the roster. A version that doesn't know the field drops it when
+it saves the account, and the next pass brings the levels back. `WarhornSearch` gives an entry no levels when Warhorn has
+its number under two titles that disagree.
+
 The pass is a task of its own: the refresh, and so signing in, doesn't wait for it. A first pass over some sixty
 adventures takes about a quarter of a minute, later ones a request or two. One pass runs at a time, and an
 adventure that is new while it runs waits for the next refresh. The covers are added to the account as it is
 when the pass ends, which loading it again meanwhile may have replaced, and saved then. Signing out cancels the
-pass, which then keeps nothing. A pass asks for at most `coversPerPass` adventures, to stay well inside the
+pass, which then keeps nothing. A pass asks for at most `coversPerPass` adventures, those without a cover first, to stay well inside the
 requests Warhorn allows; the rest follow on later refreshes. A numbered adventure the catalog doesn't list is
 asked for again on the next refresh; an error stops the pass quietly. `AccountSession.startCovers` gives the
 user's own store its finder at launch, and waits for that first pass, which also covers an account saved by an

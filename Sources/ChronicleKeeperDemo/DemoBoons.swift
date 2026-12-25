@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import CoreGraphics
 import CoreText
 import Foundation
