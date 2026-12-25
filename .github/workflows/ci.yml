@@ -76,6 +76,10 @@ jobs:
       - name: Build the app bundle
         run: scripts/build-app.sh
 
+      # The app's build has just imported the items.
+      - name: Test the license notices
+        run: scripts/test-notices.sh
+
       - name: Build the iPhone and iPad app
         run: |
           xcodebuild -project ios/ChronicleKeeper.xcodeproj -scheme ChronicleKeeper-iOS \

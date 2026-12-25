@@ -91,25 +91,32 @@ struct ItemPriceImporterTests {
         #expect(error?.description.contains("A Book Nobody Wrote: not in the catalog") == true)
     }
 
-    /// The item data the app ships is made by `make items` and isn't in the repository, so this runs wherever the
-    /// import has run: on a developer's Mac and in the release builds.
-    @Test("every source of the bundled items is named in exactly one notice",
-          .enabled(if: !ItemPriceList.bundled.items.isEmpty, "needs the item data that make items writes"))
+    /// The item data the app ships is made by `make items` and isn't in the repository, so this runs where the import
+    /// has run. CI and the store build run it after their import with `ITEMS_REQUIRED` set (scripts/test-notices.sh),
+    /// where missing items fail it.
+    @Test("every source of the bundled items is named in the notices of its licenses",
+          .enabled(if: itemsAreRequired || !ItemPriceList.bundled.items.isEmpty,
+                   "needs the item data that make items writes"))
     func bundledSourcesAreAttributed() throws {
+        #expect(!ItemPriceList.bundled.items.isEmpty)
         let folder = try #require(ItemPriceList.licensesFolder)
         let catalog = try SourceCatalog.bundled()
-        let notices = try [NoticeWriter.orcFileName, NoticeWriter.oglFileName].compactMap { name in
-            try? String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8)
-        }
-        #expect(!notices.isEmpty)
+        let orc = try String(contentsOf: folder.appendingPathComponent(NoticeWriter.orcFileName), encoding: .utf8)
+        let ogl = try String(contentsOf: folder.appendingPathComponent(NoticeWriter.oglFileName), encoding: .utf8)
         for source in Set(ItemPriceList.bundled.items.map(\.source)).sorted() {
-            let entry = try #require(catalog.entry(for: source), "\(source) isn't in the catalog")
-            // A collection, such as the Pathfinder Blog, is named by the notices of its parts.
-            let lines = entry.isCollection ? entry.includes : [entry.noticeLine]
-            let naming = notices.filter { notice in lines.allSatisfy(notice.contains) }
-            #expect(naming.count == 1, "\(source) is named in \(naming.count) notices")
+            // A book printed under both licenses has an entry for each.
+            let printings = catalog.entries(for: source)
+            #expect(!printings.isEmpty, "\(source) isn't in the catalog")
+            for printing in printings {
+                // A collection, such as the Pathfinder Blog, is named by the notices of its parts.
+                let lines = printing.isCollection ? printing.includes : [printing.noticeLine]
+                let notice = printing.license == .orc ? orc : ogl
+                #expect(lines.allSatisfy(notice.contains), "\(source) is missing from its license's notice")
+            }
         }
     }
+
+    private static let itemsAreRequired = ProcessInfo.processInfo.environment["ITEMS_REQUIRED"] == "1"
 
     private static func document(
         _ name: String, type: String, price: [String: Int], source: String = "Pathfinder Player Core"
