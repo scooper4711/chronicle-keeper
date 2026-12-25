@@ -1,6 +1,6 @@
 # Chronicle Keeper Privacy Policy
 
-Effective December 10, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
+Effective December 25, 2026. This policy covers Chronicle Keeper for Mac, iPad and iPhone.
 
 **Chronicle Keeper collects no data.** It has no account of its own, no analytics, no advertising, no tracking and
 no third-party code that reports anything. Your email address and password go only to paizo.com. Beyond paizo.com,
@@ -28,6 +28,8 @@ contacts no one.
   copies your player number to the clipboard.
 - **Your boon PDFs** are saved on your device, or in your iCloud Drive when you use a build with iCloud turned on.
 - **Your settings**, such as the view you last used, are saved on your device.
+- **Whether Paizo refused your saved password** is remembered on your device from version 1.5.0 on, so Chronicle Keeper
+  doesn't send it again. Signing in or signing out clears it.
 
 ## iCloud
 
