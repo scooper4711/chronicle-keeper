@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OrganizedPlay
 import TablesideAccounts
 import TablesideShared
 
@@ -47,7 +48,7 @@ public final class AccountSession {
         @MainActor
         public init(
             store: any CredentialStore, settings: any SettingsStorage, http: HTTPClient,
-            repository: CharacterRepository, retry: RetryPolicy = .paizo
+            repository: CharacterRepository, retry: PaizoRetries = .standard
         ) {
             let progress = RefreshProgress()
             password = KeptPassword(

@@ -1,4 +1,5 @@
 import Foundation
+import class OrganizedPlay.PaizoQueue
 import TablesideAccounts
 import TablesideShared
 import Testing
@@ -42,6 +43,9 @@ private final class PauseRecorder: @unchecked Sendable {
     }
 
     var recorded: [Duration] { lock.withLock { pauses } }
+
+    /// A queue whose pauses are only noted. Its clock stands still, so a busy Mac can't use a pause up.
+    var queue: PaizoQueue { PaizoQueue(now: { [start = ContinuousClock.now] in start }, sleep: sleep) }
 }
 
 private func request(_ name: String) -> URLRequest {
@@ -51,19 +55,17 @@ private func request(_ name: String) -> URLRequest {
 struct PacedHTTPClientTests {
     @Test func theFirstRequestGoesAtOnceAndTheNextWaitsThePause() async throws {
         let pauses = PauseRecorder()
-        let client = PacedHTTPClient(SlowHTTPClient(), sleep: pauses.sleep)
+        let client = PacedHTTPClient(SlowHTTPClient(), queue: pauses.queue)
         _ = try await client.send(request("a"))
         #expect(pauses.recorded.isEmpty)
         _ = try await client.send(request("b"))
-        let pause = try #require(pauses.recorded.first)
-        // How much of the pause is left depends on how long the test took in between, on a busy machine too.
-        #expect(pause > .zero && pause <= PacedHTTPClient.pause)
+        #expect(pauses.recorded == [.milliseconds(500)])
     }
 
     /// A fresh session, as for checking a new password, waits in the same queue as the working one.
     @Test func aFreshSessionGoesOneAtATimeWithTheWorkingOne() async throws {
         let base = SlowHTTPClient()
-        let client = PacedHTTPClient(base, pause: .zero)
+        let client = PacedHTTPClient(base, queue: PaizoQueue(pause: .zero))
         let checking = client.freshSession()
         async let first = client.send(request("a"))
         async let second = checking.send(request("b"))
@@ -75,7 +77,7 @@ struct PacedHTTPClientTests {
 
     @Test func requestsAskedForAtOnceGoOneAtATime() async throws {
         let base = SlowHTTPClient()
-        let client = PacedHTTPClient(base, pause: .zero)
+        let client = PacedHTTPClient(base, queue: PaizoQueue(pause: .zero))
         async let first = client.send(request("a"))
         async let second = client.send(request("b"))
         async let third = client.send(request("c"))
@@ -86,10 +88,10 @@ struct PacedHTTPClientTests {
 
     @Test func aFailedRequestStillLetsTheNextOneThrough() async throws {
         let pauses = PauseRecorder()
-        let client = PacedHTTPClient(SlowHTTPClient(failing: ["a"]), sleep: pauses.sleep)
+        let client = PacedHTTPClient(SlowHTTPClient(failing: ["a"]), queue: pauses.queue)
         await #expect(throws: URLError.self) { try await client.send(request("a")) }
         #expect(try await client.send(request("b")).text == "b")
-        #expect(pauses.recorded.count == 1)
+        #expect(pauses.recorded == [.milliseconds(500)])
     }
 }
 

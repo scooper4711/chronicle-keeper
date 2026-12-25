@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import TablesideAccountsTestSupport
 import TablesideShared
@@ -36,7 +37,7 @@ struct RefusedPasswordTests {
     private func session(_ store: any CredentialStore, on site: StubHTTPClient) -> AccountSession {
         AccountSession(live: .init(
             store: store, settings: settings, http: site, repository: FileCharacterRepository(folder: folder),
-            retry: RetryPolicy(retries: 5, step: .zero) { _ in /* No wait in a test. */ }))
+            retry: PaizoRetries(retries: 5, step: .zero) { _ in /* No wait in a test. */ }))
     }
 
     /// A launch, with all the app starts by itself that reads paizo.com: the boons, and for an account that was never

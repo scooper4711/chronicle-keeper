@@ -75,8 +75,8 @@ extension OrganizedPlayClient {
     }
 }
 
-/// A failure that ends its step at once, whatever it is: `RetryPolicy` doesn't know it, so it isn't retried, and
-/// `retrying` throws what it wraps.
+/// A failure that ends its step at once, whatever it is: `PaizoRetries.isPassing` doesn't know it, so it isn't
+/// retried, and `retrying` throws what it wraps.
 struct UnretriedFailure: Error {
     let underlying: Error
 }

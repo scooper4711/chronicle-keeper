@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
 @testable import ChronicleKeeperKit
@@ -31,32 +32,12 @@ struct CallNoteTests {
         let base: HTTPClient
 
         func send(_ request: URLRequest) async throws -> HTTPResponse {
-            await notes.until(CallNote.slow)
+            await notes.until(PaizoRetries.slowMessage)
             return try await base.send(request)
         }
 
         func freshSession() -> HTTPClient { SlowHTTPClient(notes: notes, base: base.freshSession()) }
         func forgetSession() async { await base.forgetSession() }
-    }
-
-    @Test func aRetrySaysWhenItTriesAgain() {
-        let note = CallNote.retrying(2, of: 5, after: .seconds(2))
-        #expect(note == "paizo.com stumbled. Trying again in 2 seconds (2 of 5)…")
-        #expect(CallNote.retrying(1, of: 5, after: .seconds(1)).contains("in 1 second (1 of 5)"))
-    }
-
-    @Test func theRetryPolicyTellsOfEachRetryBeforeItsWait() async throws {
-        let policy = RetryPolicy(retries: 5, step: .seconds(1)) { _ in }
-        var heard: [(Int, Duration)] = []
-        var tries = 0
-        let made = try await policy.run(onRetry: { heard.append(($0, $1)) }, {
-            tries += 1
-            if tries < 3 { throw OrganizedPlayError.signInPageMissing }
-            return tries
-        })
-        #expect(made == 3)
-        #expect(heard.map(\.0) == [1, 2])
-        #expect(heard.map(\.1) == [.seconds(1), .seconds(2)])
     }
 
     @Test func aRetriedStepNotesItsRetryAndClearsItAfter() async throws {
@@ -70,10 +51,10 @@ struct CallNoteTests {
         let notes = Notes()
         let client = OrganizedPlayClient(
             http: stub, credentials: InMemoryCredentialStore(), tally: notes,
-            retry: RetryPolicy(retries: 5, step: .seconds(1)) { _ in }, slowAnswer: .seconds(3600))
+            retry: PaizoRetries(retries: 5, step: .seconds(1)) { _ in }, slowAnswer: .seconds(3600))
         _ = try await client.fetchAccount()
         #expect(await notes.given == [
-            CallNote.retrying(1, of: 5, after: .seconds(1)), CallNote.retrying(1, of: 5), nil
+            PaizoRetries.message(retry: 1, of: 5, after: .seconds(1)), PaizoRetries.message(retry: 1, of: 5), nil
         ])
     }
 
@@ -86,7 +67,7 @@ struct CallNoteTests {
         let pdf = try await client.cardPDF(from: OrganizedPlayCardLink(title: "Venture-Captain", downloadURL: page))
         #expect(pdf == nil)
         let given = await notes.given
-        #expect(given.first == CallNote.slow)
+        #expect(given.first == PaizoRetries.slowMessage)
         #expect(given.last == .some(nil))
     }
 
