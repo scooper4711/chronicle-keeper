@@ -109,7 +109,8 @@ paizo.com is an old WebObjects site.
   run it; a `CHANNEL=appstore` build fails without it. `ItemPriceList.bundled` loads it through `Bundle.module`.
   The notices come from tabletop-kit's `SourceAttribution` (R9.6): the import tallies each item's `source`, and
   `NoticeWriter` writes the ORC notice and the OGL's Section 15 naming every one of those books from the kit's source
-  catalog. pf2e's own notice files aren't copied: they name about half the Pathfinder books and no Starfinder book.
+  catalog; `scripts/test-notices.sh` checks that after the import, in CI and in the store build. pf2e's own notice
+  files aren't copied: they name about half the Pathfinder books and no Starfinder book.
   A source the catalog can't attribute stops the import with the list, to be added to the catalog in tabletop-kit.
   A test checks the bundled items against the bundled notices; it runs only where `make items` has run, as the
   repository holds neither.
