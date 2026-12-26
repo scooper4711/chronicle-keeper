@@ -182,6 +182,7 @@ final class DemoAccountUITests: DemoAppTestCase {
         XCTAssertTrue(app.buttons["Leave the Demo"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["About Chronicle Keeper"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.links["Privacy Policy"].exists || app.buttons["Privacy Policy"].exists, app.debugDescription)
         saveScreenshots("about")
     }
 
