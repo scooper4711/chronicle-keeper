@@ -26,7 +26,10 @@ struct OrganizedPlayCardTrimmerTests {
     /// It measures the ink against the page's own box, not the Letter page's coordinates: PDFKit on macOS 26
     /// renumbers a cropped page's box to start at 0,0, newer keeps where it was on the Letter page.
     private func expectCard(_ pdf: Data, ink: CGRect) throws {
-        let page = try #require(PDFDocument(data: OrganizedPlayCardTrimmer.trim(pdf))?.page(at: 0))
+        let document = try #require(PDFDocument(data: OrganizedPlayCardTrimmer.trim(pdf)))
+        let page = try #require(document.page(at: 0))
+        // A page only refers to its document, which has to stay while the page is drawn.
+        defer { withExtendedLifetime(document) { /* Nothing more to do with it. */ } }
         let box = page.bounds(for: .mediaBox)
         let found = try #require(OrganizedPlayCardTrimmer.inkBounds(of: page))
         #expect(abs(box.width - 252) < 1)

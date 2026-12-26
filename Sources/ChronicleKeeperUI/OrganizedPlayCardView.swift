@@ -86,7 +86,9 @@ private struct CardPicture {
     private static let size = CGSize(width: 1400, height: 800)
 
     init?(pdf: Data) {
-        guard let page = PDFDocument(data: pdf)?.page(at: 0) else { return nil }
+        guard let document = PDFDocument(data: pdf), let page = document.page(at: 0) else { return nil }
+        // A page only refers to its document, which has to stay while the page is drawn (#254).
+        defer { withExtendedLifetime(document) { /* Nothing more to do with it. */ } }
         let thumbnail = page.thumbnail(of: Self.size, for: .cropBox)
         #if os(macOS)
         image = Image(nsImage: thumbnail)
