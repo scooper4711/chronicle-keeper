@@ -46,6 +46,7 @@ public struct ChronicleKeeperApp: App {
             AboutCommands(info: .chronicleKeeper)
             #if os(macOS)
             SkinStyleCommands(AppSkins.style, isOffered: AppSkins.offersStyle)
+            HelpCommands()
             #endif
         }
         #if os(iOS)
@@ -63,9 +64,11 @@ public struct ChronicleKeeperApp: App {
 }
 
 extension AboutInfo {
-    // A literal URL that is known to parse.
-    // swiftlint:disable:next force_unwrapping
+    // Literal URLs that are known to parse.
+    // swiftlint:disable force_unwrapping
     static let contactURL = URL(string: "https://github.com/scooper4711/chronicle-keeper/issues")!
+    static let privacyPolicyURL = URL(string: "https://github.com/scooper4711/chronicle-keeper/blob/main/PRIVACY.md")!
+    // swiftlint:enable force_unwrapping
 
     /// The About panel, with the licenses `make items` bundled for the item prices.
     static var chronicleKeeper: AboutInfo {
@@ -83,7 +86,8 @@ extension AboutInfo {
             "Item icons, the rosette beside Fame and the painted look's parchment, frames and panels are Rexard game "
                 + "dev assets, used under license."
         ],
-        contactURL: contactURL)
+        contactURL: contactURL,
+        privacyURL: privacyPolicyURL)
 }
 
 extension AccountSession.LiveAccount {
@@ -148,6 +152,19 @@ struct AccountCommands: Commands {
         }
     }
 }
+
+#if os(macOS)
+/// The Help menu. The app has no help book, so the menu's own entry would only say that there is none.
+struct HelpCommands: Commands {
+    @Environment(\.openURL) private var openURL
+
+    var body: some Commands {
+        CommandGroup(replacing: .help) {
+            Button("Chronicle Keeper Privacy Policy") { openURL(AboutInfo.privacyPolicyURL) }
+        }
+    }
+}
+#endif
 
 extension FocusedValues {
     @Entry var showsFinder: Binding<Bool>?

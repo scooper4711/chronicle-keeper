@@ -183,6 +183,11 @@ final class DemoAccountUITests: DemoAppTestCase {
         app.buttons["About Chronicle Keeper"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("about")
+        // The last line of the page, which isn't there until it's scrolled to.
+        let policy = app.links["Privacy Policy"].firstMatch
+        for _ in 0..<5 where !(policy.exists && policy.isHittable) { app.swipeUp() }
+        XCTAssertTrue(policy.isHittable, app.debugDescription)
+        saveScreenshots("about-links")
     }
 
     /// The page is read off the screen: white text on white is still there for a test that asks for it.

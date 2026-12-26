@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   When Played under Applies on its page. The page and the character's list then say that it counts below its levels
 - On iPad and iPhone, About shows which version of the app it is, as text that can be copied
 - About credits Rexard for the item icons, the rosette beside Fame and the painted look's art
+- About links to the privacy policy, and so does the Help menu on the Mac
 
 ### Changed
 - Played As offers only levels 1, 3 and 5, the pregens there are. Another level you chose before still counts until you
