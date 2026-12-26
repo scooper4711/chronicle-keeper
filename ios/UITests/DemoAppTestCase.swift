@@ -41,6 +41,14 @@ class DemoAppTestCase: XCTestCase {
         }
     }
 
+    /// Taps the back button of the page in front: the first button of the last bar. iOS 18 gives it no identifier, and
+    /// its title is the page before or just "Back", whatever fits.
+    @MainActor
+    func goBack() {
+        let bars = app.navigationBars
+        bars.element(boundBy: bars.count - 1).buttons.firstMatch.tap()
+    }
+
     /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set, then turns the device back
     /// to portrait, where the test goes on: a 13-inch iPad lays a page out in two columns only in landscape (#97).
     /// A turn can still close a popover, so the test opens it again (`reopen`).

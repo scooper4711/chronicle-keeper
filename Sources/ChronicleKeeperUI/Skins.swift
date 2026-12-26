@@ -64,16 +64,7 @@ private struct SkinnedPage: ViewModifier {
     }
 
     private func painted(_ page: some View, bar: SkinFace) -> some View {
-        page
-            #if os(iOS)
-            .toolbarBackground(bar.ground.color, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            #else
-            .toolbarBackground(bar.ground.color, for: .windowToolbar)
-            .toolbarBackground(.visible, for: .windowToolbar)
-            .toolbarColorScheme(.dark, for: .windowToolbar)
-            #endif
+        page.filledBar(bar.ground.color, scheme: .dark)
     }
 }
 
