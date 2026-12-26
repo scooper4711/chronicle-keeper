@@ -59,10 +59,12 @@ struct CoverArt: View {
 }
 
 /// Loads covers in a session that names the app, as every request to an outside service must (#198). `AsyncImage`
-/// would send the system's default User-Agent.
+/// would send the system's default User-Agent. The session keeps covers it has loaded, so they aren't asked for at each
+/// launch, but no cookies: the image servers have no use for any.
 private enum CoverLoader {
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.default
+        configuration.httpCookieStorage = nil
         configuration.httpAdditionalHeaders = [
             "User-Agent": TablesideUserAgent.forRunningApp(named: "ChronicleKeeper")
         ]
