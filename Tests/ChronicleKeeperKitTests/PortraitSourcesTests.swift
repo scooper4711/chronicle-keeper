@@ -37,7 +37,7 @@ private func pictureData() throws -> Data {
 struct DemiplanePortraitSourceTests {
     @Test func aSheetLinkLosesItsQueryAndFragment() throws {
         let link = URL(string: sheetLink + "?tab=feats#top")
-        #expect(DemiplanePortraitSource.sheetURL(from: link)?.absoluteString == sheetLink)
+        #expect(DemiplanePortraitSource.sheetURL(from: link, isDemo: false)?.absoluteString == sheetLink)
     }
 
     @Test(arguments: [
@@ -48,7 +48,11 @@ struct DemiplanePortraitSourceTests {
         "https://pathbuilder2e.com/app.html?v=1"
     ])
     func otherLinksAreNotSheets(link: String) {
-        #expect(DemiplanePortraitSource.sheetURL(from: URL(string: link)) == nil)
+        #expect(DemiplanePortraitSource.sheetURL(from: URL(string: link), isDemo: false) == nil)
+    }
+
+    @Test func theDemoOffersNoSheetToRead() {
+        #expect(DemiplanePortraitSource.sheetURL(from: URL(string: sheetLink), isDemo: true) == nil)
     }
 
     @Test func readsThePortraitThePageNames() async throws {

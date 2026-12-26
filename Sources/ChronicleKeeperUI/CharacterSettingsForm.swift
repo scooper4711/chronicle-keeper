@@ -8,6 +8,7 @@ import SwiftUI
 struct CharacterSettingsForm: View {
     let record: CharacterRecord
     let store: CharacterStore
+    @Environment(AccountSession.self) private var session
     @Environment(\.portraits) private var portraits
     @Environment(\.skin) private var skin
     @State private var isReadingPortrait = false
@@ -19,7 +20,8 @@ struct CharacterSettingsForm: View {
                 VStack(alignment: .leading, spacing: 10) { startingLevel; defaultTrack }
             }
             CharacterSheetRow(record: record, store: store)
-            if let sheet = DemiplanePortraitSource.sheetURL(from: record.settings.characterSheetURL) {
+            if let sheet = DemiplanePortraitSource.sheetURL(
+                from: record.settings.characterSheetURL, isDemo: session.isDemo) {
                 Button("Use Portrait from Demiplane") { usePortrait(from: sheet) }
                     .disabled(isReadingPortrait)
             }
