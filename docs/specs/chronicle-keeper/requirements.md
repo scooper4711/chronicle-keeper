@@ -373,7 +373,8 @@ adventures played, faction reputation, XP and level.
 - **R3.4** Boon PDFs can be opened, shared and printed. A boon shows no count from the Boons tab's Quantity
   column, which paizo.com gives for the whole account (each character's row of a boon bought for four characters
   says 4); a boon a character holds twice is two rows.
-- **R3.5** A demo account with fictional data runs without a Paizo account or the network.
+- **R3.5** A demo account with fictional data runs without a Paizo account or the network. It doesn't offer a
+  portrait from Demiplane.
 - **R3.6** An adventure in a character's table opens that session's details, laid out like a message: the
   adventure, the Game Master, the character and the date at its head; then everything the row abbreviates spelled
   out (kind and levels, the level it was credited at, track, XP awarded and lost, progress into the level,

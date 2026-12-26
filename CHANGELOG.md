@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   leave the app on iPad or iPhone, or quit it on the Mac
 - On the Mac, in the painted look with a light screen, the Cancel button can be seen when you add a chronicle sheet
   or link a purchase to what allows it: it was white on white
+- The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
 
 ## [1.4.0] - 2026-12-17
 

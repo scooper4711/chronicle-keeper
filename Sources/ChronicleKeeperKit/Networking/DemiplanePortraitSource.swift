@@ -15,8 +15,9 @@ public struct DemiplanePortraitSource: Sendable {
     }
 
     /// The sheet's address without any query or fragment, when the link is a Demiplane character sheet.
-    public static func sheetURL(from link: URL?) -> URL? {
-        guard let link, link.scheme?.lowercased() == "https", link.host()?.lowercased() == sheetHost else {
+    /// None in the demo, which contacts no one.
+    public static func sheetURL(from link: URL?, isDemo: Bool) -> URL? {
+        guard !isDemo, let link, link.scheme?.lowercased() == "https", link.host()?.lowercased() == sheetHost else {
             return nil
         }
         let parts = link.pathComponents
@@ -29,7 +30,7 @@ public struct DemiplanePortraitSource: Sendable {
         return address.url
     }
 
-    /// The portrait's image data for a sheet address from `sheetURL(from:)`.
+    /// The portrait's image data for a sheet address from `sheetURL(from:isDemo:)`.
     public func imageData(forSheet sheet: URL) async throws -> Data {
         let page = try await http.send(URLRequest(url: sheet)).validated(operation: Self.operation)
         try requireHost(of: page.finalURL ?? sheet, is: Self.sheetHost)

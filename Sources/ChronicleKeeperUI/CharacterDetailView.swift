@@ -56,6 +56,7 @@ struct CharacterDetailView: View {
 struct CharacterHeader: View {
     let record: CharacterRecord
     let store: CharacterStore
+    @Environment(AccountSession.self) private var session
     @Environment(\.portraits) private var portraits
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choosesPortrait = false
@@ -138,7 +139,8 @@ struct CharacterHeader: View {
         if hasClipboardImage {
             Button("Paste Image") { editor.paste(from: SystemPasteboard.general) }
         }
-        if let sheet = DemiplanePortraitSource.sheetURL(from: record.settings.characterSheetURL) {
+        if let sheet = DemiplanePortraitSource.sheetURL(
+            from: record.settings.characterSheetURL, isDemo: session.isDemo) {
             Button("Use Demiplane Portrait") {
                 Task { await editor.usePortrait(fromSheet: sheet, source: .forApp) }
             }
