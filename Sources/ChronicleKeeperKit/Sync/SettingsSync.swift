@@ -237,3 +237,21 @@ public actor SettingsSync: CKSyncEngineDelegate {
         try? ledgerFile.write(core.ledger)
     }
 }
+
+extension CKSyncEngine: SyncQueue {
+    func add(_ upload: SyncUpload) {
+        if upload.makesZone {
+            state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
+        }
+        state.add(pendingRecordZoneChanges: upload.numbers.map { .saveRecord(SettingsRecord.recordID(for: $0)) })
+    }
+
+    func remove(_ number: String) {
+        state.remove(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
+    }
+
+    func removeAll() {
+        state.remove(pendingDatabaseChanges: state.pendingDatabaseChanges)
+        state.remove(pendingRecordZoneChanges: state.pendingRecordZoneChanges)
+    }
+}
