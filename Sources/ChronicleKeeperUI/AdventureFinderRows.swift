@@ -1,5 +1,4 @@
 import ChronicleKeeperKit
-import PublishedAdventures
 import SwiftUI
 import TablesideShared
 
@@ -12,7 +11,7 @@ struct AdventureEntryRow: View {
         HStack(spacing: 10) {
             CoverArt(url: entry.coverArt, width: coverWidth)
             VStack(alignment: .leading, spacing: 2) {
-                Text(AdventureTitle.shown(entry.title))
+                Text(entry.shownTitle)
                 Text(AdventureEntryText.details(of: entry)).font(.caption).foregroundStyle(.secondary)
             }
         }

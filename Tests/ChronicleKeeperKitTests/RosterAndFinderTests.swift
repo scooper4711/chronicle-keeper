@@ -143,6 +143,18 @@ struct RosterAndFinderTests {
         #expect(merged.map(\.title) == ["#6-04: Four", "#6-10: Ten", "#1-01: Starfinder"])
     }
 
+    /// The list shows the first season's long titles in the short form (#201), so it goes by that form as well (#179).
+    @Test func listsAdventuresByTheTitlesItShows() {
+        let sessions = [
+            "#1-20: Magic Unleashed", "Starfinder Society Scenario #1-10: Rites of Rekindling",
+            "#1-15: Ruins of the World Soul", "Starfinder Society Scenario #1-2: Mystery of the Frozen Moon"
+        ].map { SessionFactory.session(title: $0, summary: "") }
+        #expect(AdventureCatalog(sessions: sessions).entries.map(\.shownTitle) == [
+            "#1-2: Mystery of the Frozen Moon", "#1-10: Rites of Rekindling", "#1-15: Ruins of the World Soul",
+            "#1-20: Magic Unleashed"
+        ])
+    }
+
     @Test func aRostersCatalogHoldsItsSessionsAdventures() throws {
         let roster = try roster()
         let catalog = AdventureCatalog(roster: roster)
