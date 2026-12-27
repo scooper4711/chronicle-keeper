@@ -10,6 +10,8 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
     /// "6-04", "Quest 15", "Bounty 19", or empty when the title has no number.
     public let code: String
     public let title: String
+    /// The title as the app shows it, by which a list is in order.
+    public let shownTitle: String
     public let kind: AdventureKind
     /// For a session's adventure, what its description or the shipped table says; `AdventureCatalog` gives it the
     /// levels its session was reckoned with.
@@ -28,6 +30,7 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
         productID = reference.productID
         code = AdventureClassifier.code(of: reference) ?? ""
         title = reference.title
+        shownTitle = AdventureTitle.shown(reference.title)
         nameKey = AdventureTitle.nameKey(reference.title)
         kind = AdventureClassifier.kind(of: reference)
         levelRange = AdventureLevels.range(of: reference, in: campaign, table: .bundled)
@@ -41,6 +44,7 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
         productID = ""
         code = AdventureClassifier.code(of: reference) ?? ""
         title = adventure.title
+        shownTitle = AdventureTitle.shown(adventure.title)
         nameKey = AdventureTitle.nameKey(adventure.title)
         kind = AdventureClassifier.kind(ofPublished: adventure.title)
         levelRange = adventure.levelRange.map(LevelRange.init)
@@ -109,15 +113,10 @@ public struct AdventureCatalog: Sendable {
         for entry in published + own where !kept.contains(where: entry.isSameAdventure) {
             kept.append(entry)
         }
-        return kept.sorted(by: isBefore)
-    }
-
-    /// By campaign, in the sidebar's order, then by title, numbers in order ("#6-04" before "#6-10").
-    private static func isBefore(_ first: AdventureEntry, _ second: AdventureEntry) -> Bool {
-        if first.campaign.sortOrder != second.campaign.sortOrder {
-            return first.campaign.sortOrder < second.campaign.sortOrder
-        }
-        return first.title.localizedStandardCompare(second.title) == .orderedAscending
+        // By campaign, in the sidebar's order, then by the title shown, numbers in order ("#6-04" before "#6-10").
+        return kept.sorted(using: [
+            KeyPathComparator(\.campaign.sortOrder), KeyPathComparator(\.shownTitle, comparator: .localizedStandard)
+        ])
     }
 }
 

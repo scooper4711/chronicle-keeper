@@ -97,6 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
 - On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
   session to the character's page. The title was black on dark brown
+- "Who can play…?" lists Starfinder Society's first-season scenarios in the order of their numbers: some came after
+  all the others
 
 ## [1.4.0] - 2026-12-17
 
