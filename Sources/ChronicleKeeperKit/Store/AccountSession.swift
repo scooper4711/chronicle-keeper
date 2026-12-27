@@ -25,7 +25,9 @@ public final class AccountSession {
     /// Syncing of the user's data between their devices; nil when the build or iCloud doesn't allow it.
     public internal(set) var sync: SettingsSync?
     /// What the user must know about syncing, shown until they close it; nil when there is nothing to say.
-    public var syncNotice: String?
+    public var syncNotice: SyncNotice?
+    /// Whether syncing waits for the user, who deleted the app's iCloud data.
+    public internal(set) var isSyncPaused = false
     /// Why syncing couldn't start for a file that can't be read; nil otherwise (see `retrySync`).
     var syncRefusal: String?
     var isStartingSync = false

@@ -131,7 +131,7 @@ struct SyncStartTests {
         let session = session(in: folder)
         await session.startSync(with: start)
         #expect(session.sync != nil)
-        #expect(session.syncNotice == SettingsSync.startedOverMessage)
+        #expect(session.syncNotice == .startedOver)
     }
 
     @Test func syncingStartsOnceTheStateCanBeRead() async throws {

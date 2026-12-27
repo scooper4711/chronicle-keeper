@@ -29,13 +29,7 @@ struct MainWindow: View {
             session.lookForChronicleFiles()
             Task { await session.retrySync(portraits: portraits) }
         }
-        .alert("Syncing Started Over", isPresented: showsSyncNotice, presenting: session.syncNotice) { _ in
-            Button("OK") { session.syncNotice = nil }
-        } message: { Text($0) }
-    }
-
-    private var showsSyncNotice: Binding<Bool> {
-        Binding { session.syncNotice != nil } set: { if !$0 { session.syncNotice = nil } }
+        .modifier(SyncNoticePresenter())
     }
 }
 

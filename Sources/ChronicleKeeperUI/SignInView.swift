@@ -58,11 +58,13 @@ struct PaizoSignInForm: View {
     }
 }
 
-/// The account settings' section for paizo.com, on the Mac's Settings window and the iPad's Accounts sheet.
+/// The account settings' section for paizo.com, on the Mac's Settings window and the iPad's Accounts sheet, and one
+/// for iCloud while syncing is paused.
 struct PaizoAccountSection: View {
     @Environment(AccountSession.self) private var session
 
     var body: some View {
         AccountSection(provider: session)
+        SyncPauseSection()
     }
 }

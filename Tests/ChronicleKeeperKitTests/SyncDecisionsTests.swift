@@ -152,6 +152,13 @@ struct SyncSettlementTests {
         #expect(core.ledger.entries[number]?.systemFields == nil)
     }
 
+    /// iCloud's answer when the user deleted the app's data in the system's settings (#300).
+    @Test func aZoneTheUserDeletedIsNotMadeAgain() throws {
+        var core = try core()
+        let outcome = core.settle([(try record(settings()), failure(.userDeletedZone))])
+        #expect(outcome == SyncSettlement(isDeletedByUser: true))
+    }
+
     @Test func aTemporaryFailureIsLeftToTheEngine() throws {
         var core = try core()
         #expect(core.settle([(try record(settings()), failure(.networkFailure))]) == SyncSettlement())

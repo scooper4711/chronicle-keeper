@@ -453,6 +453,10 @@ adventures played, faction reputation, XP and level.
   lost.
 - **R4.2** The user's own data syncs between their devices through iCloud when the build has iCloud turned on, with
   edits on two devices both surviving. Site data doesn't sync.
+  - When the user deletes the app's data in iCloud's storage settings, it stays deleted (#300): each device keeps its
+    own copy and sends nothing, also after the app is started again. An alert says so once, and Accounts says it until
+    the user turns syncing back on there, which uploads everything. A zone that is gone for another reason is made again.
+  - A device on 1.5.0 or earlier doesn't know the pause, and uploads its own copy at its next launch.
 
 ## 5. Gold and purchases
 

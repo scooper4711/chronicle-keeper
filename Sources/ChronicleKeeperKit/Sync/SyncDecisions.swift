@@ -41,6 +41,8 @@ struct SyncSettlement: Equatable {
     var resends: [String] = []
     /// Whether the server has no zone for the records, so it must be made first.
     var isZoneMissing = false
+    /// Whether the user deleted the zone in iCloud's settings: nothing is sent again then.
+    var isDeletedByUser = false
     /// The last reason that trying again won't fix, for the user, or empty.
     var rejection = ""
 }
@@ -82,6 +84,8 @@ extension SettingsSyncCore {
                 if error.code == .zoneNotFound { outcome.isZoneMissing = true }
                 forgetServerCopy(of: number)
                 outcome.resends.append(number)
+            case .userDeletedZone:
+                outcome.isDeletedByUser = true
             default:
                 if !Self.isTemporary(error.code) { outcome.rejection = error.localizedDescription }
             }

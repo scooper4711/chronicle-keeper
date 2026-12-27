@@ -14,14 +14,11 @@ public actor SettingsSync: CKSyncEngineDelegate {
     /// Whether what was last synced couldn't be read, so this device merges as a new one does: its values win.
     nonisolated let startedOver: Bool
     private var core: SettingsSyncCore
-    private var engine: CKSyncEngine?
+    /// The engine, or a test's stand-in; everything that goes up passes `send`.
+    private var queue: (any SyncQueue)?
+    private var pauseFollower: (@MainActor @Sendable (SyncPause?) -> Void)?
     /// Whether the other devices' changes have come in since the app started.
     public private(set) var hasFetched = false
-
-    /// Told once when `startedOver`.
-    static let startedOverMessage = "Chronicle Keeper couldn't read what it last synced with iCloud, so it compares "
-        + "this device with iCloud again. Where they differ, this device's notes, corrections and gold are kept. "
-        + "Check any changes you made lately on another device."
 
     /// Opens what was last synced. Throws, and nothing may sync then, when it or the user's settings can't be read:
     /// the engine would pass by records that can't be merged, and never bring them again.
@@ -59,28 +56,56 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     /// Queues a character's settings to go up.
     public func changed(_ number: String) {
-        guard !core.unreadable.contains(number) else { return }
-        engine?.state.add(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
+        send(SyncUpload(numbers: [number]))
+    }
+
+    /// Tells `follower` whether syncing is paused, now and at each change.
+    func followPause(_ follower: @escaping @MainActor @Sendable (SyncPause?) -> Void) async {
+        pauseFollower = follower
+        await follower(core.ledger.pause)
+    }
+
+    /// The user closed the alert about the pause, so it isn't said again.
+    func pauseSaid() {
+        core.pauseSaid()
+        saveLedger()
+    }
+
+    /// Syncs again after the user deleted the iCloud data: everything here goes up anew.
+    func resume() async {
+        core.resume()
+        saveLedger()
+        await uploadEverything()
+        await pauseFollower?(core.ledger.pause)
     }
 
     private func attach(to database: CKDatabase) async {
         let isFirstStart = core.ledger.engineState == nil
         let configuration = CKSyncEngine.Configuration(
             database: database, stateSerialization: core.ledger.engineState, delegate: self)
-        engine = CKSyncEngine(configuration)
+        await start(with: CKSyncEngine(configuration), isFirstStart: isFirstStart)
+    }
+
+    /// Queues what this device has for iCloud. The engine's state may still hold what waited before a pause.
+    func start(with queue: any SyncQueue, isFirstStart: Bool) async {
+        self.queue = queue
+        if core.ledger.isPaused { queue.removeAll() }
         if isFirstStart { await uploadEverything() } else { await uploadUnsynced() }
+    }
+
+    private func send(_ upload: SyncUpload) {
+        queue?.add(core.allowed(upload))
     }
 
     /// Sends what an earlier launch couldn't, as the engine forgets a save the server rejected.
     private func uploadUnsynced() async {
         let settings = await MainActor.run { store.allSettings }
-        core.unsynced(in: settings).forEach(changed)
+        send(SyncUpload(numbers: core.unsynced(in: settings)))
     }
 
     private func uploadEverything() async {
         let numbers = await MainActor.run { Array(store.allSettings.keys) }
-        engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
-        engine?.state.add(pendingRecordZoneChanges: numbers.map { .saveRecord(SettingsRecord.recordID(for: $0)) })
+        send(SyncUpload(makesZone: true, numbers: numbers))
     }
 
     // MARK: - CKSyncEngineDelegate
@@ -93,7 +118,8 @@ public actor SettingsSync: CKSyncEngineDelegate {
         case .accountChange(let change):
             await accountChanged(change.changeType)
         case .fetchedDatabaseChanges(let changes):
-            await zonesDeleted(changes.deletions.filter { $0.zoneID == SettingsRecord.zoneID })
+            guard let deletion = changes.deletions.first(where: { $0.zoneID == SettingsRecord.zoneID }) else { return }
+            await zoneDeleted(for: deletion.reason)
         case .fetchedRecordZoneChanges(let changes):
             await merge(changes.modifications.map(\.record))
         case .sentRecordZoneChanges(let sent):
@@ -110,6 +136,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
     public func nextRecordZoneChangeBatch(
         _ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine
     ) async -> CKSyncEngine.RecordZoneChangeBatch? {
+        guard !core.ledger.isPaused else { return nil }
         let pending = syncEngine.state.pendingRecordZoneChanges.filter { context.options.scope.contains($0) }
         guard !pending.isEmpty else { return nil }
         let settings = await MainActor.run { store.allSettings }
@@ -139,13 +166,13 @@ public actor SettingsSync: CKSyncEngineDelegate {
     }
 
     /// Merges records other devices saved, keeps their portraits, and sends back what the merge changed.
-    private func merge(_ records: [CKRecord]) async {
+    func merge(_ records: [CKRecord]) async {
         // Merging into settings the store couldn't read would record changes the store then refuses.
         guard !records.isEmpty, await MainActor.run(body: { store.canSaveSettings }) else { return }
         let settings = await MainActor.run { store.allSettings }
         let merged = core.merge(records, into: settings)
         merged.portraits.forEach { $0.apply(to: portraits) }
-        merged.uploads.forEach(changed)
+        send(SyncUpload(numbers: merged.uploads))
         for number in merged.heldBack { await holdBack(number) }
         saveLedger()
         await MainActor.run { store.applyRemote(merged.changes) }
@@ -153,17 +180,15 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     /// Takes back what was queued for a character whose record this build can't read, and says so.
     private func holdBack(_ number: String) async {
-        engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
+        queue?.remove(number)
         await report("A newer version of Chronicle Keeper on another device saved character \(number). Update "
             + "this device to sync that character again.")
     }
 
     /// Sends again before merging the conflicts, so that one this build can't read is taken back out.
-    private func settle(_ settlement: SyncSettlement) async {
-        if settlement.isZoneMissing {
-            engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
-        }
-        settlement.resends.forEach(changed)
+    func settle(_ settlement: SyncSettlement) async {
+        if settlement.isDeletedByUser { await startPause() }
+        send(SyncUpload(makesZone: settlement.isZoneMissing, numbers: settlement.resends))
         await merge(settlement.conflicts)
         if !settlement.rejection.isEmpty { await report(settlement.rejection) }
     }
@@ -181,9 +206,8 @@ public actor SettingsSync: CKSyncEngineDelegate {
             saveLedger()
             await uploadEverything()
         case .switchAccounts:
-            core.forgetServer()
-            saveLedger()
-            await uploadEverything()
+            // The pause was about the other account's data.
+            await resume()
         case .signOut:
             core.forgetServer()
             saveLedger()
@@ -192,16 +216,42 @@ public actor SettingsSync: CKSyncEngineDelegate {
         }
     }
 
-    /// The user deleted the app's iCloud data: forget the server, and keep this device's data without uploading
-    /// it again. A zone deleted any other way is uploaded again.
-    private func zonesDeleted(_ deletions: [CKDatabase.DatabaseChange.Deletion]) async {
-        guard let deletion = deletions.first else { return }
+    /// A zone the user deleted stays deleted (#300). One deleted any other way is uploaded again.
+    func zoneDeleted(for reason: CKDatabase.DatabaseChange.Deletion.Reason) async {
+        guard reason != .purged else { return await startPause() }
         core.forgetServer()
         saveLedger()
-        if deletion.reason != .purged { await uploadEverything() }
+        await uploadEverything()
+    }
+
+    /// The user deleted the app's iCloud data: nothing goes up until `resume`, and this device keeps its own.
+    private func startPause() async {
+        guard !core.ledger.isPaused else { return }
+        core.pause()
+        queue?.removeAll()
+        saveLedger()
+        await pauseFollower?(core.ledger.pause)
     }
 
     private func saveLedger() {
         try? ledgerFile.write(core.ledger)
+    }
+}
+
+extension CKSyncEngine: SyncQueue {
+    func add(_ upload: SyncUpload) {
+        if upload.makesZone {
+            state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
+        }
+        state.add(pendingRecordZoneChanges: upload.numbers.map { .saveRecord(SettingsRecord.recordID(for: $0)) })
+    }
+
+    func remove(_ number: String) {
+        state.remove(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
+    }
+
+    func removeAll() {
+        state.remove(pendingDatabaseChanges: state.pendingDatabaseChanges)
+        state.remove(pendingRecordZoneChanges: state.pendingRecordZoneChanges)
     }
 }
