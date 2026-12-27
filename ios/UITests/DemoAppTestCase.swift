@@ -41,6 +41,15 @@ class DemoAppTestCase: XCTestCase {
         }
     }
 
+    /// Taps the back button of the page whose title begins with `title`: the first button of its bar. iOS 18 gives the
+    /// button no identifier, its own title is whatever fits, and the order of the bars differs under an iPad's sheet.
+    /// The caller checks where it landed.
+    @MainActor
+    func goBack(from title: String) {
+        let bar = app.navigationBars.matching(NSPredicate(format: "identifier BEGINSWITH %@", title)).firstMatch
+        bar.buttons.firstMatch.tap()
+    }
+
     /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set, then turns the device back
     /// to portrait, where the test goes on: a 13-inch iPad lays a page out in two columns only in landscape (#97).
     /// A turn can still close a popover, so the test opens it again (`reopen`).

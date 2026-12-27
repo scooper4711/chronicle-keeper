@@ -19,8 +19,7 @@ final class LevelNoticeUITests: DemoAppTestCase {
         let waits = app.staticTexts["Waits for level 3, played at level 1"]
         XCTAssertTrue(waits.waitForExistence(timeout: 10), app.debugDescription)
         saveScreenshots("level-notice-session")
-        // By its identifier: on an iPhone the system may shorten its title to "Back".
-        app.buttons["BackButton"].firstMatch.tap()
+        goBack(from: "#6-06")
         XCTAssertTrue(row.waitForExistence(timeout: 5), "the list is still there: \(app.debugDescription)")
         XCTAssertTrue(app.buttons["Done"].firstMatch.exists)
     }
