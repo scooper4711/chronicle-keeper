@@ -107,7 +107,7 @@ final class PregenUITests: DemoAppTestCase {
         let flag = app.staticTexts["Counted at level 1, below this adventure's levels (3–6)."]
         XCTAssertTrue(flag.waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("counted-when-played")
-        goBack()
+        goBack(from: "#6-09")
         scrollIntoView(flagInTheList.firstMatch)
         XCTAssertTrue(flagInTheList.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertEqual(flagInTheList.count, 1, app.debugDescription)

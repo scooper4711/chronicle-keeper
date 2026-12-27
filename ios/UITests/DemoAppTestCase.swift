@@ -41,12 +41,13 @@ class DemoAppTestCase: XCTestCase {
         }
     }
 
-    /// Taps the back button of the page in front: the first button of the last bar. iOS 18 gives it no identifier, and
-    /// its title is the page before or just "Back", whatever fits.
+    /// Taps the back button of the page whose title begins with `title`: the first button of its bar. iOS 18 gives the
+    /// button no identifier, its own title is whatever fits, and the order of the bars differs under an iPad's sheet.
+    /// The caller checks where it landed.
     @MainActor
-    func goBack() {
-        let bars = app.navigationBars
-        bars.element(boundBy: bars.count - 1).buttons.firstMatch.tap()
+    func goBack(from title: String) {
+        let bar = app.navigationBars.matching(NSPredicate(format: "identifier BEGINSWITH %@", title)).firstMatch
+        bar.buttons.firstMatch.tap()
     }
 
     /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set, then turns the device back
