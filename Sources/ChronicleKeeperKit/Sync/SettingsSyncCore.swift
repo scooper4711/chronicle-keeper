@@ -42,7 +42,8 @@ public struct SyncLedger: Codable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         engineState = try? container.decodeIfPresent(CKSyncEngine.State.Serialization.self, forKey: .engineState)
         entries = try container.decode([String: Entry].self, forKey: .entries)
-        pause = try container.decodeIfPresent(SyncPause.self, forKey: .pause)
+        // A pause in words this build doesn't know is a pause all the same.
+        if container.contains(.pause) { pause = (try? container.decode(SyncPause.self, forKey: .pause)) ?? .said }
     }
 }
 

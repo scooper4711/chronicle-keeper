@@ -30,6 +30,8 @@ extension AccountSession {
     private func pauseChanged(to pause: SyncPause?) {
         isSyncPaused = pause != nil
         if pause == .unsaid { syncNotice = .paused }
+        // An alert that still waits for a sheet to close would say what is no longer so.
+        if pause == nil, syncNotice == .paused { syncNotice = nil }
     }
 
     /// The user read the alert and closed it.

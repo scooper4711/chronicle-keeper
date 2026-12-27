@@ -137,7 +137,7 @@ struct SyncPauseTests {
         await session.sync?.zoneDeleted(for: .purged)
         await session.resumeSync()
         #expect(queue.hasEverything)
-        #expect(!session.isSyncPaused)
+        #expect(!session.isSyncPaused && session.syncNotice == nil)
         let next = try await startedSession()
         #expect(!next.isSyncPaused)
     }
@@ -190,8 +190,10 @@ struct StoredPauseTests {
         #expect(!ledger.isPaused && ledger.entries[number]?.agreed.notes == "agreed")
     }
 
-    @Test func thePauseIsKeptWhenOnlyTheEnginesStateDoesntDecode() throws {
-        let file = #"{"engineState":"from another OS","entries":{},"pause":"said"}"#
-        #expect(try JSONDecoder().decode(SyncLedger.self, from: Data(file.utf8)).isPaused)
+    /// Also when a later version wrote a pause this one doesn't know.
+    @Test(arguments: [("unsaid", SyncPause.unsaid), ("said", .said), ("from a later version", .said)])
+    func thePauseIsKeptWhenOnlyTheEnginesStateDoesntDecode(text: String, pause: SyncPause) throws {
+        let file = #"{"engineState":"from another OS","entries":{},"pause":"\#(text)"}"#
+        #expect(try JSONDecoder().decode(SyncLedger.self, from: Data(file.utf8)).pause == pause)
     }
 }
