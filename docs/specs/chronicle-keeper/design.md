@@ -139,8 +139,9 @@ paizo.com is an old WebObjects site.
   from the signed-in state. The package `ChronicleKeeperDemo`, above ChronicleKeeperKit, holds the fictional account and
   starts it (`AccountSession.startDemo`).
 - `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore` with
-  `SyncDecisions` (what a batch of records or refused saves asks for, all of it tested), and the untested
-  `CKSyncEngine` glue in `SettingsSync`. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
+  `SyncDecisions` (what a batch of records or refused saves asks for, all of it tested), and the
+  `CKSyncEngine` glue in `SettingsSync`. What it sends goes through a `SyncQueue`, which is the engine or a test's
+  stand-in; what the engine does with it is untested. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
   Boon and chronicle PDFs sync through iCloud Documents in the same container (`BoonLibrary`, `ChronicleLibrary`).
   Both stay off in a build without the entitlements; see "Turning iCloud on".
 
@@ -224,6 +225,14 @@ again when the app comes to the front. A file that doesn't decode is set aside a
 Known limits: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
 told. And when the engine's state is lost and the iCloud account was switched while the app was closed, the agreed
 copies of the old account stay, since the engine's sign-in looks the same as for the account that was there all along.
+
+While the user's deletion of the app's iCloud data pauses syncing (#300), the file also holds `pause`; otherwise it is
+as 1.5.0 writes it. A fetched deletion with the reason `.purged` sets it, and so does a save answered
+`.userDeletedZone`. `SettingsSyncCore.allowed` is the one gate for what goes up, and lets nothing through while it is
+set. It ends with `resume`: the user's button, or a switch to another iCloud account. Signing out and in keeps it, as
+the file names no account. A save answered `.zoneNotFound` makes the zone again, as in the kit's `LibrarySync`. A file
+that doesn't decode at all loses the pause. The pause is `unsaid` until the user closes the alert about it, so one the
+system dropped comes at the next launch.
 
 An item the item data sells in batches (candles, 1 cp for 10) is bought by the batch: the purchase is named
 "Candle (10)" (`PricedItem.purchaseName`), its price is the batch's, and its quantity counts batches.

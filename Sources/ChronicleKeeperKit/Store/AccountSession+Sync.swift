@@ -22,13 +22,31 @@ extension AccountSession {
         return await sync.hasFetched
     }
 
+    /// Turns syncing on again after the user deleted the app's iCloud data: everything here goes up anew.
+    public func resumeSync() async {
+        await sync?.resume()
+    }
+
+    private func pauseChanged(to pause: SyncPause?) {
+        isSyncPaused = pause != nil
+        if pause == .unsaid { syncNotice = .paused }
+    }
+
+    /// The user read the alert and closed it.
+    public func closeSyncNotice() async {
+        let closed = syncNotice
+        syncNotice = nil
+        if closed == .paused { await sync?.pauseSaid() }
+    }
+
     func startSync(with start: SyncStarter) async {
         guard sync == nil, !isStartingSync, let folder = live.repository.folder else { return }
         isStartingSync = true
         defer { (isStartingSync, hasTriedSync) = (false, true) }
         do {
             sync = try await start(liveStore, folder)
-            if sync?.startedOver == true { syncNotice = SettingsSync.startedOverMessage }
+            if sync?.startedOver == true { syncNotice = .startedOver }
+            await sync?.followPause { [weak self] in self?.pauseChanged(to: $0) }
         } catch {
             syncRefusal = error.localizedDescription
             // The store already says so when it is the settings that can't be read.

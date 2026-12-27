@@ -163,7 +163,7 @@ struct LevelNoticePresenter: ViewModifier {
 
 /// Whether a sheet, an alert or a popover is up, whichever view opened it.
 @MainActor
-private enum OpenSheets {
+enum OpenSheets {
     static var isAnyOpen: Bool {
         #if os(macOS)
         NSApplication.shared.windows.contains { $0.attachedSheet != nil }
