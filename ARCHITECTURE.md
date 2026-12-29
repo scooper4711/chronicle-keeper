@@ -74,7 +74,7 @@ From `Package.swift`, with `swift package dump-package`. An arrow means "depends
 ### The app
 
 ```mermaid
-flowchart TB
+flowchart BT
   Start["ChronicleKeeper"] --> UI[".UI"]
   UI --> Ledger[".LedgerUI"]
   UI --> Demo[".Demo"]
@@ -156,13 +156,13 @@ The roster sorts sessions to characters, then has each character's progress work
 
 ```mermaid
 flowchart LR
-  Roster["CharacterRoster"] --> Matcher["CharacterMatcher"]
-  Roster --> Dates["EventDates"]
-  Roster --> Early["UnreportedSessions"]
-  Roster --> Calculator["ProgressCalculator"]
-  Calculator --> Duplicates["DuplicateCredits"]
+  Roster["CharacterRoster"] --> Calculator["ProgressCalculator"]
   Calculator --> Credit["CreditApplier"]
   Credit --> Rules["CampaignRules"]
+  Calculator --> Duplicates["DuplicateCredits"]
+  Roster --> Matcher["CharacterMatcher"]
+  Roster --> Dates["EventDates"]
+  Roster --> Early["UnreportedSessions"]
 ```
 
 ### Ledger
@@ -236,11 +236,11 @@ Every request passes one queue, so paizo.com gets one at a time. An arrow means 
 
 ```mermaid
 flowchart LR
-  Client["OrganizedPlayClient"] --> Password["KeptPassword"]
-  Client --> Parsers["Page parsers"]
-  Client --> Paced["PacedHTTPClient"]
-  Paced --> Queue["PaizoQueue"]
+  Client["OrganizedPlayClient"] --> Paced["PacedHTTPClient"]
   Paced --> Http["URLSessionHTTPClient"]
+  Paced --> Queue["PaizoQueue"]
+  Client --> Password["KeptPassword"]
+  Client --> Parsers["Page parsers"]
 ```
 
 `KeptPassword` and `PaizoQueue` are the kit's. The kept password goes out only through `KeptPassword`.
@@ -286,12 +286,12 @@ The user's own store is kept for the whole run. The demo is a second store with 
 
 ```mermaid
 flowchart LR
-  Sync["SettingsSync"] --> Engine["CKSyncEngine"]
-  Sync --> File["SyncLedgerFile"]
-  Sync --> Core["SettingsSyncCore"]
-  Core --> Record["SettingsRecord"]
+  Sync["SettingsSync"] --> Core["SettingsSyncCore"]
   Core --> Merge["SettingsMerge"]
   Merge --> Wealth["WealthMerge"]
+  Core --> Record["SettingsRecord"]
+  Sync --> Engine["CKSyncEngine"]
+  Sync --> File["SyncLedgerFile"]
 ```
 
 ### Screens
