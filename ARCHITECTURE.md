@@ -301,7 +301,7 @@ flowchart LR
 An arrow means "shows".
 
 ```mermaid
-flowchart LR
+flowchart TB
   Window["MainWindow"] --> Detail["CharacterDetailView"]
   Window --> Sidebar["CharacterSidebar"]
   Window --> Finder["AdventureFinderView"]
