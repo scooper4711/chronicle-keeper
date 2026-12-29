@@ -7,7 +7,8 @@ app's own ink and collapsible sections, which both UI targets use), `ChronicleKe
 2026-12-22), so a feature area with one narrow entry gets a target of its own: `ChronicleKeeperUI` makes
 `WealthSection(record:store:sheetNote:)` and hands in the chronicle sheet's note, so the ledger never imports it.
 What the targets share is `package`, never `public`.
-Dependencies: SwiftSoup, and tabletop-kit's `AppNotices` for About.
+Dependencies: SwiftSoup and tabletop-kit. How the packages and subsystems fit together is in
+[ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
 ## The site
 
@@ -561,7 +562,7 @@ character and across launches. The ledger's balance stays on the title line whil
 folds the same way (`CollapsibleTitle`, `section.reputation.collapsed`) but without the section's frame, so the
 painted banners still hang free; folded, it shows `FactionAbbreviation.summary` (R2.10a). "Who Can Play..." is a sheet: a
 search field, a campaign picker when the roster has more than one, a line saying what the list holds when that
-isn't every match, and the adventures with their covers (`CoverArt`, an `AsyncImage`). A session's details show
+isn't every match, and the adventures with their covers (`CoverArt`). A session's details show
 the cover beside the title once it is known.
 
 The detail column is a `NavigationStack`: an adventure's title in the table pushes `SessionDetailView` (R3.6),
