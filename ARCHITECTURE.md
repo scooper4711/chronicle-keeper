@@ -302,16 +302,15 @@ An arrow means "shows".
 
 ```mermaid
 flowchart LR
-  Window["MainWindow"] --> Sidebar["CharacterSidebar"]
+  Window["MainWindow"] --> Detail["CharacterDetailView"]
+  Window --> Sidebar["CharacterSidebar"]
   Window --> Finder["AdventureFinderView"]
-  Window --> Detail["CharacterDetailView"]
   Detail --> Table["AdventuresTable"]
   Detail --> Ledger["WealthSection"]
   Detail --> Boons["BoonsSection"]
-  Detail --> Session["SessionDetailView"]
 ```
 
-`AdventureFinderView` is "Who can play…?". `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
+`AdventureFinderView` is "Who can play…?". An adventure's title in the table opens its own page, `SessionDetailView`. `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
 
 ## How data moves
 
