@@ -224,7 +224,8 @@ flowchart TB
   Screen["Who can play…?"] --> Finder["AdventureFinder"]
   Screen --> Search["WarhornSearch"]
   Covers["CoverFinder"] --> Search
-  Finder --> Catalog["AdventureCatalog"]
+  Screen --> Catalog["AdventureCatalog"]
+  Search --> Catalog
   Search --> Connection["CatalogConnection"]
 ```
 
