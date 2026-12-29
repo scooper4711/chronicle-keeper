@@ -70,9 +70,14 @@ Without iCloud in the build or on the device, everything stays in files on the d
 
 The one other outside library is [SwiftSoup](https://github.com/scinfu/SwiftSoup), which reads paizo.com's pages.
 
-### What other apps get from it
+### What it gives and takes
 
-Chronicle Keeper for Android is a port of this app and doesn't exchange data with it. It takes a bundle of the item prices, icons and painted skins (`scripts/make-android-bundle.py`).
+While it runs, it takes nothing from another app and gives nothing to one. At build time there are two exchanges:
+
+- **From Field Guide:** which icon each item has (`scripts/item-icons.py`).
+- **To Chronicle Keeper for Android**, a port of this app: a bundle of the item prices, icons and painted skins (`scripts/make-android-bundle.py`).
+
+How the apps work together is in tabletop-kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md).
 
 ## Dependency graph
 
