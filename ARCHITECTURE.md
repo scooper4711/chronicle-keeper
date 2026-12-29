@@ -10,19 +10,13 @@ Chronicle Keeper reads a player's Organized Play account from paizo.com and neve
 
 ### The websites it talks to
 
-For the player's own characters. An arrow means "sends requests to".
+An arrow means "sends requests to".
 
 ```mermaid
-flowchart TB
+flowchart LR
   App["Chronicle Keeper"] --> Paizo["paizo.com"]
   App --> Demiplane["Demiplane"]
-```
-
-For the adventures Paizo has published:
-
-```mermaid
-flowchart TB
-  App["Chronicle Keeper"] --> Warhorn["Warhorn"]
+  App --> Warhorn["Warhorn"]
   App --> Covers["Paizo's image servers"]
 ```
 
@@ -33,25 +27,19 @@ flowchart TB
 | Paizo's image servers | The covers themselves |
 | Demiplane | A character's portrait, when the player asks for it |
 
-### What it uses of Apple's
+### Where it keeps data
 
-On the device. An arrow means "keeps data in".
-
-```mermaid
-flowchart TB
-  App["Chronicle Keeper"] --> Keychain["Keychain"]
-  App --> Files["Files on this device"]
-```
-
-In the player's iCloud:
+An arrow means "keeps data in".
 
 ```mermaid
-flowchart TB
-  App["Chronicle Keeper"] --> CloudKit["iCloud database"]
+flowchart LR
+  App["Chronicle Keeper"] --> Files["Files on this device"]
+  App --> Keychain["Keychain"]
+  App --> CloudKit["iCloud database"]
   App --> Drive["iCloud Drive"]
 ```
 
-Without iCloud in the build or on the device, everything stays in files on the device.
+Without iCloud in the build or on the device, what would go there stays in files on the device.
 
 ### What it uses of tabletop-kit
 
@@ -63,7 +51,7 @@ Without iCloud in the build or on the device, everything stays in files on the d
 | TablesideAccounts | The kept password and the sign-in form | ChronicleKeeperKit, ChronicleKeeperUI |
 | PictureText | Reading text in a picture | ChronicleKeeperKit |
 | TablesideShared | Small shared helpers | ChronicleKeeperKit, ChronicleKeeperUI |
-| PaintedSkins, ArtPieces | The painted look | The UI packages |
+| PaintedSkins, ArtPieces | The painted look | The UI packages, ChronicleKeeperSkinsExport |
 | DocumentCapture | Scanning a paper sheet | ChronicleKeeperUI |
 | AppNotices | About and the licenses | ChronicleKeeperUI |
 | Bestiary, CreatureImport, SourceAttribution | Making the item price list | ItemPriceImport, which isn't in the app |
@@ -83,42 +71,26 @@ How the apps work together is in tabletop-kit's [COOPERATION.md](https://github.
 
 From `Package.swift`, with `swift package dump-package`. An arrow means "depends on". The Xcode project of the iPhone and iPad app depends on ChronicleKeeperUI, as the Mac's `ChronicleKeeper` does. In the diagrams, a name that starts with a dot has `ChronicleKeeper` in front: `.UI` is ChronicleKeeperUI.
 
-### The screens
-
-The ledger has a package of its own, and both share the look.
+### The app
 
 ```mermaid
 flowchart TB
   Start["ChronicleKeeper"] --> UI[".UI"]
   UI --> Ledger[".LedgerUI"]
+  UI --> Demo[".Demo"]
+  UI --> Notice["LevelNotice"]
   UI --> Skin[".SkinUI"]
   Ledger --> Skin
-```
-
-### What leans on the logic
-
-ChronicleKeeperKit holds the logic. The screens use it directly:
-
-```mermaid
-flowchart TB
-  UI[".UI"] --> Kit[".Kit"]
-  Ledger[".LedgerUI"] --> Kit
-  Kit --> Table["PublishedAdventures"]
-  UI --> Table
-```
-
-### The two extras
-
-The demo account and the one-time notice about levels sit between the screens and the logic:
-
-```mermaid
-flowchart TB
-  UI[".UI"] --> Demo[".Demo"]
-  UI --> Notice["LevelNotice"]
-  Demo --> Kit[".Kit"]
+  UI --> Kit[".Kit"]
+  Ledger --> Kit
+  Demo --> Kit
   Notice --> Kit
-  Notice --> Table["PublishedAdventures"]
+  UI --> Table["PublishedAdventures"]
+  Notice --> Table
+  Kit --> Table
 ```
+
+The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them.
 
 ### The tools that aren't in the app
 
@@ -140,26 +112,26 @@ flowchart TB
   Screens["Screens"] --> Store["Account store"]
   Store --> Paizo["Paizo client"]
   Store --> Storage["Storage"]
-  Store ---> Sync["Syncing"]
+  Store --> Sync["Syncing"]
   Paizo --> Rules["The rules"]
   Storage --> Rules
   Sync --> Rules
 ```
 
-"The rules" are five subsystems: Progress, Ledger, Chronicle sheets, Rewards and the Adventure catalog. The Screens and the Account store use them too. Syncing also calls back into the Account store, which it hands what other devices changed.
+"The rules" are five subsystems: Progress, Ledger, Chronicle sheets, Rewards and the Adventure catalog. The Screens and the Account store use them too. In the table, the module names are without `ChronicleKeeper` in front. Syncing also calls back into the Account store, which it hands what other devices changed.
 
-| Subsystem | Responsible for | Not responsible for | Runs on |
-| --- | --- | --- | --- |
-| Progress | Which sessions a character has, and the XP, level and reputation they give | Where sessions come from | Anywhere |
-| Ledger | Gold, purchases, what is Society legal, item prices | Drawing the ledger | Anywhere |
-| Chronicle sheets | Reading a sheet, checking it, finding its session | Keeping the PDF | Anywhere |
-| Rewards | Which free rewards a character may claim | Claiming them: the player does that on paizo.com | Anywhere |
-| Adventure catalog | Published adventures, covers, "Who can play…?" | The player's own record | Anywhere; Warhorn's answers are awaited |
-| Paizo client | Signing in, reading paizo.com's pages | Keeping what it read | An actor of its own |
-| Storage | Files and PDFs, on the device and in iCloud Drive | What the data means | Its caller; finding iCloud Drive runs in the background |
-| Account store | What the app shows now, and every change to it | Working anything out itself | Main actor |
-| Syncing | The player's own data on all their devices | paizo.com's data, and PDFs | An actor of its own |
-| Screens | Showing it and taking input | Rules and files | Main actor |
+| Subsystem | Responsible for | Not responsible for | Module | Runs on |
+| --- | --- | --- | --- | --- |
+| Progress | Which sessions a character has, and the XP, level and reputation they give | Where sessions come from | Kit | Anywhere |
+| Ledger | Gold, purchases, what is Society legal, item prices | Drawing the ledger | Kit | Anywhere |
+| Chronicle sheets | Reading a sheet, checking it, finding its session | Keeping the PDF | Kit | Anywhere |
+| Rewards | Which free rewards a character may claim | Claiming them: the player does that on paizo.com | Kit | Anywhere |
+| Adventure catalog | Published adventures, covers, "Who can play…?" | The player's own record | Kit, PublishedAdventures | Anywhere; Warhorn's answers are awaited |
+| Paizo client | Signing in, reading paizo.com's pages | Keeping what it read | Kit | An actor of its own |
+| Storage | Files and PDFs, on the device and in iCloud Drive | What the data means | Kit | Its caller; finding iCloud Drive runs in the background |
+| Account store | What the app shows now, and every change to it | Working anything out itself | Kit | Main actor |
+| Syncing | The player's own data on all their devices | paizo.com's data, and PDFs | Kit | An actor of its own |
+| Screens | Showing it and taking input | Rules and files | UI, LedgerUI, SkinUI | Main actor |
 
 ### The rules
 
@@ -183,8 +155,10 @@ None of it knows a file, a website or iCloud, with one exception: the catalog's 
 The roster sorts sessions to characters, then has each character's progress worked out. `EventDates` works out the day for a session paizo.com gives none for, and `UnreportedSessions` adds the ones known only from a sheet. An arrow means "calls".
 
 ```mermaid
-flowchart TB
+flowchart LR
   Roster["CharacterRoster"] --> Matcher["CharacterMatcher"]
+  Roster --> Dates["EventDates"]
+  Roster --> Early["UnreportedSessions"]
   Roster --> Calculator["ProgressCalculator"]
   Calculator --> Duplicates["DuplicateCredits"]
   Calculator --> Credit["CreditApplier"]
@@ -261,14 +235,15 @@ flowchart TB
 Every request passes one queue, so paizo.com gets one at a time. An arrow means "calls".
 
 ```mermaid
-flowchart TB
-  Client["OrganizedPlayClient"] --> Parsers["Page parsers"]
+flowchart LR
+  Client["OrganizedPlayClient"] --> Password["KeptPassword"]
+  Client --> Parsers["Page parsers"]
   Client --> Paced["PacedHTTPClient"]
   Paced --> Queue["PaizoQueue"]
   Paced --> Http["URLSessionHTTPClient"]
 ```
 
-`PaizoQueue` is the kit's. So is `KeptPassword`, the only way the kept password goes out.
+`KeptPassword` and `PaizoQueue` are the kit's. The kept password goes out only through `KeptPassword`.
 
 ### Storage
 
@@ -277,13 +252,9 @@ flowchart TB
 Plain files and synced PDFs go separate ways. An arrow means "writes to".
 
 ```mermaid
-flowchart TB
+flowchart LR
   Files["FileCharacterRepository"] --> Folder["The app's folder"]
   Portraits["PortraitStore"] --> Folder
-```
-
-```mermaid
-flowchart TB
   Sheets["ChronicleLibrary"] --> Drive["iCloud Drive"]
   Boons["BoonLibrary"] --> Drive
 ```
@@ -298,24 +269,26 @@ Where there is no iCloud Drive, both libraries write to the app's folder instead
 
 ```mermaid
 flowchart TB
-  Session["AccountSession"] --> Store["CharacterStore"]
-  Session --> Client["OrganizedPlayClient"]
+  Session["AccountSession"] --> Client["OrganizedPlayClient"]
+  Session --> Store["CharacterStore"]
+  Session --> Sync["SettingsSync"]
   Store --> Repository["CharacterRepository"]
   Store --> Roster["CharacterRoster"]
 ```
 
-`AccountSession` also starts `SettingsSync`. The user's own store is kept for the whole run. The demo is a second store with made-up data in memory, so it reaches neither paizo.com nor the user's files.
+The user's own store is kept for the whole run. The demo is a second store with made-up data in memory, so it reaches neither paizo.com nor the user's files.
 
 ### Syncing
 
 **In:** `Sync/`. **Owns:** what was last agreed with iCloud. **Called by:** the Account store.
 
-`SettingsSync` only passes things on. The decisions are in `SettingsSyncCore`, which tests can reach. `SyncLedgerFile` keeps what was last agreed. An arrow means "calls".
+`SettingsSync` only passes things on. The decisions are in `SettingsSyncCore`, which tests can reach. An arrow means "calls".
 
 ```mermaid
-flowchart TB
-  Sync["SettingsSync"] --> Core["SettingsSyncCore"]
-  Sync --> Engine["CKSyncEngine"]
+flowchart LR
+  Sync["SettingsSync"] --> Engine["CKSyncEngine"]
+  Sync --> File["SyncLedgerFile"]
+  Sync --> Core["SettingsSyncCore"]
   Core --> Record["SettingsRecord"]
   Core --> Merge["SettingsMerge"]
   Merge --> Wealth["WealthMerge"]
@@ -328,14 +301,17 @@ flowchart TB
 An arrow means "shows".
 
 ```mermaid
-flowchart TB
+flowchart LR
   Window["MainWindow"] --> Sidebar["CharacterSidebar"]
+  Window --> Finder["AdventureFinderView"]
   Window --> Detail["CharacterDetailView"]
   Detail --> Table["AdventuresTable"]
   Detail --> Ledger["WealthSection"]
+  Detail --> Boons["BoonsSection"]
+  Detail --> Session["SessionDetailView"]
 ```
 
-`CharacterDetailView` shows the boons too, and opens a session's page. `MainWindow` also opens `AdventureFinderView`, which is "Who can play…?". `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
+`AdventureFinderView` is "Who can play…?". `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
 
 ## How data moves
 
