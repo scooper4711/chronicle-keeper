@@ -36,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Starfinder Society's first-season scenarios show the same short title as every other adventure
 - Chronicle Keeper names itself to paizo.com as Chronicle Keeper only, instead of as Safari
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
+- A character with many adventures opens faster, and an amount being typed in Gold & Purchases stays in its field when
+  the window changes size
 
 ### Fixed
 - Adventures that paizo.com gives no description for now have their levels, as they ship with the app. A chronicle

@@ -68,43 +68,15 @@ struct LedgerLineLayout<Label: View, Note: View, Amount: View, Actions: View>: V
         }
     }
 
+    /// Each part in a stack of its own, so that an empty one still is a part (`LedgerLineArrangement.Part`).
     private var columns: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: LedgerColumn.spacing) {
-                // A small ideal width, so ViewThatFits measures the label as wrapped rather than on one line.
-                VStack(alignment: .leading, spacing: 4) { label(); note() }
-                    .frame(minWidth: LedgerColumn.minimumLabel, idealWidth: LedgerColumn.minimumLabel,
-                           maxWidth: .infinity, alignment: .leading)
-                incomeCell
-                changeCell
-                balanceAndActions
-            }
-            if narrow == .labelBesideAmount {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: LedgerColumn.spacing) {
-                        // Its full height, or a label measured as wrapped is drawn on one line and cut
-                        // ("Starting cre…").
-                        label().fixedSize(horizontal: false, vertical: true)
-                            .frame(minWidth: LedgerColumn.compactLabel, idealWidth: LedgerColumn.compactLabel,
-                                   maxWidth: .infinity, alignment: .leading)
-                        ownCell
-                        balanceAndActions
-                    }
-                    // No width of its own to measure, so a long note doesn't refuse this layout: it wraps under the
-                    // line at the line's full width.
-                    note().fixedSize(horizontal: false, vertical: true)
-                        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                label()
-                note()
-                HStack(spacing: LedgerColumn.spacing) {
-                    Spacer(minLength: 0)
-                    ownCell
-                    balanceAndActions
-                }
-            }
+        LedgerLineArrangement(column: column, narrow: narrow) {
+            VStack(alignment: .leading, spacing: 4) { label() }
+            VStack(alignment: .leading, spacing: 4) { note() }
+            HStack(spacing: 0) { amount() }
+            MoneyText(amount: balance, context: context)
+                .accessibilityLabel("Balance \(context.format(balance))")
+            HStack(spacing: 0) { actions() }
         }
     }
 
@@ -113,30 +85,6 @@ struct LedgerLineLayout<Label: View, Note: View, Amount: View, Actions: View>: V
          @ViewBuilder amount: @escaping () -> Amount, @ViewBuilder actions: @escaping () -> Actions) {
         (self.balance, self.column, self.context, self.narrow) = (balance, column, context, narrow)
         (self.label, self.note, self.amount, self.actions) = (label, note, amount, actions)
-    }
-
-    /// The line's amount in its own column, without the empty one.
-    @ViewBuilder private var ownCell: some View {
-        if column == .income { incomeCell } else { changeCell }
-    }
-
-    private var incomeCell: some View {
-        Group { if column == .income { amount() } else { Text("") } }
-            .frame(width: LedgerColumn.income, alignment: .trailing)
-    }
-
-    private var changeCell: some View {
-        Group { if column == .income { Text("") } else { amount() } }
-            .frame(width: LedgerColumn.change, alignment: .trailing)
-    }
-
-    private var balanceAndActions: some View {
-        HStack(spacing: LedgerColumn.spacing) {
-            MoneyText(amount: balance, context: context)
-                .frame(width: LedgerColumn.balance, alignment: .trailing)
-                .accessibilityLabel("Balance \(context.format(balance))")
-            actions().frame(width: LedgerColumn.actions)
-        }
     }
 }
 
