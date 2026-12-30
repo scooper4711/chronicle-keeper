@@ -19,8 +19,9 @@ import Testing
 ///
 /// A file in the folder of a released version is never written again, and a new one comes only from that version's
 /// own tag. A format change after a release fails for want of a folder for the version in `VERSION`, and
-/// `SAVED_FORMAT_WRITE=1` then makes that folder, never an older one. To write the folder of a version not yet
-/// released again, delete it first.
+/// `SAVED_FORMAT_WRITE=1` then makes that folder, never an older one. To write the folder of the version in
+/// `VERSION` again, delete it first, but only while no build of that version has gone to testers or to Apple: from
+/// then on it is the record of what that build wrote.
 struct SavedFormatTests {
     private typealias Sample = SavedFormatSample
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -177,10 +178,12 @@ struct SavedFormatTests {
         }
     }
 
-    /// A released version's folder is the record of what it wrote: changing it would hide what this test is for.
+    /// The folder of a version that has gone out is the record of what it wrote: changing it would hide what this test
+    /// is for. The test can't know whether a build of the version in `VERSION` has gone out, so it says to check.
     private static func whatToDo(newest: String) -> Comment {
         let first = newest == current
-            ? "\(current) isn't released yet, so delete its folder"
+            ? "check whether a build of \(current) has gone to testers or to Apple. If one has, stop: its folder is "
+                + "the record of what it wrote, and stays. Only if none has, delete the folder first"
             : "leave the folder of \(newest) as it is, and add one for \(current)"
         return Comment(rawValue: "Today's code writes something else than \(newest) did. If that is meant, \(first): "
             + "`SAVED_FORMAT_WRITE=1 swift test --filter theNewestFolderIsWhatTodaysCodeWrites` writes it")
