@@ -24,18 +24,29 @@ struct LedgerLineArrangement: Layout {
     private static let rowSpacing: CGFloat = 4
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
-        let width = Self.width(offered: proposal.width)
+        guard hasEveryPart(subviews) else { return .zero }
+        // Never narrower than the figures, and as high as it is at the width it answers with.
+        let width = max(Self.width(offered: proposal.width), narrowestWidth)
         let frames = frames(forWidth: width, measure: measure(subviews))
-        return CGSize(width: max(width, narrowestWidth), height: frames.map(\.maxY).max() ?? 0)
+        return CGSize(width: width, height: frames.map(\.maxY).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        guard hasEveryPart(subviews) else { return }
         let frames = frames(forWidth: bounds.width, measure: measure(subviews))
         for (part, frame) in zip(Part.allCases, frames) {
             subviews[part.rawValue].place(
                 at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
                 proposal: ProposedViewSize(width: offered(to: part, of: bounds.width), height: nil))
         }
+    }
+
+    /// A line built with another number of views is a mistake in the code: a debug build stops on it, the released app
+    /// goes on.
+    private func hasEveryPart(_ subviews: Subviews) -> Bool {
+        let isComplete = subviews.count == Part.allCases.count
+        assert(isComplete, "A ledger line needs \(Part.allCases.count) parts, not \(subviews.count)")
+        return isComplete
     }
 
     private func measure(_ subviews: Subviews) -> Measure {
