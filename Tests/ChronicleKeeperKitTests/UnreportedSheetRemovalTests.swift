@@ -1,4 +1,5 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -92,6 +93,27 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
         #expect(store.chronicleFiles == [pips.id: library.fileURL(characterNumber: pip, session: pips)])
     }
 
+    /// Moving it is one save: no save has its gold under both characters or under neither (#215).
+    @Test func noSaveHoldsHalfOfAMoveToAnotherCharacter() async throws {
+        let account = AccountBox()
+        let repository = SaveRecordingRepository()
+        let store = await store(account, repository: repository)
+        add(UnreportedFactory.reading(eventCode: "9999"), to: store)
+        let pips = UnreportedFactory.pipsSession("#6-05: Ashes Over Highhelm", eventCode: "9999")
+        account.report([pips])
+        await store.refresh()
+        let match = try #require(store.sessionElsewhere(for: try sheet(in: store), of: try record(valeria, in: store)))
+        repository.forget()
+        store.attach(match)
+        let saves = repository.savedSettings
+        #expect(!saves.isEmpty)
+        for saved in saves {
+            let atValeria = saved[valeria]?.wealth.earned.isEmpty == false
+            let atPip = saved[pip]?.wealth.earned["9999#2"] != nil
+            #expect(atValeria != atPip, "the gold is under both or neither")
+        }
+    }
+
     @Test func keepingWaitingClearsTheOfferToMoveASheet() async throws {
         let account = AccountBox()
         let store = await store(account)
@@ -110,7 +132,7 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
 
     private var ashes: PublishedAdventure {
         var adventure = Covers.published("#6-05: Ashes Over Highhelm", cover: Covers.enough)
-        adventure.levelRange = LevelRange(lowest: 1, highest: 4)
+        adventure.levelRange = 1...4
         return adventure
     }
 
@@ -122,7 +144,7 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
         await store.waitForNames()
         let named = try sheet(in: store)
         #expect(search.questions.contains("6-05"))
-        #expect(named.adventure.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(named.reckoned().titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(store.cover(of: named) == Covers.enough)
         #expect(store.settings(for: valeria).wealth.sheetReadings[key]?.title == "#6-05: Ashes Over Highhelm")
     }

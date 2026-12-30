@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PublishedAdventures
 
 /// Works out what a chronicle sheet says from its lines of text and where they are (R1.10): the adventure's code,
 /// whose sheet it is, and the XP and gold it gave.
@@ -73,11 +74,11 @@ private struct SheetLines {
     var code: String? {
         lines.filter { $0.box.midY < Reach.titleArea }
             .sorted { ($0.box.minY, $0.box.minX) < ($1.box.minY, $1.box.minX) }
-            .lazy.compactMap { AdventureClassifier.code(inText: $0.text) }.first
+            .lazy.compactMap { AdventureCode.code(inText: $0.text) }.first
     }
 
     /// The Organized Play number and the character's own part, from the two boxes side by side above their labels.
-    /// Recognition may give both as one line ("2409341• 2702"), and most Pathfinder sheets print the character
+    /// Recognition may give both as one line ("123456• 2001"), and most Pathfinder sheets print the character
     /// part's leading "2" themselves, beside the three digits the player writes.
     var characterNumber: (player: String?, part: String?) {
         guard let player = single(.organizedPlayNumber) else { return (nil, nil) }

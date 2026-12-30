@@ -29,6 +29,19 @@ disabled_rules:
   - inclusive_language
 excluded:
   - tmp
+custom_rules:
+  # The kept password goes out only through KeptPassword, which stops after a refusal (#256). So the Keychain's store
+  # is made in one place, where the app is wired and hands it to the fence.
+  one_keychain_store:
+    name: "One Keychain store"
+    regex: 'KeychainCredentialStore'
+    included: "Sources/.*\\.swift|ios/App/.*\\.swift"
+    excluded: "Sources/ChronicleKeeperUI/ChronicleKeeperApp\\.swift"
+    match_kinds:
+      - identifier
+      - typeidentifier
+    message: "Use the session's KeptPassword; only ChronicleKeeperApp.swift makes the Keychain's store."
+    severity: error
 opt_in_rules:
   - empty_count
   - first_where

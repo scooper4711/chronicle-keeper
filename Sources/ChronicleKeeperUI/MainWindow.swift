@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PaintedSkins
 import SwiftUI
 
@@ -6,20 +7,29 @@ import SwiftUI
 struct MainWindow: View {
     @Environment(AccountSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.portraits) private var portraits
+    @State private var signsIn = false
 
     var body: some View {
         Group {
             if session.mode == .signedOut {
-                SignInView()
+                SignInView { signsIn = true }
             } else {
                 CharacterBrowser(store: session.store)
                     .id(ObjectIdentifier(session.store))
             }
         }
+        // Here, not on the sign-in screen, which goes away once paizo.com takes the password. The form closes
+        // itself after that; the sheet is never closed by the signed-in state, since a form that disappears
+        // cancels its sign-in.
+        .sheet(isPresented: $signsIn) { PaizoSignInForm() }
         // iCloud Drive may have brought or taken sheets while the app was away (#19).
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { session.lookForChronicleFiles() }
+            guard phase == .active else { return }
+            session.lookForChronicleFiles()
+            Task { await session.retrySync(portraits: portraits) }
         }
+        .modifier(SyncNoticePresenter())
     }
 }
 
@@ -29,6 +39,7 @@ struct CharacterBrowser: View {
     @Environment(AccountSession.self) private var session
     @State private var selection: CharacterRecord.ID?
     @State private var showsFinder = false
+    @State private var showsCard = false
 
     var body: some View {
         // A stack, not a safe area inset: a split view's columns don't all make room for an inset, which hid the
@@ -41,9 +52,16 @@ struct CharacterBrowser: View {
         .sheet(isPresented: $showsFinder) {
             AdventureFinderView(store: store, search: session.adventureSearch) { selection = $0 }
         }
+        .sheet(isPresented: $showsCard) {
+            if let card = store.cardPDF {
+                OrganizedPlayCardSheet(pdf: card, title: store.cardTitle ?? "Organized Play")
+            }
+        }
+        .modifier(LevelNoticePresenter(store: store))
         .skinned(for: selectedGame)
         .focusedSceneValue(\.showsFinder, $showsFinder)
-        .task { await refreshIfNeverRead() }
+        // Again when the account changes: signing in as someone else forgets the first one's characters.
+        .task(id: session.mode) { await refreshIfNeverRead() }
     }
 
     /// The selected character's game paints the window; with none selected it is Parchment.
@@ -54,11 +72,11 @@ struct CharacterBrowser: View {
     private var splitView: some View {
         NavigationSplitView {
             CharacterSidebar(roster: store.roster, claimable: store.claimableRewards, selection: $selection)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 280)
+                .modifier(SidebarWidth())
             #if os(iOS)
                 // On the iPhone only the sidebar's own toolbar shows while it is on screen.
                 .toolbar { toolbar }
-                .toolbar { ToolbarItem(placement: .topBarLeading) { AccountMenu() } }
+                .modifier(AccountMenuItem())
             #endif
         } detail: {
             detail
@@ -78,7 +96,7 @@ struct CharacterBrowser: View {
             .id(record.id)
             .skinned(for: record.campaign.skinGame)
         } else {
-            EmptyPage(message: store.roster.characters.isEmpty
+            EmptyPage(card: store.cardPDF, message: store.roster.characters.isEmpty
                 ? "Refresh to read your characters from paizo.com." : "Pick a character in the sidebar.")
         }
     }
@@ -91,9 +109,16 @@ struct CharacterBrowser: View {
                 Label { Text("Who Can Play…") } icon: { Image("who.can.play", bundle: .module) }
             }
             .help("Find the characters who can still play an adventure")
-            Button { Task { await store.refresh() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                .help("Read your characters and sessions from paizo.com again")
-                .disabled(!session.canRefresh)
+            Button { showsCard = true } label: {
+                Label("Show Your Organized Play ID", systemImage: "person.text.rectangle")
+            }
+            .help("Show your Organized Play ID card, as paizo.com hands it out")
+            .disabled(store.cardPDF == nil)
+            Button { Task { await session.refreshAsAsked() } } label: {
+                Label("Refresh", systemImage: "arrow.clockwise")
+            }
+            .help("Read your characters and sessions from paizo.com again")
+            .disabled(!session.canRefresh)
         }
     }
 
@@ -103,21 +128,47 @@ struct CharacterBrowser: View {
     }
 }
 
-/// What the page says with no character selected. Painted it is on a panel, in the panel's own inks: the system's grays
-/// are lost on a painted ground.
+/// The width of the list of characters. At the accessibility text sizes it is wide enough for a long word of a name,
+/// such as "Bartholomew", which broke in the usual width (#246).
+private struct SidebarWidth: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        content.navigationSplitViewColumnWidth(min: isLarge ? 320 : 240, ideal: isLarge ? 400 : 280)
+    }
+}
+
+/// What the page says with no character selected, below the player's ID card once there is one. Painted it is on a
+/// panel, in the panel's own inks: the system's grays are lost on a painted ground.
 private struct EmptyPage: View {
     private static let title = "No Character Selected"
     private static let symbol = "person.crop.rectangle.stack"
 
+    /// The player's ID card, shown in place of the symbol once a refresh has read it.
+    let card: Data?
     let message: String
     @Environment(\.skin) private var skin
 
     var body: some View {
         if skin.id == .flat {
-            ContentUnavailableView(Self.title, systemImage: Self.symbol, description: Text(message))
+            ContentUnavailableView {
+                if let card {
+                    OrganizedPlayCardView(pdf: card).frame(maxWidth: 420).padding(.bottom, 12)
+                    Text(Self.title)
+                } else {
+                    Label(Self.title, systemImage: Self.symbol)
+                }
+            } description: {
+                Text(message)
+            }
         } else {
             VStack(spacing: 10) {
-                Image(systemName: Self.symbol).font(.largeTitle)
+                if let card {
+                    OrganizedPlayCardView(pdf: card).frame(maxWidth: 420).padding(.bottom, 12)
+                } else {
+                    Image(systemName: Self.symbol).font(.largeTitle)
+                }
                 Text(Self.title).font(.title2.bold())
                 Text(message).font(.callout).quiet()
             }
@@ -181,14 +232,20 @@ private struct StatusText: View {
     var body: some View {
         HStack(spacing: 8) {
             if store.isRefreshing {
-                ProgressView().controlSize(.small)
-                Text("Reading paizo.com…").lineLimit(1)
+                RefreshProgressView(progress: store.refreshProgress)
+                // What the calls wait on, when they do, so a slow paizo.com doesn't look like a hung app.
+                Text(store.refreshProgress?.note ?? "Reading paizo.com…").lineLimit(1)
             } else if let error = store.errorMessage {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 // Never cut short: a site-change message ends with where to find an update.
                 Text(error)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
+            } else if let count = store.boonDownload {
+                ProgressView(value: Double(count.done), total: Double(max(count.total, 1)))
+                    .frame(width: 120)
+                    .accessibilityLabel("Downloading boons")
+                Text(store.refreshProgress?.note ?? "Downloading boons: \(count.done) of \(count.total)").lineLimit(1)
             } else if let date = store.lastRefresh {
                 Text("Read \(date, format: .relative(presentation: .named))").lineLimit(1)
             }
@@ -211,6 +268,23 @@ private struct DemoControls: View {
                     .lineLimit(1)
                     .accessibilityShowsLargeContentViewer()
             }
+        }
+    }
+}
+
+/// A refresh's progress (R1.18): a bar that fills as paizo.com's answers come back, or a spinner before the first
+/// request is known and for an account that reads nothing.
+private struct RefreshProgressView: View {
+    let progress: RefreshProgress?
+
+    var body: some View {
+        if let progress, progress.expected > 0 {
+            ProgressView(value: progress.fraction)
+                .frame(width: 120)
+                .accessibilityLabel("Reading paizo.com")
+                .accessibilityValue("\(progress.answered) of \(progress.expected) requests")
+        } else {
+            ProgressView().controlSize(.small)
         }
     }
 }

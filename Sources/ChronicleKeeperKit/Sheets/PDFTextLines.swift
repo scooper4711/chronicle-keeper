@@ -7,8 +7,8 @@ import PDFKit
 /// sheet has none (design.md, "Reading a chronicle sheet").
 public enum PDFTextLines {
     public static func lines(of pdf: Data) -> [RecognizedLine] {
-        guard let page = PDFDocument(data: pdf)?.page(at: 0) else { return [] }
-        return runs(on: page) + formValues(on: page)
+        guard let document = PDFDocument(data: pdf), let page = document.page(at: 0) else { return [] }
+        return withExtendedLifetime(document) { runs(on: page) + formValues(on: page) }
     }
 
     /// The page's text as runs of words on one line with no wide gap between them. PDFKit's own lines run the

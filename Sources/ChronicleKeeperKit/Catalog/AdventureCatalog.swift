@@ -1,18 +1,6 @@
 import Foundation
-
-/// A published adventure as a catalog names it, before the app works out its code and kind.
-public struct PublishedAdventure: Hashable, Sendable {
-    public let campaign: Campaign
-    public let title: String
-    public var levelRange: LevelRange?
-    public var isRepeatable = false
-    public var coverArt: URL?
-
-    public init(campaign: Campaign, title: String) {
-        self.campaign = campaign
-        self.title = title
-    }
-}
+import struct OrganizedPlay.PublishedAdventure
+import PublishedAdventures
 
 /// An adventure a character might play.
 public struct AdventureEntry: Hashable, Sendable, Identifiable {
@@ -22,8 +10,12 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
     /// "6-04", "Quest 15", "Bounty 19", or empty when the title has no number.
     public let code: String
     public let title: String
+    /// The title as the app shows it, by which a list is in order.
+    public let shownTitle: String
     public let kind: AdventureKind
-    public let levelRange: LevelRange?
+    /// For a session's adventure, what its description or the shipped table says; `AdventureCatalog` gives it the
+    /// levels its session was reckoned with.
+    public internal(set) var levelRange: LevelRange?
     public var isRepeatable: Bool
     /// Where the cover is, for an adventure a catalog knows or whose cover was looked up.
     public var coverArt: URL?
@@ -38,24 +30,31 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
         productID = reference.productID
         code = AdventureClassifier.code(of: reference) ?? ""
         title = reference.title
+        shownTitle = AdventureTitle.shown(reference.title)
         nameKey = AdventureTitle.nameKey(reference.title)
         kind = AdventureClassifier.kind(of: reference)
-        levelRange = AdventureClassifier.levelRange(of: reference)
+        levelRange = AdventureLevels.range(of: reference, in: campaign, table: .bundled)
         isRepeatable = kind.isRepeatable
         coverArt = nil
     }
 
     public init(published adventure: PublishedAdventure) {
         let reference = AdventureReference(productID: "", title: adventure.title, summary: "")
-        campaign = adventure.campaign
+        campaign = Campaign(code: adventure.campaign.shortName)
         productID = ""
         code = AdventureClassifier.code(of: reference) ?? ""
         title = adventure.title
+        shownTitle = AdventureTitle.shown(adventure.title)
         nameKey = AdventureTitle.nameKey(adventure.title)
         kind = AdventureClassifier.kind(ofPublished: adventure.title)
-        levelRange = adventure.levelRange
+        levelRange = adventure.levelRange.map(LevelRange.init)
         isRepeatable = adventure.isRepeatable || kind.isRepeatable
         coverArt = adventure.coverArt
+    }
+
+    /// Whether both have the same number in the same campaign, which levels need: a name can be alike by chance.
+    func hasSameNumber(as other: AdventureEntry) -> Bool {
+        campaign == other.campaign && !code.isEmpty && code == other.code
     }
 
     /// Whether a session was this adventure.
@@ -88,7 +87,13 @@ public struct AdventureCatalog: Sendable {
     }
 
     public init(roster: CharacterRoster, covers: [String: URL] = [:]) {
-        self.init(sessions: roster.characters.flatMap { $0.sessions.map(\.session) }, covers: covers)
+        let played = roster.characters.flatMap(\.sessions).map { progress in
+            var entry = progress.session.adventureEntry
+            entry.levelRange = progress.levels
+            entry.coverArt = covers[entry.id]
+            return entry
+        }
+        entries = Self.merged(published: [], own: played)
     }
 
     /// Entries whose title or code contains the text, in the given campaign or all of them.
@@ -108,69 +113,14 @@ public struct AdventureCatalog: Sendable {
         for entry in published + own where !kept.contains(where: entry.isSameAdventure) {
             kept.append(entry)
         }
-        return kept.sorted(by: isBefore)
-    }
-
-    /// By campaign, in the sidebar's order, then by title, numbers in order ("#6-04" before "#6-10").
-    private static func isBefore(_ first: AdventureEntry, _ second: AdventureEntry) -> Bool {
-        if first.campaign.sortOrder != second.campaign.sortOrder {
-            return first.campaign.sortOrder < second.campaign.sortOrder
-        }
-        return first.title.localizedStandardCompare(second.title) == .orderedAscending
+        // By campaign, in the sidebar's order, then by the title shown, numbers in order ("#6-04" before "#6-10").
+        return kept.sorted(using: [
+            KeyPathComparator(\.campaign.sortOrder), KeyPathComparator(\.shownTitle, comparator: .localizedStandard)
+        ])
     }
 }
 
 extension PlayedSession {
     /// The adventure the session played, as "Who can play…?" lists it.
     public var adventureEntry: AdventureEntry { AdventureEntry(reference: adventure, campaign: campaign) }
-}
-
-/// Compares the names adventures go by, which the Sessions tab and a catalog spell differently.
-public enum AdventureTitle {
-    /// Whether two titles name one adventure: the same words, or one title's words inside the other's, as in
-    /// "Adventure: Battle for Nova Rush" and "Starfinder Free RPG Day: Battle for Nova Rush". A short name has to
-    /// match whole, so that "Abduction" isn't found inside a longer title.
-    static func isSameName(_ first: String, _ second: String) -> Bool {
-        isSameKey(nameKey(first), nameKey(second))
-    }
-
-    /// The same, for two titles' name keys.
-    static func isSameKey(_ first: String, _ second: String) -> Bool {
-        let keys = [first, second].sorted { $0.count < $1.count }
-        guard !keys[0].isEmpty else { return false }
-        return keys[0] == keys[1] || (keys[0].count >= shortestNameInsideAnother && keys[1].contains(keys[0]))
-    }
-
-    static let shortestNameInsideAnother = 12
-
-    /// The words that name the adventure, run together: "Intro to the Year of Battle’s Spark" on the Sessions tab
-    /// and "#7-01: Intro: Year of Battle's Spark" in a catalog both become "yearofbattlesspark".
-    static func nameKey(_ title: String) -> String {
-        let folded = withoutEvent(title).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            .replacing(apostrophePattern, with: "")
-            .replacing(seasonCodePattern, with: " ")
-        let words = folded.split { !$0.isLetter && !$0.isNumber }.map(String.init)
-        return words.filter { !fillerWords.contains($0) }.joined()
-    }
-
-    /// The title without the event it was played at. The Sessions tab titles a convention's session "#2-00: The
-    /// King in Thorns - [PaizoCon 2024] PFS(2ed) #2-00: The King in Thorns"; the event is no part of the
-    /// adventure's name, and is never sent to a catalog.
-    static func withoutEvent(_ title: String) -> String {
-        title.replacing(eventPattern, with: "")
-    }
-
-    /// Words that say what kind of product it is, or that one spelling has and another leaves out.
-    static let fillerWords: Set<String> = [
-        "pathfinder", "starfinder", "society", "scenario", "adventure", "intro", "to", "the",
-        "pfs", "pfs1", "pfs2", "sfs", "sfs1", "sfs2", "2ed"
-    ]
-
-    // Regex is not Sendable, but these literals are never mutated, so sharing them is safe.
-
-    nonisolated(unsafe) private static let apostrophePattern = /['’]/
-    /// "#7-01" or "7–01": the number is compared as the code, not as part of the name.
-    nonisolated(unsafe) private static let seasonCodePattern = /#?\d+[-–]\d+/
-    /// " - [PaizoCon 2024] …" to the end of the title.
-    nonisolated(unsafe) private static let eventPattern = /\s+-\s+\[.*$/
 }

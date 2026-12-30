@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PaintedSkins
 import SwiftUI
 
@@ -42,7 +43,7 @@ struct SessionDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .skinnedPage()
-            .navigationTitle(progress.session.adventure.title)
+            .navigationTitle(progress.session.adventure.shownTitle)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -79,7 +80,7 @@ struct SessionHeader: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 14) {
                 if let cover { CoverArt(url: cover, width: 72) }
-                Text(session.adventure.titleWithLevels)
+                Text(progress.titleWithLevels)
                     .font(.title2.bold())
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -140,10 +141,24 @@ struct SessionFacts: View {
             SessionFact("Adventure", text: SessionFactText.adventure(progress))
             SessionFact(
                 "Level", text: SessionFactText.level(progress),
-                note: progress.isOutOfLevelRange ? SessionExplanation.heldChronicle(progress) : "")
-            SessionFact("Track", note: TrackExplanation.of(progress.trackSource)) { cells.trackMenu }
+                note: SessionExplanation.heldChronicle(progress))
+            SessionFact("Track", note: TrackExplanation.of(progress.trackSource)) { cells.trackButton }
+            if !progress.offeredPregenLevels.isEmpty {
+                SessionFact("Played As") {
+                    PlayedAsMenu(progress: progress, record: cells.record, store: cells.store)
+                }
+            }
+            if CreditTimingMenu.offers(progress) {
+                SessionFact("Applies") {
+                    CreditTimingMenu(progress: progress, record: cells.record, store: cells.store)
+                }
+            }
             SessionFact("XP", text: SessionFactText.xp(progress), note: SessionExplanation.xp(progress))
-            SessionFact("Progress") { progressBar }
+            if progress.waitsForLevel == nil {
+                SessionFact("Progress") { progressBar }
+            } else {
+                SessionFact("Progress", text: "Not applied yet")
+            }
             if !SessionFactText.reputation(session).isEmpty {
                 SessionFact("Reputation", text: SessionFactText.reputation(session))
             }

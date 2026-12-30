@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// An adventure as a session row links to it.
 public struct AdventureReference: Hashable, Codable, Sendable {
@@ -16,12 +17,8 @@ public struct AdventureReference: Hashable, Codable, Sendable {
 }
 
 extension AdventureReference {
-    /// The title with the levels it is for after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
-    /// title when its levels aren't known.
-    public var titleWithLevels: String {
-        guard let range = AdventureClassifier.levelRange(of: self) else { return title }
-        return "\(title) (\(range.shortText))"
-    }
+    /// The title as the app shows it (`AdventureTitle.shown`).
+    public var shownTitle: String { AdventureTitle.shown(title) }
 }
 
 /// The Points column: Achievement Points and GM credit.
@@ -69,6 +66,12 @@ public struct PlayedSession: Hashable, Codable, Sendable, Identifiable {
     /// a character on paizo.com, so anything the user keeps for a session (a chronicle sheet, a correction) is
     /// filed under this and the character number.
     public var keyWithinCharacter: String { unreportedKey ?? "\(eventCode)#\(sessionNumber)" }
+
+    /// The key this session had before #116, when a number paizo.com writes with commas ("1,234,567") read as 0;
+    /// nil for a number below 1,000, which has no comma.
+    public var keyReadAsZero: String? {
+        isReported && sessionNumber >= 1_000 ? "\(eventCode)#0" : nil
+    }
 
     /// Whether paizo.com lists the session.
     public var isReported: Bool { unreportedID == nil }

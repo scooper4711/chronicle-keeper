@@ -6,14 +6,16 @@ class DemoAppTestCase: XCTestCase {
     private(set) var app: XCUIApplication!
     /// Launch arguments a test case adds to `-demo`, such as a text size.
     var extraLaunchArguments: [String] { [] }
+    /// What shows that the demo account is there.
+    var firstText: String { "Valeria Stonebrook" }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
-        app.launchArguments = ["-demo"] + extraLaunchArguments
+        app.launchArguments = ["-demo", "-resetCharacterList"] + extraLaunchArguments
         app.launch()
-        XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].firstMatch.waitForExistence(timeout: 30),
+        XCTAssertTrue(app.staticTexts[firstText].firstMatch.waitForExistence(timeout: 30),
                       "the demo characters did not load: \(app.debugDescription)")
     }
 
@@ -37,6 +39,15 @@ class DemoAppTestCase: XCTestCase {
         for _ in 0..<6 where !element.exists || element.frame.midY > lowestMiddle {
             app.swipeUp(velocity: .slow)
         }
+    }
+
+    /// Taps the back button of the page whose title begins with `title`: the first button of its bar. iOS 18 gives the
+    /// button no identifier, its own title is whatever fits, and the order of the bars differs under an iPad's sheet.
+    /// The caller checks where it landed.
+    @MainActor
+    func goBack(from title: String) {
+        let bar = app.navigationBars.matching(NSPredicate(format: "identifier BEGINSWITH %@", title)).firstMatch
+        bar.buttons.firstMatch.tap()
     }
 
     /// Writes the screen in portrait and in landscape to SCREENSHOT_DIR, when it is set, then turns the device back

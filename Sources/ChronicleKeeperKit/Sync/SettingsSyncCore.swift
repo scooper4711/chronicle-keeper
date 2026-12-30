@@ -7,6 +7,10 @@ public struct SyncLedger: Codable, Sendable {
     public var engineState: CKSyncEngine.State.Serialization?
     /// Per character number: the server's last copy (its system fields) and the settings both sides agreed on.
     public var entries: [String: Entry] = [:]
+    /// While the user's deletion of the app's iCloud data pauses syncing, nothing goes up until they turn it back on
+    /// (#300). The file has it only then, so it is otherwise as 1.5.0 writes it, which drops this when it saves.
+    var pause: SyncPause?
+    var isPaused: Bool { pause != nil }
 
     public struct Entry: Codable, Sendable, Equatable {
         public var systemFields: Data?
@@ -31,6 +35,16 @@ public struct SyncLedger: Codable, Sendable {
     }
 
     public init() {}
+
+    /// The engine's state is Apple's, and its bytes aren't promised across OS versions. When it doesn't decode, only
+    /// it is lost: the engine then fetches everything, and each record merges with what was really agreed.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        engineState = try? container.decodeIfPresent(CKSyncEngine.State.Serialization.self, forKey: .engineState)
+        entries = try container.decode([String: Entry].self, forKey: .entries)
+        // A pause in words this build doesn't know is a pause all the same.
+        if container.contains(.pause) { pause = (try? container.decode(SyncPause.self, forKey: .pause)) ?? .said }
+    }
 }
 
 /// iCloud refused to keep a character's settings, for a reason that trying again won't fix.
@@ -44,9 +58,15 @@ public struct SettingsSyncError: Error, Equatable, LocalizedError {
 /// what a save leaves behind, and which record goes up.
 public struct SettingsSyncCore: Sendable {
     public private(set) var ledger: SyncLedger
+    /// Whether the next sign-in may be the engine meeting the account for the first time, rather than a new account.
+    private var startedWithoutEngineState: Bool
+    /// Characters whose record on the server this build can't read, such as a ledger saved by a newer version.
+    /// Sending this device's copy would overwrite it, so they aren't sent until the app is updated.
+    var unreadable: Set<String> = []
 
     public init(ledger: SyncLedger = SyncLedger()) {
         self.ledger = ledger
+        startedWithoutEngineState = ledger.engineState == nil
     }
 
     /// The outcome of merging a server record: the settings to keep here, and whether they must go back up.
@@ -106,10 +126,42 @@ public struct SettingsSyncCore: Sendable {
         ledger.entries[number]?.systemFields = nil
     }
 
-    /// Another iCloud account, or the user deleted the app's iCloud data: nothing the server held is known now.
-    /// The settings here stay, and go up again in full.
+    /// Another iCloud account, or the app's iCloud data was deleted: nothing the server held is known now. The settings
+    /// here stay, and go up again in full unless syncing is paused.
     public mutating func forgetServer() {
+        let pause = ledger.pause
         ledger = SyncLedger()
+        ledger.pause = pause
+        unreadable = []
+    }
+
+    /// The user deleted the app's iCloud data, which must stay deleted until they say otherwise.
+    mutating func pause() {
+        ledger.pause = .unsaid
+        forgetServer()
+    }
+
+    /// The user closed the alert about the pause.
+    mutating func pauseSaid() {
+        if ledger.isPaused { ledger.pause = .said }
+    }
+
+    mutating func resume() {
+        ledger.pause = nil
+        forgetServer()
+    }
+
+    /// What may go up of what asks to: nothing while syncing is paused, and no character whose record on the server
+    /// this build can't read. Everything that goes up passes here.
+    func allowed(_ upload: SyncUpload) -> SyncUpload {
+        guard !ledger.isPaused else { return SyncUpload() }
+        return SyncUpload(makesZone: upload.makesZone, numbers: upload.numbers.filter { !unreadable.contains($0) })
+    }
+
+    /// The engine reports a sign-in. One that started without its state knows no account, so it may report the account
+    /// that was there all along: what was agreed with it stays. Any other sign-in forgets the server.
+    public mutating func signedIn() {
+        if startedWithoutEngineState { startedWithoutEngineState = false } else { forgetServer() }
     }
 
     public mutating func setEngineState(_ state: CKSyncEngine.State.Serialization) {

@@ -1,5 +1,6 @@
 import ChronicleKeeperKit
 import SwiftUI
+import TablesideShared
 
 /// An adventure's cover, title, campaign and levels.
 struct AdventureEntryRow: View {
@@ -10,7 +11,7 @@ struct AdventureEntryRow: View {
         HStack(spacing: 10) {
             CoverArt(url: entry.coverArt, width: coverWidth)
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title)
+                Text(entry.shownTitle)
                 Text(AdventureEntryText.details(of: entry)).font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -29,23 +30,54 @@ enum AdventureEntryText {
     }
 }
 
-/// An adventure's cover in a book's proportions, or a plain book while it loads and for one without a cover.
+/// An adventure's cover, whole, in a book-shaped space, or a plain book while it loads and for one without a cover.
 struct CoverArt: View {
     let url: URL?
     let width: CGFloat
+    @State private var image: Image?
 
     var body: some View {
-        AsyncImage(url: url) { image in
-            image.resizable().scaledToFill()
-        } placeholder: {
-            ZStack {
-                Rectangle().fill(.quaternary)
+        ZStack {
+            if let image {
+                // Shown whole and square: Paizo's Community Use Policy forbids cropping a cover, and that
+                // includes rounding its corners.
+                image.resizable().scaledToFit()
+            } else {
+                RoundedRectangle(cornerRadius: 3).fill(.quaternary)
                 Image(systemName: "book.closed").font(.system(size: width * 0.4)).foregroundStyle(.tertiary)
             }
         }
         .frame(width: width, height: width * 1.3)
-        .clipShape(RoundedRectangle(cornerRadius: 3))
         .accessibilityHidden(true)
+        .task(id: url) {
+            // A new adventure shows the placeholder until its own cover comes, not the last one's.
+            image = nil
+            image = await CoverLoader.image(at: url)
+        }
+    }
+}
+
+/// Loads covers in a session that names the app, as every request to an outside service must (#198). `AsyncImage`
+/// would send the system's default User-Agent. The session keeps covers it has loaded, so they aren't asked for at each
+/// launch, but no cookies: the image servers have no use for any.
+private enum CoverLoader {
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.httpCookieStorage = nil
+        configuration.httpAdditionalHeaders = [
+            "User-Agent": TablesideUserAgent.forRunningApp(named: "ChronicleKeeper")
+        ]
+        return URLSession(configuration: configuration)
+    }()
+
+    static func image(at url: URL?) async -> Image? {
+        guard let url, let (data, response) = try? await session.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        #if canImport(AppKit)
+        return NSImage(data: data).map(Image.init(nsImage:))
+        #else
+        return UIImage(data: data).map(Image.init(uiImage:))
+        #endif
     }
 }
 

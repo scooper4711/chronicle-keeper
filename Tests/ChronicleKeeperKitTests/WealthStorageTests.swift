@@ -176,7 +176,8 @@ struct WealthMergeTests {
     }
 
     @Test func aPurchaseEditedHereWinsOverTheSamePurchaseThere() {
-        var mine = purchase("x"), theirs = purchase("x")
+        var mine = purchase("x")
+        var theirs = purchase("x")
         mine.quantity = 3
         theirs.name = "Renamed"
         let merged = WealthMerge.merge(

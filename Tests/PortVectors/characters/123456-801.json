@@ -1,0 +1,50 @@
+{
+  "boons" : [
+
+  ],
+  "campaign" : "SFS1",
+  "claimableRewards" : [
+    {
+      "faction" : "Acquisitives",
+      "offers" : [
+        "Purveyor of Fortunes (Acquisitives)"
+      ],
+      "reason" : "You have 10 reputation with Acquisitives; it takes 5",
+      "sessionIDs" : [
+
+      ]
+    }
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 0,
+    "balance" : 1500,
+    "currency" : "gold",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          }
+        ],
+        "place" : "start"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 0,
+    "xpIntoLevel" : 0,
+    "xpPerLevel" : 3
+  },
+  "name" : "Kessa Brightwater",
+  "number" : "123456-801",
+  "sessions" : [
+
+  ]
+}

@@ -10,7 +10,8 @@ enum UnreportedFactory {
 
     /// What a sheet of #6-05, played after the fixture's session, is taken to say.
     static func reading(
-        code: String? = "6-05", eventCode: String? = nil, _ change: (inout SheetReading) -> Void = { _ in }
+        code: String? = "6-05", eventCode: String? = nil,
+        _ change: (inout SheetReading) -> Void = { _ in /* As read. */ }
     ) -> SheetReading {
         var reading = SheetReading()
         reading.code = code
@@ -106,8 +107,11 @@ extension UnreportedStoreTesting {
         return ChronicleLibrary(folder: folder, isInICloud: isInICloud)
     }
 
-    func store(_ account: AccountBox, library: ChronicleLibrary? = nil) async -> CharacterStore {
-        let store = CharacterStore(repository: InMemoryCharacterRepository()) { account.value }
+    func store(
+        _ account: AccountBox, library: ChronicleLibrary? = nil,
+        repository: any CharacterRepository = InMemoryCharacterRepository()
+    ) async -> CharacterStore {
+        let store = CharacterStore(repository: repository) { account.value }
         await store.refresh()
         store.useChronicleLibrary(library ?? self.library())
         return store

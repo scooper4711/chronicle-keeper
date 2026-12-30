@@ -1,0 +1,34 @@
+{
+  "table": [
+    {"campaign": "PFS2", "name": "PFS2 1-15: A Garden in Bloom", "lowest": 1, "highest": 4},
+    {"campaign": "SFS2", "name": "SFS2 1-15: A Ruin Underground", "lowest": 3, "highest": 4},
+    {"campaign": "PFS2", "name": "PFS2 2-02: One Half", "lowest": 1, "highest": 4},
+    {"campaign": "PFS2", "name": "PFS2 2-02: The Other Half", "lowest": 5, "highest": 8},
+    {"campaign": "PFS2", "name": "PFS2 2-04: The Same Twice (Champion)", "lowest": 5, "highest": 8},
+    {"campaign": "PFS2", "name": "PFS2 2-04: The Same Twice (Soldier)", "lowest": 5, "highest": 8},
+    {"campaign": "PFS2", "name": "PFS2 7-01: Intro: Year of Tests", "lowest": 1, "highest": 2},
+    {"campaign": "PFS2", "name": "PFS2 Quest (Series 2) #14: The Lost Ledger", "lowest": 3, "highest": 6},
+    {"campaign": "PFS2", "name": "PF2 Bounty 19: A Ferry at Dawn", "lowest": 1, "highest": 1},
+    {"campaign": "PFS2", "name": "PF2 Adventure: The Long Road Home", "lowest": 5, "highest": 7},
+    {"campaign": "PFS2", "name": "PFS2 2-05: Nobody Knows"}
+  ],
+  "sessions": [
+    {"why": "a season and number", "title": "#1-15: A Garden in Bloom", "campaign": "PFS2", "summary": "", "lowest": 1, "highest": 4},
+    {"why": "the same number in another campaign", "title": "SFS2 #1-15: A Ruin Underground", "campaign": "SFS2", "summary": "", "lowest": 3, "highest": 4},
+    {"why": "the first season's long title", "title": "Starfinder Society Scenario #1-15: A Ruin Underground", "campaign": "SFS2", "summary": "", "lowest": 3, "highest": 4},
+    {"why": "a campaign whose table doesn't have the number", "title": "#1-15: A Garden in Bloom", "campaign": "SFS1", "summary": ""},
+    {"why": "the number decides, not the name", "title": "#1-15: Another Name", "campaign": "PFS2", "summary": "", "lowest": 1, "highest": 4},
+    {"why": "a quest", "title": "Quest (Series 2) #14: The Lost Ledger", "campaign": "PFS2", "summary": "", "lowest": 3, "highest": 6},
+    {"why": "a bounty, for a single level", "title": "Bounty #19: A Ferry at Dawn", "campaign": "PFS2", "summary": "", "lowest": 1, "highest": 1},
+    {"why": "an intro, which only the catalog numbers", "title": "Intro to the Year of Tests", "campaign": "PFS2", "summary": "", "lowest": 1, "highest": 2},
+    {"why": "no number, the whole name", "title": "Adventure: The Long Road Home", "campaign": "PFS2", "summary": "", "lowest": 5, "highest": 7},
+    {"why": "no number, a name that only contains the adventure's", "title": "The Long Road Home, Part 2", "campaign": "PFS2", "summary": ""},
+    {"why": "no number, a part of the name", "title": "The Long Road", "campaign": "PFS2", "summary": ""},
+    {"why": "two adventures of different levels share the number", "title": "#2-02: One Half", "campaign": "PFS2", "summary": ""},
+    {"why": "two adventures of the same levels share the number", "title": "#2-04: The Same Twice", "campaign": "PFS2", "summary": "", "lowest": 5, "highest": 8},
+    {"why": "the table has no levels for it", "title": "#2-05: Nobody Knows", "campaign": "PFS2", "summary": ""},
+    {"why": "paizo.com's description wins", "title": "#1-15: A Garden in Bloom", "campaign": "PFS2", "summary": "A Pathfinder Society Scenario designed for 3rd- through 6th-level characters.", "lowest": 3, "highest": 6},
+    {"why": "a description without levels", "title": "#1-15: A Garden in Bloom", "campaign": "PFS2", "summary": "A Pathfinder Society Scenario.", "lowest": 1, "highest": 4},
+    {"why": "a campaign outside the four", "title": "#1-15: A Garden in Bloom", "campaign": "ACG", "summary": ""}
+  ]
+}

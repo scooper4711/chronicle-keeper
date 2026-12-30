@@ -18,8 +18,9 @@ jobs:
     # Pull requests from forks never reach the self-hosted Mac mini, because the repo is public.
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-26' || 'mac-mini' }}
     # The job runs the iPad UI tests in the Simulator. A hung job would otherwise hold one of the mini's two CI slots
-    # for six hours.
-    timeout-minutes: 30
+    # for six hours. 45, not 30: on the faster Mac the whole job takes about 24 minutes (the UI tests 16), and on a
+    # busy Mac mini the UI tests alone passed 22, so two runs on 12-22 hit the old limit with no test failing.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,6 +52,18 @@ jobs:
           command -v swiftlint >/dev/null || brew install swiftlint
           swiftlint --strict --quiet
 
+      # A module over 5,000 lines of code fails, or one past its own ceiling in code-lines.tsv.
+      - name: Check the size of each module
+        run: |
+          swift package resolve
+          ruby .build/checkouts/tabletop-kit/scripts/code-lines.rb
+
+      - name: Test the Android bundle's packer
+        run: scripts/test-make-android-bundle.py
+
+      - name: Test the check of the notices' size
+        run: scripts/test-check-notices.py
+
       - name: Test with coverage gate
         run: scripts/coverage.sh
 
@@ -63,6 +76,10 @@ jobs:
       - name: Build the app bundle
         run: scripts/build-app.sh
 
+      # The app's build has just imported the items.
+      - name: Test the license notices
+        run: scripts/test-notices.sh
+
       - name: Build the iPhone and iPad app
         run: |
           xcodebuild -project ios/ChronicleKeeper.xcodeproj -scheme ChronicleKeeper-iOS \
@@ -70,7 +87,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tail -n 3
 
       - name: Run the iPad UI tests
-        run: scripts/run-uitests.sh iPad
+        run: make uitest
 
       # The screen recordings and logs show what a test saw when it failed; xcodebuild's log often doesn't say.
       - name: Upload the UI test results
@@ -80,3 +97,38 @@ jobs:
           name: ui-test-results
           path: ios/build/UITests.xcresult
           retention-days: 7
+
+  sonar:
+    name: SonarCloud Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    # Signs in to SonarCloud with GitHub's OIDC token, so there is no secret to keep. Pull requests from forks get
+    # no OIDC token.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Download coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: coverage
+
+      - name: Sign in to SonarCloud
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        with:
+          args: >
+            -Dsonar.organization=${{ steps.auth.outputs.organization }}
+            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}

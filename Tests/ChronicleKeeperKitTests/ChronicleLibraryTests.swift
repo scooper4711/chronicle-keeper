@@ -145,6 +145,8 @@ struct ChronicleLibraryTests {
         #expect(await library.waitUntilOnDevice(url, timeout: .zero))
     }
 
+    // The app's own limit, not a shorter one: on a busy runner the arrival can wait more than ten seconds for its turn
+    // among the other tests (#147).
     @Test func waitingForASheetEndsWhenItArrives() async throws {
         let library = ChronicleLibrary(folder: temporaryChronicleFolder(), isInICloud: true)
         let url = sheet(in: library)
@@ -152,7 +154,7 @@ struct ChronicleLibraryTests {
             try await Task.sleep(for: .milliseconds(100))
             try library.save(chronicleBytes, to: url)
         }
-        #expect(await library.waitUntilOnDevice(url, timeout: .seconds(10)))
+        #expect(await library.waitUntilOnDevice(url))
         try await arrival.value
     }
 
@@ -205,5 +207,24 @@ struct ChronicleLibraryTests {
     @Test(arguments: [("A/B: C", "A-B- C"), (" ..Hidden. ", "Hidden"), ("", "File")])
     func namesAreSafeForFiles(name: String, expected: String) {
         #expect(DocumentFileName.of(name) == expected)
+    }
+
+    @Test func aLongBoonNameIsCutWhereItWasBefore() {
+        let name = "Boon of the Lantern Lodge Vol. 2 " + String(repeating: "x", count: 120)
+        #expect(DocumentFileName.of(name) == String(name.prefix(120)))
+    }
+
+    @Test(arguments: [
+        ("Valeria.pdf", "Valeria.pdf"), ("A/B: C.json", "A-B- C.json"), (" .pdf", "File.pdf"),
+        ("sheet.pdf/", "sheet.pdf"),
+        (String(repeating: "v", count: 200) + ".PDF", String(repeating: "v", count: 116) + ".PDF")
+    ])
+    func aFileKeepsItsExtension(name: String, expected: String) {
+        #expect(DocumentFileName.keepingExtension(name) == expected)
+    }
+
+    @Test func aNameWithoutAnExtensionIsCleanedAsBefore() {
+        let name = String(repeating: "w", count: 130)
+        #expect(DocumentFileName.keepingExtension(name) == DocumentFileName.of(name))
     }
 }

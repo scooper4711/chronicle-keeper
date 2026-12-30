@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -26,7 +27,7 @@ struct UnreportedSessionTests {
     }
 
     @Test func itsXPCountsTowardTheLevelRightAway() {
-        let sheets = ["a": UnreportedFactory.reading(), "b": UnreportedFactory.reading(code: "6-06")]
+        let sheets = ["a": UnreportedFactory.reading(), "b": UnreportedFactory.reading(code: "6-08")]
         let record = valeria(sheets)
         #expect(record.level.xp == 12)
         #expect(record.level.level == 2)
@@ -59,8 +60,24 @@ struct UnreportedSessionTests {
         let pips = UnreportedFactory.pipsSession("#6-05: Ashes Over Highhelm", eventCode: "9")
         let record = valeria(["a": UnreportedFactory.reading()], sessions: [SessionFactory.session(), pips])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.adventure.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (1–4)")
         #expect(unreported.session.adventure.productID == pips.adventure.productID)
+    }
+
+    /// The levels a sheet got from Warhorn are named as such, unless the app or a session on paizo.com has them.
+    @Test(arguments: [("99-01", true), ("6-05", false)])
+    func aSheetsLevelsFromTheCatalogAreWarhorns(code: String, areWarhorns: Bool) throws {
+        let reading = UnreportedFactory.reading {
+            $0.code = code
+            $0.title = "#\(code): A Novelty"
+            $0.levels = LevelRange(lowest: 1, highest: 4)
+        }
+        let unreported = try #require(valeria(["a": reading]).sessions.first)
+        #expect(unreported.levels == LevelRange(lowest: 1, highest: 4))
+        #expect(unreported.hasWarhornsLevels == areWarhorns)
+        let pips = UnreportedFactory.pipsSession("#\(code): A Novelty", eventCode: "9")
+        let named = try #require(valeria(["a": reading], sessions: [SessionFactory.session(), pips]).sessions.first)
+        #expect(!named.isReported && !named.hasWarhornsLevels)
     }
 
     /// The name and levels a catalog gave: a sheet played below its adventure's levels is held like any session.
@@ -71,7 +88,7 @@ struct UnreportedSessionTests {
         }
         let record = valeria(["a": named])
         let unreported = try #require(record.sessions.first)
-        #expect(unreported.session.adventure.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
+        #expect(unreported.titleWithLevels == "#6-05: Ashes Over Highhelm (5–8)")
         #expect(unreported.isOutOfLevelRange)
         #expect(unreported.xpLost == 4)
         #expect(record.level.xp == 4)
@@ -85,7 +102,7 @@ struct UnreportedSessionTests {
 
     @Test func theSheetAddedLastIsListedFirstAmongSheetsOfOneDay() {
         let dayBefore = Date(timeIntervalSince1970: 1_780_300_000)
-        let earlier = UnreportedFactory.reading(code: "6-06") { $0.addedAt = dayBefore }
+        let earlier = UnreportedFactory.reading(code: "6-08") { $0.addedAt = dayBefore }
         let record = valeria(["z": earlier, "a": UnreportedFactory.reading()])
         #expect(record.sessions.map(\.id) == ["unreported/a", "unreported/z", "1234#1#Valeria Stonebrook"])
     }
@@ -127,7 +144,7 @@ struct UnreportedSessionTests {
         let ledger = WealthLedger(record: roster.characters[0])
         let group = try #require(ledger.groups.last)
         #expect(group.id == "unreported/a")
-        #expect(group.lines.map(\.amount) == [1_400, -50])
+        #expect(group.lines.map(\.amount) == [1_400, 0, -50])
         #expect(ledger.balance == 1_500 + 1_400 - 50)
         #expect(ledger.adventuresWithoutGold == 1)
     }
@@ -180,7 +197,7 @@ struct UnreportedSessionTests {
     @Test func aRangesSummaryReadsBackAsTheRange() {
         for range in [LevelRange(lowest: 1, highest: 4), LevelRange(lowest: 5, highest: 5)] {
             let adventure = AdventureReference(productID: "", title: "#1-01", summary: range.summaryText)
-            #expect(AdventureClassifier.levelRange(of: adventure) == range)
+            #expect(DescribedLevels.levels(in: adventure.summary) == range.lowest...range.highest)
         }
     }
 

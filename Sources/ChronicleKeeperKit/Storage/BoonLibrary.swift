@@ -25,6 +25,11 @@ public struct BoonLibrary: ICloudDocumentLibrary {
         return BoonLibrary(folder: boons, isInICloud: true)
     }
 
+    /// The folder of one character's boons, named as the Boons tab names the character.
+    public func characterFolder(name: String) -> URL {
+        folder.appendingPathComponent(Self.fileName(name), isDirectory: true)
+    }
+
     /// Where each boon's PDF goes. Two boons of one character with the same name get paizo.com's reward key added,
     /// so neither replaces the other.
     public func fileURLs(for boons: [Boon]) -> [Boon.ID: URL] {
@@ -33,8 +38,7 @@ public struct BoonLibrary: ICloudDocumentLibrary {
         for boon in boons {
             let isShared = (groups["\(boon.characterName)|\(boon.name)"]?.count ?? 0) > 1
             let name = isShared ? "\(boon.name) (\(boon.id.split(separator: "/").last ?? ""))" : boon.name
-            urls[boon.id] = folder
-                .appendingPathComponent(Self.fileName(boon.characterName), isDirectory: true)
+            urls[boon.id] = characterFolder(name: boon.characterName)
                 .appendingPathComponent(Self.fileName(name) + ".pdf")
         }
         return urls

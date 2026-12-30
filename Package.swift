@@ -12,28 +12,72 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.32.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.69.0")
     ],
     targets: [
+        // The published adventures the app ships with: their numbers, names, levels and covers. It uses only the
+        // kit's types, so that it can move there when a second app wants them (#202).
+        .target(
+            name: "PublishedAdventures",
+            dependencies: [.product(name: "OrganizedPlay", package: "tabletop-kit")],
+            resources: [.copy("Resources/adventures.json")]
+        ),
         .target(
             name: "ChronicleKeeperKit",
-            dependencies: [.product(name: "SwiftSoup", package: "SwiftSoup")],
-            resources: [.copy("Resources/adventure-covers.json"), .copy("Resources/Items")]
+            dependencies: [
+                "PublishedAdventures",
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
+                .product(name: "OrganizedPlay", package: "tabletop-kit"),
+                .product(name: "PictureText", package: "tabletop-kit"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit")
+            ],
+            resources: [.copy("Resources/Items")]
+        ),
+        // The fictional account for trying the app without signing in, for App Review, screenshots and UI tests.
+        .target(
+            name: "ChronicleKeeperDemo",
+            dependencies: ["ChronicleKeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit")]
+        ),
+        // The one-time notice about sessions that count differently since the app knows more levels (#202). It can go
+        // when every player has had it.
+        .target(name: "LevelNotice", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
+        // The gold and purchases ledger (R5), apart from the rest of the UI so each package stays a size one can
+        // keep in mind (5,000 code lines; Stephen, 2026-12-22). ChronicleKeeperUI uses it, never the reverse.
+        // Chronicle Keeper's own ink and sections, which both UI targets use.
+        .target(name: "ChronicleKeeperSkinUI", dependencies: [.product(name: "PaintedSkins", package: "tabletop-kit")]),
+        .target(
+            name: "ChronicleKeeperLedgerUI",
+            dependencies: [
+                "ChronicleKeeperKit",
+                "ChronicleKeeperSkinUI",
+                .product(name: "PaintedSkins", package: "tabletop-kit")
+            ],
+            resources: [.copy("Resources/ItemIcons")]
         ),
         .target(
             name: "ChronicleKeeperUI",
             dependencies: [
-                "ChronicleKeeperKit", .product(name: "AppNotices", package: "tabletop-kit"),
+                "ChronicleKeeperKit", "PublishedAdventures", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
+                "ChronicleKeeperDemo", "LevelNotice",
+                .product(name: "AppNotices", package: "tabletop-kit"),
+                .product(name: "DocumentCapture", package: "tabletop-kit"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "PaintedSkins", package: "tabletop-kit"),
-                .product(name: "ArtPieces", package: "tabletop-kit")
+                .product(name: "ArtPieces", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit")
             ],
             resources: [
-                .copy("Resources/Factions"), .copy("Resources/ItemIcons"), .copy("Resources/SkinArt"),
+                .copy("Resources/Factions"), .copy("Resources/SkinArt"),
                 .process("Resources/Symbols.xcassets")
             ]
         ),
         // The macOS entry point; the app itself lives in ChronicleKeeperUI so the iPad app can share it.
         .executableTarget(name: "ChronicleKeeper", dependencies: ["ChronicleKeeperUI"]),
+        // Writes the painted skins as data for Chronicle Keeper for Android (scripts/make-android-bundle.py).
+        .executableTarget(name: "ChronicleKeeperSkinsExport", dependencies: [
+            "ChronicleKeeperSkinUI", .product(name: "PaintedSkins", package: "tabletop-kit")
+        ]),
         // Reads the pf2e item data into the price list (`make items`).
         .target(name: "ItemPriceImport", dependencies: [
             "ChronicleKeeperKit",
@@ -47,7 +91,23 @@ let package = Package(
         ]),
         .testTarget(
             name: "ChronicleKeeperKitTests",
-            dependencies: ["ChronicleKeeperKit"],
+            dependencies: [
+                "ChronicleKeeperKit",
+                "ChronicleKeeperDemo",
+                "PublishedAdventures",
+                "LevelNotice",
+                // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
+                "ChronicleKeeperSkinUI",
+                // Only for ItemIconTable, which reads the ledger's icon table.
+                "ChronicleKeeperLedgerUI",
+                .product(name: "ArtPieces", package: "tabletop-kit"),
+                .product(name: "PaintedSkins", package: "tabletop-kit"),
+                .product(name: "PictureTextTestSupport", package: "tabletop-kit"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
+                .product(name: "TablesideAccountsTestSupport", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit"),
+                .product(name: "TablesideSyncTestSupport", package: "tabletop-kit")
+            ],
             resources: [.copy("Fixtures")]
         )
     ]

@@ -80,7 +80,7 @@ public struct SheetChecker: Sendable {
               code != reported else { return nil }
         return SheetMismatch(
             .adventure, value: code,
-            message: "The sheet is for \(code). This session is \(session.adventure.title).")
+            message: "The sheet is for \(code). This session is \(session.adventure.shownTitle).")
     }
 
     /// A character earns an adventure's Chronicle once, GM credit included (R2.12). So a sheet added ahead of its

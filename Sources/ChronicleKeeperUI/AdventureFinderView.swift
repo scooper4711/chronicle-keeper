@@ -1,4 +1,6 @@
+import ChronicleKeeperDemo
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// "Who can play…?": search every published adventure, pick one, see which characters haven't played it and are
@@ -71,6 +73,12 @@ struct AdventureFinderView: View {
             .overlay {
                 if matches.isEmpty, isSearching {
                     ProgressView()
+                } else if matches.isEmpty, question.text.trimmingCharacters(in: .whitespaces).isEmpty {
+                    // Nothing was searched for, so "No Results" would be untrue (#148).
+                    ContentUnavailableView(
+                        "No Adventures Yet", systemImage: "book.closed",
+                        description: Text("The adventures your characters played show here. "
+                            + "Type a code or title to search the published adventures."))
                 } else if matches.isEmpty {
                     ContentUnavailableView.search(text: question.text)
                 }
@@ -155,7 +163,7 @@ struct AdventureFinderView: View {
         }
         if adventure != nil {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Other Adventures") { adventure = nil }
+                Button("Other Adventures") { adventure = nil }.readableAtSheetFoot()
             }
         }
     }
@@ -164,11 +172,11 @@ struct AdventureFinderView: View {
 extension AccountSession {
     /// Where "Who can play…?" looks up the published adventures: Warhorn, or the demo's own made-up few.
     var adventureSearch: any AdventureSearching {
-        isDemo ? DemoAdventureSearch() : WarhornCatalog.forApp
+        isDemo ? DemoAdventureSearch() : WarhornSearch.forApp
     }
 }
 
-extension WarhornCatalog {
+extension WarhornSearch {
     /// One connection for the whole run, apart from the one that carries the paizo.com sign-in.
-    static let forApp = WarhornCatalog(http: URLSessionHTTPClient())
+    static let forApp = WarhornSearch(http: URLSessionHTTPClient())
 }

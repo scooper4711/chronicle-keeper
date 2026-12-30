@@ -6,22 +6,44 @@ adventures played, faction reputation, XP and level.
 ## 1. Signing in and reading the account
 
 - **R1.1** The app signs in with the email address and password the user gives it. They are kept in the Keychain and
-  go only to paizo.com.
+  go only to paizo.com. The account is the "Paizo Organized Play" account of the suite's shared account settings
+  (chronicle-keeper#160): Settings (⌘,) on the Mac, and "Accounts…" in the Account menu on iPad and iPhone, where
+  the user signs in, changes the password and signs out; there Sign Out asks first, while the Account menu's Sign
+  Out stays a shortcut that doesn't. Signed out, the window offers the same sign-in form and the demo account; the
+  app never asks for a sign-in at launch. The demo shows as signed in as "the demo account", and signing out of it
+  leaves the demo; its Update Password signs in to a real account, which also leaves it. New credentials are
+  checked in a paizo.com session of their own, so a session already signed in can't make a wrong password look
+  right, and a failed or canceled check changes nothing; once kept, the working session is dropped and signs in
+  again with them. Signing out drops paizo.com's session too (chronicle-keeper#143). Signing in as another account
+  forgets the first one's characters and reads the new one's.
 - **R1.2** It reads the Summary tab (characters, campaign codes, faction reputation, Fame, Total Reputation) and
   the Sessions tab (every session, as player and as GM with credit applied to a character), following the page
   links until the range reaches the total.
 - **R1.3** A GM-credit row is matched to a character by name and campaign. A row that matches no character is
   reported, never dropped.
 - **R1.4** A crawl that ends early (a stale or missing next link, a total that doesn't add up) fails with an error
-  that says what was being read, instead of returning a partial list.
+  that says what was being read, instead of returning a partial list. Pathfinder Adventure Card Society sessions
+  (paizo.com draws them in 12 cells, without a Reputation column; their adventure's title names "PACS", "ACG" or
+  "Adventure Card", is a bare code such as "4-6A: …", or starts "Curse of the Crimson Throne 1D: …") are not
+  kept, but they count toward the total (#205). A row of another shape still makes the total come up short.
 - **R1.5** Unknown campaign codes and adventure titles stay readable and are shown as they are.
+  Starfinder Society's first season, which paizo.com titles in full ("Starfinder Society Scenario #1-10: …"), is
+  shown from its code like every other adventure ("#1-10: …"); what is stored and matched keeps paizo.com's title
+  (#201).
 - **R1.6** A change on paizo.com is announced, never shown as a wrong password. Each failure has its own message:
   wrong password (with Paizo's own error text when it shows one), a refusal without a reason (names both causes),
-  offline, paizo.com down, and a changed site (captcha, a sign-in that leads nowhere, pages that can't be read,
-  broken paging, 404 or 410). A changed site says where to get an update.
+  offline, no answer (a timeout, or a connection the site dropped, #259), paizo.com down (an HTTP 5xx, or a page with
+  no password field where the sign-in page should be, as during an outage), and a changed site (captcha, a sign-in
+  that leads nowhere, pages that can't be read, broken paging, 404 or 410). paizo.com often fails for a moment, so a
+  page the app can't read says to try again in a few minutes first, and then, if it keeps happening, that the site may
+  have changed and where to get an update.
 - **R1.7** The Boons tab is read for each character's boons, and every boon PDF is downloaded once. A boon that
   can't be downloaded yet is shown as not available yet, not as an error. A boon that matches no character, or
   more than one, is reported.
+  - The PDFs download after the refresh, which ends once the account and the card are read: a new user may have
+    hundreds (chronicle-keeper#125). The status bar counts them ("Downloading boons: 12 of 100"). One run at a
+    time: a refresh during it starts no second one, but the run looks again when it ends, for boons the refresh
+    brought. A failure stops the run and shows in the status bar; signing out stops it and keeps nothing more.
 - **R1.8** The user can attach their own chronicle sheet PDF to any session, or scan a paper one on the iPhone or
   iPad, replacing what was there before. Before a scan is saved, the user sees each page as it will be saved and
   can rotate, crop or rescan it, and then confirms the page and what was read from it on one screen (R1.11); the
@@ -123,6 +145,30 @@ adventures played, faction reputation, XP and level.
   - Only a device that has just read paizo.com moves anything, as another device's list may be older; the PDF
     follows what was read from it, which syncs, so a device that hasn't refreshed never moves it back. A sheet
     with nothing read from it keeps its PDF where it was.
+  - paizo.com writes a session number of 1,000 or more with commas ("1,234,567"), and it is read in full. Before
+    #116 such a number read as 0, so what the user kept for that session is filed under the event and 0. It moves
+    to the session's full number only when exactly one of the character's sessions in that event has such a number,
+    the character lists no session at 0 any more, and nothing is kept under the full number yet. The sheet, what
+    was read, its gold, its correction, its Replay, the purchases after it and those linked to it go along. In any
+    other case nothing moves, and no session is moved between characters by an event and 0 (#116).
+- **R1.17** Each refresh downloads the player's Organized Play ID card, the PDF behind the Summary tab's "Download
+  Your … Card" button (its title is the player's role: Venture-Captain, or just Organized Play), and trims the page
+  down to the card (chronicle-keeper#117). It does so even with a card saved, since titles change.
+  - A toolbar button beside Refresh, "Show Your Organized Play ID", shows the card; it is disabled until a refresh
+    has read one.
+  - The page with no character selected shows the card above "No Character Selected" and its message.
+  - Clicking or tapping the card copies the player's Organized Play number (its "ID #" line) and says so on the
+    card for two seconds; VoiceOver announces it.
+  - The card is site data: signing out forgets it. A card that can't be downloaded keeps the one read before.
+  - Only the first refresh after signing in runs by itself; every other is the user's, so the card is fetched when
+    there is none yet or when the user asks (chronicle-keeper#125).
+- **R1.18** While a refresh reads paizo.com, the status bar shows a progress bar, which moves forward as each answer
+  comes back (chronicle-keeper#125). The requests expected grow as the reader learns of them (a further page of
+  sessions, a sign-in, the card), so the bar can step back a little when it does. Boon PDFs aren't in it: they have
+  their own count after the refresh (R1.7). The demo shows a spinner. While the calls wait on paizo.com, the bar's
+  words say so, during a refresh and during boon downloads, and so does the sign-in form's footnote, so a slow
+  site doesn't look like a hung app (chronicle-keeper#158): "paizo.com stumbled. Trying again in N seconds (k of
+  5)…" while a step waits to be retried (R9.8), then "Trying again (k of 5)…" while it is, and "Waiting for paizo.com, which is slow to answer…" once an answer has taken 5 seconds.
 
 ## 2. Progress
 
@@ -139,7 +185,19 @@ adventures played, faction reputation, XP and level.
   where it was played. Instead it is queued, in the order played, until the character's level reaches that
   range, then applied as a batch, in the order the held sessions were earned (Guide to Organized Play, "Applying
   Credit": "Normally, Chronicles are applied as soon as they are issued" — held ones are the exception). A
-  session played within or above its range is never held: it applies immediately, in full, in play order.
+  session played within or above its range is never held: it applies immediately, in full, in play order. The player
+  can let a held one count when it was played (R2.13).
+  - An adventure's levels come from paizo.com's description of it, and where that gives none, from the table of
+    published adventures the app ships with (Stephen, 2026-12-24, #202). A number counts only within its campaign, and
+    an adventure without one is found only by its whole name. Where neither knows, as for an adventure newer than the
+    app, a numbered one has the levels Warhorn gives it (R3.8). Else the levels are unknown, and the session is never
+    held for them.
+  - Levels from Warhorn count only by the adventure's number, never by its name, and only from 1 to 20. Where Warhorn
+    has one number under two titles with different levels, it gives none. The app names Warhorn as their source on the
+    session's page, that of a sheet added ahead of its report too (R1.14): "Scenario · Levels 3–6, from Warhorn", and where the page says why a Chronicle is held or flagged
+    (R2.13).
+  - Such levels can arrive some seconds after the session itself, when Warhorn has answered. The notice of R2.14 doesn't
+    come for them again. Until each device has asked Warhorn, two devices can show another level for a character.
   - paizo.com gives no time of day, and lists one day's sessions in the order the GMs reported them. So within a
     day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
     rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
@@ -162,6 +220,13 @@ adventures played, faction reputation, XP and level.
   Society (second edition) Ignored from 0, Liked from 20, Admired from 60 and Revered from 120; in Starfinder
   Society (first edition) Tier 0 to Tier 4, from 0, 5, 15, 25 and 45. Its explanation says how much reputation the
   next status still needs. Campaigns without such a ladder, and Fame and Total Reputation, show none.
+- **R2.10a** The reputation folds away under its title, as the other sections of a character's page do. Folded,
+  it leaves one line with each faction by the code paizo.com's session reporting form gives it, and its reputation,
+  then Fame, Total Reputation or Prestige by name: "EA 12 · GA 4 · Fame 56". The codes: Pathfinder Society second
+  edition EA, GA, HH, RO, VS, VW; first edition TC, DA, EX, GL, LE, SS, SiC, SOV, and SZ, SL, LL for the retired
+  Sczarni, Shadow Lodge and Lantern Lodge; Starfinder Society ACQ, ADV, COG, DAT, EXO, MH, WAY, and one per Second
+  Seekers leader: SS-E, SS-JA, SS-LE, SS(R), SS-SAR. VoiceOver reads the names in full. Whether it is folded is kept
+  for every character and across launches.
 - **R2.11** A chronicle sheet's XP (R1.10) counts for its session, ahead of what paizo.com's record implies and
   behind the user's own override, wherever it is XP the adventure can give: its normal XP, or half of that where
   slow track is allowed. Half means slow track, the full amount normal. XP the adventure can't give isn't counted
@@ -195,6 +260,94 @@ adventures played, faction reputation, XP and level.
     contact Paizo to have it moved to another character or stricken from this one.", then what it doesn't count
     for. An unreported sheet of an adventure the character already has is a repeat too. Color is never the only
     signal.
+- **R2.13** A second-edition session (Pathfinder or Starfinder) can be marked on its page as played with a pregen,
+  and at which level: only the adventure's levels are offered (Stephen, 2026-12-21, #175), and of those only
+  1, 3 and 5: "Pregens are only 1/3/5" (Stephen, 2026-12-24). Where none is left to offer, the page has no Played As.
+  Another level marked before then still counts, and stays in the menu until the player picks a different one, so that
+  no character changes by itself. For an adventure whose levels aren't known (R2.6), all three are offered (#265); a
+  marked session
+  then waits for the pregen's level alone, and loses no XP to a highest level. The Guides (Pathfinder Society and Starfinder Society, second edition, "Applying Credit") say:
+  > Chronicles earned by playing a pregenerated character can be assigned in one of the following ways:
+  > - Assign to a 1st level character: Apply the Chronicle immediately. Award gold as if the earning character is
+  >   at 1st level. If the character is below the lowest level that can play the adventure, they do not benefit
+  >   from any Boons or item unlocks on the Chronicle until they reach the lowest level allowed to play the
+  >   adventure.
+  > - Assign to a new character at the same level as the pregen: Apply the Chronicle immediately.
+  > - Assign to a character at a lower level than the pregen: Hold the Chronicle and do not apply it immediately.
+  >   Once the character reaches the pregen's level, you must apply the Chronicle immediately (see details below).
+
+  The details below are those of every held Chronicle (R2.6): applied in the order played once the character
+  reaches the level, one at a time, and a character's level can't pass any Chronicle's own highest level. They say
+  nothing of gold. So a marked session is held until the character reaches the higher of the pregen's level and
+  the adventure's lowest, unless the character is at 1st level, when it applies at once; its gold hint (R5.2) is
+  for 1st level then, and otherwise for the pregen's level. The app doesn't track Boons or item unlocks, so the
+  rest of the first case is the player's to follow. The Guide lets a 1st-level character's player choose any of
+  the three ways; the app applies at once there unless the player holds it (below). A Chronicle still waiting says which
+  level it waits for, and its XP counts as not counted yet, not as lost. GM credit gets no mark: it isn't earned
+  by playing a pregen, or anything (its timing is below). A stored level outside the adventure's
+  range counts as no mark. First-edition
+  characters get no mark: only the second-edition Guides were read for it. The mark is kept with the ledger
+  (`CharacterWealth.pregenLevels`), which older versions leave whole, and moves with the session's other data.
+
+  **Applying at once or holding** (Stephen, 2026-12-22, #221: "Offer a choice", for GM credit and pregens alike).
+  The Guides' "GM Chronicles" (both second editions) say: "When a Chronicle is assigned to a character who is below
+  the lowest level allowed to play the adventure, treat it as if the GM had played a pregenerated character at the
+  lowest level allowed to play the adventure." So GM credit given below the range falls under the first case
+  above as well. Where a credit reaches a character at 1st level below the level it would wait for, the session's
+  page offers both: apply it now, or hold it until that level. That includes a pregen above 1st level in an
+  adventure that starts at 1st level, or whose levels aren't known (#265). A pregen's applies now unless the player
+  holds it (as before); GM credit is held unless the player applies it now (as before), so nothing recorded
+  changes until the player picks. The choice is kept with the ledger (`CharacterWealth.creditTimings`, a
+  `CreditTiming` per session as text), merges per session, moves with the session's other data, and stays in the
+  file even when it equals the default. A value this version doesn't know (a later one's) counts as no choice and
+  is kept. A stored choice on a session that doesn't qualify counts as none and stays in the file, so it holds
+  again if the session qualifies again.
+  What applying now changes, besides the XP counting at once (which can bring the character to a level that
+  releases other held Chronicles sooner, R2.6):
+  - Gold: "Award gold as if the earning character is at 1st level" ("credits" in Starfinder): the gold hint is for
+    1st level (R5.2). Held, GM credit's hint is for the level it applies at ("A GM's character receives credit for
+    the level range they are in when the Chronicle is applied"), and a pregen's for the pregen's level.
+  - Downtime and Earned Income: "When a Chronicle is applied, the following things happen in order: earn adventure
+    gold, complete Downtime, then earn XP." Applied now, its Downtime is at 1st level. The app's income field takes
+    what the player typed (R5.14), so this is the player's to follow.
+  - Items and Boons: "they do not benefit from any Boons or item unlocks on the Chronicle until they reach the
+    lowest level allowed to play the adventure." The app doesn't track those, so this is the player's too.
+
+  **Counting a held session when it was played** (Stephen, 2026-12-24, #202: "Yes, but flag it in text"). The level a
+  session was played at is the app's reckoning, and wrong when a Chronicle is missing or a track is off. So the page
+  of every session that is or was held offers Applies too, in every campaign: "Hold Until Level 3", as the Guide says
+  and as it stays until the player picks, or "When Played". Then it applies in full where it was played, at the level
+  reckoned there, and the app says so in words for as long as that level is below the one it would wait for: on its
+  page, "Counted at level 2, below this adventure's levels (3–4)." ("(3–6, from Warhorn)" for Warhorn's) or "Counted at level 3, below the pregen's level
+  (5).", and in the character's list, "4 XP (counted at level 2)". Nothing else is flagged. The flag follows the
+  reckoning, not the stored choice: it goes when the level comes into range, and comes back when it falls out of it.
+  The gold hint is for the character's level then, a pregen's too: the one case where the Guides apply a credit early
+  awards gold for the earning character's level.
+
+  What each stored `CreditTiming` does, by where the credit reaches the character:
+
+  | Stored | Pregen's Chronicle or GM credit, at 1st level below the range | Any other, below the level it waits for | In range |
+  | --- | --- | --- | --- |
+  | none, or a later version's value | pregen: applies at once; GM credit: waits | waits | applies |
+  | `atOnce` | applies at once | waits | applies |
+  | `held` | waits | waits | applies |
+  | `whenPlayed` | applies at once, not flagged: the Guides allow it | counts, flagged | applies |
+
+  `atOnce` was only ever offered at 1st level, so it never turns into the player's word against the Guide's rule. A
+  device on a version that doesn't know `whenPlayed` keeps the value and goes on holding the session, so it can show
+  another level for the same character until it is updated.
+- **R2.14** When the app learns the levels of adventures paizo.com gives none for (#202), sessions of them can count
+  differently. The app says so once on each device, in a sheet that only lists: each character whose sessions
+  changed, with "now level 2 instead of 3" or "now 4 XP less", and each session, which opens its page inside
+  the sheet: going back returns to the list, brought up to date, until the player is done. A session is
+  listed when its XP waits now, when it loses XP to the adventure's highest level, when more of it counts, or when its
+  pregen mark is outside the levels now known and so does nothing.
+  - It comes once the account and the player's own data are there, after the other devices' changes or 30 seconds,
+    and never over another sheet or alert. It counts as seen when it is on the screen.
+  - A session the player lets count when played isn't listed, nor one that was held and has applied since.
+  - It names Played As only where a listed session's page has it: not for GM credit, nor where no pregen fits (R2.13).
+  - A new install gets none, nor does someone who was signed out at launch, whose saved account is gone, nor the
+    demo account, except for its UI test (`-showsLevelNotice`).
 
 ## 3. Using the record
 
@@ -202,10 +355,27 @@ adventures played, faction reputation, XP and level.
 - **R3.2** "Who can play...?" lists the characters in an adventure's campaign who haven't played it and whose level
   is in its range, with the rest shown dimmed and the reason. A character who has an adventure has played it, GM
   credit included, even when it is tagged Repeatable: that tag lets the player replay it with another character
-  (R2.12). A chronicle sheet added ahead of its report counts as played (R1.14).
-- **R3.3** Each character has notes, a portrait and a character sheet link.
-- **R3.4** Boon PDFs can be opened, shared and printed.
-- **R3.5** A demo account with fictional data runs without a Paizo account or the network.
+  (R2.12). A chronicle sheet added ahead of its report counts as played (R1.14). The adventures are listed by campaign,
+  then by the title shown (#201), numbers in order.
+- **R3.3** Each character has notes, a portrait and a character sheet. Chronicle Keeper is the record: it never takes
+  its data from the sheet.
+  - The sheet is one **Character Sheet** row that holds a link or a file, whichever was given last (#82). Empty, it
+    takes a pasted link ("Pathbuilder or Demiplane link") or **Choose File…**: a PDF, or a Foundry export in JSON.
+    A link or a file can be dropped on it.
+  - A link shows its site's name, **Open**, and a ⋯ menu (Edit Link, Choose File Instead…, Remove). A file shows its
+    name, kind and the day it was added, since a file is a snapshot; **Open** shows a PDF in the app's viewer, and
+    a Foundry export, which nothing on an iPhone can usefully show, has **Share** instead. Its ⋯ menu has
+    Replace…, Share and Remove…. Replacing or removing a file asks first. The header's button does the same as
+    the row's.
+  - The file is kept in iCloud Drive beside the chronicle sheets (`<character number>/Character Sheet/<its
+    name>`), and the file itself is the record: nothing about it is in the character's settings, so a device on
+    an older version, which saves those without knowing of it, can't erase it. Existing links stay as they are,
+    and the Demiplane portrait keeps working.
+- **R3.4** Boon PDFs can be opened, shared and printed. A boon shows no count from the Boons tab's Quantity
+  column, which paizo.com gives for the whole account (each character's row of a boon bought for four characters
+  says 4); a boon a character holds twice is two rows.
+- **R3.5** A demo account with fictional data runs without a Paizo account or the network. It doesn't offer a
+  portrait from Demiplane.
 - **R3.6** An adventure in a character's table opens that session's details, laid out like a message: the
   adventure, the Game Master, the character and the date at its head; then everything the row abbreviates spelled
   out (kind and levels, the level it was credited at, track, XP awarded and lost, progress into the level,
@@ -220,14 +390,20 @@ adventures played, faction reputation, XP and level.
   Each adventure has its cover, its levels, and whether it is tagged Repeatable (R3.2). Before anything is
   typed, offline, and when Warhorn can't be reached, the adventures in the player's own sessions are listed, and
   the app says which it is showing. The demo searches a few made-up adventures of its own (R3.5).
-- **R3.8** A session's details show its adventure's cover. The covers of the numbered adventures in the player's
-  sessions are looked up in Warhorn's catalog once, by number, after the account is read, and saved with it, so
-  showing one asks nobody; a later refresh looks up only the adventures that are new or had no cover. An
+- **R3.8** A session's details show its adventure's cover, whole and with square corners, as Paizo's Community
+  Use Policy asks: never cropped or rounded, here or in "Who can play...?". The covers of the numbered adventures in the player's
+  sessions are looked up in Warhorn's catalog, by number, after the account is read, and saved with it, so
+  showing one asks nobody; a later refresh looks up only the adventures that are new or had no cover. The same answer
+  gives the levels of an adventure that neither paizo.com's description nor the app's own table has them for (R2.6).
+  Such an adventure is looked up at every launch and refresh, so that a correction at Warhorn arrives, until a version of the app
+  ships with its levels. An answer without levels leaves the ones it had. An
   adventure without a number (a standalone adventure, an Adventure Path volume, an intro) gets its cover from a
   table the app ships with, and is never asked for. A catalog that can't be reached leaves the account as it is,
   without a message. Warhorn is sent the text typed into "Who can play...?" and the numbers of the adventures in
-  the sessions and in the chronicle sheets added ahead of their report (R1.14), and nothing that says whose they
-  are: no title, and never the event a session was played at.
+  the sessions and in the chronicle sheets added ahead of their report (R1.14), and nothing else from the account:
+  no title, email address, player number, character or date, and never the event a session was played at. Like
+  every website, Warhorn sees the device's internet address, so the privacy policy promises only what is left out
+  (chronicle-keeper#105).
 - **R3.9** The app signals each free reward a character may claim on paizo.com and hasn't yet.
   - A Chronicle Boon is one when the character has a session of the adventure it names (as player or as Game
     Master with credit), by its number or else by its title. A Game Reward is one when the character has the
@@ -250,6 +426,24 @@ adventures played, faction reputation, XP and level.
     character in the sidebar. It says which reward and why, and opens a list with a button to the Boons tab on
     paizo.com, where the user claims it. "Ready to Claim" at the top of the Boons section lists them all. After
     the next refresh a claimed reward is among the character's boons and its signal is gone.
+- **R3.10** The character list can be sorted and filtered from a menu in its toolbar, and searched (#176). On the
+  iPad the menu is in the sidebar bar's "⋯", so Who Can Play… keeps the one place beside the Account menu.
+  - Sort: by character number (paizo.com's order, the default), name, level (highest first) or last played (the
+    most recent session first, Game Master credit included; a character who never played last). Ties go by
+    character number. Each game's section is sorted on its own, and the games keep their order.
+  - Filter: show or hide each game, and keep a range of levels (from and to, 1 to 20, each end Any for an open
+    end, so "From 5" alone is 5 and up). Choosing an end past the other pulls the other along: From 15 with To 10
+    is 15 to 15. The menu's icon is filled, and VoiceOver says "Filtered", while either narrows the list, and
+    "Show All Characters" undoes both. While it is narrowed the list also ends with "Some characters are hidden."
+    and "Show All Characters", as on the iPad the icon is in the bar's "⋯".
+  - The search field matches the name, ignoring case and accents, or the character number.
+  - A game left without characters has no section. When nothing is left, the list says so and offers "Show All
+    Characters", which also clears the search.
+  - The sort and the filters are kept on the device across launches; the search is not.
+- **R3.11** The titles of a character's Adventures and Boons sections have "Show in Finder" on the Mac and "Show in
+  Files" on iPad and iPhone (#177), which open the folder of that character's chronicle sheets or boons, or the
+  library's own folder while the character has none. The button isn't there before either folder exists, nor on
+  iPad and iPhone in a build that keeps the files on the device only, as the Files app doesn't show that folder.
 
 ## 4. Data
 
@@ -259,6 +453,10 @@ adventures played, faction reputation, XP and level.
   lost.
 - **R4.2** The user's own data syncs between their devices through iCloud when the build has iCloud turned on, with
   edits on two devices both surviving. Site data doesn't sync.
+  - When the user deletes the app's data in iCloud's storage settings, it stays deleted (#300): each device keeps its
+    own copy and sends nothing, also after the app is started again. An alert says so once, and Accounts says it until
+    the user turns syncing back on there, which uploads everything. A zone that is gone for another reason is made again.
+  - A device on 1.5.0 or earlier doesn't know the pause, and uploads its own copy at its next launch.
 
 ## 5. Gold and purchases
 
@@ -273,11 +471,14 @@ have none.
   included) or filled from it (R5.11). No formula feeds the balance: an empty field counts as nothing, and the
   ledger says how many adventures have none entered. As a placeholder only, the field shows the
   10-Treasure-Bundle amount at the level the character played it at (Pathfinder) or the Credits Awarded at that
-  level (Starfinder).
+  level (Starfinder); for a session played with a pregen, at the pregen's level, or at 1st level when its Chronicle
+  went at once to a 1st-level character (R2.13).
 - **R5.3** A purchase records the item (from the item data, or typed by hand), its level, rarity, unit price and
   quantity, and the adventure it was bought after (or starting gold). Name, level, rarity and price are copied
   into the purchase, so it reads the same without the item data. The ledger shows the item's level in smaller
-  secondary text beside its name, on the same line, so the rows don't grow.
+  secondary text beside its name, on the same line, so the rows don't grow. At the accessibility text sizes the
+  form that adds or edits a purchase puts its fields and buttons one under the other, so all of them stay on an
+  iPhone's screen (#229).
 - **R5.4** A purchase can be sold, for half the price paid, after any adventure from the one it was bought after
   on. The sale is its own line under that adventure.
 - **R5.5** A purchase or sale can be moved to after any other adventure. A purchase moved past its sale takes the
@@ -329,6 +530,16 @@ have none.
   from its title, as the section does. A folded group keeps its title and says what it holds and the balance after
   it ("2 purchases, 1 sale · 120 gp"). Whether a group is folded is kept per character and group, across launches,
   on the device only. Dropping a purchase or sale on a folded group still moves it there.
+- **R5.14** Each adventure that counts has an "Income earned" line under its gold, with one field for income earned
+  after the session and not on its chronicle sheet (Earn Income in downtime; Stephen, 2026-12-21, #174). The sheet's
+  own Earn Income box stays part of the gold (R5.2). An empty field counts as nothing and isn't counted as missing;
+  what is typed is kept as it is, unchecked against the Earn Income table. A repeat no Replay covers has none (R5.12).
+- **R5.15** Under each adventure, next to Add Purchase, a Sell Inventory button lists what was bought before that
+  adventure and isn't sold yet, each with its sale value (R5.4). The player ticks what to sell, sees the total, and
+  sells it all after that adventure in one go (Stephen, 2026-12-22, #212). A purchase sells whole, as with R5.4. The
+  button shows only where there is something to sell, and not under a locked adventure. Nothing bought after a
+  locked adventure is listed (R5.12). Something sold by the time the player sells (on another device, while the
+  list was open) stays where it was sold.
 - **R5.12** A repeat no Replay covers (R2.12) gives nothing to the ledger, and its group is locked:
   - The group is grayed out. Its gold field stays, read-only, so what the user typed or the sheet filled in isn't
     lost, but the amount doesn't count toward the balance, says so, and doesn't count as missing (R5.2).
@@ -343,17 +554,46 @@ have none.
 ## 9. Conduct
 
 - **R9.1** The app only reads the signed-in user's own account.
-- **R9.4** Every request identifies the app and its author: Safari's user agent followed by
-  `ChronicleKeeper/<version> (+https://github.com/scooper4711/chronicle-keeper)`, so Paizo can tell the traffic
-  apart and block it if it has to. No email address goes in the header.
+- **R9.4** Every request identifies the app, with the suite's User-Agent and nothing else:
+  `ChronicleKeeper/<version> (Tableside Toolkit; +https://www.tablesidetoolkit.com)`, so Paizo can tell the traffic
+  apart and block it if it has to. It doesn't pose as a browser (#203). No email address goes in the header.
 - **R9.5** The repository holds no real account data; fixtures are sanitized.
+- **R9.7** Requests to paizo.com go one at a time, each at least half a second after the last answer
+  (chronicle-keeper#125). Its Organized Play pages run on an old server, and a refresh, or a new user's first with
+  every boon to download, is many requests in a row. A request canceled before its turn is never sent, and a
+  refresh or sign-in stopped that way shows no error.
+- **R9.8** A step that reads paizo.com (a tab read and parsed, the whole Sessions crawl, a PDF, a reward list, the
+  sign-in) is tried again when it fails in a way that passes: a dropped or slow connection, an HTTP 5xx, an outage
+  page, or a page that can't be read. At most 5 retries, after 1, 2, 3, 4 and 5 seconds (chronicle-keeper#156, the
+  suite's rule for paizo.com). A request times out after 30 seconds without an answer (#158). A refused email address and password, a sign-in that changed (a captcha, a form
+  leading elsewhere, a page that may say the account is locked), missing credentials and being offline are never
+  retried, nor is any step that could have saved something on paizo.com (the app has none).
+  - A password paizo.com answered is never sent again because a later request failed: the sign-in's requests are
+    retried one by one, and when the page that shows whether it was accepted can't be read, the step ends (#196).
+    When its answer gets lost, paizo.com may have refused it already. So a typed password is sent once for each press
+    of Sign In, and the stored one at most once more by itself, which then ends its step (#256, R9.9).
+  - A refresh that couldn't read the account asks paizo.com for nothing more: the reward lists wait for the next
+    one, as they would sign in with a password it may just have refused (#256).
+- **R9.9** Once paizo.com refused the stored password, the app doesn't send it again by itself, also not at a later
+  launch (#256; the suite's rule, tabletop-kit's accounts R4.4 to R4.9): a row of refused sign-ins could lock the
+  account. Only signing in or updating the password in Accounts sends one, and the status bar says so, with
+  Paizo's own words when the refusal has just come. Refresh doesn't send it.
+  - A password that iCloud Keychain brought after the refusal is sent once.
+  - Without an answer, the stored password is sent at most twice in one run of the app, whatever asks for it. After
+    that, each Refresh the user presses may send it once more.
+  - A refusal is an answer with paizo.com's sign-in form, after which the account page still asks for a password. An
+    answer the app can't tell counts as a lost one.
+  - Requests that need a sign-in at the same time share one.
+  - Only a yes, or the date of the refused Keychain item, is kept, in the app's settings on the device.
 - **R9.6** Every source book the bundled item data comes from is named in exactly one of the notices the app
   ships: the ORC License's attribution notice or the Open Game License's Section 15. An import that meets a
   source it can't attribute fails, so no item ships without its book's notice.
 
 ## R12 Style (chronicle-keeper#79)
 - R12.1 **Style** is a setting on each device: **Painted** (the default) or **Flat**. Without the painted art there is no
-  setting, and the app is Flat. On the Mac it is in the View menu; on iPhone and iPad, in the Account menu.
+  setting, and the app is Flat. On the Mac it is a Style submenu of the View menu; on iPhone and iPad, a Style
+  submenu of the Account menu, beside Accounts…. It is the suite's one Style setting (tabletop-kit#191, key "style"),
+  and a choice takes effect at once.
 - R12.2 Painted, a character's page wears its game's skin from tabletop-kit: Parchment for Pathfinder, Starship for
   Starfinder. With no character selected it is Parchment.
 - R12.3 The character list shows both: each campaign's section is in its own game's skin.
@@ -375,3 +615,17 @@ have none.
   Narrower, the sections follow one another in one column: header, banners, adventures, ledger, boons, notes.
   Changing between them keeps what each section holds, such as a purchase being typed. Both styles alike
   (chronicle-keeper#93).
+- R12.11 An adventures section narrower than 560 points (an iPad mini in portrait with the sidebar open, a narrow
+  window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
+  opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
+  what is typed there stays when the iPad is turned.
+  Its facts take one line, or two where one is too short, with the note about its XP beside or below the XP (#270).
+  When that changes, the explanation of an estimated date closes.
+  At the accessibility text sizes, on every device, each session instead shows its title, date, level and track,
+  kind with XP and reputation, and progress under one another, and none of these wraps inside a word. What a
+  section has beside its title goes under it there, the adventures' sort order on a line of its own (#225).
+- R12.12 The ledger's lines show every column (treasure and earned income, bought and sold, balance) where they
+  fit; where they don't, a purchase's figures go on a second line under its name. A line with a field (starting
+  gold or credits, gold or credits earned) first keeps its label beside the field and its balance, wrapped between
+  words and never cut, under "Amount" and "Balance": in the second column of an iPad's page and on an iPhone, where
+  "Starting credits" takes two lines beside its field (#211).

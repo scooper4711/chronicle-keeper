@@ -18,6 +18,10 @@ on:
         description: What to Test note, required for internal testers
         type: string
         default: ""
+      xcode:
+        description: Build with another Xcode version than CI's Macs test on, such as 27.3 (a warning, not a stop)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -25,16 +29,16 @@ permissions:
 jobs:
   package:
     name: Build, validate and deliver
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 180
     environment: app-store
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       BUNDLE_ID: io.github.scooper4711.ChronicleKeeper
       PACKAGER: .store-tools/scripts/package-appstore.sh
       REQUIRE_ICLOUD: "1"
+      ANDROID_BUNDLE_REPOSITORY: scooper4711/chronicle-keeper-bundle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,9 +49,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: scooper4711/tabletop-kit
-          ref: b9d4b4482320e674121681d9a17c6694f2cf2de1 # tabletop-kit v1.32.0
+          ref: d9653f15fe0b7057027ed6f50a6b037656f9df81 # tabletop-kit v1.69.0
           path: .store-tools
           persist-credentials: false
+
+      - name: Choose the Xcode CI's Macs test on
+        env:
+          XCODE_OVERRIDE: ${{ inputs.xcode }}
+        # The Xcode version CI's own Macs test on (tabletop-kit#140). Change it with their Xcode, in every app.
+        run: .store-tools/scripts/select-xcode.sh 27.2 "$XCODE_OVERRIDE"
 
       - name: Check the source
         env:
@@ -62,6 +72,15 @@ jobs:
           fi
           .store-tools/scripts/check-store-release.sh source
 
+      # Before anything goes to Apple: an expired or revoked token stops the upload here, not after it.
+      - name: Check the Android bundle token
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ secrets.CHRONICLE_KEEPER_BUNDLE_TOKEN }}
+        run: >-
+          .store-tools/scripts/check-android-bundle-token.sh "$ANDROID_BUNDLE_REPOSITORY"
+          CHRONICLE_KEEPER_BUNDLE_TOKEN
+
       - name: Fetch artwork
         env:
           ARTWORK_SSH_KEY: ${{ secrets.ARTWORK_SSH_KEY }}
@@ -74,6 +93,22 @@ jobs:
 
       - name: Test
         run: scripts/coverage.sh
+
+      # What Chronicle Keeper for Android takes from this build, also in a run that only validates. Before the signing
+      # material is there, and before the upload, so that a missing part stops the run in time. CHANNEL and
+      # REXARD_PACKS make a missing item list or piece of art an error. The archive holds licensed art: never upload
+      # it as an artifact, and never list it in the log.
+      - name: Pack the Android bundle
+        env:
+          CHANNEL: appstore
+          REXARD_PACKS: Artwork/rexard
+        run: |
+          # The Xcode 27 image has it; brew is only for the day it doesn't.
+          command -v cwebp >/dev/null || brew install --quiet webp
+          scripts/prepare-resources.sh
+          scripts/test-notices.sh
+          tag="$(scripts/make-android-bundle.py "${RUNNER_TEMP:?}/android-bundle")"
+          echo "ANDROID_BUNDLE_TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Add the signing material
         env:
@@ -142,6 +177,21 @@ jobs:
             echo "- Uploaded: $UPLOADED"
             echo "- Internal testers: $INTERNAL_TESTERS"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Chronicle Keeper for Android's data, into its private repository. It runs only after an upload, and a failure
+      # turns the run red. The builds are then with Apple but untagged. A failed "Deliver to internal testers" leaves
+      # them so too, and this step then didn't run. Finish by hand from the uploaded commit, before anything else
+      # merges:
+      # 1. If the delivery failed, give the build to the internal testers with that step's commands.
+      # 2. Run the two commands of "Pack the Android bundle", then the command below with a token that may write there.
+      # 3. Run `scripts/train chronicle-keeper upload` again, which only tags a build Apple already has.
+      - name: Publish the Android bundle
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ secrets.CHRONICLE_KEEPER_BUNDLE_TOKEN }}
+        run: >-
+          .store-tools/scripts/publish-android-bundle.sh "$ANDROID_BUNDLE_REPOSITORY" "$ANDROID_BUNDLE_TAG"
+          "${RUNNER_TEMP:?}/android-bundle/chronicle-keeper-bundle.tar.gz" "Chronicle Keeper" "$GITHUB_SHA"
 
       - name: Remove the signing material
         if: always()

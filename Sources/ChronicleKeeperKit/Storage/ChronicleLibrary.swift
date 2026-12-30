@@ -28,14 +28,18 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
         return ChronicleLibrary(folder: chronicles, isInICloud: true)
     }
 
+    /// The folder of one character's chronicle sheets.
+    public func characterFolder(number: String) -> URL {
+        folder.appendingPathComponent(DocumentFileName.of(number), isDirectory: true)
+    }
+
     /// Where a session's chronicle PDF goes: "123456-2001/5235126#2.pdf". The sheet of a session paizo.com
     /// doesn't list yet waits in the pending folder (R1.14).
     public func fileURL(characterNumber: String, session: PlayedSession) -> URL {
         if let id = session.unreportedID {
             return pendingURL(Self.pendingFile(characterNumber: characterNumber, id: id))
         }
-        return folder
-            .appendingPathComponent(DocumentFileName.of(characterNumber), isDirectory: true)
+        return characterFolder(number: characterNumber)
             .appendingPathComponent(DocumentFileName.of(session.keyWithinCharacter) + ".pdf")
     }
 
@@ -200,11 +204,25 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
 /// A name that is safe as a file or folder name on the Mac, iPad and iPhone. Shared by `BoonLibrary` and
 /// `ChronicleLibrary`, the two PDF libraries kept in the same iCloud Documents folder.
 public enum DocumentFileName {
+    static let longest = 120
+
     public static func of(_ name: String) -> String {
         let cleaned = name
             .replacingOccurrences(of: "/", with: "-")
             .replacingOccurrences(of: ":", with: "-")
             .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))
-        return cleaned.isEmpty ? "File" : String(cleaned.prefix(120))
+        return cleaned.isEmpty ? "File" : String(cleaned.prefix(longest))
+    }
+
+    /// `of(name)` for a file whose extension says what it is, unless cleaning or cutting would lose that extension
+    /// (a name past 120 characters, " .pdf", "sheet.pdf/", #137): then the cleaned stem, cut so the extension
+    /// fits, and the extension. A name `of` keeps whole is unchanged, so a file already saved keeps its name.
+    public static func keepingExtension(_ name: String) -> String {
+        let whole = of(name)
+        let pathExtension = (name as NSString).pathExtension
+        guard !pathExtension.isEmpty,
+              (whole as NSString).pathExtension.lowercased() != pathExtension.lowercased() else { return whole }
+        let stem = of((name as NSString).deletingPathExtension)
+        return String(stem.prefix(max(0, longest - pathExtension.count - 1))) + "." + pathExtension
     }
 }

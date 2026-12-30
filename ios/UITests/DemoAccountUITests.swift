@@ -1,7 +1,7 @@
 import XCTest
 
 /// Drives the app in the demo account on iPhone and iPad: the characters, one character's details, and the account
-/// menu. Run with `scripts/run-uitests.sh iPhone|iPad`; with SCREENSHOT_DIR set, each test saves screenshots there in
+/// menu. Run with `make uitest` or `make iphone-uitest`; with SCREENSHOT_DIR set, each test saves screenshots there in
 /// portrait and landscape.
 final class DemoAccountUITests: DemoAppTestCase {
     @MainActor
@@ -14,10 +14,23 @@ final class DemoAccountUITests: DemoAppTestCase {
     @MainActor
     func testChoosingACharacterShowsTheirReputationAndAdventures() {
         app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Reputation"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["Reputation"].waitForExistence(timeout: 5), app.debugDescription)
         let adventures = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Adventures ('")).firstMatch
         XCTAssertTrue(adventures.exists, app.debugDescription)
         saveScreenshots("character")
+    }
+
+    @MainActor
+    func testFoldingTheReputationLeavesOneLine() {
+        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        let reputation = app.buttons["Reputation"]
+        XCTAssertTrue(reputation.waitForExistence(timeout: 5), app.debugDescription)
+        reputation.tap()
+        // The line reads EA 14 · HH 22 · Fame 41; VoiceOver gets the names in full.
+        let line = app.staticTexts["Envoy's Alliance 14, Horizon Hunters 22, Fame 41"]
+        XCTAssertTrue(line.waitForExistence(timeout: 5), app.debugDescription)
+        reputation.tap() // unfolded again: the choice outlives the app, and the other tests want the tiles
+        XCTAssertTrue(line.waitForNonExistence(timeout: 5), app.debugDescription)
     }
 
     @MainActor
@@ -170,6 +183,30 @@ final class DemoAccountUITests: DemoAppTestCase {
         app.buttons["About Chronicle Keeper"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), app.debugDescription)
         saveScreenshots("about")
+        // The last line of the page, which isn't there until it's scrolled to.
+        let policy = app.links["Privacy Policy"].firstMatch
+        for _ in 0..<5 where !(policy.exists && policy.isHittable) { app.swipeUp() }
+        XCTAssertTrue(policy.isHittable, app.debugDescription)
+        saveScreenshots("about-links")
+    }
+
+    /// The page is read off the screen: white text on white is still there for a test that asks for it.
+    @MainActor
+    func testALicenseCanBeReadInThePaintedLook() throws {
+        app.buttons["Account"].firstMatch.tap()
+        app.buttons["About Chronicle Keeper"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 5), app.debugDescription)
+        let license = app.buttons["ORC License"].firstMatch
+        for _ in 0..<5 where !(license.exists && license.isHittable) { app.swipeUp() }
+        license.tap()
+        let text = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'ATTRIBUTION NOTICE'")).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 5), app.debugDescription)
+        sleep(1)
+        // Its first lines: on an iPad the text goes on below the sheet, where the page behind it would count.
+        let firstLines = CGRect(origin: text.frame.origin, size: CGSize(width: text.frame.width, height: 200))
+        let share = try XCUIScreen.main.screenshot().image.shareOfInk(in: firstLines)
+        XCTAssertGreaterThan(share, 0.02, "the license's text can't be told from its page")
+        saveScreenshots("license")
     }
 
     @MainActor

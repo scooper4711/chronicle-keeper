@@ -12,11 +12,11 @@ cd "$(dirname "$0")/.."
 scripts/add-artwork.sh
 
 # The item prices the purchase ledger searches. Other builds than a store build reuse a list newer than
-# pf2e.release (`make items` imports it again), and build without one if the import can't run (no network, say).
+# pf2e.release and the kit's version (`make items` imports it again), and build without one if the import can't run (no network, say).
 ITEMS=Sources/ChronicleKeeperKit/Resources/Items/items.json
 if [ "${CHANNEL:-}" = "appstore" ]; then
     scripts/import-items.sh
-elif [ -f "$ITEMS" ] && [ "$ITEMS" -nt pf2e.release ]; then
+elif [ -f "$ITEMS" ] && [ "$ITEMS" -nt pf2e.release ] && [ "$ITEMS" -nt Package.resolved ]; then
     echo "Using the item price list from $(date -r "$ITEMS" '+%Y-%m-%d %H:%M'); make items imports it again."
 else
     scripts/import-items.sh || echo "Warning: no item price list; the ledger can't suggest items." >&2

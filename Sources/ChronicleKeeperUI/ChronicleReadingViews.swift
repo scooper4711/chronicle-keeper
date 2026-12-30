@@ -1,4 +1,5 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// A PDF that waits for the user's confirmation as a session's chronicle sheet.
@@ -51,7 +52,9 @@ struct SheetConfirmation: View {
             }
             .navigationTitle("Chronicle Sheet")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Keep", action: keep).disabled(!canKeep)
                         .accessibilityIdentifier("sheet-keep")
@@ -104,7 +107,7 @@ struct SheetConfirmation: View {
 
     private var fieldsState: SheetFields.State {
         SheetFields.State(
-            adventure: sheet.isNew ? "New Chronicle Sheet" : session.adventure.title, currency: currency,
+            adventure: sheet.isNew ? "New Chronicle Sheet" : session.adventure.shownTitle, currency: currency,
             read: located?.reading, showsKeptValues: candidate.isAttached && sheet.reading != nil,
             mismatches: located == nil ? [] : mismatches, unreadable: draft.unreadableFields(in: currency),
             isReported: session.isReported)
@@ -126,8 +129,8 @@ struct SheetConfirmation: View {
     /// The first reading fills the fields, with the values kept earlier for a sheet that is read again. A later
     /// one, after a turn, leaves what the user typed.
     private func read() async {
-        let fresh = await store.read(pdf)
-        guard !Task.isCancelled else { return }
+        // Canceled when the page is turned again or the screen closes; there is nothing to show then.
+        guard let fresh = try? await store.read(pdf), !Task.isCancelled else { return }
         if let earlier = located {
             draft.refill(
                 from: SheetDraft(reading: fresh.reading, currency: currency),

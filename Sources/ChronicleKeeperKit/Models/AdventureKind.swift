@@ -33,6 +33,10 @@ public struct LevelRange: Hashable, Codable, Sendable {
         self.highest = max(lowest, highest)
     }
 
+    init(_ levels: ClosedRange<Int>) {
+        self.init(lowest: levels.lowerBound, highest: levels.upperBound)
+    }
+
     public func contains(_ level: Int) -> Bool {
         (lowest...highest).contains(level)
     }
@@ -41,7 +45,7 @@ public struct LevelRange: Hashable, Codable, Sendable {
         lowest == highest ? "Level \(lowest)" : "Levels \(lowest)–\(highest)"
     }
 
-    /// The levels worded as a product description words them, so `AdventureClassifier.levelRange` reads them back:
+    /// The levels worded as a product description words them, so `DescribedLevels` reads them back:
     /// the description of an adventure the app knows only from a catalog.
     public var summaryText: String {
         lowest == highest ? "Designed for level \(lowest)" : "Designed for levels \(lowest)–\(highest)"

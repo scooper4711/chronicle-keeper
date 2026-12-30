@@ -3,73 +3,114 @@ import Foundation
 
 /// Syncs the user's own data between their devices through CloudKit (plan, "iCloud sync"). The decisions are in
 /// `SettingsSyncCore`; this hands records between it, the store and `CKSyncEngine`. Unit tests can't reach this: a
-/// container without the entitlement stops the process.
+/// container without the entitlement stops the process. So a new decision goes there, not here (#141).
 public actor SettingsSync: CKSyncEngineDelegate {
     /// The `Info.plist` key that names the container, in builds signed with the iCloud entitlement only.
     public static let containerKey = "ChronicleKeeperContainer"
 
     private let store: CharacterStore
     private let portraits: PortraitStore
-    private let ledgerFile: URL
+    private let ledgerFile: SyncLedgerFile
+    /// Whether what was last synced couldn't be read, so this device merges as a new one does: its values win.
+    nonisolated let startedOver: Bool
     private var core: SettingsSyncCore
-    private var engine: CKSyncEngine?
-    /// Characters whose record on the server this build can't read, such as a ledger saved by a newer version.
-    /// Sending this device's copy would overwrite it, so they aren't sent until the app is updated.
-    private var unreadable: Set<String> = []
+    /// The engine, or a test's stand-in; everything that goes up passes `send`.
+    private var queue: (any SyncQueue)?
+    private var pauseFollower: (@MainActor @Sendable (SyncPause?) -> Void)?
+    /// Whether the other devices' changes have come in since the app started.
+    public private(set) var hasFetched = false
 
-    init(store: CharacterStore, portraits: PortraitStore, ledgerFile: URL) {
+    /// Opens what was last synced. Throws, and nothing may sync then, when it or the user's settings can't be read:
+    /// the engine would pass by records that can't be merged, and never bring them again.
+    @MainActor
+    init(store: CharacterStore, portraits: PortraitStore, folder: URL) throws {
+        guard store.canSaveSettings else { throw SettingsSyncError(failure: "Your settings can't be read.") }
+        let file = SyncLedgerFile(url: folder.appendingPathComponent("sync-state.json"))
+        let opened = try file.open()
         self.store = store
         self.portraits = portraits
-        self.ledgerFile = ledgerFile
-        core = SettingsSyncCore(ledger: Self.readLedger(from: ledgerFile))
+        ledgerFile = file
+        startedOver = opened.startedOver
+        core = SettingsSyncCore(ledger: opened.ledger)
     }
 
     /// Starts syncing `store`'s settings; nil when the build names no container or iCloud isn't available, and the
     /// app then keeps its data on this device only. No container is made before the name is checked, as one the
-    /// build has no entitlement for stops the app.
-    public static func start(store: CharacterStore, portraits: PortraitStore, folder: URL) async -> SettingsSync? {
+    /// build has no entitlement for stops the app. Throws when a file it needs can't be read now.
+    public static func start(
+        store: CharacterStore, portraits: PortraitStore, folder: URL
+    ) async throws -> SettingsSync? {
         let name = Bundle.main.object(forInfoDictionaryKey: containerKey) as? String ?? ""
         guard !name.isEmpty else { return nil }
         let container = CKContainer(identifier: name)
         guard (try? await container.accountStatus()) == .available else { return nil }
-        let sync = SettingsSync(
-            store: store, portraits: portraits, ledgerFile: folder.appendingPathComponent("sync-state.json"))
+        let sync = try await SettingsSync(store: store, portraits: portraits, folder: folder)
         await sync.attach(to: container.privateCloudDatabase)
-        await MainActor.run {
-            store.onLocalChange = { number in Task { await sync.changed(number) } }
-        }
+        await forwardLocalChanges(of: store, to: sync)
         return sync
+    }
+
+    @MainActor private static func forwardLocalChanges(of store: CharacterStore, to sync: SettingsSync) {
+        store.onLocalChange = { number in Task { await sync.changed(number) } }
     }
 
     /// Queues a character's settings to go up.
     public func changed(_ number: String) {
-        guard !unreadable.contains(number) else { return }
-        engine?.state.add(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
+        send(SyncUpload(numbers: [number]))
+    }
+
+    /// Tells `follower` whether syncing is paused, now and at each change.
+    func followPause(_ follower: @escaping @MainActor @Sendable (SyncPause?) -> Void) async {
+        pauseFollower = follower
+        await follower(core.ledger.pause)
+    }
+
+    /// The user closed the alert about the pause, so it isn't said again.
+    func pauseSaid() {
+        core.pauseSaid()
+        saveLedger()
+    }
+
+    /// Syncs again after the user deleted the iCloud data: everything here goes up anew.
+    func resume() async {
+        core.resume()
+        saveLedger()
+        await uploadEverything()
+        await pauseFollower?(core.ledger.pause)
     }
 
     private func attach(to database: CKDatabase) async {
         let isFirstStart = core.ledger.engineState == nil
         let configuration = CKSyncEngine.Configuration(
             database: database, stateSerialization: core.ledger.engineState, delegate: self)
-        engine = CKSyncEngine(configuration)
+        await start(with: CKSyncEngine(configuration), isFirstStart: isFirstStart)
+    }
+
+    /// Queues what this device has for iCloud. The engine's state may still hold what waited before a pause.
+    func start(with queue: any SyncQueue, isFirstStart: Bool) async {
+        self.queue = queue
+        if core.ledger.isPaused { queue.removeAll() }
         if isFirstStart { await uploadEverything() } else { await uploadUnsynced() }
+    }
+
+    private func send(_ upload: SyncUpload) {
+        queue?.add(core.allowed(upload))
     }
 
     /// Sends what an earlier launch couldn't, as the engine forgets a save the server rejected.
     private func uploadUnsynced() async {
         let settings = await MainActor.run { store.allSettings }
-        core.unsynced(in: settings).forEach(changed)
+        send(SyncUpload(numbers: core.unsynced(in: settings)))
     }
 
     private func uploadEverything() async {
         let numbers = await MainActor.run { Array(store.allSettings.keys) }
-        engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
-        engine?.state.add(pendingRecordZoneChanges: numbers.map { .saveRecord(SettingsRecord.recordID(for: $0)) })
+        send(SyncUpload(makesZone: true, numbers: numbers))
     }
 
     // MARK: - CKSyncEngineDelegate
 
-    public func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
+    public func handleEvent(_ event: CKSyncEngine.Event, syncEngine _: CKSyncEngine) async {
         switch event {
         case .stateUpdate(let update):
             core.setEngineState(update.stateSerialization)
@@ -77,13 +118,16 @@ public actor SettingsSync: CKSyncEngineDelegate {
         case .accountChange(let change):
             await accountChanged(change.changeType)
         case .fetchedDatabaseChanges(let changes):
-            await zonesDeleted(changes.deletions.filter { $0.zoneID == SettingsRecord.zoneID })
+            guard let deletion = changes.deletions.first(where: { $0.zoneID == SettingsRecord.zoneID }) else { return }
+            await zoneDeleted(for: deletion.reason)
         case .fetchedRecordZoneChanges(let changes):
             await merge(changes.modifications.map(\.record))
         case .sentRecordZoneChanges(let sent):
             sent.savedRecords.forEach { core.saved($0) }
-            await settle(sent.failedRecordSaves)
+            await settle(core.settle(sent.failedRecordSaves.map { ($0.record, $0.error) }))
             saveLedger()
+        case .didFetchChanges:
+            hasFetched = true
         default:
             break
         }
@@ -92,6 +136,7 @@ public actor SettingsSync: CKSyncEngineDelegate {
     public func nextRecordZoneChangeBatch(
         _ context: CKSyncEngine.SendChangesContext, syncEngine: CKSyncEngine
     ) async -> CKSyncEngine.RecordZoneChangeBatch? {
+        guard !core.ledger.isPaused else { return nil }
         let pending = syncEngine.state.pendingRecordZoneChanges.filter { context.options.scope.contains($0) }
         guard !pending.isEmpty else { return nil }
         let settings = await MainActor.run { store.allSettings }
@@ -121,71 +166,31 @@ public actor SettingsSync: CKSyncEngineDelegate {
     }
 
     /// Merges records other devices saved, keeps their portraits, and sends back what the merge changed.
-    private func merge(_ records: [CKRecord]) async {
+    func merge(_ records: [CKRecord]) async {
         // Merging into settings the store couldn't read would record changes the store then refuses.
         guard !records.isEmpty, await MainActor.run(body: { store.canSaveSettings }) else { return }
-        let local = await MainActor.run { store.allSettings }
-        var changes: [String: CharacterSettings] = [:]
-        for record in records {
-            guard let content = SettingsRecord.content(of: record) else {
-                await holdBack(record)
-                continue
-            }
-            guard let merged = core.received(record, local: local[content.number]) else { continue }
-            keepPortrait(of: content, merged: merged.settings, previous: local[content.number])
-            if merged.settings != local[content.number] { changes[content.number] = merged.settings }
-            if merged.needsUpload { changed(content.number) }
-        }
+        let settings = await MainActor.run { store.allSettings }
+        let merged = core.merge(records, into: settings)
+        merged.portraits.forEach { $0.apply(to: portraits) }
+        send(SyncUpload(numbers: merged.uploads))
+        for number in merged.heldBack { await holdBack(number) }
         saveLedger()
-        let toApply = changes
-        await MainActor.run { store.applyRemote(toApply) }
+        await MainActor.run { store.applyRemote(merged.changes) }
     }
 
-    /// Stops sending a character whose server record this build can't read, and says so once. Without this, each
-    /// save conflicts, can't be merged and is sent again, forever.
-    private func holdBack(_ record: CKRecord) async {
-        let number = record.recordID.recordName
-        guard SettingsRecord.isCharacterRecord(record), unreadable.insert(number).inserted else { return }
-        engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+    /// Takes back what was queued for a character whose record this build can't read, and says so.
+    private func holdBack(_ number: String) async {
+        queue?.remove(number)
         await report("A newer version of Chronicle Keeper on another device saved character \(number). Update "
             + "this device to sync that character again.")
     }
 
-    private func keepPortrait(of content: SettingsRecord.Content, merged: CharacterSettings,
-                              previous: CharacterSettings?) {
-        let name = merged.portraitFileName
-        if !name.isEmpty, name == content.settings.portraitFileName, let file = content.portraitFile {
-            try? portraits.adopt(file: file, as: name)
-        }
-        if let old = previous?.portraitFileName, !old.isEmpty, old != name {
-            try? portraits.remove(fileName: old)
-        }
-    }
-
-    /// A conflict is merged as a fetched record is; a record or zone the server lacks goes up again.
-    private func settle(_ failures: [CKSyncEngine.Event.SentRecordZoneChanges.FailedRecordSave]) async {
-        var conflicts: [CKRecord] = []
-        var rejection: String?
-        for failure in failures {
-            let number = failure.record.recordID.recordName
-            switch failure.error.code {
-            case .serverRecordChanged:
-                if let server = failure.error.serverRecord { conflicts.append(server) }
-                changed(number)
-            case .zoneNotFound:
-                engine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
-                core.forgetServerCopy(of: number)
-                changed(number)
-            case .unknownItem:
-                core.forgetServerCopy(of: number)
-                changed(number)
-            default:
-                // The engine retries a temporary failure; anything else goes up again at the next launch.
-                if !SettingsSyncCore.isTemporary(failure.error.code) { rejection = failure.error.localizedDescription }
-            }
-        }
-        await merge(conflicts)
-        if let rejection { await report(rejection) }
+    /// Sends again before merging the conflicts, so that one this build can't read is taken back out.
+    func settle(_ settlement: SyncSettlement) async {
+        if settlement.isDeletedByUser { await startPause() }
+        send(SyncUpload(makesZone: settlement.isZoneMissing, numbers: settlement.resends))
+        await merge(settlement.conflicts)
+        if !settlement.rejection.isEmpty { await report(settlement.rejection) }
     }
 
     private func report(_ failure: String) async {
@@ -196,10 +201,13 @@ public actor SettingsSync: CKSyncEngineDelegate {
 
     private func accountChanged(_ change: CKSyncEngine.Event.AccountChange.ChangeType) async {
         switch change {
-        case .signIn, .switchAccounts:
-            core.forgetServer()
+        case .signIn:
+            core.signedIn()
             saveLedger()
             await uploadEverything()
+        case .switchAccounts:
+            // The pause was about the other account's data.
+            await resume()
         case .signOut:
             core.forgetServer()
             saveLedger()
@@ -208,27 +216,42 @@ public actor SettingsSync: CKSyncEngineDelegate {
         }
     }
 
-    /// The user deleted the app's iCloud data: forget the server, and keep this device's data without uploading
-    /// it again. A zone deleted any other way is uploaded again.
-    private func zonesDeleted(_ deletions: [CKDatabase.DatabaseChange.Deletion]) async {
-        guard let deletion = deletions.first else { return }
+    /// A zone the user deleted stays deleted (#300). One deleted any other way is uploaded again.
+    func zoneDeleted(for reason: CKDatabase.DatabaseChange.Deletion.Reason) async {
+        guard reason != .purged else { return await startPause() }
         core.forgetServer()
         saveLedger()
-        if deletion.reason != .purged { await uploadEverything() }
+        await uploadEverything()
     }
 
-    // MARK: - The ledger
+    /// The user deleted the app's iCloud data: nothing goes up until `resume`, and this device keeps its own.
+    private func startPause() async {
+        guard !core.ledger.isPaused else { return }
+        core.pause()
+        queue?.removeAll()
+        saveLedger()
+        await pauseFollower?(core.ledger.pause)
+    }
 
     private func saveLedger() {
-        guard let data = try? JSONEncoder().encode(core.ledger) else { return }
-        try? FileManager.default.createDirectory(
-            at: ledgerFile.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? data.write(to: ledgerFile, options: .atomic)
+        try? ledgerFile.write(core.ledger)
+    }
+}
+
+extension CKSyncEngine: SyncQueue {
+    func add(_ upload: SyncUpload) {
+        if upload.makesZone {
+            state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SettingsRecord.zoneID))])
+        }
+        state.add(pendingRecordZoneChanges: upload.numbers.map { .saveRecord(SettingsRecord.recordID(for: $0)) })
     }
 
-    private static func readLedger(from file: URL) -> SyncLedger {
-        guard let data = try? Data(contentsOf: file),
-              let ledger = try? JSONDecoder().decode(SyncLedger.self, from: data) else { return SyncLedger() }
-        return ledger
+    func remove(_ number: String) {
+        state.remove(pendingRecordZoneChanges: [.saveRecord(SettingsRecord.recordID(for: number))])
+    }
+
+    func removeAll() {
+        state.remove(pendingDatabaseChanges: state.pendingDatabaseChanges)
+        state.remove(pendingRecordZoneChanges: state.pendingRecordZoneChanges)
     }
 }

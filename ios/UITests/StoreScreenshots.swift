@@ -23,7 +23,7 @@ final class StoreScreenshots: XCTestCase {
         XCTAssertTrue(character.waitForExistence(timeout: 30), app.debugDescription)
         try save("1-characters")
         character.tap()
-        XCTAssertTrue(app.staticTexts["Reputation"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["Reputation"].waitForExistence(timeout: 10), app.debugDescription)
         try save("2-character")
         app.swipeUp()
         try save("3-adventures")

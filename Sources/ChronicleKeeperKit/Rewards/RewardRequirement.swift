@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// What a character must have done for a free reward, as far as the app can check it against the account.
 public enum RewardRequirement: Hashable, Sendable {

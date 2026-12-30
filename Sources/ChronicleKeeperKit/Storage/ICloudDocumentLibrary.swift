@@ -3,6 +3,8 @@ import Foundation
 /// A folder of PDFs that iCloud Documents may keep in step across devices: the boon and chronicle libraries. A
 /// file added on another device can be known here before its pages are, so it is brought down before it is used.
 public protocol ICloudDocumentLibrary: Sendable {
+    /// The library's own folder, which holds a folder for each character.
+    var folder: URL { get }
     /// Whether the folder is in iCloud Drive; a local folder's files are always on the device.
     var isInICloud: Bool { get }
 }
@@ -68,5 +70,16 @@ extension ICloudDocumentLibrary {
     /// The file iCloud leaves on iPhone and iPad for one it hasn't downloaded: ".Name.pdf.icloud".
     static func placeholder(of url: URL) -> URL {
         url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).icloud")
+    }
+}
+
+extension ICloudDocumentLibrary {
+    /// The folder "Show in Finder" opens for a character (R3.11): the character's own when it exists, otherwise the
+    /// library's, or nil when neither exists yet.
+    public func folderToShow(_ characterFolder: URL, fileManager: FileManager = .default) -> URL? {
+        [characterFolder, folder].first { url in
+            var isFolder: ObjCBool = false
+            return fileManager.fileExists(atPath: url.path, isDirectory: &isFolder) && isFolder.boolValue
+        }
     }
 }

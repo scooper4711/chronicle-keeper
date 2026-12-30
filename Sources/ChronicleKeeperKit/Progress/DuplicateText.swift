@@ -49,7 +49,7 @@ public enum DuplicateText {
     /// The warning before a sheet of an adventure the character already has is kept (R1.14): which session has it,
     /// and when.
     public static func alreadyEarned(_ earlier: SessionProgress) -> String {
-        let title = earlier.session.adventure.title
+        let title = earlier.session.adventure.shownTitle
         let when = earlier.session.isGameMaster ? "GM credit, \(day(earlier.date))" : "played \(day(earlier.date))"
         let which = earlier.isReported
             ? "paizo.com already lists \(title) for this character (\(when))."

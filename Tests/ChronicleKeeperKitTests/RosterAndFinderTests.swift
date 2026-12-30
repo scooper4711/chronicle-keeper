@@ -1,4 +1,7 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
+import enum OrganizedPlay.SocietyCampaign
+import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -72,7 +75,10 @@ struct RosterAndFinderTests {
         let candidates = AdventureFinder.candidates(for: adventure, in: roster)
         #expect(candidates.count == roster.characters(in: .pathfinder2).count)
         let played = try #require(candidates.last)
-        if case .alreadyPlayed = played.eligibility {} else { Issue.record("expected alreadyPlayed last") }
+        guard case .alreadyPlayed = played.eligibility else {
+            Issue.record("expected alreadyPlayed last")
+            return
+        }
     }
 
     @Test func finderChecksTheLevelRange() throws {
@@ -101,10 +107,10 @@ struct RosterAndFinderTests {
     // MARK: - Published adventures
 
     private func published(
-        _ title: String, campaign: Campaign = .pathfinder2, isRepeatable: Bool = false
+        _ title: String, campaign: SocietyCampaign = .pathfinder2, isRepeatable: Bool = false
     ) -> AdventureEntry {
         var adventure = PublishedAdventure(campaign: campaign, title: title)
-        adventure.levelRange = LevelRange(lowest: 1, highest: 4)
+        adventure.levelRange = 1...4
         adventure.isRepeatable = isRepeatable
         return AdventureEntry(published: adventure)
     }
@@ -135,6 +141,18 @@ struct RosterAndFinderTests {
             ],
             own: [])
         #expect(merged.map(\.title) == ["#6-04: Four", "#6-10: Ten", "#1-01: Starfinder"])
+    }
+
+    /// The list shows the first season's long titles in the short form (#201), so it goes by that form as well (#179).
+    @Test func listsAdventuresByTheTitlesItShows() {
+        let sessions = [
+            "#1-20: Magic Unleashed", "Starfinder Society Scenario #1-10: Rites of Rekindling",
+            "#1-15: Ruins of the World Soul", "Starfinder Society Scenario #1-2: Mystery of the Frozen Moon"
+        ].map { SessionFactory.session(title: $0, summary: "") }
+        #expect(AdventureCatalog(sessions: sessions).entries.map(\.shownTitle) == [
+            "#1-2: Mystery of the Frozen Moon", "#1-10: Rites of Rekindling", "#1-15: Ruins of the World Soul",
+            "#1-20: Magic Unleashed"
+        ])
     }
 
     @Test func aRostersCatalogHoldsItsSessionsAdventures() throws {
@@ -184,8 +202,9 @@ struct RosterAndFinderTests {
             record.sessions.contains { AdventureClassifier.code(of: $0.session.adventure) == "6-04" }
         })
         let adventure = published("#6-04: An Enkindled Carnival", isRepeatable: isRepeatable)
-        if case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: adventure) {} else {
+        guard case .alreadyPlayed = AdventureFinder.eligibility(of: record, for: adventure) else {
             Issue.record("a published adventure the character played should count as played")
+            return
         }
     }
 }

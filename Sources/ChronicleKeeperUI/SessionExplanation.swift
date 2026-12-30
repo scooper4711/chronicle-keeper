@@ -3,12 +3,53 @@ import Foundation
 
 /// A session's numbers spelled out, for the adventures table's help tags and the session's details.
 enum SessionExplanation {
-    /// Why a held Chronicle shows the level it does (R2.6).
+    /// Why a held Chronicle, or a pregen's, shows the level it does (R2.6, R2.13); empty when there's nothing to say.
     static func heldChronicle(_ progress: SessionProgress) -> String {
-        "The character was level \(progress.levelWhenPlayed) when this was played, outside the "
-            + "adventure's level range. The Guide to Organized Play holds a Chronicle like this until "
-            + "the character reaches the pregen's level, so it's shown credited at \(progress.creditLevel), "
-            + "the nearest level in range."
+        if progress.countsBelowLevel { return belowLevel(progress) }
+        if let pregen = progress.pregenLevel { return pregenNote(progress, pregen: pregen) }
+        if let level = progress.waitsForLevel {
+            return "The character was level \(progress.levelWhenPlayed) when this was played, below the "
+                + "adventure's level range\(source(progress)). The Guide to Organized Play holds a Chronicle like "
+                + "this until the character reaches level \(level). It applies then."
+        }
+        guard progress.isOutOfLevelRange else { return "" }
+        if !progress.wasHeld {
+            return "GM credit given to a 1st-level character, below the adventure's level range. The Guide to "
+                + "Organized Play treats it as a pregen of the adventure's lowest level, which a 1st-level character "
+                + "can apply at once, with gold as if at 1st level."
+        }
+        return "The character was level \(progress.levelWhenPlayed) when this was played, below the adventure's "
+            + "level range\(source(progress)). The Guide to Organized Play held its Chronicle until the character "
+            + "reached level \(progress.creditLevel), and it applied then."
+    }
+
+    /// The flag on a session the player lets count below its level, in words (Stephen, 2026-12-24).
+    private static func belowLevel(_ progress: SessionProgress) -> String {
+        let counted = "Counted at level \(progress.levelWhenPlayed), below "
+        if progress.isOutOfLevelRange, let range = progress.levels {
+            let source = progress.hasWarhornsLevels ? ", from Warhorn" : ""
+            return counted + "this adventure's levels (\(range.shortText)\(source))."
+        }
+        return counted + "the pregen's level (\(progress.heldLevel ?? 1))."
+    }
+
+    /// Says that the levels are Warhorn's, where paizo.com gives none and the app doesn't have them itself (#202).
+    private static func source(_ progress: SessionProgress) -> String {
+        progress.hasWarhornsLevels ? " as Warhorn gives it" : ""
+    }
+
+    private static func pregenNote(_ progress: SessionProgress, pregen: Int) -> String {
+        if let level = progress.waitsForLevel {
+            return "Played as a level \(pregen) pregen. The Guide to Organized Play holds its Chronicle until the "
+                + "character reaches level \(level). It applies then."
+        }
+        if progress.wasHeld {
+            return "Played as a level \(pregen) pregen. The Guide to Organized Play held its Chronicle until the "
+                + "character reached level \(progress.creditLevel), and it applied then."
+        }
+        guard progress.levelWhenPlayed == 1 else { return "" }
+        return "Played as a level \(pregen) pregen and given to a 1st-level character: the Chronicle applies at "
+            + "once, with gold as if at 1st level."
     }
 
     /// Why some XP didn't count, or that the XP is an estimate; empty when there is nothing to say.
@@ -16,6 +57,7 @@ enum SessionExplanation {
         if let duplicate = progress.duplicate, !progress.counts {
             return DuplicateText.explanation(duplicate, isReplayed: false)
         }
+        if progress.waitsForLevel != nil { return "" }
         if progress.xpLost > 0 {
             return "\(XPText.of(progress.xpLost)) XP didn't count: the character's level can't pass this "
                 + "adventure's own highest level (see the Guide to Organized Play's \"Applying Credit\")."
@@ -33,12 +75,16 @@ enum SessionFactText {
     /// "Scenario · Levels 1–4".
     static func adventure(_ progress: SessionProgress) -> String {
         let kind = progress.kind.displayName
-        guard let range = AdventureClassifier.levelRange(of: progress.session.adventure) else { return kind }
-        return "\(kind) · \(range.displayText)"
+        guard let range = progress.levels else { return kind }
+        return "\(kind) · \(range.displayText)" + (progress.hasWarhornsLevels ? ", from Warhorn" : "")
     }
 
     static func level(_ progress: SessionProgress) -> String {
-        progress.isOutOfLevelRange
+        if let level = progress.waitsForLevel {
+            return "Waits for level \(level), played at level \(progress.levelWhenPlayed)"
+        }
+        let isMarked = (progress.isOutOfLevelRange || progress.wasHeld) && !progress.countsBelowLevel
+        return isMarked
             ? "Credited at level \(progress.creditLevel), played at level \(progress.levelWhenPlayed)"
             : "Level \(progress.creditLevel) when played"
     }
@@ -47,6 +93,7 @@ enum SessionFactText {
     static func xp(_ progress: SessionProgress) -> String {
         let awarded = "\(XPText.of(progress.xp)) XP awarded"
         guard progress.counts else { return "\(awarded), not counted" }
+        if progress.waitsForLevel != nil { return "\(awarded), not counted yet" }
         return progress.xpLost > 0 ? "\(awarded), \(XPText.of(progress.xpLost)) lost" : awarded
     }
 

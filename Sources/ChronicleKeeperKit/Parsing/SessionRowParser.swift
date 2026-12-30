@@ -13,7 +13,7 @@ enum SessionRowParser {
         fields.points = try PointsParser.points(in: cells[3].html())
         fields.eventCode = try cells[4].text()
         fields.eventName = try cells[5].text()
-        fields.sessionNumber = Int(try cells[6].text()) ?? 0
+        fields.sessionNumber = PageNumber.value(try cells[6].text()[...]) ?? 0
         fields.playerNumber = try cells[7].text()
         fields.characterName = try cells[8].text()
         fields.faction = dashMeansEmpty(try cells[9].text())
@@ -60,7 +60,8 @@ struct ReputationText {
 enum PointsParser {
     static func points(in html: String) throws -> SessionPoints {
         let lines = try html.split(separator: /<br\s*\/?>/).map { try SwiftSoup.parseBodyFragment(String($0)).text() }
-        var acp = 0.0, credits = 0.0
+        var acp = 0.0
+        var credits = 0.0
         var campaign = Campaign.other("")
         for line in lines {
             if let match = line.firstMatch(of: /^([\d.]+) Achievement Points - (.+)$/) {

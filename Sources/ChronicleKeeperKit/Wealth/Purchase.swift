@@ -104,13 +104,26 @@ extension Purchase {
 /// Starting gold (the empty key) comes first; a key no adventure has any more comes last.
 public struct LedgerOrder: Sendable {
     private let positions: [String: Int]
+    /// The keys of repeats no Replay covers (R5.12): nothing in them can be sold.
+    private let locked: Set<String>
 
     /// `keys` are the adventures' `keyWithinCharacter`, oldest first by `SessionProgress.applyOrder`.
-    public init(keys: [String]) {
+    public init(keys: [String], locked: Set<String> = []) {
         var positions = [String: Int]()
         for (index, key) in keys.enumerated() where positions[key] == nil { positions[key] = index + 1 }
         positions[""] = 0
         self.positions = positions
+        self.locked = locked
+    }
+
+    /// Whether the key is starting gold or one of the adventures.
+    public func contains(_ key: String) -> Bool {
+        positions[key] != nil
+    }
+
+    /// Whether the key is a repeat no Replay covers (R5.12).
+    public func isLocked(_ key: String) -> Bool {
+        locked.contains(key)
     }
 
     public func position(of key: String) -> Int {
@@ -139,6 +152,18 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
     /// The repeats (R2.12) the user covered with a Replay, keyed like `earned`: each then counts normally. A Replay
     /// is the user's own record, as paizo.com shows Replays only as a count, so it is kept with the ledger.
     public var replays: [String: Bool] = [:]
+    /// Income earned after each adventure and not on its chronicle sheet (R5.14), in copper, keyed like `earned`.
+    /// The sheet's own Earn Income box is part of `earned` (R5.2).
+    public var earnedIncome: [String: Int] = [:]
+    /// The level of the pregen each adventure was played as (R2.13), keyed like `earned`; none means the character
+    /// itself. It's a credit rule's input, not money, but it's kept here for the reason `replays` is: an older
+    /// version rewrites `CharacterSettings` (and its `SessionOverride`s) without the fields it doesn't know, while
+    /// the ledger's JSON keeps them whole. Moving it into `SessionOverride` would let an older device erase it.
+    public var pregenLevels: [String: Int] = [:]
+    /// When the player chose to apply a credit given to a 1st-level character below its adventure's range (R2.13):
+    /// a `CreditTiming`'s raw value, keyed like `earned`. Kept as text, so a value a later version adds stays in the
+    /// file; read it through `creditTiming(of:)`. A choice stays even when it equals the default.
+    public var creditTimings: [String: String] = [:]
     /// Fields a newer version saved that this one doesn't know; written back as they were.
     public var unknownFields = UnknownFields()
 
@@ -190,7 +215,7 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
 
 extension CharacterWealth {
     private enum CodingKeys: String, CodingKey, CaseIterable {
-        case startingFunds, earned, purchases, sheetReadings, replays
+        case startingFunds, earned, purchases, sheetReadings, replays, earnedIncome, pregenLevels, creditTimings
     }
 
     /// Reads a ledger written by any version: a field missing gets its default, and one this version doesn't
@@ -203,6 +228,9 @@ extension CharacterWealth {
             purchases: try values.decodeIfPresent([String: Purchase].self, forKey: .purchases) ?? [:])
         sheetReadings = try values.decodeIfPresent([String: SheetReading].self, forKey: .sheetReadings) ?? [:]
         replays = try values.decodeIfPresent([String: Bool].self, forKey: .replays) ?? [:]
+        earnedIncome = try values.decodeIfPresent([String: Int].self, forKey: .earnedIncome) ?? [:]
+        pregenLevels = try values.decodeIfPresent([String: Int].self, forKey: .pregenLevels) ?? [:]
+        creditTimings = try values.decodeIfPresent([String: String].self, forKey: .creditTimings) ?? [:]
         unknownFields = try UnknownFields(from: decoder, known: Set(CodingKeys.allCases.map(\.stringValue)))
     }
 
@@ -215,5 +243,8 @@ extension CharacterWealth {
         // Left out while empty, so a ledger without sheets is saved as before.
         if !sheetReadings.isEmpty { try values.encode(sheetReadings, forKey: .sheetReadings) }
         if !replays.isEmpty { try values.encode(replays, forKey: .replays) }
+        if !earnedIncome.isEmpty { try values.encode(earnedIncome, forKey: .earnedIncome) }
+        if !pregenLevels.isEmpty { try values.encode(pregenLevels, forKey: .pregenLevels) }
+        if !creditTimings.isEmpty { try values.encode(creditTimings, forKey: .creditTimings) }
     }
 }

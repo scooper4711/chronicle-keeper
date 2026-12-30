@@ -23,13 +23,20 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public let trackSource: TrackSource
     public let xp: Double
     public let xpSource: XPSource
+    /// The levels its adventure is for, as far as the reckoning knew them: every rule reads these, so that one
+    /// reckoned with another table (the notice about new levels, #202) holds together.
+    public internal(set) var levels: LevelRange?
+    /// Whether the levels are from Warhorn, as neither paizo.com's description nor the app's own table has them.
+    public internal(set) var hasWarhornsLevels = false
     /// The character's level at the start of the session: their starting level plus the XP of every earlier session,
     /// each on its own track.
     public internal(set) var levelWhenPlayed = 1
-    /// Whether that level was outside the adventure's level range. A Chronicle applied later than it was earned
-    /// (a pregen, or a held Chronicle credited once the character catches up) can do this; see "Applying Credit"
-    /// in the Guide to Organized Play. The level is still shown, marked, rather than hidden.
-    public internal(set) var isOutOfLevelRange = false
+    /// Whether that level was below the adventure's level range (see "Applying Credit" in the Guide to Organized
+    /// Play). The level is still shown, marked, rather than hidden.
+    public var isOutOfLevelRange: Bool {
+        guard counts, let range = levels else { return false }
+        return levelWhenPlayed < range.lowest
+    }
     /// The level the credit is treated as applied at: `levelWhenPlayed`, or, when that falls outside the
     /// adventure's level range, the nearest level inside it. A held Chronicle isn't applied until the character
     /// reaches the pregen's level (Applying Credit), and this is our best stand-in for that level without
@@ -53,6 +60,50 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     public internal(set) var duplicate: DuplicateCredit?
     /// Whether the user covered this repeat with a Replay, which lets the character earn its rewards normally.
     public internal(set) var isReplayed = false
+    /// The level of the pregen the session was played as (R2.13), or nil when the character played it.
+    public internal(set) var pregenLevel: Int?
+    /// The pregens' levels to offer for the session (R2.13): "Pregens are only 1/3/5" (Stephen, 2026-12-24). Another
+    /// level marked before that was known still counts, so it stays on offer until the player picks a different one.
+    /// Empty where there is nothing to choose, as for GM credit and first editions.
+    public internal(set) var offeredPregenLevels: [Int] = []
+    /// Whether the Guide lets a 1st-level character apply the credit at once below the range (R2.13).
+    var isPregenCredit = false
+    /// When the credit applies, should it reach the character below the level it waits for: the player's choice, or
+    /// the default.
+    var creditTiming = CreditTiming.held
+    /// The level the credit waits for, or would have waited for had it not applied early; nil when the character had
+    /// that level already.
+    public internal(set) var heldLevel: Int?
+    /// Whether the credit waited for the character to reach a level: below the adventure's range, or below the
+    /// pregen's level (R2.6, R2.13).
+    public internal(set) var wasHeld = false
+    /// The level a held Chronicle still waits for, when the character hasn't reached it yet: nothing of it is
+    /// credited so far, though `xpLost` holds its XP out of the totals until then. Nil once it applied.
+    public internal(set) var waitsForLevel: Int?
+
+    /// Whether the Guide's own choice for a 1st-level character is open: now, or held (R2.13).
+    public var hasFirstLevelChoice: Bool { heldLevel != nil && isPregenCredit && levelWhenPlayed == 1 }
+
+    /// Whether the credit counts below the level the Guide holds it for, because the player says so. The app says it
+    /// in words wherever the session shows, for as long as it is so (Stephen, 2026-12-24).
+    public var countsBelowLevel: Bool { heldLevel != nil && !wasHeld && !hasFirstLevelChoice }
+
+    /// The level the gold field's hint is for (R5.2): the level played at, or a pregen's level; a pregen's
+    /// Chronicle given at once to a 1st-level character awards gold as if at 1st level (R2.13). Held GM credit
+    /// is for the level it applies at: "A GM's character receives credit for the level range they are in when the
+    /// Chronicle is applied". One that counts below its level is for the character's level, as the Guide's own early
+    /// case is.
+    public var goldLevel: Int {
+        if session.isGameMaster, wasHeld { return creditLevel }
+        guard let pregenLevel, wasHeld || levelWhenPlayed > 1, !countsBelowLevel else { return levelWhenPlayed }
+        return pregenLevel
+    }
+
+    /// The adventure's title with its levels after it, "#6-04: Return to the Grinding Grounds (3–7)", or the plain
+    /// title when its levels aren't known.
+    public var titleWithLevels: String {
+        session.adventure.shownTitle + (levels.map { " (\($0.shortText))" } ?? "")
+    }
 
     public var id: String { session.id }
 

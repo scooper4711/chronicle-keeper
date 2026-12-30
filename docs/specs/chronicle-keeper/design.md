@@ -1,8 +1,14 @@
 # Chronicle Keeper design
 
 SwiftPM package for macOS 15 and iOS 18: `ChronicleKeeperKit` (logic, no UI), `ChronicleKeeperUI` (SwiftUI),
-`ChronicleKeeper` (the Mac executable); `ios/ChronicleKeeper.xcodeproj` hosts the iPhone and iPad app.
-Dependencies: SwiftSoup, and tabletop-kit's `AppNotices` for About.
+`ChronicleKeeperLedgerUI` (the gold and purchases ledger, R5, with its item icons), `ChronicleKeeperSkinUI` (the
+app's own ink and collapsible sections, which both UI targets use), `ChronicleKeeper` (the Mac executable);
+`ios/ChronicleKeeper.xcodeproj` hosts the iPhone and iPad app. Each package stays under 5,000 code lines (Stephen,
+2026-12-22), so a feature area with one narrow entry gets a target of its own: `ChronicleKeeperUI` makes
+`WealthSection(record:store:sheetNote:)` and hands in the chronicle sheet's note, so the ledger never imports it.
+What the targets share is `package`, never `public`.
+Dependencies: SwiftSoup and tabletop-kit. How the packages and subsystems fit together is in
+[ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
 ## The site
 
@@ -15,7 +21,10 @@ paizo.com is an old WebObjects site.
 - **Sessions tab**: 13-cell rows `Date | GM | Scenario | Points | EventCode | EventName | Session# | Player# |
   Character | Faction | Rep | Notes | Edit`, 50 per page, newest first; the "next >" link is session-bound and is
   taken from the page just loaded. Player rows carry the character number; GM-credit rows carry only the player
-  number. The natural key is event code + session number + character.
+  number, and "GM <n>" in Rep. Every 13-cell row is a session, whatever its Points cell says: the cell is empty on
+  some rows (a first-edition player's, and some second-edition ones), which then read as no points, so the session
+  is matched by its character number alone (chronicle-keeper#40). The natural key is event code + session number +
+  character.
 - **Boons tab**: a plain table after "Boons you have purchased:"; each row has a `downloadBoonPDF` link taking
   opaque character and reward IDs. A response that doesn't start with `%PDF` means not available yet.
   Above it, one block per point type: a character `select` and a link "Rewards purchaseable with <point type>
@@ -24,12 +33,35 @@ paizo.com is an old WebObjects site.
   one reward per row with a Purchase button in the last cell, whether or not a character is chosen. Only the four
   free lists are read (R1.9): `Chronicle Boons - PFS(2ed)`, `Game Rewards - PFS(2ed)`, `Chronicle Boons - SFS` and
   `Game Rewards - SFS`. The selects and every Purchase button share one form, which the app never submits (R9.1).
+- **ID card** (R1.17): the Summary tab has a link `wa/downloadOrgPlayCard?file=OrgPlayIDCard.pdf` whose text is
+  "Download Your <title> Card". A plain GET with the session answers with a Letter page (made by iText) with the
+  card in its top left corner: a 270 × 162 pt bleed box at (54, 622) holding a 3.5 × 2 inch card at (63, 631, 252,
+  144). `OrganizedPlayCardTrimmer` doesn't rely on those numbers: it draws the page in gray at 2 pixels a point,
+  takes the box around every pixel darker than 245, and makes it as tall as a 3.5:2 card from its top edge, since
+  the card's bottom is white. The PDF keeps its text and pictures; only its media and crop boxes change. The trimmed
+  card is `card.pdf` beside `account.json`, on this device only: every device reads its own on its next refresh.
 
 ## Kit
 
-- `Networking/`: `HTTPClient` and `URLSessionHTTPClient` (the only `URLSession`; sets the user agent, R9.4),
-  `OrganizedPlayClient` (actor: sign-in, paging with a total check, PDFs), `KeychainCredentialStore`,
-  `FailureMessage` and `SignInReply` (R1.6).
+- `Networking/`: `HTTPClient` and `URLSessionHTTPClient` (sets the user agent, R9.4; the adventure finder's cover
+  pictures load through a `URLSession` of their own in `AdventureFinderRows`, with the same user agent),
+  `PacedHTTPClient` in front of it for paizo.com (R9.7: the kit's `PaizoQueue` lets one request through at a time,
+  in order, half a second after the last answer, and never sends one that was canceled before its turn), `OrganizedPlayClient` (actor: sign-in, paging with a total check,
+  PDFs; each step runs through the kit's `PaizoRetries`, R9.8, which the app sets to `.standard` and tests leave at `.none`; `PaizoRetries.isPassing` in `PassingFailure.swift` says which failures pass), `FailureMessage` and `SignInReply` (R1.6).
+  - The kept password goes out only through the kit's `KeptPassword` (R9.9). `AccountSession.LiveAccount` makes the
+    one the whole app shares, from the Keychain's store that `ChronicleKeeperApp` hands it, and gives it to the
+    client; nothing else keeps the store, and a SwiftLint rule (`one_keychain_store`) keeps it that way. The client
+    signs in inside `KeptPassword.signIn(with:)`: it submits the form, reads the page that asked for the sign-in,
+    and says how paizo.com answered. The sign-in page is opened before, so its failure doesn't count as a
+    password sent. The window's and the menu's Refresh go through `AccountSession.refreshAsAsked()`.
+  - `RefreshProgress` (R1.18) is the client's `RequestTally`: the client says how many requests are coming as it
+    learns of them (three for the Summary, the first Sessions page and the Boons tab; the rest of the pages from
+    the first page's "1 to 50 of 77"; three for a sign-in; one for the card) and counts each answer,
+    whatever its status, except boon PDFs (`counted: false`). The store resets it at the start of each refresh,
+    and the status bar draws it.
+  - Boon PDFs download in `boonFetch`, a task the refresh starts and doesn't wait for (R1.7), with
+    `BoonDownloadCount` for the status bar. It checks the `signOuts` counter before saving each one, and signing out
+    cancels it.
 - `Parsing/`: parsers for the sign-in page, Summary, Sessions (`SessionRowParser`, `PointsParser`), Boons;
   `AdventureClassifier` (kind, level range, code).
 - `Rules/CampaignRules`: XP and reputation per kind and edition, XP per level (second edition 12, first edition 3),
@@ -73,22 +105,44 @@ paizo.com is an old WebObjects site.
 - Item prices: `make items` (`scripts/import-items.sh`) runs the `ItemPrices` tool (`ItemPriceImport` target) on the
   pf2e release pinned in `pf2e.release`. It reads both games' `equipment` packs (not `virtual-items` or
   `bestiary-items`; weapons, armor, shields, gear, consumables, backpacks and kits that have a coin or credit price)
-  and writes `Resources/Items/items.json` and the ORC and OGL notices, which git ignores. App and archive builds
+  and writes `Resources/Items/items.json` and the ORC and OGL notices, which git ignores. `scripts/check-notices.sh`
+  then stops the import when a notice or the kit's source catalog is too large. App and archive builds
   run it; a `CHANNEL=appstore` build fails without it. `ItemPriceList.bundled` loads it through `Bundle.module`.
   The notices come from tabletop-kit's `SourceAttribution` (R9.6): the import tallies each item's `source`, and
   `NoticeWriter` writes the ORC notice and the OGL's Section 15 naming every one of those books from the kit's source
-  catalog. pf2e's own notice files aren't copied: they name about half the Pathfinder books and no Starfinder book.
+  catalog; `scripts/test-notices.sh` checks that after the import, in CI and in the store build. pf2e's own notice
+  files aren't copied: they name about half the Pathfinder books and no Starfinder book.
   A source the catalog can't attribute stops the import with the list, to be added to the catalog in tabletop-kit.
   A test checks the bundled items against the bundled notices; it runs only where `make items` has run, as the
   repository holds neither.
 - `Sheets/`: reading a chronicle sheet (R1.10); see "Reading a chronicle sheet".
 - `Catalog/`: `AdventureCatalog`, `AdventureFinder`, and the search of the published adventures:
-  `AdventureSearching`, `WarhornCatalog`, `WarhornScenario`, `CoverFinder`, `CoverTable` (see "Published adventures").
+  `AdventureSearching`, `WarhornSearch`, `CoverFinder` (see "Published adventures").
+- `Parsing/AdventureLevels`: the one place that says which levels an adventure is for (R2.6): the description's
+  (`DescribedLevels`), else `LevelTable`'s. Everything reads `SessionProgress.levels`, which the calculator sets from the
+  table it was given, and `hasWarhornsLevels`, whether they are only Warhorn's word. An `AdventureEntry` made from a
+  session has what the description or the shipped table says, which tells `CoverFinder` whether to ask for levels;
+  `AdventureCatalog(roster:)` gives it the session's own.
+- The package `PublishedAdventures`, below ChronicleKeeperKit: the table the app ships with
+  (`Resources/adventures.json`, one row per adventure with its levels and, without a number, its cover), read by
+  `LevelTable` and `CoverTable`, and how adventures are numbered and named (`AdventureCode`, `AdventureTitle`). It uses
+  only the kit's types, so that it can move there when a second app wants the levels.
+- The package `LevelNotice`, above ChronicleKeeperKit: the one-time notice about sessions that count differently since
+  the app ships with levels (R2.14). `LevelNotice` compares two whole rosters, one made with `LevelTable.empty`, and
+  reads only what each reckoning wrote on its sessions (`SessionProgress.levels`, `waitsForLevel`, `xpLost`,
+  `pregenLevel`). `LevelNoticeKeeper` decides when; the
+  mark is in the device's defaults and doesn't sync. The sheet is `LevelNoticeSheet` in ChronicleKeeperUI. The package
+  can go once every player has had it.
 - `Storage/`, `Store/`: `CharacterRepository` keeps site data apart from the user's data, keyed by character number
   and a stable session key, so a refresh keeps edits. `CharacterStore` is the `@Observable` model;
-  `AccountSession` is signed out, signed in or demo. `Demo/` holds the fictional account.
-- `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore`, and the
-  `CKSyncEngine` glue in `SettingsSync`. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
+  `AccountSession` is signed out, signed in or demo. It is the kit's `AccountProvider` (TablesideAccounts), so the
+  kit's `AccountSection` and `AccountSignInForm` show it; the window presents the form from a plain Bool, never
+  from the signed-in state. The package `ChronicleKeeperDemo`, above ChronicleKeeperKit, holds the fictional account and
+  starts it (`AccountSession.startDemo`).
+- `Sync/`: `SettingsMerge` (three-way, per field, overrides per session key), `SettingsSyncCore` with
+  `SyncDecisions` (what a batch of records or refused saves asks for, all of it tested), and the
+  `CKSyncEngine` glue in `SettingsSync`. What it sends goes through a `SyncQueue`, which is the engine or a test's
+  stand-in; what the engine does with it is untested. The container is `iCloud.io.github.scooper4711.ChronicleKeeper`.
   Boon and chronicle PDFs sync through iCloud Documents in the same container (`BoonLibrary`, `ChronicleLibrary`).
   Both stay off in a build without the entitlements; see "Turning iCloud on".
 
@@ -129,6 +183,17 @@ beside `settings.json` and joins the two when loading. In CloudKit it is the `we
 `Character` record: an old build sets only `settings` and `portrait`, so the server keeps `wealth`. The sync
 ledger stores the agreed wealth beside the agreed settings (`SyncLedger.Entry.ancestorWealth`). `WealthMerge`
 merges entered gold and purchases per key, three ways, as overrides are; the starting funds pick as a field.
+Earned income (R5.14) is one more such map, `earnedIncome`, left out of the JSON while empty and moved with a
+session's gold (`SheetTransfer`). An older version on another device carries it along whole and never changes it,
+but doesn't move it when it moves a session's data, so income can stay under the old key until that device updates.
+The pregen marks (`pregenLevels`) and the choice to apply a credit at once or hold it (`creditTimings`, R2.13)
+are such maps too. `creditTimings` holds each `CreditTiming` as its raw text, so a value a later version adds is
+kept, and read as no choice. 1.4.0 keeps the whole field as an unknown one: its choices survive a rewrite there and
+a merge after it. What released versions saved (the settings, the
+ledger, the account, the sync state and the iCloud record's JSON) is in `Tests/SavedFormats/<version>/`, each file
+written by that version's own code, and `SavedFormatTests` reads each with today's code. It also checks that today's
+code still writes the newest folder. A released version's file is never written again. `1.5.0-649` is what build 649
+wrote, which the public beta's testers have.
 
 The same risk lives inside the ledger: a later version may add fields to a purchase (crafting). So
 `CharacterWealth`, `Purchase` and `AccessLink` keep any field they don't know (`UnknownFields`) and write it back
@@ -150,8 +215,25 @@ purchases, and `AccessLinkIndex.conflictNote` says so under both.
 Data this build can't read is never written over. When `settings.json` or `wealth.json` won't decode,
 `CharacterStore` keeps nothing it read, says so, and refuses to save or merge settings until it can read them:
 saving what little was read would overwrite both files, and syncing would spread the loss. A `Character` record on
-the server whose ledger won't decode (saved by a newer version) is held back by `SettingsSync`: this device stops
+the server whose ledger won't decode (saved by a newer version) is held back (`SettingsSyncCore.merge`): this device stops
 sending that character, so its copy doesn't overwrite the newer one, and the user is told to update.
+
+What was last synced (`sync-state.json`, `SyncLedgerFile`) follows the same rule (#232). `CKSyncEngine`'s state in it
+is Apple's: when only that doesn't decode, the agreed copies stay and the engine fetches everything again. Such an
+engine may report the account as a sign-in, which then keeps the agreed copies too (`SettingsSyncCore.signedIn`).
+When the bytes of this file or of the user's settings can't be read, syncing doesn't start, and `retrySync` tries
+again when the app comes to the front. A file that doesn't decode is set aside as `sync-state-unreadable.json`.
+Known limits: this device then merges as a new one does, so its values win where iCloud's differ, and the user is
+told. And when the engine's state is lost and the iCloud account was switched while the app was closed, the agreed
+copies of the old account stay, since the engine's sign-in looks the same as for the account that was there all along.
+
+While the user's deletion of the app's iCloud data pauses syncing (#300), the file also holds `pause`; otherwise it is
+as 1.5.0 writes it. A fetched deletion with the reason `.purged` sets it, and so does a save answered
+`.userDeletedZone`. `SettingsSyncCore.allowed` is the one gate for what goes up, and lets nothing through while it is
+set. It ends with `resume`: the user's button, or a switch to another iCloud account. Signing out and in keeps it, as
+the file names no account. A save answered `.zoneNotFound` makes the zone again, as in the kit's `LibrarySync`. A file
+that doesn't decode at all loses the pause. The pause is `unsaid` until the user closes the alert about it, so one the
+system dropped comes at the next launch.
 
 An item the item data sells in batches (candles, 1 cp for 10) is bought by the batch: the purchase is named
 "Candle (10)" (`PricedItem.purchaseName`), its price is the batch's, and its quantity counts batches.
@@ -163,11 +245,20 @@ A sheet is read in three steps (R1.10), all on the device:
 1. **Lines.** A `RecognizedLine` is a piece of text and its box, in fractions of the page with `y` from the top.
    `PDFTextLines` takes them from the PDF itself: its text and the values of filled form fields. Sheets made for
    online play (rpgchronicles.net and the like) hold their values as page text, so they are read exactly and at
-   once. `VisionTextRecognizer` (the only Vision code, behind the `TextRecognizer` protocol) reads a picture of the
+   once. `SystemTextRecognizer` (the kit's `TextReader`, behind the `TextRecognizer` protocol) reads a picture of the
    page, handwriting included: a scan has no text of its own, as the document scanner hands over pictures.
    `SheetReader` asks the PDF first, and recognition when the PDF's text gives no reward: a scan, or a printed
    sheet filled in by hand. Recognition gets a picture 2,400 pixels wide (`SheetPage`): at 1,600 it missed a lone
-   handwritten "4" on a real sheet. PDFKit's `characterBounds(at:)` doesn't count characters the way
+   handwritten "4" on a real sheet. `SheetPage` draws the page itself, in sRGB, as PDFKit's thumbnail has the color
+   profile of the screen: with some screens a printed "Total XP" or a lone "4" was missed, also once the thumbnail was
+   converted (#279). A lone digit can still be missed, and its field then stays empty. Vision can answer in another alphabet's lookalikes ("Total XP" with a Cyrillic
+   "ХР"), whatever languages it is told to read, so `LatinLookalikes` puts the Latin letters back (#188).
+   `TextReader` asks Vision in another way than the app did before (#240): the older request held one of the threads
+   all async work shares, and the new one stops when its task is canceled, which `SheetReader` passes on, as a sheet
+   not read to the end isn't one with nothing on it. It gives an extra line or two on every chronicle sheet; why isn't
+   known. A line outside a value's box changes nothing, and a second one in the box leaves the value unread (step 3).
+   Only a number found in an empty box would be taken for a value, which the user then sees before it counts (R1.11).
+   PDFKit's `characterBounds(at:)` doesn't count characters the way
    `PDFPage.string` does, so `PDFTextLines` asks a selection of each word where it is, and joins the words of a
    line that have no wide gap between them: PDFKit's own lines run the width of the page.
 2. **Format.** `SheetLabel` knows each box's label in every season's wording; `SheetPrinting` knows the rest of the
@@ -338,20 +429,37 @@ from the number of commits (`scripts/version.sh`), so the two builds of one comm
 raises the number App Store Connect needs to grow. The `VERSION` and `BUILD_NUMBER` environment variables override
 them.
 
+### The Android bundle
+
+Chronicle Keeper for Android takes from this app what git ignores here: the item prices with their licenses, the item
+icons, the painted skins' pieces and the rosette beside Fame. `scripts/make-android-bundle.py` packs them, laid out
+like this checkout, with a manifest and the skins as data (`ChronicleKeeperSkinsExport`, which reads the catalog the
+app itself uses, `AppSkinCatalog`). The icons are WebP, made from the original pictures, because not every Android
+device reads HEIC; the packed copy of `item-icons.tsv` names them so. A missing part stops the packing.
+
+`appstore.yml` checks the token for the private bundle repository first, packs after the tests, and publishes after
+the upload as the release `bundle-<VERSION>-<build>`, with tabletop-kit's scripts (its `app-store-pipeline` spec, R8
+and R9). Every upload publishes one, and the Android app pins the one it uses. Publishing never replaces a finished
+bundle. The only release it can delete is one with the tag of the build it is publishing, left unfinished by an
+earlier attempt at that same build.
+
 ## Published adventures
 
 "Who can play...?" (R3.7) lists the adventures the player's sessions name (`AdventureCatalog`) and adds the
-published ones a search finds (`AdventureSearching`). `WarhornCatalog` is the search: it posts a GraphQL query to
+published ones a search finds (`AdventureSearching`). `WarhornSearch` is the search, over the kit's `WarhornCatalog`
+(`OrganizedPlay`), which Turnkeeper uses too: it turns the kit's adventures into entries and lists a number once
+where Warhorn has it under two titles. It sends through the app's own `HTTPClient` (`CatalogConnection`), so each
+request names the app as every other does. The kit's catalog posts a GraphQL query to
 `https://warhorn.net/graphql`, which needs no sign-in, for `globalScenarios(query:first:after:)`, whose `query`
 matches any part of a scenario's name, a hundred to a page in the order of the names. The app keeps no copy.
 
 Warhorn answers with every game's scenarios and with the entries events made for themselves, so
-`WarhornScenario.adventure` keeps only those that are not `isCustom` and whose campaign code is PFS1, PFS2, SFS1
+the kit keeps only those that are not `isCustom` and whose campaign code is PFS1, PFS2, SFS1
 or SFS2, and drops the stand-ins ("Scenario Pending", "Infinite Scenario"). The search has no campaign filter, so:
 
 - Text that starts with a number ("6-04", "7-1") is asked for under each campaign's code ("PFS2 6-04"), as
   Warhorn names a scenario "PFS2 6-04: An Enkindled Carnival". That is one small page per campaign.
-- Other text is asked for as typed, from three characters on, and read for at most `longestSearch` pages; the
+- Other text is asked for as typed, from three characters on, and read for at most 15 pages; the
   adventures behind a common word come after pages of other games' scenarios. When pages are left unread the
   results say so (`isComplete`) and the finder asks for more of the title. Warhorn allows an address 300 requests
   in five minutes, which bounds this; a refusal (HTTP 429) is reported as such.
@@ -364,9 +472,9 @@ adventures listed, with the reason (`AdventureSearchFailure`). The finder builds
 opens and again after a refresh or a new cover, and works the list out when the question, the answer or the
 catalog changes, not on every redraw; each `AdventureEntry` works its name key out once.
 
-`WarhornScenario.title` spells a name the way the Sessions tab does ("#6-04: An Enkindled Carnival", "Bounty #10:
+The kit spells a name the way the Sessions tab does ("#6-04: An Enkindled Carnival", "Bounty #10:
 Hillcross Roundup"), so `AdventureClassifier.code` reads the same code from both. Levels come from `minLevel` and
-`maxLevel`, Repeatable from the campaign's tags, the cover from `coverArtUrl` (Paizo's own image servers), and
+`maxLevel` (lowest first, should Warhorn have them backwards), Repeatable from the campaign's tags, the cover from `coverArtUrl` (Paizo's own image servers), and
 the kind from the title (`AdventureClassifier.kind(ofPublished:)`).
 
 `AdventureEntry.isSameAdventure` decides both "already played" and which entries are one adventure: the same
@@ -390,9 +498,12 @@ A numbered adventure is one search of the catalog by its number (`CoverFinder.se
 "Quest (Series 2) #14"), taking the cover of the result that `isSameAdventure`. Warhorn has a cover for every
 numbered adventure it lists, so only one newer than its catalog comes back without.
 
-Warhorn stores a cover's address as whoever entered it typed it, so `CoverHost.isAllowed` keeps only covers on
-Paizo's servers (paizo.com and its subdomains, and the folder of Paizo's store on `cdn11.bigcommerce.com`) or
-Warhorn's (`warhorn.imgix.net` and its S3 buckets), as PRIVACY.md promises. `WarhornScenario` drops any other
+Warhorn keeps no covers: it stores a cover's address as whoever entered it typed it. So the kit's `CoverHost` keeps
+only https covers on Paizo's servers, as PRIVACY.md promises: paizo.com and its subdomains; Paizo's image buckets at
+Amazon, by exact host (`paizo-images` and `paizo`, in both of Amazon's spellings of `us-west-2`); and, on hosts that
+serve many owners, Paizo's own folder: its store's on `cdn11.bigcommerce.com`, and the `paizo-images` bucket in the
+path on `s3-us-west-2.amazonaws.com`. On those shared hosts a path with a `.` or `..` segment, plain or
+percent-encoded, is refused, since it could lead out of Paizo's folder. The kit's catalog drops any other
 cover, `CoverTable` any other row, and the update script applies the same list. In November 2026 that left out
 one cover, on imgur.
 
@@ -400,22 +511,32 @@ An adventure without a number is never asked for: paizo.com and Warhorn name the
 for one by the other ("Pathfinder Beginner Box: Menace Under Otari - Lower Dungeon" is Warhorn's "Menace Under
 Otari, Part 2: Lower Level (from PF2 Beginner Box)"), and a title can carry the event the session was played at
 ("... - [PaizoCon 2024] PFS(2ed) ..."), which `AdventureTitle.withoutEvent` takes off before anything is compared
-or sent. Its cover comes from `CoverTable`, which the app ships as `Resources/adventure-covers.json`: the some 460
+or sent. Its cover comes from `CoverTable`, which the app ships in `PublishedAdventures`' `adventures.json`: the some 460
 adventures of the four campaigns that have no number on the Sessions tab (standalone adventures, Adventure Path
 volumes, modules, one-shots, and each season's intro, which only Warhorn numbers), under Warhorn's names.
-`CoverTable.cover(of:)` takes the entry whose name is most like the session's: the same name key, or else the
+`CoverTable.cover(of:in:)` takes the entry whose name is most like the session's: the same name key, or else the
 most letters of the entry's parts (the stretches between its punctuation, twelve letters or more) that the
 session's name has, so that a volume of an Adventure Path gets its own cover and not the first volume's.
-`scripts/update-adventure-covers.sh` (`make covers`) rewrites the table from Warhorn's catalog; it is run when
-Paizo sanctions another such adventure, and for each season's intro. Warhorn's `globalScenarios` can't be listed
+`LevelTable` reads the same rows more strictly, since wrong levels would change a character: an adventure whose name is
+only alike has none, nor has a number or name that two adventures of different levels share.
+`scripts/update-adventures.sh` (`make adventures`) rewrites the table from Warhorn's catalog; it is run before each
+release, and its changed rows are read. Warhorn's `globalScenarios` can't be listed
 by campaign and returns the entries events make for themselves too (over 15,000), so the script searches for
 each prefix Warhorn starts a name with instead, and the app doesn't list the catalog itself.
+
+The same search answers with the adventure's levels. `CoverFinder.facts(of:)` keeps them, as an `AdventureRow` like the
+shipped table's, when the entry has none of its own and the number is the same (`hasSameNumber`), and
+`CharacterStore` saves them in `AccountSnapshot.learnedLevels`, where a newer row replaces the one with its number
+(`corrected(by:)`). `CharacterStore.rebuild` reckons with `LevelTable.bundled.learning(_:)`, in which a learned row counts
+only where the shipped rows have none. New rows rebuild the roster. A version that doesn't know the field drops it when
+it saves the account, and the next pass brings the levels back. `WarhornSearch` gives an entry no levels when Warhorn has
+its number under two titles that disagree.
 
 The pass is a task of its own: the refresh, and so signing in, doesn't wait for it. A first pass over some sixty
 adventures takes about a quarter of a minute, later ones a request or two. One pass runs at a time, and an
 adventure that is new while it runs waits for the next refresh. The covers are added to the account as it is
 when the pass ends, which loading it again meanwhile may have replaced, and saved then. Signing out cancels the
-pass, which then keeps nothing. A pass asks for at most `coversPerPass` adventures, to stay well inside the
+pass, which then keeps nothing. A pass asks for at most `coversPerPass` adventures, those without a cover first, to stay well inside the
 requests Warhorn allows; the rest follow on later refreshes. A numbered adventure the catalog doesn't list is
 asked for again on the next refresh; an error stops the pass quietly. `AccountSession.startCovers` gives the
 user's own store its finder at launch, and waits for that first pass, which also covers an account saved by an
@@ -429,14 +550,19 @@ for every session.
 ## Interface
 
 A `NavigationSplitView`: campaigns, then characters (portrait, level, XP bar), then a detail view (header,
-reputation grid, adventures table with a track override menu, boons, settings). Each faction's tile in the grid
+reputation grid, adventures table with a track override menu, boons, settings). The sidebar's order and filters (R3.10) are
+`CharacterRoster.sections(sortedBy:filter:)` in the Kit, with `CharacterSort` and `CharacterFilter`, so they are
+unit-tested; the sidebar keeps the choices in the user defaults (`characters.sort`, `characters.hiddenGames`,
+`characters.levels.lowest` and `.highest`, through `CharacterListChoices`) and shows them in `CharacterListMenu`. Each faction's tile in the grid
 (`ReputationTile`) has its status under its name, and says in its help tag how far the next one is (R2.10). The table's title cell carries a
 small gray caption, "Scenario · 4 XP (4 lost) · 2 Rep" (`SessionCaption`), instead of kind, XP and reputation columns.
 Adventures, Gold/Credits & Purchases, Boons and Your Notes and Corrections each fold away under their title
 (`CollapsibleSection`); whether each is folded is kept in the user defaults (`section.<id>.collapsed`), for every
-character and across launches. The ledger's balance stays on the title line while it is folded. "Who Can Play..." is a sheet: a
+character and across launches. The ledger's balance stays on the title line while it is folded. The reputation grid
+folds the same way (`CollapsibleTitle`, `section.reputation.collapsed`) but without the section's frame, so the
+painted banners still hang free; folded, it shows `FactionAbbreviation.summary` (R2.10a). "Who Can Play..." is a sheet: a
 search field, a campaign picker when the roster has more than one, a line saying what the list holds when that
-isn't every match, and the adventures with their covers (`CoverArt`, an `AsyncImage`). A session's details show
+isn't every match, and the adventures with their covers (`CoverArt`). A session's details show
 the cover beside the title once it is known.
 
 The detail column is a `NavigationStack`: an adventure's title in the table pushes `SessionDetailView` (R3.6),
@@ -480,20 +606,26 @@ sells, moves or removes it; a sale's menu moves or undoes it. Both lines are als
 its quantity (a short field with a stepper) and the price of one on one line, the price dropping below when the pane is
 too narrow, and lists up to eight matches from `ItemPriceList` right under its field, as plain rows rather than a popover, so focus behaves on the
 Mac and the iPad. A picked item's price stays editable; `PriceNote` shows the item data's price when it is overridden,
-or says that an unmatched name is a custom item. A line falls to two rows (`ViewThatFits`) where one doesn't fit. The
+or says that an unmatched name is a custom item. A line falls to two rows (`ViewThatFits`) where one doesn't fit, and at
+the accessibility text sizes its name, note, amount and balance stand under one another, without column titles. The
 demo gives Valeria and Zix-7 ledgers (`DemoWealth`) through the in-memory repository's starting settings; Zix-7's
 uncommon drone is linked to his boon.
 
-A paper sheet is scanned with VisionKit's document scanner (`DocumentScanner`), which finds the sheet's edges,
-straightens it, and has its own review screen to rotate, crop or rescan each page. Its pages are drawn upright
-(`UIImage.uprightJPEG`) before `ChroniclePDF` makes them a PDF: Quartz draws a picture's pixels and ignores its
-orientation tag, so a portrait photo would otherwise land sideways (as 1.0.0's camera did). Each JPEG goes into the
-PDF as it is, on a page whose longer side is a letter sheet's 11 inches. The scanner is iOS only and isn't offered
-where `VNDocumentCameraViewController.isSupported` is false, such as the Simulator.
+A paper sheet is scanned with tabletop-kit's `DocumentScanner` (its `document-capture` spec), made from this app's
+own. It is VisionKit's document scanner, which finds the sheet's edges, straightens it, and has its own review screen
+to rotate, crop or rescan each page. The kit makes the pages upright, caps their longer side at 3300 pixels (300 dpi)
+and puts them into a PDF. That is still finer than what text recognition gets (`SheetPage.recognitionWidth`). The
+scanner is iOS only and isn't offered where the device has no camera, such as the Simulator.
+
+A PDF the user picks or drops doesn't go through the kit: `DocumentPDF.document(from:)` writes a new PDF from its
+pages, and the app keeps the player's chronicle byte for byte as they got it (`PDFFile`). The app's menu also keeps
+its own flags, so that the row that presents the scanner or the picker stays alive until the confirmation has the
+sheet (`presentsFromRow`).
 
 ### The toolbar and the app's own symbols
 
-The main window's toolbar has "Who Can Play…" and Refresh. "Who Can Play…" has the app's own symbol: a chronicle
+The main window's toolbar has "Who Can Play…", "Show Your Organized Play ID" (`person.text.rectangle`, R1.17)
+and Refresh. "Who Can Play…" has the app's own symbol: a chronicle
 sheet beside a magnifying glass with a person in it. No system symbol says "which of my characters can play
 this", and the one used before (`person.2.badge.gearshape`) read as account settings.
 
@@ -508,7 +640,7 @@ this", and the one used before (`person.2.badge.gearshape`) read as account sett
   number the build writes into the binary for the SDK it was built with. Swift Build, the default engine of
   `swift build` from Xcode 27 on, writes the deployment target (14.0) there. macOS reads it to choose how an app
   looks, and takes 14.0 to mean an app from before the current design: the old flat toolbar, whose buttons keep
-  the dimmed look of a background window once the app is in front. `scripts/stamp-sdk.sh`, which
+  the dimmed look of a background window once the app is in front. tabletop-kit's `scripts/stamp-sdk.sh`, which
   `scripts/build-app.sh` runs before signing, writes the SDK's real version back, and does nothing to a binary
   that already has it.
   - Checked by re-marking one build both ways and launching each several times: marked 14.0, pale every time;
@@ -531,7 +663,7 @@ the secret is there, so pull requests from forks build with the symbol.
 
 Purchases, sales and the editor's suggestions show each item's Rexard icon (`ItemIcon`), the one Field Guide shows
 before any item cards are read. `scripts/item-icons.py` writes the committed table
-`ChronicleKeeperUI/Resources/ItemIcons/item-icons.tsv` (item id, Rexard picture, icon file) from the equipment rows of
+`ChronicleKeeperLedgerUI/Resources/ItemIcons/item-icons.tsv` (item id, Rexard picture, icon file) from the equipment rows of
 Field Guide's `icon-map.tsv`; run it after a Field Guide import. `toolkit-artwork` keeps every picture that map names,
 so the submodule holds them all. `add-artwork.sh` makes a 64-pixel HEIC of each picture once (about 1,400, some 3 MB),
 gitignored beside the table; a picture missing from the packs only leaves its items without an icon. It converts

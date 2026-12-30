@@ -1,0 +1,70 @@
+{
+  "boons" : [
+
+  ],
+  "campaign" : "PFS2",
+  "claimableRewards" : [
+    {
+      "faction" : "Envoy's Alliance",
+      "offers" : [
+        "Skillful Mentor (Envoy's Alliance)"
+      ],
+      "reason" : "You have 31 reputation with Envoy's Alliance; it takes 20",
+      "sessionIDs" : [
+
+      ]
+    },
+    {
+      "faction" : "Horizon Hunters",
+      "offers" : [
+        "Rugged Mentor (Horizon Hunters)"
+      ],
+      "reason" : "You have 64 reputation with Horizon Hunters; it takes 20",
+      "sessionIDs" : [
+
+      ]
+    },
+    {
+      "faction" : "Horizon Hunters",
+      "offers" : [
+        "Heroic Hustle (Horizon Hunters)"
+      ],
+      "reason" : "You have 64 reputation with Horizon Hunters; it takes 60",
+      "sessionIDs" : [
+
+      ]
+    }
+  ],
+  "ledger" : {
+    "adventuresWithoutGold" : 0,
+    "balance" : 1500,
+    "currency" : "gold",
+    "groups" : [
+      {
+        "characterLevel" : 1,
+        "key" : "",
+        "lines" : [
+          {
+            "amount" : 1500,
+            "balance" : 1500,
+            "entered" : 1500,
+            "type" : "startingFunds"
+          }
+        ],
+        "place" : "start"
+      }
+    ],
+    "isOverspent" : false
+  },
+  "level" : {
+    "level" : 1,
+    "xp" : 0,
+    "xpIntoLevel" : 0,
+    "xpPerLevel" : 12
+  },
+  "name" : "Zenobia Everbright",
+  "number" : "123456-2004",
+  "sessions" : [
+
+  ]
+}

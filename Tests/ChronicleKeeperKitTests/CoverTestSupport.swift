@@ -1,4 +1,6 @@
 import Foundation
+import struct OrganizedPlay.PublishedAdventure
+import PublishedAdventures
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -16,7 +18,7 @@ final class StubSearch: AdventureSearching, @unchecked Sendable {
 
     var questions: [String] { lock.withLock { asked } }
 
-    func adventures(matching text: String, in campaigns: [Campaign]) async throws -> AdventureSearchResults {
+    func adventures(matching text: String, in _: [Campaign]) async throws -> AdventureSearchResults {
         lock.withLock { asked.append(text) }
         if let failure { throw failure }
         return AdventureSearchResults(adventures: adventures, isComplete: true)
@@ -70,11 +72,11 @@ enum Covers {
         URL(string: "https://cdn.paizo.com/image/\(name).jpg") ?? URL(fileURLWithPath: "/")
     }
 
-    static func row(_ name: String, campaign: String = "PFS2", cover: URL) -> CoverTable.Row {
-        CoverTable.Row(campaign: campaign, name: name, cover: cover)
+    static func row(_ name: String, campaign: String = "PFS2", cover: URL) -> AdventureRow {
+        AdventureRow(campaign: campaign, name: name, cover: cover)
     }
 
-    static func firstEdition(_ name: String, cover: URL) -> CoverTable.Row {
+    static func firstEdition(_ name: String, cover: URL) -> AdventureRow {
         row(name, campaign: "PFS1", cover: cover)
     }
 
@@ -97,5 +99,19 @@ enum Covers {
     /// The catalog has the factory session's adventure with a cover, and another without one.
     static var catalog: [PublishedAdventure] {
         [published("#6-05: Another"), published("#6-04: An Enkindled Carnival", cover: carnival)]
+    }
+}
+
+extension CoverTable {
+    /// The cover of an adventure as the app lists it.
+    func cover(of adventure: AdventureEntry) -> URL? {
+        adventure.campaign.published.flatMap { cover(of: adventure.title, in: $0) }
+    }
+}
+
+extension CoverFinder {
+    /// The cover alone.
+    func cover(of adventure: AdventureEntry) async throws -> URL? {
+        try await facts(of: adventure).covers[adventure.id]
     }
 }

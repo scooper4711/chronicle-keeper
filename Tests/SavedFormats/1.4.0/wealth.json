@@ -1,0 +1,37 @@
+{
+  "123456-2001" : {
+    "earned" : {
+      "9001#1" : 1400,
+      "9002#2" : 2000
+    },
+    "purchases" : {
+      "potion" : {
+        "addedAt" : "2026-05-28T20:26:40Z",
+        "boughtAfter" : "9001#1",
+        "id" : "potion",
+        "itemID" : "",
+        "level" : 0,
+        "name" : "Healing Potion (Minor)",
+        "quantity" : 1,
+        "rarity" : "common",
+        "unitPrice" : 400
+      },
+      "sword" : {
+        "addedAt" : "2026-05-28T20:26:40Z",
+        "boughtAfter" : "",
+        "id" : "sword",
+        "itemID" : "",
+        "level" : 0,
+        "name" : "Longsword",
+        "quantity" : 1,
+        "rarity" : "common",
+        "soldAfter" : "9002#2",
+        "unitPrice" : 100
+      }
+    },
+    "replays" : {
+      "9003#3" : true
+    },
+    "startingFunds" : 1500
+  }
+}

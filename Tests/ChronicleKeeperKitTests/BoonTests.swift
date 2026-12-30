@@ -1,5 +1,7 @@
 import Foundation
+import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 
 private let base = URL(string: "https://paizo.com")!  // swiftlint:disable:this force_unwrapping
@@ -114,74 +116,11 @@ struct BoonRosterTests {
     }
 }
 
-/// Counts the PDFs it hands out; boons whose reward ends in "locked" have none.
-private final class CountingBoonSource: BoonSource, @unchecked Sendable {
-    private let lock = NSLock()
-    private var asked: [String] = []
-    var requests: [String] { lock.withLock { asked } }
-
-    func pdf(for boon: Boon) async throws -> Data? {
-        lock.withLock { asked.append(boon.id) }
-        return boon.id.hasSuffix("locked") ? nil : pdfBytes
-    }
-}
-
-@MainActor
-struct BoonStoreTests {
-    private func boon(_ name: String, reward: String) -> Boon {
-        var fields = BoonFields()
-        fields.characterName = "Valeria Stonebrook"
-        fields.name = name
-        fields.downloadURL = URL(string: "https://paizo.com/b?character=c1&reward=\(reward)") ?? base
-        return Boon(fields: fields)
-    }
-
-    private func store(boons: [Boon]) -> CharacterStore {
-        let plain = SnapshotFactory.snapshot()
-        let snapshot = AccountSnapshot(
-            characters: plain.characters, sessions: plain.sessions, boons: boons, fetchedAt: plain.fetchedAt)
-        return CharacterStore(repository: InMemoryCharacterRepository()) { snapshot }
-    }
-
-    @Test func aRefreshDownloadsEachMissingBoonOnce() async throws {
-        let boons = [boon("Wayfinder", reward: "r1"), boon("Secret", reward: "r2locked")]
-        let store = store(boons: boons)
-        let source = CountingBoonSource()
-        await store.useBoonDownloads(BoonDownloads(library: BoonLibrary(folder: temporaryFolder()), source: source))
-        await store.refresh()
-        #expect(store.boonFiles.keys.sorted() == ["c1/r1"])
-        #expect(store.unavailableBoons == ["c1/r2locked"])
-        #expect(store.roster.boons(for: "123456-2001").count == 2)
-        await store.refresh()
-        #expect(source.requests.filter { $0 == "c1/r1" }.count == 1)
-    }
-
-    @Test func aPDFAlreadyInTheLibraryIsNotDownloaded() async throws {
-        let wayfinder = boon("Wayfinder", reward: "r1")
-        let library = BoonLibrary(folder: temporaryFolder())
-        try library.save(pdfBytes, to: try #require(library.fileURLs(for: [wayfinder])[wayfinder.id]))
-        let store = store(boons: [wayfinder])
-        let source = CountingBoonSource()
-        await store.refresh()
-        await store.useBoonDownloads(BoonDownloads(library: library, source: source))
-        #expect(source.requests.isEmpty)
-        #expect(store.boonFiles[wayfinder.id] != nil)
-    }
-
-    @Test func signingOutForgetsTheBoonFiles() async {
-        let store = store(boons: [boon("Wayfinder", reward: "r1")])
-        await store.useBoonDownloads(
-            BoonDownloads(library: BoonLibrary(folder: temporaryFolder()), source: CountingBoonSource()))
-        await store.refresh()
-        store.signOut()
-        #expect(store.boonFiles.isEmpty && store.roster.characters.isEmpty)
-    }
-}
-
 struct BoonDownloadTests {
     private func stub(answer: @escaping () -> HTTPResponse) throws -> StubHTTPClient {
         let stub = StubHTTPClient()
-        let summary = try Fixture.text("summary"), signIn = try Fixture.text("sign-in")
+        let summary = try Fixture.text("summary")
+        let signIn = try Fixture.text("sign-in")
         stub.on("myAccount/player") { HTTPResponse(data: Data(summary.utf8)) }
         stub.on("DirectAction/signIn") { HTTPResponse(data: Data(signIn.utf8)) }
         stub.on("/ajax/", method: "POST") { HTTPResponse(data: Data("<html></html>".utf8)) }

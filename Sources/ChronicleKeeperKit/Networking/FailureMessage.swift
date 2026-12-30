@@ -14,6 +14,9 @@ public enum FailureMessage {
         switch error {
         case OrganizedPlayError.http(let operation, let status) where status >= 500:
             return "\(operation) failed: paizo.com isn't working right now (HTTP \(status)). Try again later."
+        case OrganizedPlayError.signInPageMissing:
+            return "paizo.com sent a page without its sign-in form, so it may be down. Try again later. If this "
+                + "keeps happening, Paizo's website may have changed. " + remedy
         case OrganizedPlayError.signInRejected(let paizoSays) where paizoSays.isEmpty:
             return "paizo.com didn't accept the email address and password. If they are right, Paizo's sign-in may "
                 + "have changed. " + remedy
@@ -22,7 +25,8 @@ public enum FailureMessage {
         }
     }
 
-    /// True when Paizo's pages or answers no longer look the way the app reads them.
+    /// True when Paizo's pages or answers don't look the way the app reads them: a passing hiccup, nearly always,
+    /// or else a change on the site.
     public static func isSiteChange(_ error: Error) -> Bool {
         switch error {
         case is ParsingError, OrganizedPlayError.signInChanged, OrganizedPlayError.unexpectedPage,
@@ -35,9 +39,11 @@ public enum FailureMessage {
         }
     }
 
-    /// Says what happened and where to find a version that follows the change.
+    /// Says what happened, to try again first, since paizo.com often fails for a moment and a second try nearly
+    /// always works (#154), and where to find a version that follows a change that lasts.
     public static func siteChanged(detail: String) -> String {
-        "Paizo's website has changed, and this version of Chronicle Keeper can't read it (\(detail)). " + remedy
+        "Chronicle Keeper couldn't read paizo.com (\(detail)). paizo.com often stumbles for a moment, so try again in "
+            + "a few minutes. If it keeps happening, Paizo's website may have changed. " + remedy
     }
 
     #if APP_STORE || os(iOS)
@@ -54,9 +60,9 @@ public enum FailureMessage {
 
     private static func text(for error: URLError) -> String {
         switch error.code {
-        case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+        case .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff:
             "You are not connected to the internet. Connect and try again."
-        case .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+        case .timedOut, .networkConnectionLost, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
             "paizo.com didn't answer. Check your connection, or try again later."
         default:
             error.localizedDescription

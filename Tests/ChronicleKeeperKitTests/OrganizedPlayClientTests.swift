@@ -1,4 +1,5 @@
 import Foundation
+import TablesideAccounts
 import Testing
 @testable import ChronicleKeeperKit
 
@@ -27,15 +28,24 @@ final class StubHTTPClient: HTTPClient, @unchecked Sendable {
     var sentRequests: [URLRequest] { lock.withLock { requests } }
 }
 
+/// One stub site without sessions: a fresh session is the same stub. `SessionSiteTests` has a site with sessions.
+extension StubHTTPClient {
+    func freshSession() -> HTTPClient { self }
+    func forgetSession() async { /* No cookies to drop. */ }
+}
+
 private func html(_ text: String) -> HTTPResponse { HTTPResponse(data: Data(text.utf8)) }
 
 struct OrganizedPlayClientTests {
     private let account = Credentials(email: "player@example.com", password: "s3cret pass&")
 
-    private func signedInStub() throws -> StubHTTPClient {
+    /// A stub that answers for a whole signed-in account, from the fixtures; also used by other tests.
+    func signedInStub() throws -> StubHTTPClient {
         let stub = StubHTTPClient()
-        let summary = try Fixture.text("summary"), page1 = try Fixture.text("sessions-page1")
-        let page2 = try Fixture.text("sessions-page2-ajax"), signIn = try Fixture.text("sign-in")
+        let summary = try Fixture.text("summary")
+        let page1 = try Fixture.text("sessions-page1")
+        let page2 = try Fixture.text("sessions-page2-ajax")
+        let signIn = try Fixture.text("sign-in")
         stub.on("myAccount/player") { html(summary) }
         stub.on("myAccount/allsessions") { html(page1) }
         let boons = try Fixture.text("boons")
@@ -53,14 +63,26 @@ struct OrganizedPlayClientTests {
         #expect(snapshot.characters.count == 9)
         #expect(snapshot.sessions.count == 77)
         #expect(snapshot.boons.count == 5)
+        #expect(snapshot.card?.title == "Venture-Captain")
+        #expect(snapshot.card?.downloadURL.query == "file=OrgPlayIDCard.pdf")
         let pager = try #require(stub.sentRequests.first { $0.url?.path.contains("/ajax/") == true })
         #expect(pager.url?.query?.hasPrefix("_u=auc_") == true)
         #expect(pager.value(forHTTPHeaderField: "X-Requested-With") == "XMLHttpRequest")
     }
 
+    @Test func downloadsTheIDCardTheSummaryLinksTo() async throws {
+        let stub = try signedInStub()
+        let card = Data("%PDF-1.4 a card".utf8)
+        stub.on("downloadOrgPlayCard") { HTTPResponse(data: card) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore(account))
+        let link = try #require(try await client.fetchAccount().card)
+        #expect(try await client.cardPDF(from: link) == card)
+    }
+
     @Test func signsInWhenAPageAsksForAPassword() async throws {
         let stub = try signedInStub()
-        let signIn = try Fixture.text("sign-in"), summary = try Fixture.text("summary")
+        let signIn = try Fixture.text("sign-in")
+        let summary = try Fixture.text("summary")
         var asked = false
         stub.on("myAccount/player") {
             defer { asked = true }
@@ -123,6 +145,45 @@ struct OrganizedPlayClientTests {
             try await client.signIn(account)
         }
         #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
+    }
+
+    /// The form's address comes from the page, so one that leads elsewhere never gets the password (#136).
+    @Test(arguments: [
+        "https://other.example/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1",
+        "//other.example/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1",
+        "http://paizo.com/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1",
+        "https://paizo.com.example.net/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID/0.1"
+    ])
+    func aFormThatLeadsAwayFromPaizoIsNotSent(action: String) async throws {
+        let stub = try signedInStub()
+        let signIn = try Fixture.text("sign-in").replacingOccurrences(
+            of: "action=\"/cgi-bin/WebObjects/Store.woa/1/wo/SESSIONID0000000000000/0.0.1.15.11.3.1.3.2.3.3\"",
+            with: "action=\"\(action)\"")
+        stub.on("DirectAction/signIn") { html(signIn) }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore())
+        await #expect(throws: OrganizedPlayError.signInChanged(
+            reason: "the sign-in form now leads away from paizo.com")) {
+            try await client.signIn(account)
+        }
+        #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
+    }
+
+    /// During an outage paizo.com sent an error page with an OK status: that's the site down, not changed (#128).
+    @Test func aPageWithoutAPasswordFieldIsAnOutage() async throws {
+        let stub = try signedInStub()
+        stub.on("DirectAction/signIn") { html("<html><body><h1>Service Unavailable</h1></body></html>") }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore())
+        await #expect(throws: OrganizedPlayError.signInPageMissing) { try await client.signIn(account) }
+        #expect(!stub.sentRequests.contains { $0.httpMethod == "POST" })
+    }
+
+    /// A sign-in page with its password field but without a part the app needs is still a changed site.
+    @Test func aSignInPageMissingItsButtonIsAChange() async throws {
+        let stub = try signedInStub()
+        stub.on("DirectAction/signIn") { html("<form><input type=\"password\" name=\"p\"></form>") }
+        let client = OrganizedPlayClient(http: stub, credentials: InMemoryCredentialStore())
+        let error = await #expect(throws: ParsingError.self) { try await client.signIn(account) }
+        #expect(error.map(FailureMessage.isSiteChange) == true)
     }
 
     @Test func keepsCredentialsThatWork() async throws {

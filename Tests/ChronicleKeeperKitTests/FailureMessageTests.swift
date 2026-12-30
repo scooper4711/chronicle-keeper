@@ -11,10 +11,11 @@ struct FailureMessageTests {
         OrganizedPlayError.http(operation: "Reading the Summary tab", status: 404),
         OrganizedPlayError.http(operation: "Reading the Summary tab", status: 410)
     ])
-    func siteChangesSayWhereToFindAnUpdate(error: Error) {
+    func siteChangesSayToTryAgainThenWhereToFindAnUpdate(error: Error) {
         #expect(FailureMessage.isSiteChange(error))
         let text = FailureMessage.text(for: error)
-        #expect(text.hasPrefix("Paizo's website has changed"))
+        #expect(text.hasPrefix("Chronicle Keeper couldn't read paizo.com"))
+        #expect(text.contains("try again in a few minutes. If it keeps happening, Paizo's website may have changed."))
         #expect(text.hasSuffix(FailureMessage.remedy))
     }
 
@@ -40,6 +41,20 @@ struct FailureMessageTests {
         #expect(FailureMessage.text(for: URLError(.timedOut)).contains("didn't answer"))
         #expect(!FailureMessage.isSiteChange(URLError(.timedOut)))
         #expect(FailureMessage.text(for: URLError(.badURL)) == URLError(.badURL).localizedDescription)
+    }
+
+    /// The site closed the connection: the device may well be online (#259).
+    @Test func aDroppedConnectionIsASiteThatDidNotAnswer() {
+        let text = FailureMessage.text(for: URLError(.networkConnectionLost))
+        #expect(text == "paizo.com didn't answer. Check your connection, or try again later.")
+    }
+
+    /// An outage's error page, sent with an OK status, isn't announced as a changed site (#128).
+    @Test func aPageWithoutTheSignInFormSaysTheSiteMayBeDown() {
+        let text = FailureMessage.text(for: OrganizedPlayError.signInPageMissing)
+        #expect(text.contains("may be down. Try again later"))
+        #expect(text.hasSuffix(FailureMessage.remedy))
+        #expect(!FailureMessage.isSiteChange(OrganizedPlayError.signInPageMissing))
     }
 
     @Test func serverErrorsSayToTryLater() {

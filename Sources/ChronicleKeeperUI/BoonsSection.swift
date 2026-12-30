@@ -1,7 +1,8 @@
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PDFKit
-import QuickLook
 import PaintedSkins
+import QuickLook
 import SwiftUI
 
 /// The character's boons from the Boons tab, each with its PDF to open, share or print, under the free rewards that
@@ -15,6 +16,10 @@ struct BoonsSection: View {
     var body: some View {
         CollapsibleSection("Boons (\(boons.count))", id: "boons") {
             ClaimSparkle(rewards: claimable)
+            let library = store.boonDownloads?.library
+            // The boons hold the Boons tab's name for the character; with none, the library's own folder.
+            let folder = boons.first.map { library?.characterFolder(name: $0.characterName) } ?? library?.folder
+            ShowFolderButton(library: library, characterFolder: folder)
         } content: {
             if !claimable.isEmpty {
                 Text("Ready to Claim (\(claimable.count))").font(.subheadline.bold())
@@ -79,7 +84,8 @@ struct BoonRow: View {
     }
 
     private var usesText: String? {
-        guard boon.isConsumable else { return boon.quantity > 1 ? "×\(boon.quantity)" : nil }
+        // Not `quantity`: paizo.com counts the whole account there, so it isn't this character's (#178).
+        guard boon.isConsumable else { return nil }
         return boon.remainingUses.map { "Consumable · \($0) left" } ?? "Consumable"
     }
 

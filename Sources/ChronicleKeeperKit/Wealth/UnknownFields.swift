@@ -68,6 +68,6 @@ public struct UnknownFields: Hashable, Sendable {
         var intValue: Int? { nil }
 
         init(stringValue: String) { self.stringValue = stringValue }
-        init?(intValue: Int) { nil }
+        init?(intValue _: Int) { nil }
     }
 }

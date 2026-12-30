@@ -6,7 +6,7 @@ import Testing
 
 /// The confirmation's fields: what was read as text, and the reading the user's edits make of it (R1.11).
 struct SheetDraftTests {
-    private func reading(_ change: (inout SheetReading) -> Void = { _ in }) -> SheetReading {
+    private func reading(_ change: (inout SheetReading) -> Void = { _ in /* As read. */ }) -> SheetReading {
         var reading = SheetReading(source: .recognized)
         reading.code = "6-04"
         reading.eventCode = "7654321"

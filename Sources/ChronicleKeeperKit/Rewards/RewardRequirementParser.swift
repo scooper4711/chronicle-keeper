@@ -1,4 +1,5 @@
 import Foundation
+import PublishedAdventures
 
 /// Reads what a free reward asks for from its name and description, as the Boons tab words them. The wordings are
 /// the ones in the lists of 26 November 2026 (the test fixture `reward-conditions.txt`). Whatever else it meets is
@@ -80,7 +81,7 @@ public enum RewardRequirementParser {
     /// write a scenario's number with and without its "#".
     static func code(in text: String) -> String {
         if let match = text.firstMatch(of: seasonPattern) { return "\(match.1)-\(match.2)" }
-        if let match = text.firstMatch(of: AdventureClassifier.questPattern) { return "Quest \(match.1)" }
+        if let match = text.firstMatch(of: AdventureCode.questPattern) { return "Quest \(match.1)" }
         if let match = text.firstMatch(of: bountyPattern) { return "Bounty \(match.1)" }
         return ""
     }

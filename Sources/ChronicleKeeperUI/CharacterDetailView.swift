@@ -1,6 +1,8 @@
 import ChronicleKeeperKit
-import PhotosUI
+import ChronicleKeeperLedgerUI
+import ChronicleKeeperSkinUI
 import PaintedSkins
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -15,7 +17,7 @@ struct CharacterDetailView: View {
             // banners (Starfinder 2e) the header spans both; without a ledger, the adventures do.
             PageColumnsLayout(spacing: 24) {
                 CharacterHeader(record: record, store: store)
-                    .edged(.subject)
+                    .edged(.subject).levelRibbon(record.level.level)
                 if record.campaign.showsReputation {
                     ReputationGrid(summary: record.summary, claimable: store.claimableRewards(for: record.id))
                 } else {
@@ -23,7 +25,10 @@ struct CharacterDetailView: View {
                 }
                 AdventuresTable(record: record, store: store)
                 if CampaignRules(campaign: record.campaign).hasLedger {
-                    WealthSection(record: record, store: store)
+                    WealthSection(record: record, store: store) { progress in
+                        let sheet = SessionSheet(session: progress.session, record: record, store: store)
+                        return AnyView(SheetFundsNote(sheet: sheet))
+                    }
                 } else {
                     Color.clear.frame(height: 0)
                 }
@@ -51,46 +56,77 @@ struct CharacterDetailView: View {
 struct CharacterHeader: View {
     let record: CharacterRecord
     let store: CharacterStore
+    @Environment(AccountSession.self) private var session
     @Environment(\.portraits) private var portraits
-    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choosesPortrait = false
     @State private var choosesPhoto = false
     @State private var photo: PhotosPickerItem?
     @State private var hasClipboardImage = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            PortraitButton(
-                record: record,
-                choose: { choosesPortrait = true },
-                drop: dropPortrait,
-                choices: { portraitMenu }
-            )
-            .contextMenu { portraitMenu }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(record.name).font(.title.bold()).fixedSize(horizontal: false, vertical: true)
-                Text("\(record.campaign.displayName) · \(record.id)")
-                    .monospacedDigit().quiet()
-                LevelSummary(level: record.level)
-                if record.unreportedCount > 0 {
-                    Label(UnreportedText.totalsNote(count: record.unreportedCount), systemImage: "clock")
-                        .font(.caption).alerting(.unreported)
-                        .accessibilityIdentifier("unreported-totals")
-                }
-                if let sheet = record.settings.characterSheetURL {
-                    Button("Open Character Sheet") { openURL(sheet) }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            SkinLevel(record.level.level) { EmptyView() }
-                .padding(.top, -18)
-        }
+        arrangement
         .fileImporter(isPresented: $choosesPortrait, allowedContentTypes: [.image]) { result in
             if case .success(let url) = result { savePortrait(from: url) }
         }
         .photosPicker(isPresented: $choosesPhoto, selection: $photo, matching: .images)
         .onChange(of: photo) { _, item in Task { await savePortrait(from: item) } }
         .task { await watchClipboard() }
+    }
+
+    /// The portrait, the facts and the pennant side by side; at the accessibility text sizes the facts go under the
+    /// other two, where a name has the page's width (#236).
+    @ViewBuilder private var arrangement: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top) {
+                    portrait
+                    Spacer()
+                    pennant
+                }
+                facts
+            }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                portrait
+                facts
+                pennant
+            }
+        }
+    }
+
+    private var portrait: some View {
+        PortraitButton(
+            record: record,
+            choose: { choosesPortrait = true },
+            drop: dropPortrait,
+            choices: { portraitMenu }
+        )
+        .contextMenu { portraitMenu }
+    }
+
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(record.name).font(.title.bold()).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("character-name")
+            Text("\(record.campaign.displayName) · \(record.id)")
+                .monospacedDigit().quiet()
+            LevelSummary(level: record.level)
+            if record.unreportedCount > 0 {
+                Label(UnreportedText.totalsNote(count: record.unreportedCount), systemImage: "clock")
+                    .font(.caption).alerting(.unreported)
+                    .accessibilityIdentifier("unreported-totals")
+            }
+            if let sheet = CharacterSheet.of(record, in: store) {
+                CharacterSheetOpenButton(sheet: sheet, store: store, title: sheet.headerTitle)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var pennant: some View {
+        LevelRibbonPlace(level: record.level.level)
+            .padding(.top, -18)
     }
 
     private var editor: PortraitEditor {
@@ -103,7 +139,8 @@ struct CharacterHeader: View {
         if hasClipboardImage {
             Button("Paste Image") { editor.paste(from: SystemPasteboard.general) }
         }
-        if let sheet = DemiplanePortraitSource.sheetURL(from: record.settings.characterSheetURL) {
+        if let sheet = DemiplanePortraitSource.sheetURL(
+            from: record.settings.characterSheetURL, isDemo: session.isDemo) {
             Button("Use Demiplane Portrait") {
                 Task { await editor.usePortrait(fromSheet: sheet, source: .forApp) }
             }
@@ -197,10 +234,15 @@ struct PortraitButton<Choices: View>: View {
             .overlay { if isHovered || isDropTarget { hint } }
     }
 
+    private var hintText: String {
+        if isDropTarget { return "Drop Picture" }
+        return record.settings.portraitFileName.isEmpty ? "Choose…" : "Change…"
+    }
+
     private var hint: some View {
         VStack(spacing: 4) {
             Image(systemName: isDropTarget ? "square.and.arrow.down" : "camera.fill").font(.title2)
-            Text(isDropTarget ? "Drop Picture" : (record.settings.portraitFileName.isEmpty ? "Choose…" : "Change…"))
+            Text(hintText)
                 .font(.caption.weight(.semibold))
         }
         .foregroundStyle(.white)
@@ -209,88 +251,4 @@ struct PortraitButton<Choices: View>: View {
         .clipShape(RoundedRectangle(cornerRadius: 96 / 5))
         .transition(.opacity)
     }
-}
-
-/// Paizo's own reputation and Fame totals, as the Summary tab shows them.
-struct ReputationGrid: View {
-    let summary: CharacterSummary
-    /// The free rewards the character may claim; a faction's tile sparkles for the ones its reputation earned.
-    var claimable: [ClaimableReward] = []
-
-    /// The statuses reputation earns in the character's campaign (R2.10); Fame and Total Reputation earn none.
-    @Environment(\.skin) private var skin
-    private var isPainted: Bool { skin.id != .flat }
-    /// Painted, three fit across a phone.
-    private var columns: [GridItem] {
-        isPainted ? [GridItem(.adaptive(minimum: 112))] : [GridItem(.adaptive(minimum: 150), alignment: .leading)]
-    }
-    private var ladder: ReputationLadder { CampaignRules(campaign: summary.campaign).reputationLadder }
-    /// Room for the status line where the campaign has statuses, on every tile so the grid stays even.
-    private var tileHeight: CGFloat { ladder.isEmpty ? 120 : 136 }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Reputation").font(.headline).skinInk(on: .background)
-                .padding(.leading, isPainted ? 20 : 0)
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(Array(summary.factions.enumerated()), id: \.element.name) { place, value in
-                    ReputationTile(value: value, height: tileHeight, status: ladder.status(for: value.value),
-                                   position: place)
-                        .help(ladder.distanceToNextStatus(from: value.value))
-                        .accessibilityHint(ladder.distanceToNextStatus(from: value.value))
-                        .overlay(alignment: .topTrailing) {
-                            ClaimSparkle(rewards: claimable.filter { $0.faction == value.name }).padding(8)
-                        }
-                }
-                ForEach(Array(summary.standing.enumerated()), id: \.element.name) { place, value in
-                    ReputationTile(value: value, height: tileHeight, position: summary.factions.count + place)
-                }
-            }
-            if summary.factions.isEmpty && summary.standing.isEmpty {
-                Text("paizo.com shows no reputation for this character yet.")
-                    .quiet().skinInk(on: .background)
-            }
-        }
-    }
-}
-
-/// A narrow tile: the faction's symbol, faded, fills its middle, and the number, the name and the status the
-/// reputation has earned ("Liked"; empty where there is none) sit centered over it.
-struct ReputationTile: View {
-    let value: NamedValue
-    let height: CGFloat
-    var status = ""
-    /// Its place among the tiles: painted banners alternate in color.
-    var position = 0
-
-    var body: some View {
-        SkinStanding(SkinStandingWords(number: "\(value.value)", name: value.name, status: status),
-                     position: position) {
-            FactionSymbol(faction: value.name, size: 26) // the height tabletop-kit gives a standing's symbol
-        } flat: {
-            tile
-        }
-    }
-
-    private var tile: some View {
-        VStack(spacing: 2) {
-            Text("\(value.value)").font(.largeTitle.bold()).monospacedDigit()
-            Text(value.name).font(.callout).multilineTextAlignment(.center)
-            if !status.isEmpty {
-                // Bold and in the text color: gray is lost over the symbol.
-                Text(status).font(.footnote.bold())
-            }
-        }
-        .padding(.horizontal, 6)
-        .frame(width: 140, height: height)
-        .accessibilityElement(children: .combine)
-        .background { FactionSymbol(faction: value.name, size: 100).opacity(0.3) }
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-    }
-}
-
-extension Campaign {
-    /// Starfinder Society (2nd Edition) has no factions.
-    var showsReputation: Bool { self != .starfinder2 }
 }

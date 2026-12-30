@@ -1,5 +1,6 @@
 import ArtPieces
 import ChronicleKeeperKit
+import ChronicleKeeperSkinUI
 import PaintedSkins
 import SwiftUI
 
@@ -69,8 +70,6 @@ private struct SessionBadge: View {
 extension Color {
     /// The color of what paizo.com doesn't list yet, where reported adventures use the tint.
     static let unreported = Color.orange
-    /// The color of a repeat no Replay covers: a warning, as it counts once a Replay does (R2.12).
-    static let duplicate = Color.orange
 }
 
 /// At the top of an unreported session's details: where its numbers come from.
@@ -167,7 +166,7 @@ struct UnreportedRemoval: ViewModifier {
                 if !candidates.isEmpty {
                     Button("Attach to Another Adventure…") { choosesAdventure = true }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button("Cancel", role: .cancel) { /* The dialog closes by itself. */ }
             } message: {
                 Text(UnreportedText.removalMessage(
                     purchases: sheet.purchasesAfter, canAttach: !candidates.isEmpty))
@@ -175,6 +174,7 @@ struct UnreportedRemoval: ViewModifier {
             .sheet(isPresented: $choosesAdventure) {
                 AdventureChooser(sheet: sheet, candidates: candidates).systemLook()
             }
+            .presentsFromRow(choosesAdventure)
     }
 }
 
@@ -192,7 +192,7 @@ struct AdventureChooser: View {
                     dismiss()
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(progress.session.adventure.titleWithLevels).multilineTextAlignment(.leading)
+                        Text(progress.titleWithLevels).multilineTextAlignment(.leading)
                         Text(SessionDateText.day(progress.date)).font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
@@ -201,7 +201,9 @@ struct AdventureChooser: View {
             }
             .navigationTitle("Attach the Chronicle To")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }.readableAtSheetFoot()
+                }
             }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -223,7 +225,7 @@ struct SheetElsewhereRow: View {
         let name = sheet.store.roster.characters.first { $0.id == match.to }?.name ?? match.to
         VStack(alignment: .leading, spacing: 6) {
             SheetWarningText(
-                text: UnreportedText.elsewhere(adventure: match.session.adventure.title, character: name))
+                text: UnreportedText.elsewhere(adventure: match.session.adventure.shownTitle, character: name))
             HStack(spacing: 8) {
                 Button("Move to \(name)") { sheet.store.attach(match) }
                 Button("Keep Waiting") { sheet.keepWaiting(match) }

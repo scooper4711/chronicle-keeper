@@ -10,6 +10,8 @@ public enum OrganizedPlayError: Error, Equatable, LocalizedError {
     case noCredentials
     case incompletePaging(read: Int, total: Int)
     case unexpectedPage(operation: String)
+    /// paizo.com answered with a page that isn't its sign-in page at all, such as an error or maintenance page.
+    case signInPageMissing
 
     public var errorDescription: String? {
         switch self {
@@ -27,6 +29,8 @@ public enum OrganizedPlayError: Error, Equatable, LocalizedError {
             "Reading the Sessions tab stopped after \(read) of \(total) sessions."
         case .unexpectedPage(let operation):
             "\(operation) failed: paizo.com showed a page the app doesn't recognize."
+        case .signInPageMissing:
+            "Opening the sign-in page failed: paizo.com sent a page without its sign-in form."
         }
     }
 }

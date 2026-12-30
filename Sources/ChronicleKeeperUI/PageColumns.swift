@@ -14,7 +14,7 @@ struct PageColumnsLayout: Layout {
     /// The narrowest page in two columns: each column wide enough for a section's full form, not its narrow one.
     static var minimumWidth: CGFloat { 1000 }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
         let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         let frames = Self.frames(forWidth: width, spacing: spacing, count: subviews.count) { index, width in
             subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
@@ -22,13 +22,15 @@ struct PageColumnsLayout: Layout {
         return CGSize(width: width, height: frames.map(\.maxY).max() ?? 0)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
         let frames = Self.frames(forWidth: bounds.width, spacing: spacing, count: subviews.count) { index, width in
             subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
         }
         for (subview, frame) in zip(subviews, frames) {
+            // The height is left to the part, as when it was measured. Given that height back, a long part shares it
+            // out among its texts again, and cut or shrank some of them: "Before the…", a small "−1 gp" (#236).
             subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                          proposal: ProposedViewSize(width: frame.width, height: frame.height))
+                          proposal: ProposedViewSize(width: frame.width, height: nil))
         }
     }
 
