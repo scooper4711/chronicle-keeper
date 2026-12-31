@@ -115,7 +115,7 @@ public struct AdventureCatalog: Sendable {
         }
         // By campaign, in the sidebar's order, then by the title shown, numbers in order ("#6-04" before "#6-10").
         return kept.sorted(using: [
-            KeyPathComparator(\.campaign.sortOrder), KeyPathComparator(\.shownTitle, comparator: .localizedStandard)
+            KeyPathComparator(\.campaign.sortOrder), KeyPathComparator(\.shownTitle, comparator: AdventureTitleOrder())
         ])
     }
 }

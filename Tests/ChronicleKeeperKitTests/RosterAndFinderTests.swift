@@ -143,6 +143,30 @@ struct RosterAndFinderTests {
         #expect(merged.map(\.title) == ["#6-04: Four", "#6-10: Ten", "#1-01: Starfinder"])
     }
 
+    /// paizo.com's own forms, side by side on one Sessions tab (#179): the first season's long titles, shown in the
+    /// short form (#201), later ones with the campaign's code in front, and Pathfinder's with the edition.
+    @Test func listsAdventuresByTheirNumbersHoweverPaizoWritesThem() {
+        let starfinder = [
+            "SFS2 #2-01: The First Cut", "SFS2 #1-15: Ruins of the World Soul",
+            "Starfinder Society Scenario #1-10: Rites of Rekindling", "SFS2 #1-03: Disaster at Dreamlink Labs",
+            "Starfinder Society Scenario #1-09: Abduction"
+        ].map {
+            SessionFactory.session(
+                title: $0, summary: "",
+                points: SessionPoints(achievementPoints: 4, gmCredits: 0, campaign: .starfinder2))
+        }
+        let pathfinder = [
+            "A Homemade Adventure", "Pathfinder Bounty #10: Ten", "PFS(2ed) #6-04: An Enkindled Carnival",
+            "Pathfinder Bounty #9: Nine", "#1-03: Escaping the Grave"
+        ].map { SessionFactory.session(title: $0, summary: "") }
+        #expect(AdventureCatalog(sessions: starfinder + pathfinder).entries.map(\.shownTitle) == [
+            "#1-03: Escaping the Grave", "PFS(2ed) #6-04: An Enkindled Carnival", "A Homemade Adventure",
+            "Pathfinder Bounty #9: Nine", "Pathfinder Bounty #10: Ten",
+            "SFS2 #1-03: Disaster at Dreamlink Labs", "#1-09: Abduction", "#1-10: Rites of Rekindling",
+            "SFS2 #1-15: Ruins of the World Soul", "SFS2 #2-01: The First Cut"
+        ])
+    }
+
     /// The list shows the first season's long titles in the short form (#201), so it goes by that form as well (#179).
     @Test func listsAdventuresByTheTitlesItShows() {
         let sessions = [
