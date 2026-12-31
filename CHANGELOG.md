@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - About links to the privacy policy, and so does the Help menu on the Mac
 
+### Changed
+- A character with many adventures opens faster, and an amount being typed in Gold & Purchases stays in its field when
+  the window changes size
+
 ### Fixed
 - The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
 - On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
@@ -50,8 +54,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Starfinder Society's first-season scenarios show the same short title as every other adventure
 - Chronicle Keeper names itself to paizo.com as Chronicle Keeper only, instead of as Safari
 - Adventure covers are shown whole, with square corners, instead of cropped to fit their frame
-- A character with many adventures opens faster, and an amount being typed in Gold & Purchases stays in its field when
-  the window changes size
 
 ### Fixed
 - Adventures that paizo.com gives no description for now have their levels, as they ship with the app. A chronicle
