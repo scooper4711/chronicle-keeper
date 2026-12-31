@@ -540,6 +540,11 @@ have none.
   button shows only where there is something to sell, and not under a locked adventure. Nothing bought after a
   locked adventure is listed (R5.12). Something sold by the time the player sells (on another device, while the
   list was open) stays where it was sold.
+- **R5.16** Under an adventure's title the ledger says in words which level is meant (#307): "Played at level 3", and
+  "Played at level 3, reached level 4" when the character gained one. The level reached is the one purchases are
+  checked against (R5.7). A held Chronicle adds the level it was credited at, or waits for: "Played at level 1,
+  credited at level 3". A pregen's names the pregen's level, "Played as a level 3 pregen, credited at level 1", and GM
+  credit, which nobody played the character for, says only "Credited at level 3".
 - **R5.12** A repeat no Replay covers (R2.12) gives nothing to the ledger, and its group is locked:
   - The group is grayed out. Its gold field stays, read-only, so what the user typed or the sheet filled in isn't
     lost, but the amount doesn't count toward the balance, says so, and doesn't count as missing (R5.2).
