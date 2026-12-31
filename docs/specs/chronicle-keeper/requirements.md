@@ -356,7 +356,7 @@ adventures played, faction reputation, XP and level.
   is in its range, with the rest shown dimmed and the reason. A character who has an adventure has played it, GM
   credit included, even when it is tagged Repeatable: that tag lets the player replay it with another character
   (R2.12). A chronicle sheet added ahead of its report counts as played (R1.14). The adventures are listed by campaign,
-  then by the title shown (#201), numbers in order.
+  then by the title shown (#201), numbers in order. A campaign's code before the number ("SFS2 #1-15") doesn't count.
 - **R3.3** Each character has notes, a portrait and a character sheet. Chronicle Keeper is the record: it never takes
   its data from the sheet.
   - The sheet is one **Character Sheet** row that holds a link or a file, whichever was given last (#82). Empty, it
