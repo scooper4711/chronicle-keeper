@@ -215,7 +215,7 @@ final class DemoAccountUITests: DemoAppTestCase {
         let search = app.textFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5), app.debugDescription)
         if UIDevice.current.userInterfaceIdiom == .pad {
-            // The system's usual sheet left the field about 500 points on every iPad (#305).
+            // The system's usual sheet left the field 548 points wide on a 13-inch iPad (#305).
             sleep(1)
             XCTAssertGreaterThan(search.frame.width, 600, app.debugDescription)
         }
