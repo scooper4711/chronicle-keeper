@@ -85,12 +85,12 @@ flowchart BT
   Ledger --> Kit
   Demo --> Kit
   Notice --> Kit
-  UI --> Table["PublishedAdventures"]
-  Notice --> Table
+  UI --> Picks["CharacterPicks"]
+  Notice --> Table["PublishedAdventures"]
   Kit --> Table
 ```
 
-The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them.
+The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window.
 
 ### The tools that aren't in the app
 
@@ -306,12 +306,14 @@ flowchart TB
   Window["MainWindow"] --> Detail["CharacterDetailView"]
   Window --> Sidebar["CharacterSidebar"]
   Window --> Finder["AdventureFinderView"]
+  Finder -->|"a pick, on the Mac"| Picks["CharacterPicks"]
+  Picks --> Window
   Detail --> Table["AdventuresTable"]
   Detail --> Ledger["WealthSection"]
   Detail --> Boons["BoonsSection"]
 ```
 
-`AdventureFinderView` is "Who can play…?". An adventure's title in the table opens its own page, `SessionDetailView`. `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
+`AdventureFinderView` is "Who can play…?". On the iPad and the iPhone it is a sheet over the main window. On the Mac it is a window of its own, `FinderWindow`, and `CharacterPicks` takes a pick to the main window used last. An adventure's title in the table opens its own page, `SessionDetailView`. `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
 
 ## How data moves
 

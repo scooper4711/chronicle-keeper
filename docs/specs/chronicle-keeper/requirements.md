@@ -444,6 +444,10 @@ adventures played, faction reputation, XP and level.
   Files" on iPad and iPhone (#177), which open the folder of that character's chronicle sheets or boons, or the
   library's own folder while the character has none. The button isn't there before either folder exists, nor on
   iPad and iPhone in a build that keeps the files on the device only, as the Files app doesn't show that folder.
+- **R3.12** On the Mac, "Who can play...?" is a window of its own, which the player can move, resize and keep open
+  beside a character (#305). A character picked there shows in the main window used last, which comes forward; with no
+  main window open, one opens. The window stays open after a pick, never opens by itself at launch, and with nobody
+  signed in says to sign in. On the iPad it is a sheet as large as a page.
 
 ## 4. Data
 
