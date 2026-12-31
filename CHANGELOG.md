@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- About links to the privacy policy, and so does the Help menu on the Mac
+
+### Fixed
+- The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
+- On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
+  session to the character's page. The title was black on dark brown
+- "Who can play…?" lists Starfinder Society's first-season scenarios in the order of their numbers: some came after
+  all the others
+- When you delete Chronicle Keeper's data in iCloud's storage settings, it stays deleted: the app no longer uploads its
+  copy again at the next launch. It keeps what is on the device and says that syncing is paused, and Accounts has a
+  button to turn it back on. A device with an older version of the app still uploads its copy
+
+## [1.5.0] - 2026-12-31
+
+### Added
 - GM credit below the adventure's levels, or the Chronicle of a pregen above 1st level, given to a 1st-level
   character can be applied at once, with gold as if at 1st level, or held until the character reaches that level,
   as the Guide to Organized Play allows
@@ -27,7 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   When Played under Applies on its page. The page and the character's list then say that it counts below its levels
 - On iPad and iPhone, About shows which version of the app it is, as text that can be copied
 - About credits Rexard for the item icons, the rosette beside Fame and the painted look's art
-- About links to the privacy policy, and so does the Help menu on the Mac
 
 ### Changed
 - Played As offers only levels 1, 3 and 5, the pregens there are. Another level you chose before still counts until you
@@ -96,14 +110,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   leave the app on iPad or iPhone, or quit it on the Mac
 - On the Mac, in the painted look with a light screen, the Cancel button can be seen when you add a chronicle sheet
   or link a purchase to what allows it: it was white on white
-- The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
-- On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
-  session to the character's page. The title was black on dark brown
-- "Who can play…?" lists Starfinder Society's first-season scenarios in the order of their numbers: some came after
-  all the others
-- When you delete Chronicle Keeper's data in iCloud's storage settings, it stays deleted: the app no longer uploads its
-  copy again at the next launch. It keeps what is on the device and says that syncing is paused, and Accounts has a
-  button to turn it back on. A device with an older version of the app still uploads its copy
+
+[1.5.0]: https://github.com/scooper4711/chronicle-keeper/releases/tag/v1.5.0
 
 ## [1.4.0] - 2026-12-17
 
