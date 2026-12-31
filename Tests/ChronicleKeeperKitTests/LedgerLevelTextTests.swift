@@ -19,14 +19,18 @@ struct LedgerLevelTextTests {
     private func text(
         of first: PlayedSession, xp: Double = 4, laterXP: Double? = nil,
         configure: (inout CharacterSettings) -> Void = { _ in }
-    ) throws -> String {
+    ) throws -> String? {
         let later = session(2, summary: levels1To4)
         var settings = CharacterSettings(startingLevel: 1)
         settings.overrides[first.keyWithinCharacter] = SessionOverride(xp: xp)
         settings.overrides[later.keyWithinCharacter] = laterXP.map { SessionOverride(xp: $0) }
         configure(&settings)
         let record = DuplicateFactory.record(laterXP == nil ? [first] : [first, later], settings: settings)
-        let group = try #require(WealthLedger(record: record).groups.first { $0.id == first.keyWithinCharacter })
+        return try text(of: first, in: record)
+    }
+
+    private func text(of session: PlayedSession, in record: CharacterRecord) throws -> String? {
+        let group = try #require(WealthLedger(record: record).groups.first { $0.id == session.keyWithinCharacter })
         guard case .session(let progress) = group.place else { return "" }
         return LedgerLevelText.of(progress, levelAfter: group.characterLevel)
     }
@@ -60,5 +64,21 @@ struct LedgerLevelTextTests {
     @Test func gmCreditIsNotCalledPlayed() throws {
         #expect(try text(of: session(1, summary: levels1To4, isGameMaster: true)) == "Credited at level 1")
         #expect(try text(of: session(1, summary: levels3To6, isGameMaster: true)) == "Waits for level 3")
+    }
+
+    @Test func gmCreditThatDoesNotCountSaysNothing() throws {
+        let played = DuplicateFactory.session("#6-08: Upon Wheels and Rime", day: 1)
+        let credit = DuplicateFactory.session("#6-08: Upon Wheels and Rime", day: 2, isGameMaster: true)
+        #expect(try text(of: credit, in: DuplicateFactory.record([played, credit])) == nil)
+    }
+
+    @Test func aRepeatThatDoesNotCountSaysOnlyHowItWasPlayed() throws {
+        let credit = DuplicateFactory.session("#6-08: Upon Wheels and Rime", day: 1, isGameMaster: true)
+        let played = DuplicateFactory.session("#6-08: Upon Wheels and Rime", day: 2)
+        #expect(try text(of: played, in: DuplicateFactory.record([credit, played])) == "Played at level 1")
+        var settings = CharacterSettings()
+        settings.wealth.pregenLevels[played.keyWithinCharacter] = 3
+        let asPregen = DuplicateFactory.record([credit, played], settings: settings)
+        #expect(try text(of: played, in: asPregen) == "Played as a level 3 pregen")
     }
 }

@@ -3,7 +3,10 @@ import ChronicleKeeperKit
 /// The line under an adventure's title in the ledger (R5.16): the level it was played or credited at, and the level
 /// it took the character to, which the purchases below it are checked against.
 enum LedgerLevelText {
-    static func of(_ progress: SessionProgress, levelAfter: Int) -> String {
+    /// Nil for GM credit that doesn't count: nobody played it, and it was credited nowhere.
+    static func of(_ progress: SessionProgress, levelAfter: Int) -> String? {
+        // A repeat no Replay covers gives nothing (R5.12), so it says only how it was played.
+        guard progress.counts else { return played(progress).map { sentence([$0]) } }
         if let level = progress.waitsForLevel { return sentence([played(progress), "waits for level \(level)"]) }
         // The character sat at the table only when it wasn't a pregen or the GM's credit.
         let hasOwnLevel = progress.pregenLevel == nil && !progress.session.isGameMaster
