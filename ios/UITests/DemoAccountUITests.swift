@@ -214,6 +214,11 @@ final class DemoAccountUITests: DemoAppTestCase {
         app.buttons["Who Can Play…"].firstMatch.tap()
         let search = app.textFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 5), app.debugDescription)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // The system's usual sheet left the field about 500 points on every iPad (#305).
+            sleep(1)
+            XCTAssertGreaterThan(search.frame.width, 600, app.debugDescription)
+        }
         search.tap()
         search.typeText("Clockmaker")
         let adventure = app.staticTexts["#6-14: The Clockmaker's Debt"].firstMatch

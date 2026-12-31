@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - About links to the privacy policy, and so does the Help menu on the Mac
 
+### Changed
+- Who Can Play… is larger on the iPad, so more adventures and characters fit
+
 ### Fixed
 - The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
 - On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
