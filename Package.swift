@@ -42,6 +42,8 @@ let package = Package(
         // The one-time notice about sessions that count differently since the app knows more levels (#202). It can go
         // when every player has had it.
         .target(name: "LevelNotice", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
+        // Which main window a character picked in a window of its own goes to, on the Mac (#305). It uses nothing.
+        .target(name: "CharacterPicks"),
         // The gold and purchases ledger (R5), apart from the rest of the UI so each package stays a size one can
         // keep in mind (5,000 code lines; Stephen, 2026-12-22). ChronicleKeeperUI uses it, never the reverse.
         // Chronicle Keeper's own ink and sections, which both UI targets use.
@@ -58,8 +60,8 @@ let package = Package(
         .target(
             name: "ChronicleKeeperUI",
             dependencies: [
-                "ChronicleKeeperKit", "PublishedAdventures", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI",
-                "ChronicleKeeperDemo", "LevelNotice",
+                "ChronicleKeeperKit", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI", "ChronicleKeeperDemo",
+                "CharacterPicks", "LevelNotice",
                 .product(name: "AppNotices", package: "tabletop-kit"),
                 .product(name: "DocumentCapture", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
@@ -96,6 +98,7 @@ let package = Package(
                 "ChronicleKeeperDemo",
                 "PublishedAdventures",
                 "LevelNotice",
+                "CharacterPicks",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
                 "ChronicleKeeperSkinUI",
                 // Only for ItemIconTable, which reads the ledger's icon table.

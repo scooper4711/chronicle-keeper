@@ -4,12 +4,15 @@ import ChronicleKeeperSkinUI
 import SwiftUI
 
 /// "Who can play…?": search every published adventure, pick one, see which characters haven't played it and are
-/// inside its levels.
+/// inside its levels. A sheet on the iPad and the iPhone; on the Mac a window of its own, which stays open after a
+/// pick.
 struct AdventureFinderView: View {
     let store: CharacterStore
     let search: any AdventureSearching
     let select: (CharacterRecord.ID) -> Void
+    #if os(iOS)
     @Environment(\.dismiss) private var dismiss
+    #endif
     @State private var question = Question()
     @State private var adventure: AdventureEntry?
     /// The player's own adventures, built when the finder opens and again when a refresh or a cover changes them.
@@ -43,7 +46,9 @@ struct AdventureFinderView: View {
                 if let adventure {
                     CandidateList(adventure: adventure, roster: roster) { id in
                         select(id)
+                        #if os(iOS)
                         dismiss()
+                        #endif
                     }
                 } else {
                     adventureList
@@ -58,9 +63,6 @@ struct AdventureFinderView: View {
         .onChange(of: store.covers) { rebuildCatalog() }
         .onChange(of: question) { updateMatches() }
         .onChange(of: answer) { updateMatches() }
-        #if os(macOS)
-        .frame(minWidth: 480, minHeight: 420)
-        #endif
     }
 
     private var adventureList: some View {
@@ -103,7 +105,6 @@ struct AdventureFinderView: View {
     private var filters: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                // A plain field rather than .searchable, which shows no field in a sheet on the Mac.
                 TextField("Code or title, such as 6-04 or Carnival", text: $question.text)
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
@@ -156,14 +157,21 @@ struct AdventureFinderView: View {
         isSearching = false
     }
 
+    #if os(macOS)
+    private static let backPlacement = ToolbarItemPlacement.navigation
+    #else
+    private static let backPlacement = ToolbarItemPlacement.cancellationAction
+    #endif
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        // A sheet on the Mac shows only these two placements, at its foot.
+        #if os(iOS)
         ToolbarItem(placement: .confirmationAction) {
             Button("Done") { dismiss() }
         }
+        #endif
         if adventure != nil {
-            ToolbarItem(placement: .cancellationAction) {
-                Button("Other Adventures") { adventure = nil }.readableAtSheetFoot()
+            ToolbarItem(placement: Self.backPlacement) {
+                Button("Other Adventures") { adventure = nil }
             }
         }
     }

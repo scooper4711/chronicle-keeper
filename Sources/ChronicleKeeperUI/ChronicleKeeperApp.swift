@@ -1,4 +1,5 @@
 import AppNotices
+import CharacterPicks
 import ChronicleKeeperDemo
 import ChronicleKeeperKit
 import LevelNotice
@@ -26,32 +27,26 @@ public struct ChronicleKeeperApp: App {
     }
 
     private let portraits = PortraitStore.forApp()
+    #if os(macOS)
+    static let mainWindowID = "main"
+    /// Takes a pick in the finder's window to a main window. Kept as state, so it is made once.
+    @State private var picks = CharacterPicks()
+    #endif
 
     public var body: some Scene {
-        WindowGroup("Chronicle Keeper") {
-            MainWindow()
-                .environment(session)
-                .environment(levelNotice)
-                .environment(\.portraits, portraits)
-                .task { await session.startSync(portraits: portraits) }
-                .task { await session.startBoons() }
-                .task { await session.startChronicles() }
-                .task { await session.startCovers(search: WarhornSearch.forApp) }
-            #if os(macOS)
+        #if os(macOS)
+        WindowGroup("Chronicle Keeper", id: Self.mainWindowID) {
+            mainWindow
+                .environment(\.characterPicks, picks)
                 .frame(minWidth: 860, minHeight: 520)
-            #endif
         }
         .commands {
             AccountCommands(session: session)
             AboutCommands(info: .chronicleKeeper)
-            #if os(macOS)
             SkinStyleCommands(AppSkins.style, isOffered: AppSkins.offersStyle)
             HelpCommands()
-            #endif
         }
-        #if os(iOS)
-        AboutWindow(info: .chronicleKeeper)
-        #else
+        FinderWindow(session: session, portraits: portraits, picks: picks)
         Settings {
             TabView {
                 AccountsSettingsTab { PaizoAccountSection() }
@@ -59,7 +54,25 @@ public struct ChronicleKeeperApp: App {
             .environment(session)
             .frame(width: 460)
         }
+        #else
+        WindowGroup("Chronicle Keeper") { mainWindow }
+            .commands {
+                AccountCommands(session: session)
+                AboutCommands(info: .chronicleKeeper)
+            }
+        AboutWindow(info: .chronicleKeeper)
         #endif
+    }
+
+    private var mainWindow: some View {
+        MainWindow()
+            .environment(session)
+            .environment(levelNotice)
+            .environment(\.portraits, portraits)
+            .task { await session.startSync(portraits: portraits) }
+            .task { await session.startBoons() }
+            .task { await session.startChronicles() }
+            .task { await session.startCovers(search: WarhornSearch.forApp) }
     }
 }
 
@@ -132,16 +145,20 @@ extension EnvironmentValues {
 /// The Account menu: refresh, the adventure finder, and signing out or leaving the demo.
 struct AccountCommands: Commands {
     let session: AccountSession
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #else
     @FocusedValue(\.showsFinder) private var showsFinder
+    #endif
 
     var body: some Commands {
         CommandMenu("Account") {
             Button("Refresh") { Task { await session.refreshAsAsked() } }
                 .keyboardShortcut("r")
                 .disabled(!session.canRefresh)
-            Button("Who Can Play…") { showsFinder?.wrappedValue = true }
+            Button("Who Can Play…", action: showFinder)
                 .keyboardShortcut("f", modifiers: [.command, .shift])
-                .disabled(showsFinder == nil || session.mode == .signedOut)
+                .disabled(!canShowFinder)
             Divider()
             if session.isDemo {
                 Button("Leave the Demo") { session.leaveDemo() }
@@ -151,6 +168,17 @@ struct AccountCommands: Commands {
             }
         }
     }
+
+    #if os(macOS)
+    /// Its window needs no main window, so it opens whenever somebody is signed in.
+    private var canShowFinder: Bool { session.mode != .signedOut }
+
+    private func showFinder() { openWindow(id: FinderWindow.id) }
+    #else
+    private var canShowFinder: Bool { showsFinder != nil && session.mode != .signedOut }
+
+    private func showFinder() { showsFinder?.wrappedValue = true }
+    #endif
 }
 
 #if os(macOS)
@@ -166,6 +194,8 @@ struct HelpCommands: Commands {
 }
 #endif
 
+#if os(iOS)
 extension FocusedValues {
     @Entry var showsFinder: Binding<Bool>?
 }
+#endif
