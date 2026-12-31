@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
 - On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
   session to the character's page. The title was black on dark brown
-- "Who can play…?" lists Starfinder Society's first-season scenarios in the order of their numbers: some came after
-  all the others
+- "Who can play…?" lists scenarios in the order of their numbers, however paizo.com writes their titles: some came
+  after all the others
 - When you delete Chronicle Keeper's data in iCloud's storage settings, it stays deleted: the app no longer uploads its
   copy again at the next launch. It keeps what is on the device and says that syncing is paused, and Accounts has a
   button to turn it back on. A device with an older version of the app still uploads its copy
