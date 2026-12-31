@@ -3,8 +3,8 @@ import Foundation
 import Testing
 @testable import ChronicleKeeperKit
 
-/// What released versions saved (`Tests/SavedFormats/<version>/`), read with today's code, and the folder of the
-/// version in `VERSION` written again by today's code. Made-up data only (`SavedFormatSample`), without Apple's own
+/// What released versions saved (`Tests/SavedFormats/<version>/`), read with today's code, and the newest version's
+/// folder written again by today's code. Made-up data only (`SavedFormatSample`), without Apple's own
 /// data in the sync state.
 ///
 /// Each file was written by the code of its folder's version:
@@ -15,11 +15,13 @@ import Testing
 /// - 1.4.0 has the account, whose format changed after 1.2.0, and a ledger with settings that are all defaults.
 /// - 1.5.0-649 is what build 649 of 1.5.0 wrote, which the public beta's testers have: an account without the levels
 ///   learned from Warhorn (#202).
+/// - 1.5.0 speaks for the versions after it too, until the format changes.
 ///
 /// A file in the folder of a released version is never written again, and a new one comes only from that version's
-/// own tag. A format change after a release fails for want of the next version's folder, and `SAVED_FORMAT_WRITE=1`
-/// then makes that folder, never an older one. To write the folder of a version not yet released again, delete it
-/// first.
+/// own tag. A format change after a release fails for want of a folder for the version in `VERSION`, and
+/// `SAVED_FORMAT_WRITE=1` then makes that folder, never an older one. To write the folder of the version in
+/// `VERSION` again, delete it first, but only while no build of that version has gone to testers or to Apple: from
+/// then on it is the record of what that build wrote.
 struct SavedFormatTests {
     private typealias Sample = SavedFormatSample
     private static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -38,8 +40,14 @@ struct SavedFormatTests {
     private static var withLedger: [String] { versions.filter { $0 != "1.0.0" } }
     private static var withFullSettings: [String] { versions.filter { $0 != "1.4.0" } }
     private static var withAccount: [String] { versions.filter { $0 != "1.2.0" } }
+    private static let withoutLearnedLevels = ["1.0.0", "1.4.0", "1.5.0-649"]
 
-    /// The version being built, which the newest folder belongs to.
+    /// The newest version with a folder of its own, betas aside: today's code writes what it wrote.
+    private static var newest: String? {
+        versions.filter { !$0.contains("-") }.max { $0.compare($1, options: .numeric) == .orderedAscending }
+    }
+
+    /// The version being built. It gets a folder of its own when the format changes.
     private static var current: String {
         ((try? String(contentsOf: root.appending(path: "VERSION"), encoding: .utf8)) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -119,7 +127,7 @@ struct SavedFormatTests {
         #expect(account.boons.map(\.id) == ["1/2"])
         #expect(account.covers.keys.sorted() == ["product-1"])
         #expect((account.card == nil) == (version == "1.0.0"))
-        #expect(account.learnedLevels == (version == Self.current ? Sample.learnedLevels : []))
+        #expect(account.learnedLevels == (Self.withoutLearnedLevels.contains(version) ? [] : Sample.learnedLevels))
     }
 
     // MARK: - iCloud
@@ -149,7 +157,7 @@ struct SavedFormatTests {
     // MARK: - Today's format
 
     /// Compared as parsed JSON, since the encoder's spacing isn't promised across OS versions.
-    @Test func theCurrentVersionsFolderIsWhatTodaysCodeWrites() throws {
+    @Test func theNewestFolderIsWhatTodaysCodeWrites() throws {
         let files = FileManager.default
         let written = files.temporaryDirectory.appending(path: "saved-format-\(UUID().uuidString)")
         defer { try? files.removeItem(at: written) }
@@ -158,15 +166,27 @@ struct SavedFormatTests {
         if ProcessInfo.processInfo.environment["SAVED_FORMAT_WRITE"] == "1", !files.fileExists(atPath: target.path()) {
             try Sample.write(to: target)
         }
-        let missing = "Tests/SavedFormats/\(Self.current) is missing: run `SAVED_FORMAT_WRITE=1 swift test "
-            + "--filter theCurrentVersionsFolderIsWhatTodaysCodeWrites` to write it with today's code"
-        try #require(files.fileExists(atPath: target.path()), Comment(rawValue: missing))
+        let newest = try #require(Self.newest)
+        let changed = Self.whatToDo(newest: newest)
+        let folder = Self.folder.appending(path: newest)
         let names = try files.contentsOfDirectory(atPath: written.path()).sorted()
-        #expect(try files.contentsOfDirectory(atPath: target.path()).filter { !$0.hasPrefix(".") }.sorted() == names)
-        for file in names {
-            let saved = try Self.parsed(target.appending(path: file))
-            #expect(try Self.parsed(written.appending(path: file)) == saved, "\(file) differs from \(Self.current)")
+        let savedNames = try files.contentsOfDirectory(atPath: folder.path()).filter { !$0.hasPrefix(".") }.sorted()
+        #expect(savedNames == names, changed)
+        for file in names where savedNames.contains(file) {
+            let saved = try Self.parsed(folder.appending(path: file))
+            #expect(try Self.parsed(written.appending(path: file)) == saved, "\(file): \(changed)")
         }
+    }
+
+    /// The folder of a version that has gone out is the record of what it wrote: changing it would hide what this test
+    /// is for. The test can't know whether a build of the version in `VERSION` has gone out, so it says to check.
+    private static func whatToDo(newest: String) -> Comment {
+        let first = newest == current
+            ? "check whether a build of \(current) has gone to testers or to Apple. If one has, stop: its folder is "
+                + "the record of what it wrote, and stays. Only if none has, delete the folder first"
+            : "leave the folder of \(newest) as it is, and add one for \(current)"
+        return Comment(rawValue: "Today's code writes something else than \(newest) did. If that is meant, \(first): "
+            + "`SAVED_FORMAT_WRITE=1 swift test --filter theNewestFolderIsWhatTodaysCodeWrites` writes it")
     }
 
     private static func parsed(_ url: URL) throws -> NSDictionary {
