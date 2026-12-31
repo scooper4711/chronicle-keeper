@@ -51,6 +51,10 @@ struct CharacterBrowser: View {
         .background { BarGround().ignoresSafeArea() }
         .sheet(isPresented: $showsFinder) {
             AdventureFinderView(store: store, search: session.adventureSearch) { selection = $0 }
+            #if os(iOS)
+                // As large as an iPad has room for; an iPhone's sheet fills the screen either way (#305).
+                .presentationSizing(.page)
+            #endif
         }
         .sheet(isPresented: $showsCard) {
             if let card = store.cardPDF {
