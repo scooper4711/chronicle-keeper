@@ -113,7 +113,8 @@ public struct AdventureCatalog: Sendable {
         for entry in published + own where !kept.contains(where: entry.isSameAdventure) {
             kept.append(entry)
         }
-        // By campaign, in the sidebar's order, then by the title shown, numbers in order ("#6-04" before "#6-10").
+        // By campaign, in the sidebar's order, then by the title shown without a campaign's code, numbers in
+        // order ("#6-04" before "#6-10").
         return kept.sorted(using: [
             KeyPathComparator(\.campaign.sortOrder), KeyPathComparator(\.shownTitle, comparator: AdventureTitleOrder())
         ])

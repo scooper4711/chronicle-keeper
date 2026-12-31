@@ -22,6 +22,7 @@ public struct AdventureTitleOrder: SortComparator {
         return String(title[number...])
     }
 
+    /// The codes that `Campaign(code:)` in ChronicleKeeperKit reads.
     private static let campaignCodes: Set<String> = [
         "PFS", "PFS1", "PFS2", "PFS(1ed)", "PFS(2ed)", "SFS", "SFS1", "SFS2", "SFS(1ed)", "SFS(2ed)"
     ]
