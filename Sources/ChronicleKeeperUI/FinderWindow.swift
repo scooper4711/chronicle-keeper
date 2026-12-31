@@ -60,7 +60,8 @@ struct TakesCharacterPicks: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background { WindowReader(window: $window) }
-            .onChange(of: window) { use() }
+            // A window that closed must not get picks, whether or not its views are told that they disappear.
+            .onChange(of: window) { if window == nil { picks?.close(id) } else { use() } }
             .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
                 if let window, note.object as? NSWindow === window { use() }
             }
