@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - A character with many adventures opens faster, and an amount being typed in Gold & Purchases stays in its field when
   the window changes size
+- Gold & Purchases says what an adventure's level means: "Played at level 3, reached level 4" instead of "Level 4"
 
 ### Fixed
 - The demo no longer offers to load a portrait from Demiplane, since the demo works without the network

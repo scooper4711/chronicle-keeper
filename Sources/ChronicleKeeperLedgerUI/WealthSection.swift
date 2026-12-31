@@ -195,7 +195,7 @@ struct LedgerGroupView: View {
     }
 }
 
-/// A group's name in bold across all the columns, with the character's level there for an adventure.
+/// A group's name in bold across all the columns, with an adventure's levels in words under it.
 struct GroupTitle: View {
     let group: LedgerGroup
     /// What the group holds, shown while it is folded.
@@ -212,12 +212,12 @@ struct GroupTitle: View {
                         .font(.caption2.bold()).quiet()
                         .rotationEffect(.degrees(isFolded ? 0 : 90))
                         .accessibilityHidden(true)
-                    LargeTextStack(spacing: 8, alignment: .firstTextBaseline) {
-                        Text(group.title).font(.callout.bold()).multilineTextAlignment(.leading)
-                        if case .session = group.place {
-                            Text("Level \(group.characterLevel)").font(.caption).quiet()
-                        }
-                    }
+                    Text(group.title).font(.callout.bold()).multilineTextAlignment(.leading)
+                }
+                if let levelText {
+                    Text(levelText).font(.caption).quiet().multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 16)
                 }
                 if isFolded {
                     Text(summary).font(.caption).quiet().monospacedDigit()
@@ -234,8 +234,19 @@ struct GroupTitle: View {
         .help(isFolded ? "Show this adventure's gold and purchases" : "Hide this adventure's gold and purchases")
         .accessibilityLabel(group.title)
         .accessibilityAddTraits(.isHeader)
-        .accessibilityValue(isFolded ? "Collapsed, \(summary)" : "Expanded")
+        .accessibilityValue(spokenValue)
         .accessibilityHint(isFolded ? "Shows its gold and purchases" : "Hides its gold and purchases")
         .accessibilityIdentifier("ledger-group-title")
+    }
+
+    /// Nil for the starting gold and the adventures no longer listed, which nobody played at a level.
+    private var levelText: String? {
+        guard case .session(let progress) = group.place else { return nil }
+        return LedgerLevelText.of(progress, levelAfter: group.characterLevel)
+    }
+
+    private var spokenValue: String {
+        [isFolded ? "Collapsed" : "Expanded", levelText, isFolded ? summary : nil]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 }

@@ -10,6 +10,9 @@ final class LedgerUITests: DemoAppTestCase {
         scrollIntoView(ledger)
         XCTAssertTrue(ledger.waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(app.buttons["Before the First Adventure"].exists, app.debugDescription)
+        // VoiceOver reads an adventure's level in words too (R5.16).
+        let played = app.buttons.matching(NSPredicate(format: "value CONTAINS 'Played at level 1'")).firstMatch
+        XCTAssertTrue(played.exists, app.debugDescription)
         saveScreenshots("ledger-start")
         let sale = app.staticTexts["Sold: Leather Armor"]
         scrollIntoView(sale)
