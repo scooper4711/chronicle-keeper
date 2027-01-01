@@ -1,4 +1,4 @@
-/// How the adventures section shows its sessions: five columns side by side, two lines for each session, or
+/// How the adventures section shows its sessions: six columns side by side, two lines for each session, or
 /// each fact of a session under the one before it, for the accessibility text sizes (#225).
 public enum AdventureRows: Sendable {
     case columns, twoLines, stacked

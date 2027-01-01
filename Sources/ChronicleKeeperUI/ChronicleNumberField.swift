@@ -70,7 +70,8 @@ struct ChronicleNumberField: View {
 
     private func save() {
         let typed = text.trimmingCharacters(in: .whitespaces)
-        guard typed != shown else { return }
+        // Nothing typed: another device may have changed the number while the cursor was here.
+        guard typed != shown else { return show() }
         let number = Int(typed).flatMap { ChronicleNumbers.allowed.contains($0) ? $0 : nil }
         isRefused = number == nil && !typed.isEmpty
         if isRefused { return show() }

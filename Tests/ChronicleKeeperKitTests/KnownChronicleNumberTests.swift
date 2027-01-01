@@ -62,8 +62,8 @@ struct KnownChronicleNumberTests {
         #expect(pathfinder.history(of: sessions, settings: replayed).map(\.chronicleNumber) == [3, 2, 1])
     }
 
-    /// Without a number somebody typed, nothing is counted in another order than before: no session has moved.
-    @Test func theDemosCharactersKeepTheirOrder() {
+    /// Without a number somebody typed, no session has moved and the count is 1, 2, 3.
+    @Test func withoutTypedNumbersNoDemoSessionMoves() {
         let account = DemoAccount.snapshot()
         let roster = CharacterRoster(summaries: account.characters, sessions: account.sessions, settings: [:])
         #expect(!roster.characters.isEmpty)

@@ -354,7 +354,7 @@ adventures played, faction reputation, XP and level.
   player can type the number on their Chronicle, from 1 to 999: it stands as typed, also for a repeat, and the count
   goes on from the highest number so far, leaving out every typed one. Emptying the field goes back to counting.
   - Typed numbers decide which of one day's sessions counts first, ahead of the adventures' levels and paizo.com's
-    order (R2.6). They never beat a date. A session without a typed number keeps its place, and equal numbers keep
+    order (R2.6). They never beat a date, also one worked out from the event's last day. A session without a typed number keeps its place, and equal numbers keep
     the order the app gives. Where only the numbers put a session behind another, its page says so.
   - Two Chronicles can have one number: both keep it, and each page names the other.
   - The adventures table has a column for it. Where there is no room for columns, the line under the title starts
@@ -637,7 +637,7 @@ have none.
   Changing between them keeps what each section holds, such as a purchase being typed. Both styles alike
   (chronicle-keeper#93).
 - R12.11 An adventures section narrower than 560 points (an iPad mini in portrait with the sidebar open, a narrow
-  window) gives each session two lines instead of five columns, as on an iPhone, so its title can always be read and
+  window) gives each session two lines instead of six columns, as on an iPhone, so its title can always be read and
   opened (#191). It doesn't change between them while a row has something open, such as the confirmation of a sheet:
   what is typed there stays when the iPad is turned.
   Its facts take one line, or two where one is too short, with the note about its XP beside or below the XP (#270).
