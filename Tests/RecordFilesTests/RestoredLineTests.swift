@@ -22,6 +22,17 @@ import Testing
         #expect(try purchase("Purchase ID,Quantity\np2,5\n").restored(over: potion, in: .gold) == expected)
     }
 
+    @Test func aLinkKeepsTheNamesWhoseColumnsAreMissing() throws {
+        let kind = "aLaterKind"
+        let same = try purchase("Purchase ID,Access Kind\np2,\(kind)\n").restored(over: potion, in: .gold)
+        #expect(same == potion)
+        let other = try purchase("Purchase ID,Access Kind,Access ID\np2,\(kind),boon 7\n")
+            .restored(over: potion, in: .gold)
+        #expect(other?.accessLink?.sourceID == "boon 7")
+        #expect(other?.accessLink?.sourceName.isEmpty == true)
+        #expect(try purchase("Purchase ID,Access Kind\np2,\n").restored(over: potion, in: .gold)?.accessLink == nil)
+    }
+
     @Test(arguments: [
         "Quantity\np2,1.5", "Rarity\np2,Uncomon", "Level\np2,high", "Price\np2,lots", "Price\np2,0.001",
         "Bought After\np2,somewhere", "Added\np2,yesterday"

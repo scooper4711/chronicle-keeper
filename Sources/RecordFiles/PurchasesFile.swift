@@ -28,7 +28,11 @@ public enum PurchasesFile {
         public let soldAfter: Cell<LedgerPlace>
         public let level: Cell<Int>
         public let rarity: Cell<Rarity>
-        public let access: Cell<AccessLink>
+        /// An `AccessLink.Kind`'s raw value, or a word a newer version wrote, kept as it is.
+        public let accessKind: Cell<String>
+        public let accessID: Cell<String>
+        public let accessSource: Cell<String>
+        public let accessCharacter: Cell<String>
         public let itemID: Cell<String>
         public let purchaseID: Cell<String>
         public let added: Cell<Date>
@@ -90,11 +94,10 @@ extension PurchasesFile.Row {
         soldAfter = parser.place(PurchasesFile.Heading.soldAfter.rawValue, in: line)
         level = parser.whole(PurchasesFile.Heading.level.rawValue, in: line)
         rarity = parser.word(PurchasesFile.Heading.rarity.rawValue, in: line, as: Rarity.self)
-        access = text(.accessKind).map { kind in
-            AccessLink(
-                kind: AccessLink.Kind(rawValue: kind), sourceID: text(.accessID).value ?? "",
-                sourceName: text(.accessSource).value ?? "", characterName: text(.accessCharacter).value ?? "")
-        }
+        accessKind = text(.accessKind)
+        accessID = text(.accessID)
+        accessSource = text(.accessSource)
+        accessCharacter = text(.accessCharacter)
         itemID = text(.itemID)
         purchaseID = text(.purchaseID)
         added = parser.moment(PurchasesFile.Heading.added.rawValue, in: line)
@@ -119,22 +122,26 @@ extension PurchasesFile.Row {
         level.settle { purchase.level = $0 ?? 0 }
         rarity.settle { purchase.rarity = $0 ?? .common }
         soldAfterID.settle { purchase.soldAfter = $0.map(PlaceWriter.key) }
-        access.settle { purchase.accessLink = $0?.keeping(purchase.accessLink) }
+        accessKind.settle { kind in purchase.accessLink = kind.map { link(kind: $0, over: purchase.accessLink) } }
         return purchase
+    }
+
+    /// The link of this kind. The names of a missing column and a newer version's fields come from the link the app
+    /// has, when that one names the same source.
+    private func link(kind: String, over existing: AccessLink?) -> AccessLink {
+        let kind = AccessLink.Kind(rawValue: kind)
+        let sourceID = accessID.value ?? existing?.sourceID ?? ""
+        let isSame = existing?.kind == kind && existing?.sourceID == sourceID
+        var link = (isSame ? existing : nil)
+            ?? AccessLink(kind: kind, sourceID: sourceID, sourceName: "", characterName: "")
+        accessSource.settle { link.sourceName = $0 ?? "" }
+        accessCharacter.settle { link.characterName = $0 ?? "" }
+        return link
     }
 
     private var isReadable: Bool {
         item.isReadable && price.isReadable && quantity.isReadable && level.isReadable && rarity.isReadable
             && boughtAfter.isReadable && soldAfter.isReadable && added.isReadable
-    }
-}
-
-extension AccessLink {
-    /// This link with the fields a newer version saved in the one it replaces, when both name the same source.
-    fileprivate func keeping(_ old: AccessLink?) -> AccessLink {
-        guard var kept = old, kept.key == key else { return self }
-        (kept.sourceName, kept.characterName) = (sourceName, characterName)
-        return kept
     }
 }
 
