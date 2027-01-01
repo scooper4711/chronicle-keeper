@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   session to the character's page. The title was black on dark brown
 - "Who can play…?" lists scenarios in the order of their numbers, however paizo.com writes their titles: some came
   after all the others
+- On the iPhone, From Level and To Level stay open in the character list's sort and filter menu. They closed by
+  themselves when the list was updated, such as at the end of a refresh
 - When you delete Chronicle Keeper's data in iCloud's storage settings, it stays deleted: the app no longer uploads its
   copy again at the next launch. It keeps what is on the device and says that syncing is paused, and Accounts has a
   button to turn it back on. A device with an older version of the app still uploads its copy
