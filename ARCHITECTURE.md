@@ -56,7 +56,7 @@ Without iCloud in the build or on the device, what would go there stays in files
 | AppNotices | About and the licenses | ChronicleKeeperUI |
 | Bestiary, CreatureImport, SourceAttribution | Making the item price list | ItemPriceImport, which isn't in the app |
 
-The one other outside library is [SwiftSoup](https://github.com/scinfu/SwiftSoup), which reads paizo.com's pages.
+Two other libraries are from outside: [SwiftSoup](https://github.com/scinfu/SwiftSoup), which reads paizo.com's pages, and [ZIPFoundation](https://github.com/weichsel/ZIPFoundation), which opens and makes zip archives.
 
 ### What it gives and takes
 
@@ -94,6 +94,8 @@ flowchart BT
 ```
 
 The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window. KeptFields keeps what a newer version saved and this one doesn't know; it knows nothing of the app. ChronicleNumbers counts Chronicles and settles a day's order by their numbers.
+
+Two packages are ready for backups and imports, and the app doesn't use them yet (#310). RecordFiles writes a player's records to CSV files and reads them back. ZipFiles opens and makes zip archives, and knows nothing of the app.
 
 ### The tools that aren't in the app
 

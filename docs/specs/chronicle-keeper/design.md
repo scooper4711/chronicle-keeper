@@ -7,7 +7,7 @@ app's own ink and collapsible sections, which both UI targets use), `ChronicleKe
 2026-12-22), so a feature area with one narrow entry gets a target of its own: `ChronicleKeeperUI` makes
 `WealthSection(record:store:sheetNote:)` and hands in the chronicle sheet's note, so the ledger never imports it.
 What the targets share is `package`, never `public`.
-Dependencies: SwiftSoup and tabletop-kit. How the packages and subsystems fit together is in
+Dependencies: SwiftSoup, ZIPFoundation and tabletop-kit. How the packages and subsystems fit together is in
 [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
 ## The site
@@ -238,6 +238,61 @@ system dropped comes at the next launch.
 
 An item the item data sells in batches (candles, 1 cp for 10) is bought by the batch: the purchase is named
 "Candle (10)" (`PricedItem.purchaseName`), its price is the batch's, and its quantity counts batches.
+
+## Files for a backup and an import
+
+A backup is a .zip archive of CSV files, so that a player can read it without the app (#310). An import takes the same
+files, made by hand or copied from a spreadsheet. `RecordFiles` writes and reads them, and `ZipFiles` opens and makes
+the archive. Nothing in the app uses them yet.
+
+| File | One line for each | Columns a file made by hand needs |
+| --- | --- | --- |
+| `characters.csv` | character | Character |
+| `sessions.csv` | session | Character, and Date or Scenario |
+| `purchases.csv` | purchase | Character, Item |
+| `sheets.csv` | chronicle sheet that was read | only the app writes it |
+| `backup.csv` | backup: format, version, time and how much is in it | only the app writes it |
+
+- **Columns are found by heading**, in any order, whatever the case and the spaces. An unknown one is named and left
+  out. A missing column never changes anything, and is told apart from an empty cell.
+- **Commas, semicolons and tabs** all separate; the first line that says something shows which. The app writes UTF-8
+  with its mark, without which Excel misreads names.
+- **What could mean two things is never guessed.** "2/4/2026" and "1,234" are settled by the other cells of the file,
+  or asked about once. What can't be read keeps its text for the preview.
+- **A name or a note that a spreadsheet would run as a formula** gets an apostrophe in front, which comes off again.
+- **Chronicle From** says how the app came by a Chronicle's number: typed, sheet or counted. A counted one is never
+  read as a known one. An unknown word is named, and its number isn't taken.
+- **XP and Track** hold only what the player corrected. Written out for every session, a restore would turn each worked
+  out value into a correction.
+- **Bought After and Sold After** are for people: a scenario, a Chronicle's number, a date or "start". The app writes
+  the scenario, or the date where the scenario's number would mean an earlier play, and never a counted number. Beside
+  them, Bought After ID and Sold After ID name the exact session for a restore.
+- **Levels** are written "1 to 4", since a spreadsheet makes a date of "1-4".
+- **The format's number** goes up only when an older version would read a file wrongly. A file with a higher number than
+  the app knows is refused.
+
+**A restore never loses something quietly.** A missing column keeps what the app has, and an empty cell empties it. A
+purchase or a sheet with a cell that can't be read waits as a whole, so that "Uncomon" doesn't become common.
+
+The files beside the tables lie as in the app's own folders:
+
+| In the archive | What |
+| --- | --- |
+| `Chronicles/123456-2001/1234#1.pdf` | a chronicle sheet, by character and Session ID |
+| `Chronicles/Pending/123456-2001/<id>.pdf` | the sheet of a session that paizo.com doesn't list yet; File in `sheets.csv` |
+| `Chronicles/123456-2001/Character Sheet/<name>` | the character's own sheet |
+| `Portraits/<name>.png` | Portrait in `characters.csv` |
+| `Boons/<character's name>/<boon>.pdf` | a boon |
+
+File and Portrait are read only when they are plain names below their folder, since the app moves or deletes what they
+name.
+
+`Tests/RecordFileSamples` has samples that Chronicle Keeper for Android reads too.
+
+**An archive can come from a stranger.** `ZipReader` takes all of it or nothing. It refuses a path that leads out of its
+folder, a link, two paths for one file, and more entries or bytes than its limits. It counts the bytes as they come,
+since the stated size is the archive's own word, and compares every checksum. It also compares the number of entries
+with the one the archive states: ZIPFoundation ends its list at the first entry it can't read, without an error.
 
 ## Reading a chronicle sheet
 

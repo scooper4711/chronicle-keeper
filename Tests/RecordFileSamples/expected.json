@@ -1,0 +1,151 @@
+{
+  "123456-2001" : {
+    "settings" : {
+      "characterSheetLink" : "https://example.com/sheet?id=1&x=2",
+      "defaultTrack" : "slow",
+      "notes" : "=not a formula,\nsecond line; \"quoted\"\n\n",
+      "overrides" : {
+        "1234#2" : {
+          "track" : "normal",
+          "xp" : 1.5
+        },
+        "1234#2#Valeria, the \"Bold\"" : {
+          "track" : "normal",
+          "xp" : 1.5
+        }
+      },
+      "portraitFileName" : "123456-2001-ab12cd34.png",
+      "startingLevel" : 3
+    },
+    "wealth" : {
+      "chronicleNumbers" : {
+        "1234#2" : 7
+      },
+      "creditTimings" : {
+        "1234#2" : "whenPlayed",
+        "1234#3" : "aLaterWord"
+      },
+      "earned" : {
+        "1234#1" : 1370,
+        "1234#2" : 0,
+        "99#7" : 123450
+      },
+      "earnedIncome" : {
+        "1234#1" : 200
+      },
+      "pregenLevels" : {
+        "1234#2" : 5
+      },
+      "purchases" : {
+        "p1" : {
+          "addedAt" : "2026-09-21T14:13:20Z",
+          "boughtAfter" : "",
+          "id" : "p1",
+          "itemID" : "abcDEF1234567890",
+          "level" : 0,
+          "name" : "Longsword",
+          "quantity" : 1,
+          "rarity" : "common",
+          "soldAfter" : "1234#3",
+          "unitPrice" : 100
+        },
+        "p2" : {
+          "accessLink" : {
+            "characterName" : "Valeria, the \"Bold\"",
+            "kind" : "aLaterKind",
+            "sourceID" : "123456-2001/1234#1",
+            "sourceName" : "#6-02: The Lantern Fair"
+          },
+          "addedAt" : "2026-09-21T14:14:20Z",
+          "boughtAfter" : "1234#1",
+          "id" : "p2",
+          "itemID" : "",
+          "level" : 3,
+          "name" : "-Potion, \"odd\"",
+          "quantity" : 2,
+          "rarity" : "rare",
+          "unitPrice" : 1205
+        },
+        "p3" : {
+          "addedAt" : "2026-09-21T14:15:20Z",
+          "boughtAfter" : "",
+          "id" : "p3",
+          "itemID" : "",
+          "level" : 0,
+          "name" : "Rope",
+          "quantity" : 1,
+          "rarity" : "common",
+          "soldAfter" : "",
+          "unitPrice" : 5
+        }
+      },
+      "replays" : {
+        "1234#3" : true
+      },
+      "sheetReadings" : {
+        "1234#1" : {
+          "addedAt" : "2026-09-21T14:13:20Z",
+          "characterPart" : "2001",
+          "clearedWarnings" : [
+            "adventure:6-04",
+            "adventure:added:6-04",
+            "adventure:listed:6-04",
+            "character:2002",
+            "funds:1370",
+            "xp:4.0"
+          ],
+          "code" : "6-02",
+          "eventCode" : "1234",
+          "funds" : 1370,
+          "levels" : {
+            "highest" : 4,
+            "lowest" : 1
+          },
+          "pendingFile" : "123456-2001/abc",
+          "playedOn" : "2026-10-03",
+          "playerNumber" : "123456",
+          "source" : "pdfText",
+          "title" : "#6-02: The Lantern Fair",
+          "xp" : 1.5
+        },
+        "unreported/abc" : {
+          "clearedWarnings" : [
+
+          ],
+          "source" : "recognized"
+        }
+      },
+      "startingFunds" : 7550
+    }
+  },
+  "123456-7001" : {
+    "settings" : {
+      "characterSheetLink" : "",
+      "defaultTrack" : "normal",
+      "notes" : "",
+      "overrides" : {
+
+      },
+      "portraitFileName" : "",
+      "startingLevel" : 1
+    },
+    "wealth" : {
+      "earned" : {
+        "1234#4" : 1120
+      },
+      "purchases" : {
+        "z1" : {
+          "addedAt" : "2026-09-21T14:13:20Z",
+          "boughtAfter" : "1234#4",
+          "id" : "z1",
+          "itemID" : "",
+          "level" : 0,
+          "name" : "Laser Pistol",
+          "quantity" : 1,
+          "rarity" : "common",
+          "unitPrice" : 10
+        }
+      }
+    }
+  }
+}

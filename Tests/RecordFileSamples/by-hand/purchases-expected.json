@@ -1,0 +1,92 @@
+[
+  {
+    "boughtAfter" : "start",
+    "character" : "value: 2001",
+    "item" : "value: Longsword",
+    "level" : "missing",
+    "price" : "value: 1",
+    "quantity" : "empty",
+    "row" : "2",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "adventure: 6-02",
+    "character" : "value: 2001",
+    "item" : "value: Rope, 50 ft",
+    "level" : "missing",
+    "price" : "value: 0.5",
+    "quantity" : "value: 2",
+    "row" : "3",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "chronicle: 3",
+    "character" : "value: 2001",
+    "item" : "value: Minor Elixir of Life",
+    "level" : "missing",
+    "price" : "value: 3",
+    "quantity" : "value: 1",
+    "row" : "4",
+    "soldAfter" : "adventure: 6-04"
+  },
+  {
+    "boughtAfter" : "adventure: Quest 14",
+    "character" : "value: 2001",
+    "item" : "value: Cloak",
+    "level" : "missing",
+    "price" : "value: 1234",
+    "quantity" : "empty",
+    "row" : "5",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "unreadable: somewhere",
+    "character" : "value: 2001",
+    "item" : "value: Lantern",
+    "level" : "missing",
+    "price" : "unreadable: a lot",
+    "quantity" : "empty",
+    "row" : "6",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "day: 2026-02-04",
+    "character" : "value: 2001",
+    "item" : "value: Torch",
+    "level" : "missing",
+    "price" : "value: 0.01",
+    "quantity" : "unreadable: 1.5",
+    "row" : "8",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "day: 2026-10-31",
+    "character" : "value: 2001",
+    "item" : "value: Oil",
+    "level" : "missing",
+    "price" : "value: 0.01",
+    "quantity" : "empty",
+    "row" : "9",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "day: 2026-12-06",
+    "character" : "value: 7001",
+    "item" : "value: Laser Pistol",
+    "level" : "missing",
+    "price" : "value: 10",
+    "quantity" : "empty",
+    "row" : "10",
+    "soldAfter" : "unreadable: 2026-02-30"
+  },
+  {
+    "boughtAfter" : "adventure: 2-13",
+    "character" : "empty",
+    "item" : "value: Boots",
+    "level" : "missing",
+    "price" : "value: -1",
+    "quantity" : "empty",
+    "row" : "11",
+    "soldAfter" : "unreadable: 0"
+  }
+]

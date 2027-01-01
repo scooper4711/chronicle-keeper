@@ -1,0 +1,3 @@
+﻿Character,Session ID,Scenario,Player Number,Character Part,XP,Gold,Event Code,Source,Cleared Warnings,Title,Levels,Played On,Added,File
+123456-2001,1234#1,#6-02,123456,2001,1.5,13.7,1234,pdfText,adventure:6-04 | adventure:added:6-04 | adventure:listed:6-04 | character:2002 | funds:1370 | xp:4.0,#6-02: The Lantern Fair,1 to 4,2026-10-03,2026-09-21T14:13:20Z,123456-2001/abc
+123456-2001,unreported/abc,,,,,,,recognized,,,,,,

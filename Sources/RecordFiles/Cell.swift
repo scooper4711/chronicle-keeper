@@ -1,0 +1,198 @@
+import ChronicleKeeperKit
+import Foundation
+
+/// What one cell of a file says. Nothing is guessed and nothing is dropped quietly: what can't be read keeps its text
+/// for the preview.
+public enum Cell<Value: Hashable & Sendable>: Hashable, Sendable {
+    /// The file has no such column, which never changes anything in the app.
+    case missing
+    case empty
+    case value(Value)
+    /// It means two things, and the rest of its column doesn't say which.
+    case ambiguous(String)
+    case unreadable(String)
+
+    public var value: Value? {
+        if case .value(let value) = self { return value }
+        return nil
+    }
+
+    /// Changes what the app holds to what the file says, for a row whose ID the app knows: an empty cell empties it.
+    /// A missing column and a cell that can't be read leave it alone.
+    func settle(_ change: (Value?) -> Void) {
+        switch self {
+        case .empty: change(nil)
+        case .value(let value): change(value)
+        case .missing, .ambiguous, .unreadable: break
+        }
+    }
+
+    /// Whether it says something clear, which "nothing" is too.
+    var isReadable: Bool {
+        switch self {
+        case .missing, .empty, .value: true
+        case .ambiguous, .unreadable: false
+        }
+    }
+
+    func map<Other>(_ transform: (Value) -> Other?) -> Cell<Other> {
+        switch self {
+        case .missing: .missing
+        case .empty: .empty
+        case .ambiguous(let text): .ambiguous(text)
+        case .unreadable(let text): .unreadable(text)
+        case .value(let value): transform(value).map { .value($0) } ?? .unreadable("\(value)")
+        }
+    }
+}
+
+/// An amount of money before its character's currency is known.
+public struct Amount: Hashable, Sendable, CustomStringConvertible {
+    /// In gold pieces or credits.
+    public let units: Decimal
+
+    public init(units: Decimal) {
+        self.units = units
+    }
+
+    public init(copper: Int, in currency: Currency) {
+        units = Decimal(copper) / Decimal(Self.copper(perUnitOf: currency))
+    }
+
+    public var description: String { "\(units)" }
+
+    /// Nil when it has a fraction of a copper, or is more than the app can hold.
+    public func copper(in currency: Currency) -> Int? {
+        Int("\(units * Decimal(Self.copper(perUnitOf: currency)))")
+    }
+
+    private static func copper(perUnitOf currency: Currency) -> Int {
+        currency == .credits ? Money.copperPerCredit : Money.copperPerGold
+    }
+}
+
+/// What the player answered where a whole file leaves a question open.
+public struct FileAnswers: Hashable, Sendable {
+    public var decimalMark: NumberText.DecimalMark?
+    public var dayOrder: DayText.Order?
+
+    public init(decimalMark: NumberText.DecimalMark? = nil, dayOrder: DayText.Order? = nil) {
+        self.decimalMark = decimalMark
+        self.dayOrder = dayOrder
+    }
+}
+
+/// Reads the cells of a table's lines. A file is written by one program, so the numbers of all its columns settle the
+/// decimal mark together, and so do its dates.
+struct CellParser {
+    private let decimalMark: NumberText.DecimalMark?
+    private let dayOrder: DayText.Order?
+
+    init(table: CSVTable, numbers: [String], days: [String], answers: FileAnswers) {
+        let cells = { (headings: [String]) in
+            headings.flatMap { heading in table.lines.compactMap { $0.text(under: heading) } }
+        }
+        decimalMark = answers.decimalMark ?? NumberText.decimalMark(of: cells(numbers).map(Self.withoutUnit))
+        dayOrder = answers.dayOrder ?? DayText.order(of: cells(days))
+    }
+
+    func text(_ heading: String, in line: CSVTable.Line) -> Cell<String> {
+        cell(heading, in: line) { .value(FormulaGuard.unguarded($0)) }
+    }
+
+    /// A text with the spaces and blank lines around it, as the player left them.
+    func exactText(_ heading: String, in line: CSVTable.Line) -> Cell<String> {
+        guard let text = line.exactText(under: heading) else { return .missing }
+        return text.isEmpty ? .empty : .value(FormulaGuard.unguarded(text))
+    }
+
+    /// A file's name below one of the backup's folders, with as many parts as such a name has.
+    func fileName(_ heading: String, in line: CSVTable.Line, parts: Int) -> Cell<String> {
+        text(heading, in: line).map { BackupFolder.isSafe($0, parts: parts) ? $0 : nil }
+    }
+
+    func number(_ heading: String, in line: CSVTable.Line) -> Cell<Decimal> {
+        cell(heading, in: line) { number(in: $0, shown: $0) }
+    }
+
+    func whole(_ heading: String, in line: CSVTable.Line) -> Cell<Int> {
+        number(heading, in: line).map { Int("\($0)") }
+    }
+
+    func amount(_ heading: String, in line: CSVTable.Line) -> Cell<Amount> {
+        cell(heading, in: line) { number(in: Self.withoutUnit($0), shown: $0).map(Amount.init(units:)) }
+    }
+
+    func day(_ heading: String, in line: CSVTable.Line) -> Cell<CalendarDay> {
+        cell(heading, in: line, read: day)
+    }
+
+    func moment(_ heading: String, in line: CSVTable.Line) -> Cell<Date> {
+        cell(heading, in: line) { text in MomentText.date(of: text).map { .value($0) } ?? .unreadable(text) }
+    }
+
+    func yesOrNo(_ heading: String, in line: CSVTable.Line) -> Cell<Bool> {
+        cell(heading, in: line) { text in
+            switch text.lowercased() {
+            case "yes", "y", "true", "x", "1": .value(true)
+            case "no", "n", "false", "0": .value(false)
+            default: .unreadable(text)
+            }
+        }
+    }
+
+    /// A word of ours, whatever its case.
+    func word<Word: CaseIterable & RawRepresentable & Hashable & Sendable>(
+        _ heading: String, in line: CSVTable.Line, as type: Word.Type
+    ) -> Cell<Word> where Word.RawValue == String {
+        cell(heading, in: line) { text in
+            Word.allCases.first { $0.rawValue.lowercased() == text.lowercased() }.map { .value($0) }
+                ?? .unreadable(text)
+        }
+    }
+
+    func place(_ heading: String, in line: CSVTable.Line) -> Cell<LedgerPlace> {
+        cell(heading, in: line) { text in
+            LedgerPlace(text).map { .value($0) } ?? day(in: text).map { .day($0) }
+        }
+    }
+
+    private func day(in text: String) -> Cell<CalendarDay> {
+        switch DayText.meaning(of: text) {
+        case .clear(let day): return .value(day)
+        case .notADay: return .unreadable(text)
+        case .ambiguous:
+            guard let dayOrder else { return .ambiguous(text) }
+            return DayText.day(in: text, order: dayOrder).map { .value($0) } ?? .unreadable(text)
+        }
+    }
+
+    private func number(in text: String, shown: String) -> Cell<Decimal> {
+        switch NumberText.meaning(of: text) {
+        case .clear(let number): return .value(number)
+        case .notANumber: return .unreadable(shown)
+        case .ambiguous:
+            guard let decimalMark else { return .ambiguous(shown) }
+            return NumberText.value(of: text, mark: decimalMark).map { .value($0) } ?? .unreadable(shown)
+        }
+    }
+
+    private func cell<Value>(
+        _ heading: String, in line: CSVTable.Line, read: (String) -> Cell<Value>
+    ) -> Cell<Value> {
+        guard let text = line.text(under: heading) else { return .missing }
+        return text.isEmpty ? .empty : read(text)
+    }
+
+    private static func withoutUnit(_ text: String) -> String {
+        let lowered = text.lowercased()
+        let unit = ["credits", "credit", "cr", "gp"].first { lowered.hasSuffix($0) }
+        return String(text.dropLast(unit?.count ?? 0))
+    }
+}
+
+/// A moment as the files write it: "2026-12-31T18:30:00Z".
+enum MomentText {
+    static func text(of date: Date) -> String { date.formatted(.iso8601) }
+    static func date(of text: String) -> Date? { try? Date(text, strategy: .iso8601) }
+}
