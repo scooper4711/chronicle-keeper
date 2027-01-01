@@ -17,8 +17,13 @@ public struct CSVTable: Sendable {
 
         /// The cell without the spaces around it; empty when nothing is in it, nil when the file has no such column.
         public func text(under heading: String) -> String? {
+            exactText(under: heading)?.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        /// The cell with its spaces and blank lines, for a text that has to come back as it was.
+        public func exactText(under heading: String) -> String? {
             guard let index = columns[CSVTable.plain(heading)] else { return nil }
-            return index < cells.count ? cells[index].trimmingCharacters(in: .whitespacesAndNewlines) : ""
+            return index < cells.count ? cells[index] : ""
         }
     }
 
