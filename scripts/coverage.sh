@@ -6,7 +6,11 @@
 set -eu
 
 THRESHOLD="${COVERAGE_THRESHOLD:-80}"
-MEASURED="ChronicleKeeperKit RecordFiles ZipFiles"
+# Every folder in Sources is measured but these, so that a new package can't be forgotten: SwiftUI views, which the UI
+# tests see (ChronicleKeeperUI, ChronicleKeeperLedgerUI, ChronicleKeeperSkinUI), the Mac app's entry point
+# (ChronicleKeeper), and the tools that aren't in the app (ItemPriceImport, ItemPrices, ChronicleKeeperSkinsExport).
+LEFT_OUT="ChronicleKeeperUI ChronicleKeeperLedgerUI ChronicleKeeperSkinUI ChronicleKeeper
+    ItemPriceImport ItemPrices ChronicleKeeperSkinsExport"
 cd "$(dirname "$0")/.."
 
 # The import check fails the build when a target imports a module that neither Package.swift lists for it nor
@@ -48,8 +52,9 @@ xcrun llvm-cov export -format=lcov -instr-profile "$PROFILE" "$@" | awk -v root=
     END { print "</coverage>" }
 ' > coverage/sonar-coverage.xml
 
-/usr/bin/python3 - "$BIN_PATH/coverage.json" "$THRESHOLD" "$MODE" "$MEASURED" <<'PYTHON'
+/usr/bin/python3 - "$BIN_PATH/coverage.json" "$THRESHOLD" "$MODE" "$LEFT_OUT" <<'PYTHON'
 import json
+import pathlib
 import sys
 
 report_path, threshold, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3]
@@ -74,7 +79,11 @@ def passes(package):
     return lines >= threshold and regions >= threshold
 
 
+left_out = set(sys.argv[4].split())
+packages = sorted(folder.name for folder in pathlib.Path("Sources").iterdir() if folder.is_dir())
+if left_out - set(packages):
+    sys.exit(f"Measuring the coverage failed: no such package: {sorted(left_out - set(packages))}")
 # All of them, so that one that fails doesn't hide the next.
-results = [passes(package) for package in sys.argv[4].split()]
+results = [passes(package) for package in packages if package not in left_out]
 sys.exit(0 if all(results) else 1)
 PYTHON
