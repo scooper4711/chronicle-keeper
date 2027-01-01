@@ -35,11 +35,20 @@ final class LargeTextUITests: DemoAppTestCase {
                       "the name isn't read first: \(app.debugDescription)")
     }
 
+    /// The first name opens its character where the list starts, without scrolling: on a small iPhone only the name's
+    /// first line is above the search field.
+    @MainActor
+    func testTheFirstNameOpensWithoutScrolling() {
+        let name = app.staticTexts["Valeria Stonebrook"].firstMatch
+        name.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 60, dy: 30)).tap()
+        XCTAssertTrue(element("character-name").waitForExistence(timeout: 5), "not opened: \(app.debugDescription)")
+    }
+
     /// An adventure's facts are one under the other at the largest text, each inside the window and none broken up
     /// letter by letter (#225).
     @MainActor
     func testAnAdventureIsStacked() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        openValeria()
         let title = element("session-details")
         for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp() }
         XCTAssertTrue(title.isHittable, "no adventure came on screen: \(app.debugDescription)")
@@ -64,10 +73,8 @@ final class LargeTextUITests: DemoAppTestCase {
     /// small iPhone it pushed the whole page off the left edge.
     @MainActor
     func testAnAdventuresPageFitsTheScreen() {
-        let name = app.staticTexts["Valeria Stonebrook"].firstMatch
         let window = app.windows.firstMatch.frame
-        for _ in 0..<5 where name.frame.midY > window.maxY * 0.6 { app.swipeUp(velocity: .slow) }
-        name.tap()
+        openValeria()
         // Not every adventure's page says who played.
         let title = app.buttons.matching(identifier: "session-details")
             .matching(NSPredicate(format: "label CONTAINS '#6-05'")).firstMatch
@@ -87,7 +94,7 @@ final class LargeTextUITests: DemoAppTestCase {
     /// on CI, which has no painted art: there the folded adventures moved toward the middle.
     @MainActor
     func testAFoldedSectionStaysWide() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        openValeria()
         let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Adventures ('")).firstMatch
         for _ in 0..<40 where !title.exists || !title.isHittable { app.swipeUp(velocity: .slow) }
         // Whether it is folded is kept across launches: start with it open, and leave it open for the other tests.
@@ -109,7 +116,7 @@ final class LargeTextUITests: DemoAppTestCase {
     /// other: what it is, its field, its balance (#236).
     @MainActor
     func testTheHeaderAndTheLedgerAreStacked() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        openValeria()
         let portrait = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' Portrait'")).firstMatch
         let name = element("character-name")
         XCTAssertTrue(name.waitForExistence(timeout: 5), app.debugDescription)
@@ -142,7 +149,7 @@ final class LargeTextUITests: DemoAppTestCase {
     /// each word whole, inside the window and apart.
     @MainActor
     func testTheLedgerButtonsStayWhole() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        openValeria()
         let sell = element("sell-inventory")
         // At this size the page is long: swipe until the button is really on screen, past what `scrollIntoView` does.
         for _ in 0..<40 where !sell.exists || !sell.isHittable { app.swipeUp() }
@@ -166,7 +173,7 @@ final class LargeTextUITests: DemoAppTestCase {
     /// (#229).
     @MainActor
     func testAPurchaseCanBeAdded() {
-        app.staticTexts["Valeria Stonebrook"].firstMatch.tap()
+        openValeria()
         let open = app.buttons["Add Purchase"].firstMatch
         for _ in 0..<40 where !open.exists || !open.isHittable { app.swipeUp() }
         open.tap()
@@ -223,5 +230,14 @@ final class LargeTextUITests: DemoAppTestCase {
             start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
         }
         XCTAssertLessThanOrEqual(element.frame.maxY, bar.frame.minY, "can't be reached: \(app.debugDescription)")
+    }
+
+    /// Opens the character: on a small iPhone the name starts behind the search field.
+    @MainActor
+    private func openValeria() {
+        let name = app.staticTexts["Valeria Stonebrook"].firstMatch
+        scrollClearOfTheSearchField(name)
+        name.tap()
+        XCTAssertTrue(element("character-name").waitForExistence(timeout: 5), "not opened: \(app.debugDescription)")
     }
 }

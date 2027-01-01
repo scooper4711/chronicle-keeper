@@ -41,6 +41,22 @@ class DemoAppTestCase: XCTestCase {
         }
     }
 
+    /// Scrolls until the element's middle, the point a tap presses, is well above a search field at the foot of the
+    /// window, as iOS puts it on an iPhone. A row can exist behind that field, and iOS itself takes no taps just above
+    /// it: measured from the field's frame, 23 points above did nothing and 26 worked (iPhone SE, 3rd generation), 27
+    /// and 30 (iPhone 18 Pro), both on iOS 27.2. Where the field is elsewhere, as on an iPad, the element only has to
+    /// exist.
+    @MainActor
+    func scrollClearOfTheSearchField(_ element: XCUIElement) {
+        let field = app.searchFields.firstMatch
+        let window = app.windows.firstMatch.frame
+        let isAtTheFoot = field.exists && field.frame.minY > window.midY
+        let lowestPoint = isAtTheFoot ? field.frame.minY - 35 : .infinity
+        for _ in 0..<5 where !element.exists || element.frame.midY > lowestPoint {
+            app.swipeUp(velocity: .slow)
+        }
+    }
+
     /// Taps the back button of the page whose title begins with `title`: the first button of its bar. iOS 18 gives the
     /// button no identifier, its own title is whatever fits, and the order of the bars differs under an iPad's sheet.
     /// The caller checks where it landed.
