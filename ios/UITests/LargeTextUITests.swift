@@ -60,6 +60,29 @@ final class LargeTextUITests: DemoAppTestCase {
         XCTAssertLessThan(track.frame.minX, date.frame.maxX, "the track is beside the date, not under it")
     }
 
+    /// An adventure's page is no wider than the screen: the menu on it that says who played wraps its text. On a
+    /// small iPhone it pushed the whole page off the left edge.
+    @MainActor
+    func testAnAdventuresPageFitsTheScreen() {
+        let name = app.staticTexts["Valeria Stonebrook"].firstMatch
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<5 where name.frame.midY > window.maxY * 0.6 { app.swipeUp(velocity: .slow) }
+        name.tap()
+        // Not every adventure's page says who played.
+        let title = app.buttons.matching(identifier: "session-details")
+            .matching(NSPredicate(format: "label CONTAINS '#6-05'")).firstMatch
+        for _ in 0..<60 where !title.exists || !title.isHittable { app.swipeUp(velocity: .slow) }
+        title.tap()
+        let bar = app.navigationBars.matching(NSPredicate(format: "identifier BEGINSWITH '#6-05'")).firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), "another page is open: \(app.debugDescription)")
+        let playedAs = element("played-as")
+        XCTAssertTrue(playedAs.waitForExistence(timeout: 5), app.debugDescription)
+        for _ in 0..<20 where playedAs.frame.midY > window.maxY * 0.7 { app.swipeUp(velocity: .slow) }
+        saveScreenshots("large-text-session")
+        XCTAssertGreaterThanOrEqual(playedAs.frame.minX, window.minX, "the page starts off the screen")
+        XCTAssertLessThanOrEqual(playedAs.frame.maxX, window.maxX, "the page runs off the screen")
+    }
+
     /// A section keeps the page's width when it is folded, so its title stays where it was (#225). Seen in Flat, as
     /// on CI, which has no painted art: there the folded adventures moved toward the middle.
     @MainActor
