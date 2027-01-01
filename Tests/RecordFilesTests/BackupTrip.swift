@@ -21,28 +21,39 @@ enum BackupTrip {
         _ files: Files, to settings: [String: CharacterSettings] = [:]
     ) throws -> [String: CharacterSettings] {
         var settings = settings
-        let currencies = [RecordFixture.valeria: Currency.gold, RecordFixture.zix: .credits]
-        let table = { (name: String) in try CSVTable(data: try #require(files[name])) }
         func change(_ character: Cell<String>, _ body: (inout CharacterSettings, Currency) -> Void) throws {
             let id = try #require(character.value)
-            body(&settings[id, default: CharacterSettings()], try #require(currencies[id]))
+            body(&settings[id, default: CharacterSettings()], id == RecordFixture.zix ? Currency.credits : .gold)
         }
-        for row in CharactersFile.rows(in: try table(CharactersFile.name)) {
-            try change(row.character) { row.restore(to: &$0, in: $1) }
+        for row in CharactersFile.rows(in: try table(CharactersFile.name, of: files)) {
+            try change(row.character) {
+                row.restore(to: &$0, in: $1)
+                $0.portraitFileName = row.portrait.value ?? ""
+            }
         }
-        for row in SessionsFile.rows(in: try table(SessionsFile.name)) {
+        for row in SessionsFile.rows(in: try table(SessionsFile.name, of: files)) {
             let key = try #require(row.sessionID.value)
             let session = RecordFixture.sessions.first { $0.keyWithinCharacter == key }
             try change(row.character) { row.restore(to: &$0, key: key, session: session, in: $1) }
         }
-        for row in PurchasesFile.rows(in: try table(PurchasesFile.name)) {
-            try change(row.character) { $0.wealth.add(row.backedUpPurchase(in: $1)!) }
+        for row in PurchasesFile.rows(in: try table(PurchasesFile.name, of: files)) {
+            let id = try #require(row.purchaseID.value)
+            try change(row.character) { settings, currency in
+                settings.wealth.purchases[id] = row.restored(over: settings.wealth.purchases[id], in: currency)
+            }
         }
-        for row in SheetsFile.rows(in: try table(SheetsFile.name)) {
+        for row in SheetsFile.rows(in: try table(SheetsFile.name, of: files)) {
             let key = try #require(row.sessionID.value)
-            try change(row.character) { $0.wealth.sheetReadings[key] = row.reading(in: $1) }
+            try change(row.character) { settings, currency in
+                settings.wealth.sheetReadings[key] = row.restored(
+                    over: settings.wealth.sheetReadings[key], in: currency)
+            }
         }
         return settings
+    }
+
+    private static func table(_ name: String, of files: Files) throws -> CSVTable {
+        try CSVTable(data: try #require(files[name]))
     }
 
     /// As a spreadsheet in a country with decimal commas saves them: semicolons, and the apostrophes before a formula

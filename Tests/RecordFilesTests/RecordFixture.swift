@@ -43,6 +43,7 @@ enum RecordFixture {
     private static var valeriaSettings: CharacterSettings {
         var settings = CharacterSettings(
             defaultTrack: .slow, startingLevel: 3, notes: "=not a formula,\nsecond line; \"quoted\"\n\n")
+        settings.portraitFileName = "123456-2001-ab12cd34.png"
         settings.characterSheetLink = "https://example.com/sheet?id=1&x=2"
         settings.setOverride(SessionOverride(track: .normal, xp: 1.5), for: sessions[1])
         settings.wealth = CharacterWealth(startingFunds: 7550, earned: ["1234#1": 1370, "1234#2": 0, "99#7": 123450])

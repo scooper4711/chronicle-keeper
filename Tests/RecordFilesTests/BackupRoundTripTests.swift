@@ -73,7 +73,7 @@ import Testing
         #expect(row.character == .value("2001"))
         #expect(row.item == .value("Rope"))
         #expect(row.price == .missing)
-        #expect(row.backedUpPurchase(in: .gold) == nil)
+        #expect(row.restored(over: nil, in: .gold) == nil)
     }
 
     @Test(arguments: [
@@ -117,7 +117,8 @@ import Testing
     @Test(arguments: ["1 to 4", "1-4", "1 – 4"])
     func levelsAreReadAsPeopleWriteThem(text: String) throws {
         let table = try CSVTable(data: Data("Session ID,Levels\n1234#1,\(text)\n".utf8))
-        #expect(SheetsFile.rows(in: table).first?.reading(in: .gold).levels == LevelRange(lowest: 1, highest: 4))
+        let reading = SheetsFile.rows(in: table).first?.restored(over: nil, in: .gold)
+        #expect(reading?.levels == LevelRange(lowest: 1, highest: 4))
     }
 
     @Test func aHandMadeNumberIsATypedOne() throws {

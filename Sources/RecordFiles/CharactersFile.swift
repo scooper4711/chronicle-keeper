@@ -61,7 +61,7 @@ extension CharactersFile.Row {
         startingGold = parser.amount(CharactersFile.Heading.startingGold.rawValue, in: line)
         sheetLink = text(.sheetLink)
         notes = parser.exactText(CharactersFile.Heading.notes.rawValue, in: line)
-        portrait = text(.portrait)
+        portrait = parser.fileName(CharactersFile.Heading.portrait.rawValue, in: line, parts: 1)
     }
 
     /// Settles what the player told about a character the app has: what the backup says wins, empty or not. The

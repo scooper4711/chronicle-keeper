@@ -271,6 +271,22 @@ the archive. Nothing in the app uses them yet.
 - **The format's number** goes up only when an older version would read a file wrongly. A file with a higher number than
   the app knows is refused.
 
+**A restore never loses something quietly.** A missing column keeps what the app has, and an empty cell empties it. A
+purchase or a sheet with a cell that can't be read waits as a whole, so that "Uncomon" doesn't become common.
+
+The files beside the tables lie as in the app's own folders:
+
+| In the archive | What |
+| --- | --- |
+| `Chronicles/123456-2001/1234#1.pdf` | a chronicle sheet, by character and Session ID |
+| `Chronicles/Pending/123456-2001/<id>.pdf` | the sheet of a session that paizo.com doesn't list yet; File in `sheets.csv` |
+| `Chronicles/123456-2001/Character Sheet/<name>` | the character's own sheet |
+| `Portraits/<name>.png` | Portrait in `characters.csv` |
+| `Boons/<character's name>/<boon>.pdf` | a boon |
+
+File and Portrait are read only when they are plain names below their folder, since the app moves or deletes what they
+name.
+
 `Tests/RecordFileSamples` has samples that Chronicle Keeper for Android reads too.
 
 **An archive can come from a stranger.** `ZipReader` takes all of it or nothing. It refuses a path that leads out of its

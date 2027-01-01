@@ -20,15 +20,21 @@ public enum SheetsFile {
         public let number: Int
         public let character: Cell<String>
         public let sessionID: Cell<String>
+        public let scenario: Cell<String>
+        public let playerNumber: Cell<String>
+        public let characterPart: Cell<String>
+        public let xp: Cell<Decimal>
         public let gold: Cell<Amount>
-        /// Everything that was read but the gold, whose currency is its character's.
-        let reading: SheetReading
-
-        public func reading(in currency: Currency) -> SheetReading {
-            var reading = reading
-            reading.funds = gold.value?.copper(in: currency)
-            return reading
-        }
+        public let eventCode: Cell<String>
+        /// A `SheetReading.Source`'s raw value, or a word this version doesn't know.
+        public let source: Cell<String>
+        public let clearedWarnings: Cell<Set<String>>
+        public let title: Cell<String>
+        public let levels: Cell<LevelRange>
+        public let playedOn: Cell<CalendarDay>
+        public let added: Cell<Date>
+        /// "123456-2001/<id>", and nothing that leads anywhere else.
+        public let file: Cell<String>
     }
 
     public static func data(of characters: [CharacterRecord]) -> Data {
@@ -44,12 +50,7 @@ public enum SheetsFile {
         let parser = CellParser(
             table: table, numbers: [Heading.xp, .gold].map(\.rawValue), days: [Heading.playedOn.rawValue],
             answers: answers)
-        return table.lines.map { line in
-            Row(
-                number: line.number, character: parser.text(Heading.character.rawValue, in: line),
-                sessionID: parser.text(Heading.sessionID.rawValue, in: line),
-                gold: parser.amount(Heading.gold.rawValue, in: line), reading: reading(in: line, parser: parser))
-        }
+        return table.lines.map { Row(line: $0, parser: parser) }
     }
 
     private static func cells(of reading: SheetReading, key: String, character: CharacterRecord) -> [Heading: String] {
@@ -68,25 +69,66 @@ public enum SheetsFile {
         ]
     }
 
-    private static func reading(in line: CSVTable.Line, parser: CellParser) -> SheetReading {
-        func text(_ heading: Heading) -> String? { parser.text(heading.rawValue, in: line).value }
+    /// "1 to 4", or "1-4" as people write it.
+    fileprivate static func levels(in text: String) -> LevelRange? {
+        guard let match = text.wholeMatch(of: /(\d+)\s*(?:to|-|–)\s*(\d+)/),
+              let lowest = Int(match.1), let highest = Int(match.2), lowest <= highest else { return nil }
+        return LevelRange(lowest: lowest, highest: highest)
+    }
+
+    fileprivate static func warnings(in text: String) -> Set<String> {
+        Set(text.split(separator: listSeparator).map(String.init))
+    }
+}
+
+extension SheetsFile.Row {
+    fileprivate init(line: CSVTable.Line, parser: CellParser) {
+        func text(_ heading: SheetsFile.Heading) -> Cell<String> { parser.text(heading.rawValue, in: line) }
+        number = line.number
+        character = text(.character)
+        sessionID = text(.sessionID)
+        scenario = text(.scenario).map(ScenarioText.code)
+        playerNumber = text(.playerNumber)
+        characterPart = text(.characterPart)
+        xp = parser.number(SheetsFile.Heading.xp.rawValue, in: line)
+        gold = parser.amount(SheetsFile.Heading.gold.rawValue, in: line)
+        eventCode = text(.eventCode)
+        source = text(.source)
+        clearedWarnings = text(.clearedWarnings).map(SheetsFile.warnings)
+        title = text(.title)
+        levels = text(.levels).map(SheetsFile.levels)
+        playedOn = parser.day(SheetsFile.Heading.playedOn.rawValue, in: line)
+        added = parser.moment(SheetsFile.Heading.added.rawValue, in: line)
+        file = parser.fileName(SheetsFile.Heading.file.rawValue, in: line, parts: 2)
+    }
+
+    /// The reading as the backup has it. `existing` is the app's reading of the same session, whose values stay where
+    /// the file has no column for them. Nil when something in the line can't be read, so that it has to wait: an
+    /// unreported sheet without its scenario would never find its session.
+    public func restored(over existing: SheetReading?, in currency: Currency) -> SheetReading? {
+        let funds = gold.map { $0.copper(in: currency) }
+        guard isReadable, funds.isReadable else { return nil }
+        var reading = existing ?? SheetReading(source: .recognized)
+        scenario.settle { reading.code = $0 }
+        playerNumber.settle { reading.playerNumber = $0 }
+        characterPart.settle { reading.characterPart = $0 }
+        xp.settle { reading.xp = $0.map(DecimalText.double) }
+        funds.settle { reading.funds = $0 }
+        eventCode.settle { reading.eventCode = $0 }
         // A source this version doesn't know counts as the one that needs checking, as in the app's own files.
-        var reading = SheetReading(source: text(.source).flatMap(SheetReading.Source.init) ?? .recognized)
-        reading.code = text(.scenario).flatMap(ScenarioText.code)
-        reading.playerNumber = text(.playerNumber)
-        reading.characterPart = text(.characterPart)
-        reading.xp = parser.number(Heading.xp.rawValue, in: line).value.map(DecimalText.double)
-        reading.eventCode = text(.eventCode)
-        reading.clearedWarnings = Set((text(.clearedWarnings) ?? "").split(separator: listSeparator).map(String.init))
-        reading.title = text(.title)
-        reading.levels = text(.levels)?.wholeMatch(of: /(\d+)\s*(?:to|-|–)\s*(\d+)/).flatMap { match in
-            guard let lowest = Int(match.1), let highest = Int(match.2) else { return nil }
-            return LevelRange(lowest: lowest, highest: highest)
-        }
-        reading.playedOn = parser.day(Heading.playedOn.rawValue, in: line).value?.text
-        reading.addedAt = parser.moment(Heading.added.rawValue, in: line).value
-        reading.pendingFile = text(.file)
+        source.settle { reading.source = $0.flatMap(SheetReading.Source.init) ?? .recognized }
+        clearedWarnings.settle { reading.clearedWarnings = $0 ?? [] }
+        title.settle { reading.title = $0 }
+        levels.settle { reading.levels = $0 }
+        playedOn.settle { reading.playedOn = $0?.text }
+        added.settle { reading.addedAt = $0 }
+        file.settle { reading.pendingFile = $0 }
         return reading
+    }
+
+    private var isReadable: Bool {
+        scenario.isReadable && xp.isReadable && gold.isReadable && levels.isReadable && playedOn.isReadable
+            && added.isReadable && file.isReadable
     }
 }
 

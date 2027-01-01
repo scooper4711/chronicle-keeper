@@ -101,7 +101,7 @@ let package = Package(
         .testTarget(name: "ZipFilesTests", dependencies: [
             "ZipFiles", .product(name: "ZIPFoundation", package: "ZIPFoundation")
         ]),
-        .testTarget(name: "RecordFilesTests", dependencies: ["ChronicleKeeperKit", "RecordFiles"]),
+        .testTarget(name: "RecordFilesTests", dependencies: ["ChronicleKeeperKit", "RecordFiles", "ZipFiles"]),
         .testTarget(name: "ItemPriceImportTests", dependencies: [
             "ItemPriceImport", .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),

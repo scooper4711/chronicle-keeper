@@ -2,6 +2,7 @@ import ChronicleKeeperKit
 import Foundation
 import RecordFiles
 import Testing
+import ZipFiles
 
 /// Keeps `Tests/RecordFileSamples`, which Chronicle Keeper for Android reads too, in step with the format. A change
 /// here means that files people have saved read differently. When it is meant, write the samples again with
@@ -40,7 +41,7 @@ import Testing
         for (name, data) in try BackupTrip.throughASpreadsheet(files) {
             try Self.check(data, against: "through-a-spreadsheet/\(name)")
         }
-        let counts = BackupFile.Counts(characters: 2, sessions: 6, purchases: 4, files: 0)
+        let counts = BackupFile.Counts(characters: 2, sessions: 6, purchases: 4, files: 5)
         let about = BackupFile(version: "1.6.0", saved: Date(timeIntervalSince1970: 1_790_000_000), counts: counts)
         try Self.check(about.data, against: "backup/\(BackupFile.name)")
         let expected = RecordFixture.settings.mapValues { Expected(settings: $0, wealth: $0.wealth) }
@@ -54,6 +55,30 @@ import Testing
             (file, try Data(contentsOf: Self.folder.appending(path: "\(name)/\(file)")))
         })
         #expect(try BackupTrip.restored(files) == RecordFixture.settings)
+    }
+
+    /// The archive's bytes differ each time, as it holds the time it was made. What is in it doesn't.
+    @Test func theArchiveHoldsTheTablesAndTheFilesInTheirFolders() throws {
+        let pdf = Data("%PDF-1.4 made up".utf8)
+        var contents = [
+            "Chronicles/123456-2001/1234#1.pdf": pdf, "Chronicles/Pending/123456-2001/abc.pdf": pdf,
+            "Chronicles/123456-2001/Character Sheet/Valeria.pdf": pdf, "Boons/Zix/Made-up Boon.pdf": pdf,
+            "Portraits/123456-2001-ab12cd34.png": Data("made up".utf8)
+        ]
+        for name in [BackupFile.name, CharactersFile.name, SessionsFile.name, PurchasesFile.name, SheetsFile.name] {
+            contents[name] = try Data(contentsOf: Self.folder.appending(path: "backup/\(name)"))
+        }
+        let archive = Self.folder.appending(path: "backup.zip")
+        if Self.isWriting {
+            try? FileManager.default.removeItem(at: archive)
+            let items = contents.sorted { $0.key < $1.key }
+            try ZipWriter.write(items.map { .init(path: $0.key, contents: .data($0.value)) }, to: archive)
+        }
+        let unpacked = FileManager.default.temporaryDirectory.appending(path: "sample-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: unpacked) }
+        try ZipReader(limits: .init(entries: 20, bytesPerFile: 100_000, bytesInAll: 200_000))
+            .unpack(archive, to: unpacked)
+        for (path, data) in contents { #expect(try Data(contentsOf: unpacked.appending(path: path)) == data) }
     }
 
     /// Lines as players write them, also ones that can't be read.

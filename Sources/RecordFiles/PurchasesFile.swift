@@ -28,7 +28,7 @@ public enum PurchasesFile {
         public let soldAfter: Cell<LedgerPlace>
         public let level: Cell<Int>
         public let rarity: Cell<Rarity>
-        public let access: AccessLink?
+        public let access: Cell<AccessLink>
         public let itemID: Cell<String>
         public let purchaseID: Cell<String>
         public let added: Cell<Date>
@@ -90,7 +90,7 @@ extension PurchasesFile.Row {
         soldAfter = parser.place(PurchasesFile.Heading.soldAfter.rawValue, in: line)
         level = parser.whole(PurchasesFile.Heading.level.rawValue, in: line)
         rarity = parser.word(PurchasesFile.Heading.rarity.rawValue, in: line, as: Rarity.self)
-        access = text(.accessKind).value.map { kind in
+        access = text(.accessKind).map { kind in
             AccessLink(
                 kind: AccessLink.Kind(rawValue: kind), sourceID: text(.accessID).value ?? "",
                 sourceName: text(.accessSource).value ?? "", characterName: text(.accessCharacter).value ?? "")
@@ -102,18 +102,39 @@ extension PurchasesFile.Row {
         soldAfterID = text(.soldAfterID)
     }
 
-    /// The purchase of a row that our own backup wrote; nil for a row without the IDs or the values every purchase
-    /// has, which has to be matched instead.
-    public func backedUpPurchase(in currency: Currency) -> Purchase? {
-        guard let id = purchaseID.value, let name = item.value, let bought = boughtAfterID.value,
-              let price = price.value?.copper(in: currency) else { return nil }
-        var purchase = Purchase(
-            id: id, itemID: itemID.value ?? "", name: name, level: level.value ?? 0, rarity: rarity.value ?? .common,
-            unitPrice: price, quantity: quantity.value ?? 1, boughtAfter: PlaceWriter.key(ofID: bought),
-            addedAt: added.value ?? .distantPast)
-        purchase.soldAfter = soldAfterID.value.map(PlaceWriter.key)
-        purchase.accessLink = access
+    /// The purchase as a row of our own backup has it. `existing` is the app's purchase with the same ID, whose
+    /// values stay where the file has no column for them. Nil when the line has to wait: it has no ID, it lacks what
+    /// every purchase has, or something in it can't be read.
+    public func restored(over existing: Purchase?, in currency: Currency) -> Purchase? {
+        let price = price.map { $0.copper(in: currency) }
+        guard isReadable, price.isReadable, let id = purchaseID.value, existing.map({ $0.id == id }) ?? true,
+              let name = item.value ?? existing?.name, let unitPrice = price.value ?? existing?.unitPrice,
+              let bought = boughtAfterID.value.map(PlaceWriter.key) ?? existing?.boughtAfter else { return nil }
+        var purchase = existing
+            ?? Purchase(id: id, name: name, unitPrice: unitPrice, addedAt: added.value ?? .distantPast)
+        (purchase.name, purchase.unitPrice, purchase.boughtAfter) = (name, unitPrice, bought)
+        if let added = added.value { purchase.addedAt = added }
+        itemID.settle { purchase.itemID = $0 ?? "" }
+        quantity.settle { purchase.quantity = $0 ?? 1 }
+        level.settle { purchase.level = $0 ?? 0 }
+        rarity.settle { purchase.rarity = $0 ?? .common }
+        soldAfterID.settle { purchase.soldAfter = $0.map(PlaceWriter.key) }
+        access.settle { purchase.accessLink = $0?.keeping(purchase.accessLink) }
         return purchase
+    }
+
+    private var isReadable: Bool {
+        item.isReadable && price.isReadable && quantity.isReadable && level.isReadable && rarity.isReadable
+            && boughtAfter.isReadable && soldAfter.isReadable && added.isReadable
+    }
+}
+
+extension AccessLink {
+    /// This link with the fields a newer version saved in the one it replaces, when both name the same source.
+    fileprivate func keeping(_ old: AccessLink?) -> AccessLink {
+        guard var kept = old, kept.key == key else { return self }
+        (kept.sourceName, kept.characterName) = (sourceName, characterName)
+        return kept
     }
 }
 
