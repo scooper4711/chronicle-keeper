@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When you delete Chronicle Keeper's data in iCloud's storage settings, it stays deleted: the app no longer uploads its
   copy again at the next launch. It keeps what is on the device and says that syncing is paused, and Accounts has a
   button to turn it back on. A device with an older version of the app still uploads its copy
+- At the largest text sizes on a small iPhone, an adventure's page fits the screen: its left edge was cut off
 
 ## [1.5.0] - 2026-12-31
 

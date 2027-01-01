@@ -54,8 +54,15 @@ struct ChoiceLabel: View {
 
 extension View {
     /// A fact the user can change, as a button like the Chronicle Sheet's menu on the same page (#264). Between
-    /// facts that can't be changed, a menu's plain text reads as one of them.
+    /// facts that can't be changed, a menu's plain text reads as one of them. Its text wraps where the page is too
+    /// narrow for it: on one line, the largest text made it, and the page with it, wider than a small iPhone. A
+    /// Mac's menu would take the whole width instead.
     func choiceButton() -> some View {
-        menuStyle(.button).buttonStyle(.bordered).fixedSize()
+        let button = menuStyle(.button).buttonStyle(.bordered)
+        #if os(macOS)
+        return button.fixedSize()
+        #else
+        return button.fixedSize(horizontal: false, vertical: true)
+        #endif
     }
 }
