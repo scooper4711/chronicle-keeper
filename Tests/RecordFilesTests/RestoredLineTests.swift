@@ -68,6 +68,7 @@ import Testing
 
     @Test(arguments: [
         "XP\n1234#1,four", "Scenario\n1234#1,the fair", "Played On\n1234#1,2/4/2026", "Levels\n1234#1,4 to 1",
+        "Levels\n1234#1,1 to 31", "Levels\n1234#1,0 to 4",
         "Gold\n1234#1,lots", "Gold\n1234#1,-4", "Gold\n1234#1,100000001", "Added\n1234#1,yesterday",
         "XP\n1234#1,-1", "XP\n1234#1,1000"
     ])
@@ -78,6 +79,11 @@ import Testing
     @Test(arguments: ["1,50", "1.5", "007,5", "1000"])
     func aQuantityThatCannotBeReadKeepsItsText(text: String) throws {
         #expect(try purchase("Purchase ID;Quantity\np2;\(text)\n").quantity == .unreadable(text))
+    }
+
+    @Test(arguments: ["0,001", "0.001 gp"])
+    func aFractionOfACopperKeepsItsText(text: String) throws {
+        #expect(try purchase("Purchase ID;Price\np2;\(text)\n").price == .unreadable(text))
     }
 
     /// What is worked out from it must not overflow, as that would end the app.

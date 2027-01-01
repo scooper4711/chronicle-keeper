@@ -75,7 +75,8 @@ public enum SheetsFile {
     /// "1 to 4", or "1-4" as people write it.
     fileprivate static func levels(in text: String) -> LevelRange? {
         guard let match = text.wholeMatch(of: /(\d+)\s*(?:to|-|–)\s*(\d+)/),
-              let lowest = Int(match.1), let highest = Int(match.2), lowest <= highest else { return nil }
+              let lowest = Int(match.1), let highest = Int(match.2), lowest <= highest,
+              Limits.characterLevel.contains(lowest), Limits.characterLevel.contains(highest) else { return nil }
         return LevelRange(lowest: lowest, highest: highest)
     }
 

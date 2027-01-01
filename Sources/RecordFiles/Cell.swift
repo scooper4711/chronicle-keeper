@@ -124,7 +124,10 @@ struct CellParser {
 
     func amount(_ heading: String, in line: CSVTable.Line) -> Cell<Amount> {
         cell(heading, in: line) { text in
-            number(in: Self.withoutUnit(text), shown: text, within: Limits.amount).map(Amount.init(units:))
+            let units = number(in: Self.withoutUnit(text), shown: text, within: Limits.amount)
+            // No currency has anything smaller than a hundredth, a copper piece.
+            let isWhole = units.value.map { Int("\($0 * 100)") != nil } ?? true
+            return isWhole ? units.map(Amount.init(units:)) : .unreadable(text)
         }
     }
 
