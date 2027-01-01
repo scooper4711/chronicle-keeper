@@ -5,8 +5,8 @@ import Foundation
 /// its track or XP, whether a Replay covers it (R2.12), the pregen it was played as and when its credit applies
 /// (R2.13), and its Chronicle number (#308). A session paizo.com moved to another character (#55) may have gold and
 /// no sheet.
-struct SheetTransfer: Hashable, Sendable {
-    var reading: SheetReading?
+package struct SheetTransfer: Hashable, Sendable {
+    package var reading: SheetReading?
     var earned: Int?
     var earnedIncome: Int?
     var pregenLevel: Int?
@@ -19,7 +19,7 @@ struct SheetTransfer: Hashable, Sendable {
 extension CharacterSettings {
     /// Takes out everything filed under an unreported sheet's key; nil when no sheet is filed there. Purchases
     /// stay where they are: `CharacterWealth.movePurchases` takes them along, or the ledger lists them last.
-    mutating func takeSheet(_ key: String) -> SheetTransfer? {
+    package mutating func takeSheet(_ key: String) -> SheetTransfer? {
         guard let reading = wealth.sheetReadings.removeValue(forKey: key) else { return nil }
         return SheetTransfer(
             reading: reading, earned: wealth.earned.removeValue(forKey: key),
@@ -33,7 +33,7 @@ extension CharacterSettings {
     /// Takes out everything filed under a reported session's key, sheet or not, for a session paizo.com moved to
     /// another character (#55); nil when nothing is filed there. The correction goes under both its names
     /// (`setOverride`), so both leave.
-    mutating func takeSession(_ key: String) -> SheetTransfer? {
+    package mutating func takeSession(_ key: String) -> SheetTransfer? {
         let override = overrides.removeValue(forKey: key)
         for name in overrides.keys where name.hasPrefix(key + "#") { overrides[name] = nil }
         let transfer = SheetTransfer(
@@ -57,7 +57,7 @@ extension CharacterSettings {
 
     /// Files a sheet under a reported session. What the session has of its own stays: gold the user typed for it
     /// and a correction they made to it, which the sheet's warnings then compare with (R1.12).
-    mutating func file(_ transfer: SheetTransfer, under session: PlayedSession) {
+    package mutating func file(_ transfer: SheetTransfer, under session: PlayedSession) {
         let key = session.keyWithinCharacter
         if var reading = transfer.reading {
             // paizo.com says what the adventure is and when it was played from here on.
@@ -75,7 +75,7 @@ extension CharacterSettings {
 
     /// Gives an unreported sheet of this character to one of its reported sessions, with the purchases bought and
     /// sold after it. `pendingFile` is where the PDF was filed, for the file to follow.
-    mutating func adopt(_ key: String, as session: PlayedSession, pendingFile: String) {
+    package mutating func adopt(_ key: String, as session: PlayedSession, pendingFile: String) {
         guard var transfer = takeSheet(key) else { return }
         transfer.reading?.pendingFile = pendingFile
         file(transfer, under: session)
@@ -85,7 +85,7 @@ extension CharacterSettings {
 
 extension CharacterWealth {
     /// Places the purchases bought or sold after one adventure after another.
-    mutating func movePurchases(from key: String, to newKey: String) {
+    package mutating func movePurchases(from key: String, to newKey: String) {
         for (id, purchase) in purchases {
             var moved = purchase
             if moved.boughtAfter == key { moved.boughtAfter = newKey }
@@ -101,14 +101,14 @@ extension CharacterWealth {
 
     /// Points the purchases linked to one Chronicle Sheet at another (R5.10), as when a sheet's session arrives
     /// and the sheet is filed under it.
-    mutating func relink(from sourceID: String, to link: AccessLink) {
+    package mutating func relink(from sourceID: String, to link: AccessLink) {
         for purchase in purchases.values where purchase.isLinked(to: sourceID) {
             purchases[purchase.id]?.accessLink = link
         }
     }
 
     /// Whether a purchase is linked to this Chronicle Sheet.
-    func hasLink(to sourceID: String) -> Bool {
+    package func hasLink(to sourceID: String) -> Bool {
         purchases.values.contains { $0.isLinked(to: sourceID) }
     }
 }

@@ -43,7 +43,7 @@ extension SheetReading {
     /// Completes the reading kept for an unreported sheet with what its session is made from: when it was added,
     /// the day played (today unless the user chose one) and, while its number is the same, the name and levels
     /// looked up for its adventure.
-    mutating func completeUnreported(after earlier: SheetReading?, now: Date = Date()) {
+    package mutating func completeUnreported(after earlier: SheetReading?, now: Date = Date()) {
         // Whole seconds, so the date reads back equal from every file and record it is saved in.
         addedAt = earlier?.addedAt ?? Date(timeIntervalSince1970: now.timeIntervalSince1970.rounded(.down))
         playedOn = playedOn ?? earlier?.playedOn ?? SheetDay.text(of: now)
