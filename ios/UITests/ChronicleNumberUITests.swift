@@ -53,6 +53,7 @@ final class ChronicleNumberUITests: DemoAppTestCase {
         XCTAssertTrue(counted.waitForExistence(timeout: 5), app.debugDescription)
         field.tap()
         field.typeText("47")
+        waitFor("47", in: field)
         XCTAssertTrue(counted.exists, "it was saved before the app was left, so this shows nothing")
         XCUIDevice.shared.press(.home)
         app.activate()
@@ -87,6 +88,14 @@ final class ChronicleNumberUITests: DemoAppTestCase {
     private func replace(with text: String, in field: XCUIElement) {
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 2) + text)
+        waitFor(text, in: field)
+    }
+
+    /// `typeText` can return before its letters have arrived.
+    @MainActor
+    private func waitFor(_ text: String, in field: XCUIElement) {
+        let typed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", text), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [typed], timeout: 10), .completed, app.debugDescription)
     }
 
     @MainActor

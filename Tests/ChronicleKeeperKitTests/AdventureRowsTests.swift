@@ -5,11 +5,11 @@ struct AdventureRowsTests {
     @Test func aNarrowSectionGetsTwoLinesPerSession() {
         // An iPad mini in portrait with the sidebar open, a narrow iPad window or a narrow Mac window.
         #expect(AdventureRows.fitting(width: 450, isCompactDevice: false) == .twoLines)
-        #expect(AdventureRows.fitting(width: 559, isCompactDevice: false) == .twoLines)
+        #expect(AdventureRows.fitting(width: 609, isCompactDevice: false) == .twoLines)
     }
 
     @Test func aWideSectionGetsColumns() {
-        #expect(AdventureRows.fitting(width: 560, isCompactDevice: false) == .columns)
+        #expect(AdventureRows.fitting(width: 610, isCompactDevice: false) == .columns)
         #expect(AdventureRows.fitting(width: 1200, isCompactDevice: false) == .columns)
     }
 
