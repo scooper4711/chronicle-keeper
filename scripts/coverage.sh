@@ -1,11 +1,12 @@
 #!/bin/sh
-# Runs the tests with coverage, writes coverage/sonar-coverage.xml for SonarCloud, and fails when
-# line or region coverage of
-# ChronicleKeeperKit is below the threshold. Swift's coverage tooling does not
-# report branch coverage; region coverage is the closest measure.
+# Runs the tests with coverage, writes coverage/sonar-coverage.xml for SonarCloud, and fails when line or region
+# coverage of a package with logic in it is below the threshold. Each is held to it by itself, so that a large one
+# can't hide a small one. Swift's coverage tooling doesn't report branch coverage; region coverage is the closest
+# measure.
 set -eu
 
 THRESHOLD="${COVERAGE_THRESHOLD:-80}"
+MEASURED="ChronicleKeeperKit RecordFiles ZipFiles"
 cd "$(dirname "$0")/.."
 
 # The import check fails the build when a target imports a module that neither Package.swift lists for it nor
@@ -14,18 +15,24 @@ swift test --explicit-target-dependency-import-check error --enable-code-coverag
 
 BIN_PATH="$(swift build --show-bin-path)"
 PROFILE="$BIN_PATH/codecov/default.profdata"
-# Newer SwiftPM makes a test bundle for each test target, and only this one measures ChronicleKeeperKit. Older SwiftPM
-# makes a single bundle, named after the package.
-BUNDLE="$BIN_PATH/ChronicleKeeperKitTests.xctest"
-[ -d "$BUNDLE" ] || BUNDLE="$BIN_PATH/ChronicleKeeperPackageTests.xctest"
-BINARY="$BUNDLE/Contents/MacOS/$(basename "$BUNDLE" .xctest)"
+# Newer SwiftPM makes a test bundle for each test target, and these measure the packages above. Older SwiftPM makes a
+# single bundle, named after the package.
+binary() { echo "$BIN_PATH/$1.xctest/Contents/MacOS/$1"; }
+if [ -f "$(binary ChronicleKeeperKitTests)" ]; then
+    set -- "${1:-}" "$(binary ChronicleKeeperKitTests)" \
+        -object "$(binary RecordFilesTests)" -object "$(binary ZipFilesTests)"
+else
+    set -- "${1:-}" "$(binary ChronicleKeeperPackageTests)"
+fi
+MODE="$1"
+shift
 
-xcrun llvm-cov export -summary-only -instr-profile "$PROFILE" "$BINARY" > "$BIN_PATH/coverage.json"
+xcrun llvm-cov export -summary-only -instr-profile "$PROFILE" "$@" > "$BIN_PATH/coverage.json"
 
 # SonarCloud's generic coverage format, with paths relative to the repository so that the
 # report can be read on another machine than the one that ran the tests.
 mkdir -p coverage
-xcrun llvm-cov export -format=lcov -instr-profile "$PROFILE" "$BINARY" | awk -v root="$PWD/" '
+xcrun llvm-cov export -format=lcov -instr-profile "$PROFILE" "$@" | awk -v root="$PWD/" '
     BEGIN { print "<coverage version=\"1\">" }
     /^SF:/ {
         file = substr($0, 4)
@@ -41,30 +48,33 @@ xcrun llvm-cov export -format=lcov -instr-profile "$PROFILE" "$BINARY" | awk -v 
     END { print "</coverage>" }
 ' > coverage/sonar-coverage.xml
 
-/usr/bin/python3 - "$BIN_PATH/coverage.json" "$THRESHOLD" "${1:-}" <<'PYTHON'
+/usr/bin/python3 - "$BIN_PATH/coverage.json" "$THRESHOLD" "$MODE" "$MEASURED" <<'PYTHON'
 import json
 import sys
 
 report_path, threshold, mode = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-files = [
-    entry for entry in json.load(open(report_path))["data"][0]["files"]
-    if "/Sources/ChronicleKeeperKit/" in entry["filename"]
-]
+entries = json.load(open(report_path))["data"][0]["files"]
 
 
-def percent(kind):
+def percent(files, kind):
     covered = sum(entry["summary"][kind]["covered"] for entry in files)
     count = sum(entry["summary"][kind]["count"] for entry in files)
-    return 100.0 * covered / count if count else 100.0
+    return 100.0 * covered / count if count else 0.0
 
 
-if mode == "--files":
-    for entry in sorted(files, key=lambda entry: entry["summary"]["regions"]["percent"]):
-        name = entry["filename"].split("/Sources/ChronicleKeeperKit/")[1]
-        summary = entry["summary"]
-        print(f"{summary['lines']['percent']:6.1f}% lines {summary['regions']['percent']:6.1f}% regions  {name}")
+def passes(package):
+    folder = f"/Sources/{package}/"
+    files = [entry for entry in entries if folder in entry["filename"]]
+    if mode == "--files":
+        for entry in sorted(files, key=lambda entry: entry["summary"]["regions"]["percent"]):
+            name, summary = entry["filename"].split(folder)[1], entry["summary"]
+            print(f"{summary['lines']['percent']:6.1f}% lines {summary['regions']['percent']:6.1f}% regions  {name}")
+    lines, regions = percent(files, "lines"), percent(files, "regions")
+    print(f"{package} coverage: {lines:.1f}% lines, {regions:.1f}% regions (threshold {threshold:.0f}%)")
+    return lines >= threshold and regions >= threshold
 
-lines, regions = percent("lines"), percent("regions")
-print(f"ChronicleKeeperKit coverage: {lines:.1f}% lines, {regions:.1f}% regions (threshold {threshold:.0f}%)")
-sys.exit(0 if lines >= threshold and regions >= threshold else 1)
+
+# All of them, so that one that fails doesn't hide the next.
+results = [passes(package) for package in sys.argv[4].split()]
+sys.exit(0 if all(results) else 1)
 PYTHON
