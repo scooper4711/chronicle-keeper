@@ -8,6 +8,8 @@ struct AdventureCells {
     let progress: SessionProgress
     let record: CharacterRecord
     let store: CharacterStore
+    /// Whether the line under the title starts with the Chronicle's number, where the table has no column for it.
+    var showsNumberUnderTitle = false
 
     private var session: PlayedSession { progress.session }
 
@@ -85,11 +87,20 @@ struct AdventureCells {
         }
     }
 
-    /// The small line right under the title: "GM credit", or that paizo.com doesn't list the session yet, followed
-    /// by that it is a duplicate that doesn't count (R2.12).
+    /// The Chronicle's number (#308), which the session's page lets the player change.
+    var number: some View {
+        Text(progress.chronicleNumber.map(String.init) ?? "–")
+            .monospacedDigit()
+            .accessibilityLabel(progress.chronicleNumber.map { "Chronicle number \($0)" } ?? "No Chronicle number")
+            .accessibilityIdentifier("session-chronicle-number")
+    }
+
+    /// The small line right under the title: the Chronicle's number where it has no column, "GM credit" or that
+    /// paizo.com doesn't list the session yet, and that it is a duplicate that doesn't count (R2.12).
     private var status: String? {
         let repeated = progress.duplicate.map { DuplicateText.caption($0, isReplayed: progress.isReplayed) }
-        let parts = [kindOfCredit, repeated].compactMap { $0 }
+        let number = showsNumberUnderTitle ? ChronicleNumberText.short(progress) : nil
+        let parts = [number, kindOfCredit, repeated].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

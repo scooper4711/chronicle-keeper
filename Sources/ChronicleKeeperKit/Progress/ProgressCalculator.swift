@@ -1,3 +1,4 @@
+import ChronicleNumbers
 import Foundation
 import PublishedAdventures
 
@@ -37,6 +38,7 @@ public struct ProgressCalculator: Sendable {
         let pregenLevels = pregenLevels(for: session)
         let marked = settings.wealth.pregenLevels[session.keyWithinCharacter]
             .flatMap { pregenLevels?.contains($0) == true ? $0 : nil }
+        progress.knownNumber = settings.wealth.chronicleNumbers[session.keyWithinCharacter]
         progress.pregenLevel = marked
         progress.offeredPregenLevels = (pregenLevels.map { Array($0.lowest...$0.highest) } ?? [])
             .filter { [1, 3, 5].contains($0) || $0 == marked }
@@ -70,7 +72,8 @@ public struct ProgressCalculator: Sendable {
     /// credit was actually banked (see `CreditApplier`). Sessions without a date count as the oldest, in the site's
     /// order. Within a day, a date inferred from the event's last day comes after the sessions really played that
     /// day, as the convention's Chronicles apply when it ends; then adventures for lower levels come first, then
-    /// the site's order (newest first). Held sessions of one day apply in that order too (#54).
+    /// the site's order (newest first). Chronicle numbers somebody knows beat both guesses within the day (#308).
+    /// Held sessions of one day apply in that order too (#54).
     public func history(of sessions: [PlayedSession], settings: CharacterSettings) -> [SessionProgress] {
         let oldestFirst = sessions.enumerated()
             .map { (offset: $0.offset, progress: progress(of: $0.element, settings: settings)) }
@@ -79,8 +82,8 @@ public struct ProgressCalculator: Sendable {
         let applier = CreditApplier(rules: rules, startingLevel: settings.startingLevel) { xp in
             self.level(forXP: xp, startingLevel: settings.startingLevel)
         }
-        let marked = DuplicateCredits.mark(oldestFirst, replays: settings.wealth.replays)
-        return applier.apply(to: marked).reversed()
+        let marked = DuplicateCredits.mark(oldestFirst.settledByNumber(), replays: settings.wealth.replays)
+        return applier.apply(to: marked.numbered()).reversed()
     }
 
     /// `offset` is the session's place in the site's list, which is newest first. paizo.com gives no time of day,
@@ -182,4 +185,25 @@ public struct CharacterLevel: Hashable, Sendable {
     public let xpPerLevel: Double
 
     public var fractionIntoLevel: Double { min(xpIntoLevel / xpPerLevel, 1) }
+}
+
+private extension [SessionProgress] {
+    /// Each day's sessions in the order of the Chronicle numbers somebody knows; those without a date are one day.
+    func settledByNumber() -> [SessionProgress] {
+        ChronicleNumbers.settling(self, day: \.date.day, number: \.knownNumber).map { settled in
+            var progress = settled.session
+            progress.countedAfterNumber = settled.movedAfter
+            return progress
+        }
+    }
+
+    /// Gives every Chronicle its number, oldest first: the known one, or the next in the count.
+    func numbered() -> [SessionProgress] {
+        let numbers = ChronicleNumbers.counting(map { ChronicleNumbers.Entry($0.knownNumber, isEarned: $0.counts) })
+        return zip(self, numbers).map { progress, number in
+            var progress = progress
+            progress.chronicleNumber = number
+            return progress
+        }
+    }
 }

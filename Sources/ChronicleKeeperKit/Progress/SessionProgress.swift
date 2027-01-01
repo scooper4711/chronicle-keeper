@@ -55,6 +55,12 @@ public struct SessionProgress: Hashable, Sendable, Identifiable {
     /// their played order, but a held Chronicle (see `isOutOfLevelRange`) moves later, to when it was finally
     /// applied as part of a batch once the character caught up to it.
     public internal(set) var applyOrder = 0
+    /// The Chronicle's number when somebody knows it (#308); nil when the app counts it.
+    public internal(set) var knownNumber: Int?
+    /// The Chronicle's number, known or counted; nil for a session that earned none.
+    public internal(set) var chronicleNumber: Int?
+    /// The number of the Chronicle this one was counted after only because of their numbers, or nil.
+    public internal(set) var countedAfterNumber: Int?
     /// Set when the character had already earned this adventure's Chronicle (R2.12): a repeat. Unless a Replay
     /// covers it, its XP, gold, access and rewards don't count.
     public internal(set) var duplicate: DuplicateCredit?

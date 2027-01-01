@@ -1,0 +1,19 @@
+{
+  "123456-2001" : {
+    "characterSheetLink" : "https:\/\/pathbuilder.example\/launch.html?build=1",
+    "defaultTrack" : "slow",
+    "notes" : "Owes A. Player a healing potion",
+    "overrides" : {
+      "9001#1" : {
+        "track" : "slow",
+        "xp" : 2
+      },
+      "9001#1#Valeria Stonebrook" : {
+        "track" : "slow",
+        "xp" : 2
+      }
+    },
+    "portraitFileName" : "portrait-1.png",
+    "startingLevel" : 3
+  }
+}

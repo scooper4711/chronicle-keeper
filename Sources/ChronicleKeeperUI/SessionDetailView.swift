@@ -139,6 +139,9 @@ struct SessionFacts: View {
                 Text(session.adventure.summary).fixedSize(horizontal: false, vertical: true)
             }
             SessionFact("Adventure", text: SessionFactText.adventure(progress))
+            SessionFact("Chronicle Number", note: ChronicleNumberText.note(progress, in: cells.record)) {
+                ChronicleNumberField(progress: progress, record: cells.record, store: cells.store)
+            }
             SessionFact(
                 "Level", text: SessionFactText.level(progress),
                 note: SessionExplanation.heldChronicle(progress))

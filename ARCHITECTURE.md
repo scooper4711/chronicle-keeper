@@ -89,9 +89,11 @@ flowchart BT
   Notice --> Table["PublishedAdventures"]
   Kit --> Table
   Kit --> Kept["KeptFields"]
+  Kit --> Numbers["ChronicleNumbers"]
+  UI --> Numbers
 ```
 
-The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window. KeptFields keeps what a newer version saved and this one doesn't know; it knows nothing of the app.
+The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window. KeptFields keeps what a newer version saved and this one doesn't know; it knows nothing of the app. ChronicleNumbers counts Chronicles and settles a day's order by their numbers.
 
 ### The tools that aren't in the app
 
@@ -312,6 +314,8 @@ flowchart TB
   Detail --> Table["AdventuresTable"]
   Detail --> Ledger["WealthSection"]
   Detail --> Boons["BoonsSection"]
+  Picks ~~~ room[" "]
+  style room fill:none,stroke:none
 ```
 
 `AdventureFinderView` is "Who can play…?". On the iPad and the iPhone it is a sheet over the main window. On the Mac it is a window of its own, `FinderWindow`, and `CharacterPicks` takes a pick to the main window used last. An adventure's title in the table opens its own page, `SessionDetailView`. `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
@@ -396,7 +400,7 @@ A change to the code must keep all of this readable. `Tests/SavedFormats` has th
 | The ID card | `card.pdf` in the app's folder | Storage | |
 | Reward lists | `rewards.json` in the app's folder | Storage | |
 | Notes, corrections, track, starting level, sheet link | `settings.json` in the app's folder | Storage | Older and newer versions |
-| Gold, purchases, sheet readings, replays | `wealth.json` in the app's folder | Storage | Older and newer versions |
+| Gold, purchases, sheet readings, replays, Chronicle numbers typed by the player | `wealth.json` in the app's folder | Storage | Older and newer versions |
 | Portraits | `Portraits` in the app's folder | Storage | |
 | What was last agreed with iCloud | `sync-state.json` in the app's folder | Syncing | |
 | The player's own data, by character number | iCloud, private database, record type `Character` | Syncing | The player's other devices, also with other versions |

@@ -1,3 +1,4 @@
+import ChronicleNumbers
 import Foundation
 import KeptFields
 
@@ -165,6 +166,9 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
     /// a `CreditTiming`'s raw value, keyed like `earned`. Kept as text, so a value a later version adds stays in the
     /// file; read it through `creditTiming(of:)`. A choice stays even when it equals the default.
     public var creditTimings: [String: String] = [:]
+    /// The Chronicle numbers the player typed (#308), keyed like `earned`. A number the app only counts is never
+    /// saved: a session reported late would make it wrong.
+    public var chronicleNumbers: [String: Int] = [:]
     /// Fields a newer version saved that this one doesn't know; written back as they were.
     public var unknownFields = UnknownFields()
 
@@ -217,6 +221,7 @@ public struct CharacterWealth: Hashable, Codable, Sendable {
 extension CharacterWealth {
     private enum CodingKeys: String, CodingKey, CaseIterable {
         case startingFunds, earned, purchases, sheetReadings, replays, earnedIncome, pregenLevels, creditTimings
+        case chronicleNumbers
     }
 
     /// Reads a ledger written by any version: a field missing gets its default, and one this version doesn't
@@ -232,6 +237,8 @@ extension CharacterWealth {
         earnedIncome = try values.decodeIfPresent([String: Int].self, forKey: .earnedIncome) ?? [:]
         pregenLevels = try values.decodeIfPresent([String: Int].self, forKey: .pregenLevels) ?? [:]
         creditTimings = try values.decodeIfPresent([String: String].self, forKey: .creditTimings) ?? [:]
+        chronicleNumbers = (try values.decodeIfPresent([String: Int].self, forKey: .chronicleNumbers) ?? [:])
+            .filter { ChronicleNumbers.allowed.contains($0.value) }
         unknownFields = try UnknownFields(from: decoder, known: Set(CodingKeys.allCases.map(\.stringValue)))
     }
 
@@ -247,5 +254,6 @@ extension CharacterWealth {
         if !earnedIncome.isEmpty { try values.encode(earnedIncome, forKey: .earnedIncome) }
         if !pregenLevels.isEmpty { try values.encode(pregenLevels, forKey: .pregenLevels) }
         if !creditTimings.isEmpty { try values.encode(creditTimings, forKey: .creditTimings) }
+        if !chronicleNumbers.isEmpty { try values.encode(chronicleNumbers, forKey: .chronicleNumbers) }
     }
 }
