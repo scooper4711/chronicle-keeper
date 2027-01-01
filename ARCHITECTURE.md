@@ -314,6 +314,8 @@ flowchart TB
   Detail --> Table["AdventuresTable"]
   Detail --> Ledger["WealthSection"]
   Detail --> Boons["BoonsSection"]
+  Picks ~~~ room[" "]
+  style room fill:none,stroke:none
 ```
 
 `AdventureFinderView` is "Who can play…?". On the iPad and the iPhone it is a sheet over the main window. On the Mac it is a window of its own, `FinderWindow`, and `CharacterPicks` takes a pick to the main window used last. An adventure's title in the table opens its own page, `SessionDetailView`. `WealthSection` is the only way into the ledger's package. The ledger never imports ChronicleKeeperUI.
