@@ -114,7 +114,12 @@ struct CellParser {
     }
 
     func whole(_ heading: String, in line: CSVTable.Line, within limits: ClosedRange<Int>) -> Cell<Int> {
-        number(heading, in: line, within: Decimal(limits.lowerBound)...Decimal(limits.upperBound)).map { Int("\($0)") }
+        cell(heading, in: line) { text in
+            let limits = Decimal(limits.lowerBound)...Decimal(limits.upperBound)
+            let whole = number(in: text, shown: text, within: limits).map { Int("\($0)") }
+            // A fraction keeps the text the file has for it too.
+            return if case .unreadable = whole { .unreadable(text) } else { whole }
+        }
     }
 
     func amount(_ heading: String, in line: CSVTable.Line) -> Cell<Amount> {

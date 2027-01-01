@@ -75,6 +75,11 @@ import Testing
         #expect(try sheet("Session ID," + text).restored(over: reading, in: .gold) == nil)
     }
 
+    @Test(arguments: ["1,50", "1.5", "007,5", "1000"])
+    func aQuantityThatCannotBeReadKeepsItsText(text: String) throws {
+        #expect(try purchase("Purchase ID;Quantity\np2;\(text)\n").quantity == .unreadable(text))
+    }
+
     /// What is worked out from it must not overflow, as that would end the app.
     @Test func theMostAFileMayBringStillAddsUp() throws {
         let text = "Purchase ID,Price,Quantity\np2,100000000,999\n"
