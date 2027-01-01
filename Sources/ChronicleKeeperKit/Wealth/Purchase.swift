@@ -1,4 +1,5 @@
 import Foundation
+import KeptFields
 
 /// How freely an item can be bought: only common items need no Access.
 public enum Rarity: String, Hashable, Codable, Sendable, CaseIterable {

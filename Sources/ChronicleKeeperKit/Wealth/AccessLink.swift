@@ -1,4 +1,5 @@
 import Foundation
+import KeptFields
 
 /// What the user says makes a marked purchase Society legal (R5.10): a boon or a Chronicle Sheet, of the buyer or of
 /// another character in the same campaign. The app doesn't check that it grants the item: the user vouches for it.

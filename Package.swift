@@ -22,10 +22,13 @@ let package = Package(
             dependencies: [.product(name: "OrganizedPlay", package: "tabletop-kit")],
             resources: [.copy("Resources/adventures.json")]
         ),
+        // The fields of a saved object that this version doesn't know, kept so that saving it again loses nothing. It
+        // uses nothing.
+        .target(name: "KeptFields"),
         .target(
             name: "ChronicleKeeperKit",
             dependencies: [
-                "PublishedAdventures",
+                "KeptFields", "PublishedAdventures",
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
                 .product(name: "OrganizedPlay", package: "tabletop-kit"),
                 .product(name: "PictureText", package: "tabletop-kit"),
@@ -99,6 +102,7 @@ let package = Package(
                 "PublishedAdventures",
                 "LevelNotice",
                 "CharacterPicks",
+                "KeptFields",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
                 "ChronicleKeeperSkinUI",
                 // Only for ItemIconTable, which reads the ledger's icon table.

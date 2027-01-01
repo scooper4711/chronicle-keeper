@@ -88,9 +88,10 @@ flowchart BT
   UI --> Picks["CharacterPicks"]
   Notice --> Table["PublishedAdventures"]
   Kit --> Table
+  Kit --> Kept["KeptFields"]
 ```
 
-The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window.
+The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window. KeptFields keeps what a newer version saved and this one doesn't know; it knows nothing of the app.
 
 ### The tools that aren't in the app
 
@@ -415,7 +416,7 @@ Two keys hold the player's data together:
 
 A proposal, without a date.
 
-**ChronicleKeeperKit is too big:** 6,948 lines of code, against the limit of 5,000. It holds two things that are easy to tell apart. One is what a record means. The other is where it comes from and where it is kept.
+**ChronicleKeeperKit is too big:** 6,893 lines of code, against the limit of 5,000. It holds two things that are easy to tell apart. One is what a record means. The other is where it comes from and where it is kept.
 
 The proposal is one cut between them. An arrow means "depends on".
 

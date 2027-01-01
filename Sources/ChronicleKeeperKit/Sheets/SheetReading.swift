@@ -1,4 +1,5 @@
 import Foundation
+import KeptFields
 
 /// What was read from a chronicle sheet (R1.10). Every field stands alone and is nil when it couldn't be read with
 /// certainty: an unread field changes nothing in the app.
