@@ -27,6 +27,9 @@ let package = Package(
         .target(name: "KeptFields"),
         // Counting a character's Chronicles and settling a day's order by their numbers (#308). It uses nothing.
         .target(name: "ChronicleNumbers"),
+        // The CSV files of a backup and an import (#310): their text, tables, numbers and dates.
+        // It uses nothing so far.
+        .target(name: "RecordFiles"),
         .target(
             name: "ChronicleKeeperKit",
             dependencies: [
@@ -93,6 +96,7 @@ let package = Package(
             .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .executableTarget(name: "ItemPrices", dependencies: ["ItemPriceImport"]),
+        .testTarget(name: "RecordFilesTests", dependencies: ["RecordFiles"]),
         .testTarget(name: "ItemPriceImportTests", dependencies: [
             "ItemPriceImport", .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
