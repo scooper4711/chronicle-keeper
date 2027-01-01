@@ -2,18 +2,18 @@ import Foundation
 
 /// A session whose number paizo.com writes with commas, and what the user kept for it before #116, when that number
 /// read as 0 and the data was filed under "event#0".
-struct NumberedSession: Hashable, Sendable {
+package struct NumberedSession: Hashable, Sendable {
     /// Where the data is filed: "event#0".
-    let from: String
+    package let from: String
     /// The session, with its number read in full.
-    let session: PlayedSession
+    package let session: PlayedSession
 }
 
 /// Finds the data a character filed under "event#0" that belongs to a session with a long number (#116). Only one
 /// clear case moves: the character lists no session at "event#0" any longer, exactly one of its sessions in that
 /// event has a number of 1,000 or more, and nothing is filed under that session's own key yet.
-enum NumberedSessions {
-    static func find(in record: CharacterRecord) -> [NumberedSession] {
+package enum NumberedSessions {
+    package static func find(in record: CharacterRecord) -> [NumberedSession] {
         let sessions = record.sessions.map(\.session).filter(\.isReported)
         let listed = Set(sessions.map(\.keyWithinCharacter))
         let candidates = Dictionary(grouping: sessions.filter { $0.keyReadAsZero != nil }) { $0.keyReadAsZero ?? "" }
