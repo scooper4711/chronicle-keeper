@@ -165,6 +165,12 @@ import Testing
         #expect(settings == expected)
     }
 
+    @Test(arguments: ["1 to 4", "1-4", "1 – 4"])
+    func levelsAreReadAsPeopleWriteThem(text: String) throws {
+        let table = try CSVTable(data: Data("Session ID,Levels\n1234#1,\(text)\n".utf8))
+        #expect(SheetsFile.rows(in: table).first?.reading(in: .gold).levels == LevelRange(lowest: 1, highest: 4))
+    }
+
     @Test func aHandMadeNumberIsATypedOne() throws {
         let rows = { (text: String) in SessionsFile.rows(in: try CSVTable(data: Data(text.utf8))) }
         #expect(try rows("Chronicle\n5\n").first?.knownChronicle == .value(5))

@@ -79,7 +79,7 @@ public enum SheetsFile {
         reading.eventCode = text(.eventCode)
         reading.clearedWarnings = Set((text(.clearedWarnings) ?? "").split(separator: listSeparator).map(String.init))
         reading.title = text(.title)
-        reading.levels = text(.levels)?.wholeMatch(of: /(\d+) to (\d+)/).flatMap { match in
+        reading.levels = text(.levels)?.wholeMatch(of: /(\d+)\s*(?:to|-|–)\s*(\d+)/).flatMap { match in
             guard let lowest = Int(match.1), let highest = Int(match.2) else { return nil }
             return LevelRange(lowest: lowest, highest: highest)
         }
