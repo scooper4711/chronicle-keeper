@@ -1,6 +1,7 @@
 import Foundation
 import KeptFields
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// When a credit given to a 1st-level character below its adventure's range applies (R2.13): a pregen's Chronicle

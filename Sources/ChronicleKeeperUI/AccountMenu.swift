@@ -1,5 +1,6 @@
 #if os(iOS)
 import AppNotices
+import ChronicleKeeperAccount
 import ChronicleKeeperKit
 import PaintedSkins
 import SwiftUI

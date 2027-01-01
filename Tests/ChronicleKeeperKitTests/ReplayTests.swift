@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Replays (R2.12, R5.12): a repeat a Replay covers counts normally, one Replay per session.

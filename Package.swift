@@ -36,22 +36,38 @@ let package = Package(
             name: "ChronicleKeeperKit",
             dependencies: [
                 "ChronicleNumbers", "KeptFields", "PublishedAdventures",
-                .product(name: "SwiftSoup", package: "SwiftSoup"),
                 .product(name: "OrganizedPlay", package: "tabletop-kit"),
                 .product(name: "PictureText", package: "tabletop-kit"),
-                .product(name: "TablesideAccounts", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ],
             resources: [.copy("Resources/Items")]
         ),
+        // Where a player's record comes from and is kept: paizo.com's pages, the files on disk, iCloud and the store
+        // the screens read. Not the kit's TablesideAccounts, which only keeps the password and shows the sign-in form.
+        .target(
+            name: "ChronicleKeeperAccount",
+            dependencies: [
+                "ChronicleKeeperKit", "KeptFields", "PublishedAdventures",
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
+                .product(name: "OrganizedPlay", package: "tabletop-kit"),
+                .product(name: "TablesideAccounts", package: "tabletop-kit"),
+                .product(name: "TablesideShared", package: "tabletop-kit")
+            ]
+        ),
         // The fictional account for trying the app without signing in, for App Review, screenshots and UI tests.
         .target(
             name: "ChronicleKeeperDemo",
-            dependencies: ["ChronicleKeeperKit", .product(name: "OrganizedPlay", package: "tabletop-kit")]
+            dependencies: [
+                "ChronicleKeeperAccount", "ChronicleKeeperKit",
+                .product(name: "OrganizedPlay", package: "tabletop-kit")
+            ]
         ),
         // The one-time notice about sessions that count differently since the app knows more levels (#202). It can go
         // when every player has had it.
-        .target(name: "LevelNotice", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
+        .target(
+            name: "LevelNotice",
+            dependencies: ["ChronicleKeeperAccount", "ChronicleKeeperKit", "PublishedAdventures"]
+        ),
         // Which main window a character picked in a window of its own goes to, on the Mac (#305). It uses nothing.
         .target(name: "CharacterPicks"),
         // The gold and purchases ledger (R5), apart from the rest of the UI so each package stays a size one can
@@ -61,7 +77,7 @@ let package = Package(
         .target(
             name: "ChronicleKeeperLedgerUI",
             dependencies: [
-                "ChronicleKeeperKit",
+                "ChronicleKeeperAccount", "ChronicleKeeperKit",
                 "ChronicleKeeperSkinUI",
                 .product(name: "PaintedSkins", package: "tabletop-kit")
             ],
@@ -108,7 +124,7 @@ let package = Package(
         .testTarget(
             name: "ChronicleKeeperKitTests",
             dependencies: [
-                "ChronicleKeeperKit",
+                "ChronicleKeeperAccount", "ChronicleKeeperKit",
                 "ChronicleKeeperDemo",
                 "PublishedAdventures",
                 "LevelNotice",

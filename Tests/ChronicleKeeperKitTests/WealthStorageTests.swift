@@ -1,6 +1,7 @@
 import CloudKit
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 private let number = WealthFactory.number

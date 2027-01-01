@@ -2,6 +2,7 @@ import Foundation
 import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A password paizo.com answered is never sent again, even when the page read after it fails and the step is

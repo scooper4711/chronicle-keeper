@@ -1,6 +1,7 @@
 import Foundation
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 

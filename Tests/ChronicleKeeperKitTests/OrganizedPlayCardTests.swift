@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import PDFKit
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 #if os(macOS)
 import AppKit

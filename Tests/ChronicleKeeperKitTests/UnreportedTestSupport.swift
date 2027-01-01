@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Chronicle sheets added ahead of their report, for the tests of R1.14 and R1.15: Valeria (2001), who has the

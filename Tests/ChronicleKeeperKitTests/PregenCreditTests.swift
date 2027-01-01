@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A pregen's Chronicle (R2.13): held until the character reaches the pregen's level, unless the character is at

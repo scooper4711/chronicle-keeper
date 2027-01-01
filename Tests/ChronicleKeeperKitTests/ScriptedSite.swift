@@ -1,4 +1,5 @@
 import Foundation
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Stands in for a web site, so the real `URLSession` runs without the network. The path says how it answers:

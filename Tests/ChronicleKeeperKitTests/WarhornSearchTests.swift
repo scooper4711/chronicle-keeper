@@ -1,6 +1,7 @@
 import Foundation
 import struct OrganizedPlay.CatalogError
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A scenario the way Warhorn's API answers with it.

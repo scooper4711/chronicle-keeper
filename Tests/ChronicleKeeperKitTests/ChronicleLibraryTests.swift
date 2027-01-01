@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 private let chronicleBytes = Data("%PDF-1.4 a chronicle".utf8)

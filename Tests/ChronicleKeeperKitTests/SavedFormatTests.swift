@@ -1,6 +1,7 @@
 import CloudKit
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// What released versions saved (`Tests/SavedFormats/<version>/`), read with today's code, and the newest version's

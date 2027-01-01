@@ -1,1 +1,0 @@
-ChronicleKeeperKit	6928	Over the limit when the check arrived; up from 6856 to 6948 for the pause after an iCloud deletion (#300), which has to be in the syncing itself; then less the 55 that left with KeptFields, plus 35 for the chronicle numbers (#308)

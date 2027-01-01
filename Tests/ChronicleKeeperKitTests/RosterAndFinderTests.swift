@@ -3,6 +3,7 @@ import struct OrganizedPlay.PublishedAdventure
 import enum OrganizedPlay.SocietyCampaign
 import PublishedAdventures
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 struct RosterAndFinderTests {

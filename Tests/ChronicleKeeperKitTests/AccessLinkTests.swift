@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// An account with two Pathfinder characters and a Starfinder one, each with a boon and a session, for linking

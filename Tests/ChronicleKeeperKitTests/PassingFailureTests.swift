@@ -2,6 +2,7 @@ import Foundation
 import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Which failures of a step that reads paizo.com are tried again, and which never (#156, R9.8). The kit's own tests

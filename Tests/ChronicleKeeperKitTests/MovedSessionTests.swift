@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A session reported for the wrong character, which paizo.com then moves to the right one (#55): what the user
