@@ -66,8 +66,34 @@ struct CharacterListMenu: View {
     let choices: CharacterListChoices
 
     var body: some View {
+        SortAndFilterMenu(
+            games: games, sort: choices.sort, hidden: choices.hidden, lowest: choices.lowest, highest: choices.highest,
+            isNarrowing: choices.filter(searchText: "").isNarrowing, choices: { choices }
+        )
+        .equatable()
+    }
+}
+
+/// The menu itself, drawn again only when one of its values changes: an iPhone closes an open submenu when its menu is
+/// drawn again, and the list is drawn again after a refresh and after every write to the user defaults, iOS's own too.
+private struct SortAndFilterMenu: View, Equatable {
+    let games: [Campaign]
+    let sort: CharacterSort
+    let hidden: Set<String>
+    let lowest: Int
+    let highest: Int
+    let isNarrowing: Bool
+    /// Where a choice is written. In a closure: held as a property, the stored choices would draw the menu again.
+    let choices: () -> CharacterListChoices
+
+    nonisolated static func == (one: Self, other: Self) -> Bool {
+        one.games == other.games && one.sort == other.sort && one.hidden == other.hidden
+            && one.lowest == other.lowest && one.highest == other.highest && one.isNarrowing == other.isNarrowing
+    }
+
+    var body: some View {
         Menu {
-            Picker("Sort By", selection: choices.$sort) {
+            Picker("Sort By", selection: Binding(get: { sort }, set: { choices().sort = $0 })) {
                 ForEach(CharacterSort.allCases) { Text($0.displayName).tag($0) }
             }
             .pickerStyle(.inline)
@@ -75,30 +101,29 @@ struct CharacterListMenu: View {
                 Section("Games") {
                     ForEach(games, id: \.self) { game in
                         Toggle(game.displayName, isOn: Binding(
-                            get: { !choices.hidden.contains(game.shortName) },
-                            set: { choices.setShown($0, game: game) }))
+                            get: { !hidden.contains(game.shortName) },
+                            set: { choices().setShown($0, game: game) }))
                     }
                 }
             }
             Section("Levels") { levelPickers }
-            if choices.filter(searchText: "").isNarrowing {
-                Button("Show All Characters") { choices.clear() }
+            if isNarrowing {
+                Button("Show All Characters") { choices().clear() }
             }
         } label: {
-            let isNarrowing = choices.filter(searchText: "").isNarrowing
             Label("Sort and Filter", systemImage: isNarrowing
                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
-        .accessibilityValue(choices.filter(searchText: "").isNarrowing ? "Filtered" : "")
+        .accessibilityValue(isNarrowing ? "Filtered" : "")
         .help("Sort the characters, or show only some games or levels")
     }
 
     @ViewBuilder private var levelPickers: some View {
-        Picker("From Level", selection: Binding(get: { choices.lowest }, set: choices.setLowest)) {
+        Picker("From Level", selection: Binding(get: { lowest }, set: { choices().setLowest($0) })) {
             levelOptions
         }
         .pickerStyle(.menu)
-        Picker("To Level", selection: Binding(get: { choices.highest }, set: choices.setHighest)) {
+        Picker("To Level", selection: Binding(get: { highest }, set: { choices().setHighest($0) })) {
             levelOptions
         }
         .pickerStyle(.menu)
