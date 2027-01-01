@@ -93,7 +93,7 @@ extension PurchasesFile.Row {
         boughtAfter = parser.place(PurchasesFile.Heading.boughtAfter.rawValue, in: line)
         soldAfter = parser.place(PurchasesFile.Heading.soldAfter.rawValue, in: line)
         level = parser.whole(PurchasesFile.Heading.level.rawValue, in: line, within: Limits.itemLevel)
-        rarity = parser.word(PurchasesFile.Heading.rarity.rawValue, in: line, as: Rarity.self)
+        rarity = parser.word(PurchasesFile.Heading.rarity.rawValue, in: line)
         accessKind = text(.accessKind)
         accessID = text(.accessID)
         accessSource = text(.accessSource)

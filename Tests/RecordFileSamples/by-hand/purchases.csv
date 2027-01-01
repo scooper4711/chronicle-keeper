@@ -9,3 +9,7 @@ character , ITEM,Price,Quantity,Bought After,Sold After,My Notes
 2001,Oil,0.01,,10/31/2026,,
 7001,Laser Pistol,10 credits,,2026-12-06,2026-02-30,
 ,Boots,-1,,2-13,0,
+2001,Dagger,90000000000000000,200,start,,
+2001,Arrow,0.01,0,start,,
+2001,Bolt,0.01,1000,start,,
+2001,Crown,100000000,999,start,,

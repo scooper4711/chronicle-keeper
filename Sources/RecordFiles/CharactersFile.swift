@@ -58,7 +58,7 @@ extension CharactersFile.Row {
         name = text(.name)
         startingLevel = parser.whole(
             CharactersFile.Heading.startingLevel.rawValue, in: line, within: Limits.characterLevel)
-        track = parser.word(CharactersFile.Heading.track.rawValue, in: line, as: Track.self)
+        track = parser.word(CharactersFile.Heading.track.rawValue, in: line)
         startingGold = parser.amount(CharactersFile.Heading.startingGold.rawValue, in: line)
         sheetLink = text(.sheetLink)
         notes = parser.exactText(CharactersFile.Heading.notes.rawValue, in: line)

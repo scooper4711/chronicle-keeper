@@ -89,11 +89,9 @@ struct CellParser {
     private let dayOrder: DayText.Order?
 
     init(table: CSVTable, numbers: [String], days: [String], answers: FileAnswers) {
-        let cells = { (headings: [String]) in
-            headings.flatMap { heading in table.lines.compactMap { $0.text(under: heading) } }
-        }
-        decimalMark = answers.decimalMark ?? NumberText.decimalMark(of: cells(numbers).map(Self.withoutUnit))
-        dayOrder = answers.dayOrder ?? DayText.order(of: cells(days))
+        decimalMark = answers.decimalMark
+            ?? NumberText.decimalMark(of: numbers.flatMap(table.texts).map(Self.withoutUnit))
+        dayOrder = answers.dayOrder ?? DayText.order(of: days.flatMap(table.texts))
     }
 
     func text(_ heading: String, in line: CSVTable.Line) -> Cell<String> {
@@ -145,7 +143,7 @@ struct CellParser {
 
     /// A word of ours, whatever its case.
     func word<Word: CaseIterable & RawRepresentable & Hashable & Sendable>(
-        _ heading: String, in line: CSVTable.Line, as type: Word.Type
+        _ heading: String, in line: CSVTable.Line
     ) -> Cell<Word> where Word.RawValue == String {
         cell(heading, in: line) { text in
             Word.allCases.first { $0.rawValue.lowercased() == text.lowercased() }.map { .value($0) }

@@ -112,10 +112,10 @@ extension SessionsFile.Row {
         chronicle = parser.whole(
             SessionsFile.Heading.chronicle.rawValue, in: line, within: ChronicleNumbers.allowed)
         chronicleFrom = parser.word(
-            SessionsFile.Heading.chronicleFrom.rawValue, in: line, as: SessionsFile.NumberOrigin.self)
+            SessionsFile.Heading.chronicleFrom.rawValue, in: line)
         gameMaster = text(.gameMaster)
         xp = parser.number(SessionsFile.Heading.xp.rawValue, in: line, within: Limits.xp)
-        track = parser.word(SessionsFile.Heading.track.rawValue, in: line, as: Track.self)
+        track = parser.word(SessionsFile.Heading.track.rawValue, in: line)
         replay = parser.yesOrNo(SessionsFile.Heading.replay.rawValue, in: line)
         pregenLevel = parser.whole(
             SessionsFile.Heading.pregenLevel.rawValue, in: line, within: Limits.characterLevel)

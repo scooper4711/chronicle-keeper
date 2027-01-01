@@ -38,12 +38,7 @@ public enum SheetsFile {
     }
 
     public static func data(of characters: [CharacterRecord]) -> Data {
-        CSVText.data(of: [headings] + characters.flatMap { character in
-            character.settings.wealth.sheetReadings.sorted { $0.key < $1.key }.map { key, reading in
-                let cells = cells(of: reading, key: key, character: character)
-                return Heading.allCases.map { cells[$0] ?? "" }
-            }
-        })
+        CSVText.data(of: [headings] + characters.flatMap(rows))
     }
 
     public static func rows(in table: CSVTable, answers: FileAnswers = FileAnswers()) -> [Row] {
@@ -51,6 +46,14 @@ public enum SheetsFile {
             table: table, numbers: [Heading.xp, .gold].map(\.rawValue), days: [Heading.playedOn.rawValue],
             answers: answers)
         return table.lines.map { Row(line: $0, parser: parser) }
+    }
+
+    private static func rows(of character: CharacterRecord) -> [[String]] {
+        let readings = character.settings.wealth.sheetReadings.sorted { $0.key < $1.key }
+        return readings.map { key, reading in
+            let cells = cells(of: reading, key: key, character: character)
+            return Heading.allCases.map { cells[$0] ?? "" }
+        }
     }
 
     private static func cells(of reading: SheetReading, key: String, character: CharacterRecord) -> [Heading: String] {
