@@ -17,6 +17,7 @@ struct ChronicleNumberField: View {
     @State private var isRefused = false
     @FocusState private var isFocused: Bool
     @Environment(\.skin) private var skin
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -36,7 +37,7 @@ struct ChronicleNumberField: View {
             .labelsHidden()
             .monospacedDigit()
             .modifier(SkinnedField())
-            .frame(maxWidth: 120)
+            .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 120)
             .focused($isFocused)
             #if os(iOS)
             .keyboardType(.numbersAndPunctuation)
