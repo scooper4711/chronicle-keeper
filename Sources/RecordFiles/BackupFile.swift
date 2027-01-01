@@ -15,18 +15,38 @@ public struct BackupFile: Hashable, Sendable {
     }
 
     private enum Heading: String, CaseIterable {
-        case format = "Format", app = "App", version = "Version", made = "Made"
+        case format = "Format", app = "App", version = "Version", saved = "Saved"
+        case characters = "Characters", sessions = "Sessions", purchases = "Purchases", files = "Files"
+    }
+
+    /// How many lines and files the backup has, so that one that was cut short is noticed.
+    public struct Counts: Hashable, Sendable {
+        public let characters: Int
+        public let sessions: Int
+        public let purchases: Int
+        /// The sheets, portraits and other files beside the tables.
+        public let files: Int
+
+        public init(characters: Int, sessions: Int, purchases: Int, files: Int) {
+            self.characters = characters
+            self.sessions = sessions
+            self.purchases = purchases
+            self.files = files
+        }
     }
 
     public let format: Int
     public let version: String
     /// Nil when the file doesn't say, or says it in a way that can't be read.
-    public let made: Date?
+    public let saved: Date?
+    /// Nil when one of them is missing, so that there is nothing to compare with.
+    public let counts: Counts?
 
-    public init(version: String, made: Date) {
+    public init(version: String, saved: Date, counts: Counts) {
         format = Self.currentFormat
         self.version = version
-        self.made = made
+        self.saved = saved
+        self.counts = counts
     }
 
     public init(table: CSVTable) throws(Failure) {
@@ -36,13 +56,17 @@ public struct BackupFile: Hashable, Sendable {
         guard format <= Self.currentFormat else { throw .newerFormat(format) }
         self.format = format
         version = parser.text(Heading.version.rawValue, in: line).value ?? ""
-        made = parser.moment(Heading.made.rawValue, in: line).value
+        saved = parser.moment(Heading.saved.rawValue, in: line).value
+        let numbers = [Heading.characters, .sessions, .purchases, .files].compactMap {
+            parser.whole($0.rawValue, in: line).value
+        }
+        counts = numbers.count == 4
+            ? Counts(characters: numbers[0], sessions: numbers[1], purchases: numbers[2], files: numbers[3]) : nil
     }
 
     public var data: Data {
-        CSVText.data(of: [
-            Heading.allCases.map(\.rawValue),
-            [String(format), "Chronicle Keeper", version, made.map(MomentText.text) ?? ""]
-        ])
+        let numbers = counts.map { [$0.characters, $0.sessions, $0.purchases, $0.files].map(String.init) }
+        let about = [String(format), "Chronicle Keeper", version, saved.map(MomentText.text) ?? ""]
+        return CSVText.data(of: [Heading.allCases.map(\.rawValue), about + (numbers ?? ["", "", "", ""])])
     }
 }

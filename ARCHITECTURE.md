@@ -56,7 +56,7 @@ Without iCloud in the build or on the device, what would go there stays in files
 | AppNotices | About and the licenses | ChronicleKeeperUI |
 | Bestiary, CreatureImport, SourceAttribution | Making the item price list | ItemPriceImport, which isn't in the app |
 
-The one other outside library is [SwiftSoup](https://github.com/scinfu/SwiftSoup), which reads paizo.com's pages.
+Two other libraries are from outside: [SwiftSoup](https://github.com/scinfu/SwiftSoup), which reads paizo.com's pages, and [ZIPFoundation](https://github.com/weichsel/ZIPFoundation), which opens and makes zip archives.
 
 ### What it gives and takes
 

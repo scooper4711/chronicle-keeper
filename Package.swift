@@ -12,7 +12,8 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.69.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.69.0"),
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.19")
     ],
     targets: [
         // The published adventures the app ships with: their numbers, names, levels and covers. It uses only the
@@ -27,6 +28,8 @@ let package = Package(
         .target(name: "KeptFields"),
         // Counting a character's Chronicles and settling a day's order by their numbers (#308). It uses nothing.
         .target(name: "ChronicleNumbers"),
+        // Opens a zip archive that may come from a stranger, and makes one. It knows nothing of backups.
+        .target(name: "ZipFiles", dependencies: [.product(name: "ZIPFoundation", package: "ZIPFoundation")]),
         // The CSV files of a backup and an import (#310): what the player's records look like in them, and back.
         .target(name: "RecordFiles", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
         .target(
@@ -95,6 +98,9 @@ let package = Package(
             .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .executableTarget(name: "ItemPrices", dependencies: ["ItemPriceImport"]),
+        .testTarget(name: "ZipFilesTests", dependencies: [
+            "ZipFiles", .product(name: "ZIPFoundation", package: "ZIPFoundation")
+        ]),
         .testTarget(name: "RecordFilesTests", dependencies: ["ChronicleKeeperKit", "RecordFiles"]),
         .testTarget(name: "ItemPriceImportTests", dependencies: [
             "ItemPriceImport", .product(name: "SourceAttribution", package: "tabletop-kit")

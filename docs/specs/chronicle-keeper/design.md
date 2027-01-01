@@ -7,7 +7,7 @@ app's own ink and collapsible sections, which both UI targets use), `ChronicleKe
 2026-12-22), so a feature area with one narrow entry gets a target of its own: `ChronicleKeeperUI` makes
 `WealthSection(record:store:sheetNote:)` and hands in the chronicle sheet's note, so the ledger never imports it.
 What the targets share is `package`, never `public`.
-Dependencies: SwiftSoup and tabletop-kit. How the packages and subsystems fit together is in
+Dependencies: SwiftSoup, ZIPFoundation and tabletop-kit. How the packages and subsystems fit together is in
 [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
 ## The site

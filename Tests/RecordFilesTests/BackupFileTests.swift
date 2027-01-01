@@ -8,7 +8,9 @@ import Testing
     }
 
     @Test func itComesBackAsItWas() throws {
-        let file = BackupFile(version: "1.7.0", made: Date(timeIntervalSince1970: 1_790_000_000))
+        let file = BackupFile(
+            version: "1.7.0", saved: Date(timeIntervalSince1970: 1_790_000_000),
+            counts: BackupFile.Counts(characters: 2, sessions: 1234, purchases: 0, files: 7))
         #expect(try BackupFile(table: try CSVTable(data: file.data)) == file)
     }
 
@@ -23,6 +25,8 @@ import Testing
     }
 
     @Test func aColumnFromALaterVersionDoesNoHarm() throws {
-        #expect(try read("Format,Mood\n1,good\n").format == 1)
+        let file = try read("Format,Mood,Characters\n1,good,2\n")
+        #expect(file.format == 1)
+        #expect(file.counts == nil)
     }
 }
