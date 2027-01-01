@@ -5,82 +5,30 @@ import Testing
 
 /// What is written and read again is what it was, for every field, also after a trip through a spreadsheet.
 @Suite struct BackupRoundTripTests {
-    private typealias Files = [String: Data]
-
-    private static func files(of roster: CharacterRoster) -> Files {
-        [
-            CharactersFile.name: CharactersFile.data(of: roster.characters),
-            SessionsFile.name: SessionsFile.data(of: roster.characters),
-            PurchasesFile.name: PurchasesFile.data(of: roster.characters),
-            SheetsFile.name: SheetsFile.data(of: roster.characters)
-        ]
-    }
-
-    /// The settings that the files alone give for characters the player has added nothing to, or on top of `settings`.
-    private static func restored(
-        _ files: Files, to settings: [String: CharacterSettings] = [:]
-    ) throws -> [String: CharacterSettings] {
-        var settings = settings
-        let currencies = [RecordFixture.valeria: Currency.gold, RecordFixture.zix: .credits]
-        let table = { (name: String) in try CSVTable(data: try #require(files[name])) }
-        func change(_ character: Cell<String>, _ body: (inout CharacterSettings, Currency) -> Void) throws {
-            let id = try #require(character.value)
-            body(&settings[id, default: CharacterSettings()], try #require(currencies[id]))
-        }
-        for row in CharactersFile.rows(in: try table(CharactersFile.name)) {
-            try change(row.character) { row.restore(to: &$0, in: $1) }
-        }
-        for row in SessionsFile.rows(in: try table(SessionsFile.name)) {
-            let key = try #require(row.sessionID.value)
-            let session = RecordFixture.sessions.first { $0.keyWithinCharacter == key }
-            try change(row.character) { row.restore(to: &$0, key: key, session: session, in: $1) }
-        }
-        for row in PurchasesFile.rows(in: try table(PurchasesFile.name)) {
-            try change(row.character) { $0.wealth.add(row.backedUpPurchase(in: $1)!) }
-        }
-        for row in SheetsFile.rows(in: try table(SheetsFile.name)) {
-            let key = try #require(row.sessionID.value)
-            try change(row.character) { $0.wealth.sheetReadings[key] = row.reading(in: $1) }
-        }
-        return settings
-    }
-
     @Test func everyFieldComesBack() throws {
-        let files = Self.files(of: RecordFixture.roster(RecordFixture.settings))
-        #expect(try Self.restored(files) == RecordFixture.settings)
+        let files = BackupTrip.files(of: RecordFixture.roster(RecordFixture.settings))
+        #expect(try BackupTrip.restored(files) == RecordFixture.settings)
     }
 
     @Test func aBackupRestoredRightAwayChangesNothing() throws {
-        let files = Self.files(of: RecordFixture.roster(RecordFixture.settings))
-        #expect(try Self.restored(files, to: RecordFixture.settings) == RecordFixture.settings)
+        let files = BackupTrip.files(of: RecordFixture.roster(RecordFixture.settings))
+        #expect(try BackupTrip.restored(files, to: RecordFixture.settings) == RecordFixture.settings)
     }
 
     /// A spreadsheet in a country with decimal commas writes semicolons, and takes the apostrophes for its own.
     @Test func aTripThroughASpreadsheetLosesNothing() throws {
-        let files = Self.files(of: RecordFixture.roster(RecordFixture.settings))
-        let numbers = ["Price", "Gold", "Earned Income", "Starting Gold", "XP"]
-        let traveled = try files.mapValues { data in
-            let rows = try CSVText.rows(in: data).map(\.cells)
-            let isNumber = rows[0].map(numbers.contains)
-            let changed = rows.map { cells in
-                zip(cells, isNumber).map { cell, isNumber in
-                    let text = isNumber ? cell.replacingOccurrences(of: ".", with: ",") : cell
-                    return text.hasPrefix("'") ? String(text.dropFirst()) : text
-                }
-            }
-            let quoted = changed.map { $0.map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" } }
-            return Data(quoted.map { $0.joined(separator: ";") }.joined(separator: "\n").utf8)
-        }
-        #expect(try Self.restored(traveled) == RecordFixture.settings)
+        let files = BackupTrip.files(of: RecordFixture.roster(RecordFixture.settings))
+        let traveled = try BackupTrip.throughASpreadsheet(files)
+        #expect(try BackupTrip.restored(traveled) == RecordFixture.settings)
     }
 
     @Test func aValueChangedSinceGoesBackEvenToEmpty() throws {
-        let files = Self.files(of: RecordFixture.roster(RecordFixture.settings))
+        let files = BackupTrip.files(of: RecordFixture.roster(RecordFixture.settings))
         var since = RecordFixture.settings
         since[RecordFixture.valeria]?.wealth.purchases["p2"]?.soldAfter = "1234#3"
         since[RecordFixture.valeria]?.wealth.earned["1234#3"] = 999
         since[RecordFixture.valeria]?.wealth.chronicleNumbers["1234#1"] = 4
-        #expect(try Self.restored(files, to: since) == RecordFixture.settings)
+        #expect(try BackupTrip.restored(files, to: since) == RecordFixture.settings)
     }
 
     @Test func aCountedNumberIsWrittenAndNeverTakenForATypedOne() throws {
@@ -108,6 +56,7 @@ import Testing
         #expect(potion.boughtAfter == .value(.adventure("6-02")))
         // The second time it was played, its number would mean the first: the day says which.
         let sword = try #require(rows.first { $0.purchaseID.value == "p1" })
+        #expect(sword.boughtAfter == .value(.start))
         #expect(sword.soldAfter.value == CalendarDay(year: 2026, month: 12, day: 5).map(LedgerPlace.day))
         #expect(rows.first { $0.purchaseID.value == "p3" }?.soldAfter == .value(.start))
     }

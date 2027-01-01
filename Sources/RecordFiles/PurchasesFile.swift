@@ -66,7 +66,7 @@ public enum PurchasesFile {
             .price: Amount(copper: purchase.unitPrice, in: character.currency).description,
             .quantity: String(purchase.quantity),
             .boughtAfter: places.text(of: purchase.boughtAfter),
-            .soldAfter: purchase.soldAfter.map { $0.isEmpty ? LedgerPlace.startWord : places.text(of: $0) } ?? "",
+            .soldAfter: purchase.soldAfter.map(places.text) ?? "",
             .level: String(purchase.level), .rarity: purchase.rarity.rawValue.capitalized,
             .accessKind: link?.kind.rawValue ?? "", .accessID: link?.sourceID ?? "",
             .accessSource: FormulaGuard.guarded(link?.sourceName ?? ""),
@@ -136,8 +136,8 @@ struct PlaceWriter {
         self.places = places
     }
 
-    /// Empty for starting gold, and for a session paizo.com no longer lists.
-    func text(of key: String) -> String { places[key] ?? "" }
+    /// Empty for a session paizo.com no longer lists: only its ID is known.
+    func text(of key: String) -> String { key.isEmpty ? LedgerPlace.startWord : places[key] ?? "" }
 
     static func id(of key: String) -> String { key.isEmpty ? LedgerPlace.startWord : key }
     static func key(ofID id: String) -> String { id.lowercased() == LedgerPlace.startWord ? "" : id }

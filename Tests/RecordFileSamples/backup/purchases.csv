@@ -1,0 +1,5 @@
+﻿Character,Item,Price,Quantity,Bought After,Sold After,Level,Rarity,Access Kind,Access ID,Access Source,Access Character,Item ID,Purchase ID,Added,Bought After ID,Sold After ID
+123456-2001,Longsword,1,1,start,2026-12-05,0,Common,,,,,abcDEF1234567890,p1,2026-09-21T14:13:20Z,start,1234#3
+123456-2001,"'-Potion, ""odd""",12.05,2,#6-02,,3,Rare,aLaterKind,123456-2001/1234#1,#6-02: The Lantern Fair,"Valeria, the ""Bold""",,p2,2026-09-21T14:14:20Z,1234#1,
+123456-2001,Rope,0.05,1,start,start,0,Common,,,,,,p3,2026-09-21T14:15:20Z,start,start
+123456-7001,Laser Pistol,1,1,#1-02,,0,Common,,,,,,z1,2026-09-21T14:13:20Z,1234#4,
