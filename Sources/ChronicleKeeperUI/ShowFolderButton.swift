@@ -1,3 +1,4 @@
+import ChronicleKeeperAccount
 import ChronicleKeeperKit
 import SwiftUI
 #if os(macOS)

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 private let storedPDF = Data("%PDF-1.4 a boon".utf8)

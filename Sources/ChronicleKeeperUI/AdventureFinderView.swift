@@ -1,3 +1,4 @@
+import ChronicleKeeperAccount
 import ChronicleKeeperDemo
 import ChronicleKeeperKit
 import ChronicleKeeperSkinUI

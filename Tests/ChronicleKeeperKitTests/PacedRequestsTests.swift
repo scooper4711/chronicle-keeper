@@ -3,6 +3,7 @@ import class OrganizedPlay.PaizoQueue
 import TablesideAccounts
 import TablesideShared
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Answers after a short wait, failing when asked to, and notes how many requests were ever under way at once.

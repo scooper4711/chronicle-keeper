@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 @Suite struct URLSessionHTTPClientTests {

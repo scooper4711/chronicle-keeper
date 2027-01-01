@@ -3,6 +3,7 @@ import Foundation
 import TablesideAccounts
 import TablesideShared
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 private let number = "123456-2001"

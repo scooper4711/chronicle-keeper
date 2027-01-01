@@ -1,6 +1,7 @@
 import Foundation
 import KeptFields
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Income earned after an adventure and not on its sheet (R5.14): kept with the ledger, one field per adventure.

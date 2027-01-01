@@ -1,5 +1,6 @@
 import AppNotices
 import CharacterPicks
+import ChronicleKeeperAccount
 import ChronicleKeeperDemo
 import ChronicleKeeperKit
 import LevelNotice

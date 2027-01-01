@@ -2,6 +2,7 @@ import Foundation
 import struct OrganizedPlay.PublishedAdventure
 import PublishedAdventures
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A catalog that answers every search with the same adventures, and records what it was asked.

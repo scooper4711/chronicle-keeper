@@ -1,5 +1,6 @@
 import Foundation
 import PublishedAdventures
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Sanitized copies of the My Organized Play pages (fictional names, player 123456, made-up events).

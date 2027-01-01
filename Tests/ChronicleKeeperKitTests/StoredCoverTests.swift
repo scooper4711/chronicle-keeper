@@ -2,6 +2,7 @@ import Foundation
 import TablesideAccounts
 import TablesideShared
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 @MainActor

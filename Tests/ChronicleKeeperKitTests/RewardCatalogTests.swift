@@ -1,6 +1,7 @@
 import Foundation
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 private func page(_ text: String) -> HTTPResponse { HTTPResponse(data: Data(text.utf8)) }

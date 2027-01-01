@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// What the picker offers and what the store does with the choice (R5.10), on `LinkFactory`'s account.

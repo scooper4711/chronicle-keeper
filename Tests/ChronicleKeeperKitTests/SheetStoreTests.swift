@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Keeping what was read from a session's chronicle sheet, and the ledger's gold it fills (R1.11, R1.12, R5.11).

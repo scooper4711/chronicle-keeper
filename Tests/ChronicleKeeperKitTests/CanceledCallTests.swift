@@ -3,6 +3,7 @@ import class OrganizedPlay.PaizoQueue
 import TablesideAccounts
 import TablesideShared
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A call canceled before its turn is never sent, and the user reads no failure (R9.7). The stub cancels the task

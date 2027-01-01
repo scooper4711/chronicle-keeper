@@ -1,6 +1,7 @@
 import Foundation
 import PublishedAdventures
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 struct CoverFinderTests {

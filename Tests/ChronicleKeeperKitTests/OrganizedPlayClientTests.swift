@@ -1,6 +1,7 @@
 import Foundation
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Answers requests from a list of rules, in order, and records what was asked.
