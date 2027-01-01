@@ -84,7 +84,7 @@
     "character" : "empty",
     "item" : "value: Boots",
     "level" : "missing",
-    "price" : "value: -1",
+    "price" : "unreadable: -1",
     "quantity" : "empty",
     "row" : "11",
     "soldAfter" : "unreadable: 0"

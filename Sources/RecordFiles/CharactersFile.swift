@@ -42,10 +42,10 @@ public enum CharactersFile {
         let settings = character.settings
         let funds = settings.wealth.startingFunds.map { Amount(copper: $0, in: character.currency).description }
         return [
-            .character: character.id, .name: FormulaGuard.guarded(character.name),
+            .character: character.id, .name: character.name,
             .startingLevel: String(settings.startingLevel), .track: settings.defaultTrack.displayName,
-            .startingGold: funds ?? "", .sheetLink: FormulaGuard.guarded(settings.characterSheetLink),
-            .notes: FormulaGuard.guarded(settings.notes), .portrait: settings.portraitFileName
+            .startingGold: funds ?? "", .sheetLink: settings.characterSheetLink,
+            .notes: settings.notes, .portrait: settings.portraitFileName
         ]
     }
 }
@@ -56,7 +56,8 @@ extension CharactersFile.Row {
         number = line.number
         character = text(.character)
         name = text(.name)
-        startingLevel = parser.whole(CharactersFile.Heading.startingLevel.rawValue, in: line)
+        startingLevel = parser.whole(
+            CharactersFile.Heading.startingLevel.rawValue, in: line, within: Limits.characterLevel)
         track = parser.word(CharactersFile.Heading.track.rawValue, in: line, as: Track.self)
         startingGold = parser.amount(CharactersFile.Heading.startingGold.rawValue, in: line)
         sheetLink = text(.sheetLink)

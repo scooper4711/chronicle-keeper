@@ -61,7 +61,7 @@ public enum SheetsFile {
             .gold: reading.funds.map { Amount(copper: $0, in: character.currency).description } ?? "",
             .eventCode: reading.eventCode ?? "", .source: reading.source.rawValue,
             .clearedWarnings: reading.clearedWarnings.sorted().joined(separator: listSeparator),
-            .title: FormulaGuard.guarded(reading.title ?? ""),
+            .title: reading.title ?? "",
             // "1-4" would be a day in January to a spreadsheet.
             .levels: reading.levels.map { "\($0.lowest) to \($0.highest)" } ?? "",
             .playedOn: reading.playedOn ?? "", .added: reading.addedAt.map(MomentText.text) ?? "",
@@ -90,7 +90,7 @@ extension SheetsFile.Row {
         scenario = text(.scenario).map(ScenarioText.code)
         playerNumber = text(.playerNumber)
         characterPart = text(.characterPart)
-        xp = parser.number(SheetsFile.Heading.xp.rawValue, in: line)
+        xp = parser.number(SheetsFile.Heading.xp.rawValue, in: line, within: Limits.xp)
         gold = parser.amount(SheetsFile.Heading.gold.rawValue, in: line)
         eventCode = text(.eventCode)
         source = text(.source)

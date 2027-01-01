@@ -52,13 +52,14 @@ public struct BackupFile: Hashable, Sendable {
     public init(table: CSVTable) throws(Failure) {
         let parser = CellParser(table: table, numbers: [], days: [], answers: FileAnswers())
         guard let line = table.lines.first,
-              let format = parser.whole(Heading.format.rawValue, in: line).value, format > 0 else { throw .noFormat }
+              let format = parser.whole(Heading.format.rawValue, in: line, within: 1...Int.max).value
+        else { throw .noFormat }
         guard format <= Self.currentFormat else { throw .newerFormat(format) }
         self.format = format
         version = parser.text(Heading.version.rawValue, in: line).value ?? ""
         saved = parser.moment(Heading.saved.rawValue, in: line).value
         let numbers = [Heading.characters, .sessions, .purchases, .files].compactMap {
-            parser.whole($0.rawValue, in: line).value
+            parser.whole($0.rawValue, in: line, within: 0...Int.max).value
         }
         counts = numbers.count == 4
             ? Counts(characters: numbers[0], sessions: numbers[1], purchases: numbers[2], files: numbers[3]) : nil

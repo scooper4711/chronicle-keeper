@@ -35,6 +35,8 @@ import Testing
 
     @Test(arguments: [
         "Quantity\np2,1.5", "Rarity\np2,Uncomon", "Level\np2,high", "Price\np2,lots", "Price\np2,0.001",
+        "Quantity\np2,0", "Quantity\np2,1000", "Quantity\np2,-1", "Level\np2,31", "Level\np2,-1", "Price\np2,-1",
+        "Price\np2,90000000000000000",
         "Bought After\np2,somewhere", "Added\np2,yesterday"
     ])
     func aPurchaseThatCannotBeReadWaits(text: String) throws {
@@ -66,10 +68,51 @@ import Testing
 
     @Test(arguments: [
         "XP\n1234#1,four", "Scenario\n1234#1,the fair", "Played On\n1234#1,2/4/2026", "Levels\n1234#1,4 to 1",
-        "Gold\n1234#1,lots", "Added\n1234#1,yesterday"
+        "Gold\n1234#1,lots", "Gold\n1234#1,-4", "Gold\n1234#1,100000001", "Added\n1234#1,yesterday",
+        "XP\n1234#1,-1", "XP\n1234#1,1000"
     ])
     func aSheetThatCannotBeReadWaits(text: String) throws {
         #expect(try sheet("Session ID," + text).restored(over: reading, in: .gold) == nil)
+    }
+
+    /// What is worked out from it must not overflow, as that would end the app.
+    @Test func theMostAFileMayBringStillAddsUp() throws {
+        let text = "Purchase ID,Price,Quantity\np2,100000000,999\n"
+        let most = try #require(try purchase(text).restored(over: potion, in: .gold))
+        #expect(!most.cost.multipliedReportingOverflow(by: 1000).overflow)
+    }
+
+    @Test(arguments: ["Gold", "Earned Income"], ["-1", "100000001", "99999999999999999999999999999999"])
+    func anAmountNobodyMeansLeavesTheSessionAlone(heading: String, amount: String) throws {
+        let table = try CSVTable(data: Data("Session ID,\(heading)\n1234#1,\(amount)\n".utf8))
+        let row = try #require(SessionsFile.rows(in: table).first)
+        #expect((heading == "Gold" ? row.gold : row.earnedIncome) == .unreadable(amount))
+    }
+
+    @Test func aLevelOrAnXPNobodyHasIsNotRead() throws {
+        let sessions = try CSVTable(data: Data("Session ID,Pregen Level,XP\n1234#1,31,1000\n1234#2,0,-1\n".utf8))
+        let rows = SessionsFile.rows(in: sessions)
+        #expect(rows.map(\.pregenLevel) == [.unreadable("31"), .unreadable("0")])
+        #expect(rows.map(\.xp) == [.unreadable("1000"), .unreadable("-1")])
+        let characters = try CSVTable(data: Data("Character,Starting Level,Starting Gold\n2001,0,-5\n".utf8))
+        let row = try #require(CharactersFile.rows(in: characters).first)
+        #expect(row.startingLevel == .unreadable("0"))
+        #expect(row.startingGold == .unreadable("-5"))
+    }
+
+    /// Any text of a stranger's file, such as an ID, is in the next backup.
+    @Test func anImportedIDIsNeverWrittenAsAFormula() throws {
+        let formula = "=HYPERLINK(\"https://example.com\")"
+        var settings = RecordFixture.settings
+        for id in settings.keys {
+            for key in settings[id]?.wealth.purchases.keys.sorted() ?? [] {
+                settings[id]?.wealth.purchases[key]?.itemID = formula
+            }
+        }
+        let data = PurchasesFile.data(of: RecordFixture.roster(settings).characters)
+        let text = try #require(String(data: data, encoding: .utf8))
+        #expect(text.contains("'=HYPERLINK"))
+        #expect(text.replacingOccurrences(of: "'=HYPERLINK", with: "").contains("=HYPERLINK") == false)
     }
 
     /// The app makes a path of both names, and moves or deletes the file there.

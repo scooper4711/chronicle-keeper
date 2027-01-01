@@ -259,7 +259,10 @@ the archive. Nothing in the app uses them yet.
   with its mark, without which Excel misreads names.
 - **What could mean two things is never guessed.** "2/4/2026" and "1,234" are settled by the other cells of the file,
   or asked about once. What can't be read keeps its text for the preview.
-- **A name or a note that a spreadsheet would run as a formula** gets an apostrophe in front, which comes off again.
+- **Any text that a spreadsheet would run as a formula** gets an apostrophe in front, which comes off again. That holds
+  for the IDs too, as they can come from a file somebody else made.
+- **A number the app's own fields wouldn't take** can't be read: a quantity outside 1 to 999, a level above 30, XP
+  above 999, and an amount of money below zero or above 100,000,000 gold pieces or credits.
 - **Chronicle From** says how the app came by a Chronicle's number: typed, sheet or counted. A counted one is never
   read as a known one. An unknown word is named, and its number isn't taken.
 - **XP and Track** hold only what the player corrected. Written out for every session, a restore would turn each worked

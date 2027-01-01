@@ -111,16 +111,18 @@ struct CellParser {
         text(heading, in: line).map { BackupFolder.isSafe($0, parts: parts) ? $0 : nil }
     }
 
-    func number(_ heading: String, in line: CSVTable.Line) -> Cell<Decimal> {
-        cell(heading, in: line) { number(in: $0, shown: $0) }
+    func number(_ heading: String, in line: CSVTable.Line, within limits: ClosedRange<Decimal>) -> Cell<Decimal> {
+        cell(heading, in: line) { number(in: $0, shown: $0, within: limits) }
     }
 
-    func whole(_ heading: String, in line: CSVTable.Line) -> Cell<Int> {
-        number(heading, in: line).map { Int("\($0)") }
+    func whole(_ heading: String, in line: CSVTable.Line, within limits: ClosedRange<Int>) -> Cell<Int> {
+        number(heading, in: line, within: Decimal(limits.lowerBound)...Decimal(limits.upperBound)).map { Int("\($0)") }
     }
 
     func amount(_ heading: String, in line: CSVTable.Line) -> Cell<Amount> {
-        cell(heading, in: line) { number(in: Self.withoutUnit($0), shown: $0).map(Amount.init(units:)) }
+        cell(heading, in: line) { text in
+            number(in: Self.withoutUnit(text), shown: text, within: Limits.amount).map(Amount.init(units:))
+        }
     }
 
     func day(_ heading: String, in line: CSVTable.Line) -> Cell<CalendarDay> {
@@ -165,6 +167,12 @@ struct CellParser {
             guard let dayOrder else { return .ambiguous(text) }
             return DayText.day(in: text, order: dayOrder).map { .value($0) } ?? .unreadable(text)
         }
+    }
+
+    /// A number outside the limits is as unreadable as a word, and keeps the text the file has for it.
+    private func number(in text: String, shown: String, within limits: ClosedRange<Decimal>) -> Cell<Decimal> {
+        let number = number(in: text, shown: shown)
+        return number.value.map(limits.contains) ?? true ? number : .unreadable(shown)
     }
 
     private func number(in text: String, shown: String) -> Cell<Decimal> {
