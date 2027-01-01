@@ -36,6 +36,9 @@ struct ChronicleNumberField: View {
         TextField("Chronicle Number", text: $text, prompt: prompt)
             .labelsHidden()
             .monospacedDigit()
+            // Before the painted field: after it, its picture has the name as well.
+            .accessibilityLabel("Chronicle number")
+            .accessibilityIdentifier("chronicle-number")
             .modifier(SkinnedField())
             .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 120)
             .focused($isFocused)
@@ -52,8 +55,6 @@ struct ChronicleNumberField: View {
             .onChange(of: progress.knownNumber) { _, _ in if !isFocused { show() } }
             .onAppear(perform: show)
             .onDisappear(perform: save)
-            .accessibilityLabel("Chronicle number")
-            .accessibilityIdentifier("chronicle-number")
     }
 
     /// The counted number. The system's gray is lost on a painted field.

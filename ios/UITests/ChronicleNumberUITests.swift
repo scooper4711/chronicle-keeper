@@ -14,7 +14,7 @@ final class ChronicleNumberUITests: DemoAppTestCase {
         saveScreenshots("chronicle-number-list")
         row.tap()
 
-        let field = element("chronicle-number")
+        let field = app.textFields["chronicle-number"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
         let counted = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Counted by the app.'")).firstMatch
         XCTAssertTrue(counted.exists, app.debugDescription)
