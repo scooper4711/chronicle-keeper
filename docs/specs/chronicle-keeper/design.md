@@ -188,7 +188,8 @@ session's gold (`SheetTransfer`). An older version on another device carries it 
 but doesn't move it when it moves a session's data, so income can stay under the old key until that device updates.
 The pregen marks (`pregenLevels`) and the choice to apply a credit at once or hold it (`creditTimings`, R2.13)
 are such maps too. `creditTimings` holds each `CreditTiming` as its raw text, so a value a later version adds is
-kept, and read as no choice. 1.4.0 keeps the whole field as an unknown one: its choices survive a rewrite there and
+kept, and read as no choice. `chronicleNumbers` holds only the numbers the player typed (R2.15): a counted one would
+be wrong as soon as an older session is reported late. Versions since 1.2.0 keep it as an unknown field. 1.4.0 keeps the whole field as an unknown one: its choices survive a rewrite there and
 a merge after it. What released versions saved (the settings, the
 ledger, the account, the sync state and the iCloud record's JSON) is in `Tests/SavedFormats/<version>/`, each file
 written by that version's own code, and `SavedFormatTests` reads each with today's code. It also checks that today's

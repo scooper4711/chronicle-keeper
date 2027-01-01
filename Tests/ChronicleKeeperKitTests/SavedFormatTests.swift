@@ -15,7 +15,8 @@ import Testing
 /// - 1.4.0 has the account, whose format changed after 1.2.0, and a ledger with settings that are all defaults.
 /// - 1.5.0-649 is what build 649 of 1.5.0 wrote, which the public beta's testers have: an account without the levels
 ///   learned from Warhorn (#202).
-/// - 1.5.0 speaks for the versions after it too, until the format changes.
+/// - 1.5.0 has a ledger without Chronicle numbers (#308).
+/// - 1.6.0 speaks for the versions after it too, until the format changes.
 ///
 /// A file in the folder of a released version is never written again, and a new one comes only from that version's
 /// own tag. A format change after a release fails for want of a folder for the version in `VERSION`, and
@@ -84,6 +85,11 @@ struct SavedFormatTests {
 
     @Test func aLedgerFrom150KeepsItsChoice() throws {
         #expect(try Self.settings(from: "1.5.0").wealth.creditTiming(of: "9005#5") == .atOnce)
+    }
+
+    @Test func aLedgerFrom160KeepsItsChronicleNumber() throws {
+        #expect(try Self.settings(from: "1.5.0").wealth.chronicleNumbers.isEmpty)
+        #expect(try Self.settings(from: "1.6.0").wealth.chronicleNumbers == ["9002#2": 7])
     }
 
     /// "At once" was only ever offered at 1st level. Should the session now be reckoned above it, the stored choice

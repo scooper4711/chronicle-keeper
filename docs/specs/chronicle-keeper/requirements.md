@@ -202,7 +202,8 @@ adventures played, faction reputation, XP and level.
     day, sessions of adventures for lower levels count first, and paizo.com's order decides the rest. A level only
     rises during a day, so no order holds back fewer sessions: one played in range before a level-up at a
     convention isn't shown as held because it was reported after (#54). A day's held sessions apply in that order
-    too, so of a batch the lower adventure's cap (R2.7) is met first.
+    too, so of a batch the lower adventure's cap (R2.7) is met first. A Chronicle number the player typed beats both
+    within the day (R2.15).
 - **R2.7** A held session, once applied, is capped so it can't carry the character's level past that specific
   adventure's own highest level: "a character's level cannot exceed the level of any Chronicle applied to them,
   [so] any out-of-level Chronicles applied are lost." The lost portion, if any, is shown. A held session the
@@ -348,6 +349,16 @@ adventures played, faction reputation, XP and level.
   - It names Played As only where a listed session's page has it: not for GM credit, nor where no pregen fits (R2.13).
   - A new install gets none, nor does someone who was signed out at launch, whose saved account is gone, nor the
     demo account, except for its UI test (`-showsLevelNotice`).
+- **R2.15** Every Chronicle of a character has a number (#308). The app counts them oldest first, played and GM
+  sessions together; a repeat without a Replay (R2.12) earned no Chronicle and has none. On the session's page the
+  player can type the number on their Chronicle, from 1 to 999: it stands as typed, also for a repeat, and the count
+  goes on from the highest number so far, leaving out every typed one. Emptying the field goes back to counting.
+  - Typed numbers decide which of one day's sessions counts first, ahead of the adventures' levels and paizo.com's
+    order (R2.6). They never beat a date. A session without a typed number keeps its place, and equal numbers keep
+    the order the app gives. Where only the numbers put a session behind another, its page says so.
+  - Two Chronicles can have one number: both keep it, and each page names the other.
+  - The adventures table has a column for it. Where there is no room for columns, the line under the title starts
+    with it: "Chronicle 7 · GM credit".
 
 ## 3. Using the record
 

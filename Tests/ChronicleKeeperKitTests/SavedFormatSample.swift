@@ -48,7 +48,8 @@ enum SavedFormatSample {
         return ledger
     }
 
-    /// 1.4.0's ledger, plus what 1.5.0 added: income, a pregen mark and a choice of when a credit applies.
+    /// 1.4.0's ledger, plus what 1.5.0 added: income, a pregen mark and a choice of when a credit applies,
+    /// and what 1.6.0 added: a Chronicle number.
     private static var wealth: CharacterWealth {
         var wealth = CharacterWealth(startingFunds: 15 * gold, earned: ["9001#1": 14 * gold, "9002#2": 20 * gold])
         var sword = Purchase(id: "sword", name: "Longsword", unitPrice: 1 * gold, boughtAfter: "", addedAt: saved)
@@ -60,6 +61,7 @@ enum SavedFormatSample {
         wealth.earnedIncome["9002#2"] = 3 * gold
         wealth.pregenLevels["9004#4"] = 3
         wealth.setCreditTiming(.atOnce, of: "9005#5")
+        wealth.chronicleNumbers["9002#2"] = 7
         return wealth
     }
 

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - About links to the privacy policy, and so does the Help menu on the Mac
+- Every adventure shows its Chronicle number. The app counts them, and an adventure's page lets you type the number on
+  your Chronicle; the count goes on from there. When you played more than once in a day, the numbers you typed decide
+  which adventure counts first, which can change a character's level
 
 ### Changed
 - Who Can Play… is larger on the iPad, so more adventures and characters fit

@@ -90,7 +90,7 @@ struct AdventuresTable: View {
         }
     }
 
-    /// Where the five columns don't fit, each session gets two lines instead: on an iPhone, and on an iPad or in a
+    /// Where the six columns don't fit, each session gets two lines instead: on an iPhone, and on an iPad or in a
     /// window with little room (#191).
     private var isCompact: Bool { rows != .columns }
 
@@ -113,7 +113,8 @@ struct AdventuresTable: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(sessions) { progress in
                 Divider()
-                let cells = AdventureCells(progress: progress, record: record, store: store)
+                let cells = AdventureCells(
+                    progress: progress, record: record, store: store, showsNumberUnderTitle: true)
                 if rows == .stacked { StackedAdventureRow(cells: cells) } else { CompactAdventureRow(cells: cells) }
             }
         }
@@ -122,6 +123,7 @@ struct AdventuresTable: View {
     private var header: some View {
         GridRow {
             Text("Date")
+            Text("No.").help("The number of the Chronicle").accessibilityLabel("Chronicle number")
             Text("Lv").help("The character's level when they played it")
             Text("Adventure")
             Text("Track")
@@ -140,6 +142,7 @@ struct AdventureRow: View {
     var body: some View {
         GridRow {
             cells.date
+            cells.number
             cells.level
             VStack(alignment: .leading, spacing: 2) {
                 cells.title

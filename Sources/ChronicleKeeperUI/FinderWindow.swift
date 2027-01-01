@@ -82,7 +82,7 @@ struct TakesCharacterPicks: ViewModifier {
 private struct WindowReader: NSViewRepresentable {
     @Binding var window: NSWindow?
 
-    func makeNSView(context: Context) -> ReaderView {
+    func makeNSView(context _: Context) -> ReaderView {
         ReaderView { window = $0 }
     }
 
@@ -97,7 +97,7 @@ private struct WindowReader: NSViewRepresentable {
         }
 
         @available(*, unavailable)
-        required init?(coder: NSCoder) { fatalError("made in code only") }
+        required init?(coder _: NSCoder) { fatalError("made in code only") }
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()

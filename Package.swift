@@ -25,10 +25,12 @@ let package = Package(
         // The fields of a saved object that this version doesn't know, kept so that saving it again loses nothing. It
         // uses nothing.
         .target(name: "KeptFields"),
+        // Counting a character's Chronicles and settling a day's order by their numbers (#308). It uses nothing.
+        .target(name: "ChronicleNumbers"),
         .target(
             name: "ChronicleKeeperKit",
             dependencies: [
-                "KeptFields", "PublishedAdventures",
+                "ChronicleNumbers", "KeptFields", "PublishedAdventures",
                 .product(name: "SwiftSoup", package: "SwiftSoup"),
                 .product(name: "OrganizedPlay", package: "tabletop-kit"),
                 .product(name: "PictureText", package: "tabletop-kit"),
@@ -64,7 +66,7 @@ let package = Package(
             name: "ChronicleKeeperUI",
             dependencies: [
                 "ChronicleKeeperKit", "ChronicleKeeperLedgerUI", "ChronicleKeeperSkinUI", "ChronicleKeeperDemo",
-                "CharacterPicks", "LevelNotice",
+                "CharacterPicks", "ChronicleNumbers", "LevelNotice",
                 .product(name: "AppNotices", package: "tabletop-kit"),
                 .product(name: "DocumentCapture", package: "tabletop-kit"),
                 .product(name: "TablesideAccounts", package: "tabletop-kit"),
@@ -102,6 +104,7 @@ let package = Package(
                 "PublishedAdventures",
                 "LevelNotice",
                 "CharacterPicks",
+                "ChronicleNumbers",
                 "KeptFields",
                 // Only for AppSkinCatalog, which decides which painted skins there are. The Kit knows nothing of it.
                 "ChronicleKeeperSkinUI",
