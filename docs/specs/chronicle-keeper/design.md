@@ -609,7 +609,9 @@ A `NavigationSplitView`: campaigns, then characters (portrait, level, XP bar), t
 reputation grid, adventures table with a track override menu, boons, settings). The sidebar's order and filters (R3.10) are
 `CharacterRoster.sections(sortedBy:filter:)` in the Kit, with `CharacterSort` and `CharacterFilter`, so they are
 unit-tested; the sidebar keeps the choices in the user defaults (`characters.sort`, `characters.hiddenGames`,
-`characters.levels.lowest` and `.highest`, through `CharacterListChoices`) and shows them in `CharacterListMenu`. Each faction's tile in the grid
+`characters.levels.lowest` and `.highest`, through `CharacterListChoices`) and shows them in `CharacterListMenu`. The
+menu in it is drawn again only when one of its own values changes, since an iPhone closes an open submenu when its menu
+is drawn again. Each faction's tile in the grid
 (`ReputationTile`) has its status under its name, and says in its help tag how far the next one is (R2.10). The table's title cell carries a
 small gray caption, "Scenario · 4 XP (4 lost) · 2 Rep" (`SessionCaption`), instead of kind, XP and reputation columns.
 Adventures, Gold/Credits & Purchases, Boons and Your Notes and Corrections each fold away under their title

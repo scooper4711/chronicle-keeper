@@ -10,8 +10,12 @@ final class CharacterListUITests: DemoAppTestCase {
 
         choose("Pathfinder Society (2nd Edition)")
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].waitForNonExistence(timeout: 5), app.debugDescription)
+        // Under the last character: on a small iPhone that is below the screen.
+        let showAll = app.buttons["Show All Characters"].firstMatch
+        scrollClearOfTheSearchField(showAll)
         XCTAssertTrue(app.staticTexts["Some characters are hidden."].exists, app.debugDescription)
-        app.buttons["Show All Characters"].firstMatch.tap()
+        showAll.tap()
+        for _ in 0..<5 where !app.staticTexts["Valeria Stonebrook"].exists { app.swipeDown(velocity: .slow) }
         XCTAssertTrue(app.staticTexts["Valeria Stonebrook"].waitForExistence(timeout: 5), app.debugDescription)
 
         // Morrow is the demo's only character above level 1 (her GM credit applied at once, R2.13); none is level 3.
