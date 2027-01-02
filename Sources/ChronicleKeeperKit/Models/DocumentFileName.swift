@@ -13,6 +13,14 @@ public enum DocumentFileName {
         return cleaned.isEmpty ? "File" : String(cleaned.prefix(longest))
     }
 
+    /// Whether a name that was stored, synced or read from a file is a plain name below its folder, `parts` deep: the
+    /// app makes a path of it, and moves or deletes what is there.
+    public static func isPlain(_ name: String, parts: Int = 1) -> Bool {
+        let names = name.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        return names.count == parts && names.allSatisfy { of($0) == $0 }
+            && !name.unicodeScalars.contains { $0 == "\\" || $0.properties.generalCategory == .control }
+    }
+
     /// `of(name)` for a file whose extension says what it is, unless cleaning or cutting would lose that extension
     /// (a name past 120 characters, " .pdf", "sheet.pdf/", #137): then the cleaned stem, cut so the extension
     /// fits, and the extension. A name `of` keeps whole is unchanged, so a file already saved keeps its name.

@@ -288,8 +288,9 @@ The files beside the tables lie as in the app's own folders:
 | `Portraits/<name>.png` | Portrait in `characters.csv` |
 | `Boons/<character's name>/<boon>.pdf` | a boon |
 
-File and Portrait are read only when they are plain names below their folder, since the app moves or deletes what they
-name.
+File and Portrait are read only when they are plain names below their folder (`DocumentFileName.isPlain`), since the
+app moves or deletes what they name. `ChronicleLibrary.pendingURL` and `PortraitStore.url(forFileName:)` ask the same
+of every stored name.
 
 `Tests/RecordFileSamples` has samples that Chronicle Keeper for Android reads too.
 

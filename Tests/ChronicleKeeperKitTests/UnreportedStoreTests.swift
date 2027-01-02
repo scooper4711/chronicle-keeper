@@ -91,7 +91,7 @@ struct UnreportedStoreTests: UnreportedStoreTesting {
         let place = library.fileURL(characterNumber: valeria, session: reported)
         #expect(store.chronicleFiles == [reported.id: place])
         #expect(try Data(contentsOf: place) == pdf)
-        #expect(!library.hasFile(at: library.pendingURL("123456-2001/a")))
+        #expect(!library.hasFile(at: try #require(library.pendingURL("123456-2001/a"))))
     }
 
     /// Gold the user typed for the reported session, and a correction made to it, are the session's own.
@@ -145,7 +145,7 @@ struct UnreportedStoreTests: UnreportedStoreTesting {
     @Test func aSheetWhosePDFIsOnlyInICloudIsFiledAtOnceAndItsPDFFollows() async throws {
         let account = AccountBox()
         let library = library(isInICloud: true)
-        let pending = library.pendingURL("123456-2001/a")
+        let pending = try #require(library.pendingURL("123456-2001/a"))
         try library.save(Data(), to: ChronicleLibrary.placeholder(of: pending))
         let store = await store(account, library: library)
         store.keep(UnreportedFactory.reading(), for: UnreportedFactory.newSheet(), characterNumber: valeria)

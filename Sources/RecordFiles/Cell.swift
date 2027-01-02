@@ -106,7 +106,7 @@ struct CellParser {
 
     /// A file's name below one of the backup's folders, with as many parts as such a name has.
     func fileName(_ heading: String, in line: CSVTable.Line, parts: Int) -> Cell<String> {
-        text(heading, in: line).map { BackupFolder.isSafe($0, parts: parts) ? $0 : nil }
+        text(heading, in: line).map { DocumentFileName.isPlain($0, parts: parts) ? $0 : nil }
     }
 
     func number(_ heading: String, in line: CSVTable.Line, within limits: ClosedRange<Decimal>) -> Cell<Decimal> {
