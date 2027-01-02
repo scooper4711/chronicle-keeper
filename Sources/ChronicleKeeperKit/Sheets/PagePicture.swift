@@ -21,9 +21,9 @@ public struct PagePicture: Equatable, Sendable {
     }
 
     /// Smaller than asked for where the picture would be too large, such as of a very long page; nil when `page` isn't
-    /// the size of one.
+    /// the size of one, or `wanted` isn't above zero.
     public init?(of page: CGSize, scale wanted: CGFloat) {
-        guard Self.isPage(page) else { return nil }
+        guard Self.isPage(page), wanted > 0 else { return nil }
         scale = min(
             wanted, Self.longestSide / max(page.width, page.height),
             (Self.mostPixels / (page.width * page.height)).squareRoot())

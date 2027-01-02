@@ -1,7 +1,6 @@
 import ChronicleKeeperAccount
 import ChronicleKeeperKit
 import ChronicleKeeperSkinUI
-import PDFKit
 import QuickLook
 import SwiftUI
 
@@ -51,10 +50,19 @@ struct ChronicleSheetSection: View {
 /// The sheet's pages, drawn full width; a tap opens the sheet itself, to zoom, mark up or print. A sheet attached
 /// on another device is brought down from iCloud first.
 struct ChroniclePages: View {
+    private enum Shown {
+        case loading
+        /// iCloud is bringing the sheet down to this device.
+        case downloading
+        /// iCloud didn't bring the sheet down in time.
+        case notOnDevice
+        case drawn(SheetDrawing)
+    }
+
     let file: URL
     let library: ChronicleLibrary?
     let open: () -> Void
-    @State private var sheet = ChroniclePageImages.Sheet.loading
+    @State private var sheet = Shown.loading
     /// Counts the user's "Try Again"s, each of which starts the download and the drawing over.
     @State private var attempt = 0
 
@@ -71,15 +79,15 @@ struct ChroniclePages: View {
                     + "iCloud.")
                     .quiet().fixedSize(horizontal: false, vertical: true)
                 Button("Try Again") { attempt += 1 }
-            case .unreadable:
+            case .drawn(.unreadable):
                 Text("The sheet can't be shown here.").quiet()
                 Button("Open the Sheet", action: open)
-            case .noPageSize:
+            case .drawn(.noPageSize):
                 Text("The sheet can't be shown here, because its page has no proper size. The file is kept as it is: "
                     + "try to open it in another app, or attach another copy.")
                     .quiet().fixedSize(horizontal: false, vertical: true)
                 Button("Open the Sheet", action: open)
-            case .pages(let pages, let pageCount):
+            case .drawn(.pages(let pages, let pageCount)):
                 Button(action: open) { stack(of: pages) }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Chronicle sheet")
@@ -103,7 +111,9 @@ struct ChroniclePages: View {
                 return
             }
         }
-        sheet = await ChroniclePageImages.sheet(at: file)
+        // Away from the main actor, as drawing takes a while.
+        let file = file
+        sheet = .drawn(await Task.detached(priority: .userInitiated) { SheetDrawing(of: file) }.value)
     }
 
     private func stack(of pages: [CGImage]) -> some View {
@@ -115,39 +125,5 @@ struct ChroniclePages: View {
                     .overlay { Rectangle().stroke(.quaternary) }
             }
         }
-    }
-}
-
-/// Draws a chronicle PDF's first pages as pictures, away from the main actor.
-enum ChroniclePageImages {
-    enum Sheet: Sendable {
-        case loading
-        /// iCloud is bringing the sheet down to this device.
-        case downloading
-        /// iCloud didn't bring the sheet down in time.
-        case notOnDevice
-        /// On this device, but not a PDF that can be drawn.
-        case unreadable
-        /// A PDF whose page has no size that could be drawn.
-        case noPageSize
-        case pages([CGImage], pageCount: Int)
-    }
-
-    /// A chronicle sheet is one page; a longer PDF shows its start.
-    private static let pageLimit = 3
-    /// Sharp at full width on an iPad and in a Mac window.
-    private static let pixelWidth: CGFloat = 1600
-
-    static func sheet(at file: URL) async -> Sheet {
-        await Task.detached(priority: .userInitiated) { render(file) }.value
-    }
-
-    private static func render(_ file: URL) -> Sheet {
-        guard let document = PDFDocument(url: file), document.pageCount > 0 else { return .unreadable }
-        let pages = (0..<min(document.pageCount, pageLimit)).compactMap { index in
-            document.page(at: index).flatMap { SheetPage.image(of: $0, width: pixelWidth) }
-        }
-        guard pages.isEmpty else { return .pages(pages, pageCount: document.pageCount) }
-        return document.page(at: 0).map(SheetPage.hasPageSize) ?? true ? .unreadable : .noPageSize
     }
 }

@@ -54,7 +54,7 @@ public enum SheetPage {
         return withExtendedLifetime(document) { hasPageSize(page) }
     }
 
-    public static func hasPageSize(_ page: PDFPage) -> Bool { PagePicture.isPage(shownSize(of: page)) }
+    static func hasPageSize(_ page: PDFPage) -> Bool { PagePicture.isPage(shownSize(of: page)) }
 
     /// The page's size in points, the way up it is shown.
     private static func shownSize(of page: PDFPage) -> CGSize {

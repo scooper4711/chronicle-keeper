@@ -7,14 +7,16 @@ import Testing
 
 /// A PDF from outside can give its page any size at all, and no picture of it may end the app.
 struct PagePictureTests {
-    /// A one-page PDF with a media box written exactly as given.
-    private static func pdf(mediaBox: String) -> Data {
+    /// A PDF with one page for each media box, written exactly as given.
+    private static func pdf(mediaBox: String...) -> Data {
         let content = "0 0 5 5 re f"
+        let kids = mediaBox.indices.map { "\($0 + 4) 0 R" }.joined(separator: " ")
         let objects = [
-            "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            "<< /Type /Page /Parent 2 0 R /MediaBox [\(mediaBox)] /Contents 4 0 R /Resources << >> >>",
+            "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [\(kids)] /Count \(mediaBox.count) >>",
             "<< /Length \(content.utf8.count) >>\nstream\n\(content)\nendstream"
-        ]
+        ] + mediaBox.map {
+            "<< /Type /Page /Parent 2 0 R /MediaBox [\($0)] /Contents 3 0 R /Resources << >> >>"
+        }
         var text = "%PDF-1.4\n"
         var offsets: [String] = []
         for (index, object) in objects.enumerated() {
@@ -66,6 +68,46 @@ struct PagePictureTests {
     func whatIsNoSizeGivesNone(size: CGSize) {
         #expect(PagePicture(of: size, width: 800) == nil)
         #expect(PagePicture(of: size, scale: 2) == nil)
+    }
+
+    @Test(arguments: [0, -2, CGFloat.nan, -CGFloat.infinity])
+    func aScaleThatIsNoneGivesNone(scale: CGFloat) {
+        #expect(PagePicture(of: CGSize(width: 612, height: 792), scale: scale) == nil)
+        #expect(PagePicture(of: CGSize(width: 612, height: 792), width: scale) == nil)
+    }
+
+    private static func drawing(of pdf: Data) throws -> SheetDrawing {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).pdf")
+        try pdf.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        return SheetDrawing(of: file)
+    }
+
+    /// What the player is told about a sheet depends on these.
+    @Test func aDrawingSaysWhyThereIsNone() throws {
+        guard case .noPageSize = try Self.drawing(of: Self.pdf(mediaBox: "0 0 0 0")) else {
+            Issue.record("a page without a size")
+            return
+        }
+        guard case .unreadable = try Self.drawing(of: Data("not a PDF".utf8)) else {
+            Issue.record("no PDF")
+            return
+        }
+    }
+
+    @Test func thePagesThatCanBeDrawnAreShown() throws {
+        let letter = "0 0 612 792"
+        guard case .pages(let pages, let count) = try Self.drawing(of: Self.pdf(mediaBox: "0 0 0 0", letter)) else {
+            Issue.record("a second page that can be drawn")
+            return
+        }
+        #expect(pages.count == 1 && count == 2)
+        guard case .pages(let start, let all) = try Self.drawing(
+            of: Self.pdf(mediaBox: letter, letter, letter, letter)) else {
+            Issue.record("a long PDF")
+            return
+        }
+        #expect(start.count == SheetDrawing.pageLimit && all == 4)
     }
 
     /// The card is found at the same place in a picture that is smaller than asked for.

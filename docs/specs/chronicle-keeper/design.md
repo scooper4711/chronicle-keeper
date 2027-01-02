@@ -388,9 +388,10 @@ attached. `SessionSheet` is what these views share: the session, its character a
 
 - **The size of a page's picture** comes from `PagePicture` alone, as a PDF can give its page any size. It takes the
   media box, which is also what is drawn. A side under 1 point or over 1,000,000 isn't a page's, and there is no
-  picture. A page that would need more than 10,000 pixels a side or 25 million in all gets a smaller one. `SheetPage`
-  and `OrganizedPlayCardTrimmer` both ask it. Where a sheet can't be drawn, the session's page and the reading view say
-  so in words; the file stays as it is, and its values can still be typed in.
+  picture. A page that would need more than 10,000 pixels a side or 25 million in all gets a smaller one.
+  That is about 100 MB of memory at most, and a session's page draws three pages at most. `SheetPage` and
+  `OrganizedPlayCardTrimmer` both ask it. A session's page says in words when no page can be drawn (`SheetDrawing`), the
+  reading view when the first page has no size. The file stays as it is, and its values can still be typed in.
 - The page is `SheetPageView`, PDFKit's own `PDFView` wrapped for SwiftUI, so zooming is the same on the Mac, the
   iPad and the iPhone. The outlines around the values read are annotations on the copy shown; the PDF that is kept
   is the user's file as it came, turned if they turned it.
