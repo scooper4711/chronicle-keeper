@@ -106,10 +106,25 @@ struct PurchaseImport {
             filled.accessLink = link
             headings.append(Heading.accessID.rawValue)
         }
+        draft.notes += differences(of: draft, from: purchase).map { .keeps(heading: $0.rawValue) }
         // What the line would have brought as a new purchase doesn't matter.
         draft.notes.removeAll { [.listPrice, .notInList, .noLevelOrRarity].contains($0) }
         report(draft.line, of: character, as: headings.isEmpty ? .isThere : .fills(headings), draft: draft)
         return headings.isEmpty ? nil : filled
+    }
+
+    /// Where the line says something else than the purchase its ID names. An empty cell says nothing.
+    private func differences(of draft: PurchaseDraft, from purchase: Purchase) -> [PurchasesFile.Heading] {
+        let (row, line) = (draft.line.row, draft.purchase)
+        let differs: [(PurchasesFile.Heading, Bool)] = [
+            (.item, PlainText.ofItem(line.name) != PlainText.ofItem(purchase.name)),
+            (.price, row.price.value != nil && line.unitPrice != purchase.unitPrice),
+            (.quantity, row.quantity.value != nil && line.quantity != purchase.quantity),
+            (.boughtAfter, row.boughtAfter.value != nil && line.boughtAfter != purchase.boughtAfter),
+            (.level, row.level.value != nil && line.level != purchase.level),
+            (.rarity, row.rarity.value != nil && line.rarity != purchase.rarity)
+        ]
+        return differs.filter(\.1).map(\.0)
     }
 
     private mutating func report(

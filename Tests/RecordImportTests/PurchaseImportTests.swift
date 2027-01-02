@@ -65,6 +65,22 @@ import Testing
         ])
     }
 
+    @Test func aPurchaseFoundByItsIDKeepsItsValuesAndThePreviewNamesThem() {
+        var trip = trip
+        trip.record.settings[ImportFixture.valeria]?.wealth.add(
+            Purchase(id: "typed", name: "Odd Trinket", level: 2, unitPrice: 400, quantity: 2))
+        let before = trip.wealth()
+        let headings = "Character,Item,Price,Quantity,Bought After,Level,Rarity,Purchase ID"
+        let preview = trip.write(purchases("2001,Odd Bauble,5,3,#6-05,4,Rare,typed", headings: headings))
+        #expect(preview.outcomes == [.isThere])
+        #expect(preview.line(2)?.notes == ["Item", "Price", "Quantity", "Bought After", "Level", "Rarity"]
+            .map { .keeps(heading: $0) })
+        #expect(trip.wealth() == before)
+        // An empty cell says nothing, and so does the same value.
+        let same = trip.preview(purchases("2001,odd  trinket,4,,,,,typed", headings: headings))
+        #expect(same.outcomes == [.isThere] && same.line(2)?.notes == [])
+    }
+
     @Test func equalLinesAddOnlyWhatIsMissing() {
         var trip = trip
         trip.record.settings[ImportFixture.valeria]?.wealth.add(

@@ -335,7 +335,8 @@ uses it yet.
 - **Purchases:** first the Purchase ID, then the line's own ID. What came from the line before is left alone, whatever
   the player made of it since. Then the same item, price, quantity and place: of k equal lines and m equal purchases, k
   minus m are new. The same item, price and quantity after another adventure is asked about. A purchase that is found
-  gets the sale and the access it lacks.
+  gets the sale and the access it lacks. Everything else stays as the app has it, and the preview names each value the
+  file has differently.
 - **Places:** a scenario is its first play, and for a sale the first that isn't before the purchase. A day is the last
   adventure up to it. A repeat without a Replay takes nothing. A Chronicle's number that somebody knows is taken; one
   that the app only counted is confirmed once for each character, with the session it means. When it comes to mean
