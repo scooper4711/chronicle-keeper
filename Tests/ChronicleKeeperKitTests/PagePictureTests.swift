@@ -37,7 +37,7 @@ struct PagePictureTests {
         let pdf = Self.pdf(mediaBox: mediaBox)
         #expect(SheetPage.image(of: pdf) == nil)
         #expect(OrganizedPlayCardTrimmer.trim(pdf) == pdf)
-        #expect(!SheetPage.hasPageSize(pdf))
+        #expect(!SheetPage.hasPageToShow(pdf))
         #expect(PDFTextLines.lines(of: pdf).isEmpty)
     }
 
@@ -48,7 +48,7 @@ struct PagePictureTests {
         let image = try #require(SheetPage.image(of: pdf))
         #expect(image.width >= 1 && image.height >= 1)
         #expect(max(image.width, image.height) <= 10_000 && image.width * image.height <= 25_010_000)
-        #expect(SheetPage.hasPageSize(pdf))
+        #expect(SheetPage.hasPageToShow(pdf))
         _ = OrganizedPlayCardTrimmer.trim(pdf)
     }
 
@@ -74,6 +74,15 @@ struct PagePictureTests {
     func aScaleThatIsNoneGivesNone(scale: CGFloat) {
         #expect(PagePicture(of: CGSize(width: 612, height: 792), scale: scale) == nil)
         #expect(PagePicture(of: CGSize(width: 612, height: 792), width: scale) == nil)
+    }
+
+    /// Such a page can be drawn, but PDFKit's view of it is empty.
+    @Test func aPageWithNothingInItsCropBoxCannotBeShown() {
+        let cropped = Self.pdf(mediaBox: "0 0 612 792] /CropBox [0 0 0.0000000000001 792")
+        #expect(SheetPage.image(of: cropped) != nil)
+        #expect(!SheetPage.hasPageToShow(cropped))
+        #expect(SheetPage.hasPageToShow(Self.pdf(mediaBox: "0 0 612 792")))
+        #expect(!SheetPage.hasPageToShow(Data("not a PDF".utf8)))
     }
 
     private static func drawing(of pdf: Data) throws -> SheetDrawing {

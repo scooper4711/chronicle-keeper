@@ -48,10 +48,13 @@ public enum SheetPage {
         return context.makeImage()
     }
 
-    /// Whether a PDF's first page has the size of a page, without which there is nothing to show.
-    public static func hasPageSize(_ pdf: Data) -> Bool {
+    /// Whether PDFKit's own view has something to show of a PDF's first page. It shows the crop box, where the
+    /// pictures made here have the media box.
+    public static func hasPageToShow(_ pdf: Data) -> Bool {
         guard let document = PDFDocument(data: pdf), let page = document.page(at: 0) else { return false }
-        return withExtendedLifetime(document) { hasPageSize(page) }
+        return withExtendedLifetime(document) {
+            hasPageSize(page) && PagePicture.isPage(page.bounds(for: .cropBox).size)
+        }
     }
 
     static func hasPageSize(_ page: PDFPage) -> Bool { PagePicture.isPage(shownSize(of: page)) }

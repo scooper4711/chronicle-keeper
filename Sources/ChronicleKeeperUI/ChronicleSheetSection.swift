@@ -83,10 +83,11 @@ struct ChroniclePages: View {
                 Text("The sheet can't be shown here.").quiet()
                 Button("Open the Sheet", action: open)
             case .drawn(.noPageSize):
-                Text("The sheet can't be shown here, because its page has no proper size. The file is kept as it is: "
-                    + "try to open it in another app, or attach another copy.")
+                Text("The sheet can't be shown, because its page has no proper size. The file is kept as it is. Share "
+                    + "it to try another app, or remove it and attach another copy.")
                     .quiet().fixedSize(horizontal: false, vertical: true)
-                Button("Open the Sheet", action: open)
+                // Not "Open the Sheet": the system's preview of such a page is empty.
+                ShareLink("Share the Sheet", item: file)
             case .drawn(.pages(let pages, let pageCount)):
                 Button(action: open) { stack(of: pages) }
                     .buttonStyle(.plain)
@@ -116,6 +117,11 @@ struct ChroniclePages: View {
         sheet = .drawn(await Task.detached(priority: .userInitiated) { SheetDrawing(of: file) }.value)
     }
 
+    /// The page's own shape, but at most 12 times as high as wide: a very narrow page would take screens of scrolling.
+    private static func shape(of page: CGImage) -> CGFloat {
+        max(CGFloat(page.width) / CGFloat(page.height), 1 / 12)
+    }
+
     private func stack(of pages: [CGImage]) -> some View {
         VStack(spacing: 8) {
             ForEach(pages.indices, id: \.self) { index in
@@ -123,6 +129,8 @@ struct ChroniclePages: View {
                     .resizable()
                     .scaledToFit()
                     .overlay { Rectangle().stroke(.quaternary) }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .aspectRatio(Self.shape(of: pages[index]), contentMode: .fit)
             }
         }
     }

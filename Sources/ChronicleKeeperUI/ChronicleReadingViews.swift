@@ -9,13 +9,13 @@ struct SheetCandidate: Identifiable {
     let pdf: Data
     /// Whether it is the sheet the session already has, being read again: its file is saved only when turned.
     let isAttached: Bool
-    /// Whether its first page has the size of a page: one without would leave the screen empty.
-    let hasPageSize: Bool
+    /// Whether its first page can be shown: one without a proper size would leave the screen empty.
+    let isShowable: Bool
 
     init(pdf: Data, isAttached: Bool = false) {
         self.pdf = pdf
         self.isAttached = isAttached
-        hasPageSize = SheetPage.hasPageSize(pdf)
+        isShowable = SheetPage.hasPageToShow(pdf)
     }
 }
 
@@ -82,14 +82,18 @@ struct SheetConfirmation: View {
     // MARK: - The page
 
     @ViewBuilder private var page: some View {
-        if candidate.hasPageSize { shownPage } else { missingPage }
+        if candidate.isShowable {
+            shownPage
+        } else {
+            ViewThatFits(in: .vertical) { missingPage; ScrollView { missingPage } }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 
     private var missingPage: some View {
         Text("This sheet can't be shown: the PDF is damaged, or its page has no proper size. You can type the values "
-            + "in yourself and keep the file, or cancel and attach another copy.")
-            .multilineTextAlignment(.center).padding(24)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            + "in yourself and keep the file, or cancel and use another copy.")
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(24)
     }
 
     private var shownPage: some View {
