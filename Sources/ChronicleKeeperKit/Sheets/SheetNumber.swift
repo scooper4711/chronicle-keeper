@@ -13,20 +13,15 @@ enum SheetNumber {
 
     /// An amount of gold or credits in copper: "220", "+ 220", "11.2 gp", "1,234" or "176.00". Sheets are filled in
     /// by GMs everywhere, so the decimal mark may be a point or a comma: a mark before exactly three digits
-    /// separates thousands, one before one or two digits is the decimal mark. "14 gp 4 sp" isn't one clean number.
+    /// separates thousands, one before one or two digits is the decimal mark. "14 gp 4 sp" isn't one clean number,
+    /// and nobody means more than `Money.largestAmount`.
     static func funds(_ text: String, in currency: Currency) -> Int? {
         let cleaned = withoutUnit(withoutSign(text.lowercased()), of: currency)
-        let unit = currency == .credits ? Money.copperPerCredit : Money.copperPerGold
         if cleaned.wholeMatch(of: /\d{1,3}([.,\u{20}]\d{3})+/) != nil {
-            return Int(cleaned.filter(\.isNumber)).map { $0 * unit }
+            return copper(whole: cleaned.filter(\.isNumber), fraction: "", in: currency)
         }
-        guard let match = cleaned.wholeMatch(of: /(\d+)(?:[.,](\d{1,2}))?/), let whole = Int(match.1) else {
-            return nil
-        }
-        let fraction = match.2.map(String.init) ?? ""
-        let hundredths = (Int(fraction.padding(toLength: 2, withPad: "0", startingAt: 0)) ?? 0)
-        let copperTimesHundred = (whole * 100 + hundredths) * unit
-        return copperTimesHundred.isMultiple(of: 100) ? copperTimesHundred / 100 : nil
+        guard let match = cleaned.wholeMatch(of: /(\d+)(?:[.,](\d{1,2}))?/) else { return nil }
+        return copper(whole: String(match.1), fraction: match.2.map(String.init) ?? "", in: currency)
     }
 
     /// The runs of digits in a line, left to right: "123456• 2001" is 123456 and 2001.
@@ -38,6 +33,15 @@ enum SheetNumber {
     static func eventCode(_ text: String) -> String? {
         let cleaned = text.filter { !" ,.".contains($0) }
         return cleaned.count >= 3 && cleaned.allSatisfy { $0.isASCII && $0.isNumber } ? cleaned : nil
+    }
+
+    /// Compared with the largest amount before anything is worked out from it, as that could overflow.
+    private static func copper(whole: String, fraction: String, in currency: Currency) -> Int? {
+        guard let units = Int(whole), units <= Money.largestAmount else { return nil }
+        let hundredths = Int(fraction.padding(toLength: 2, withPad: "0", startingAt: 0)) ?? 0
+        let copperTimesHundred = (units * 100 + hundredths) * Money.copper(perUnitOf: currency)
+        guard copperTimesHundred.isMultiple(of: 100) else { return nil }
+        return Money.accepted(copperTimesHundred / 100, in: currency)
     }
 
     /// The sheet prints a "+" before the boxes a GM adds to, which recognition may read with the number.

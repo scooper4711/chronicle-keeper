@@ -84,9 +84,49 @@
     "character" : "empty",
     "item" : "value: Boots",
     "level" : "missing",
-    "price" : "value: -1",
+    "price" : "unreadable: -1",
     "quantity" : "empty",
     "row" : "11",
     "soldAfter" : "unreadable: 0"
+  },
+  {
+    "boughtAfter" : "start",
+    "character" : "value: 2001",
+    "item" : "value: Dagger",
+    "level" : "missing",
+    "price" : "unreadable: 90000000000000000",
+    "quantity" : "value: 200",
+    "row" : "12",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "start",
+    "character" : "value: 2001",
+    "item" : "value: Arrow",
+    "level" : "missing",
+    "price" : "value: 0.01",
+    "quantity" : "unreadable: 0",
+    "row" : "13",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "start",
+    "character" : "value: 2001",
+    "item" : "value: Bolt",
+    "level" : "missing",
+    "price" : "value: 0.01",
+    "quantity" : "unreadable: 1000",
+    "row" : "14",
+    "soldAfter" : "empty"
+  },
+  {
+    "boughtAfter" : "start",
+    "character" : "value: 2001",
+    "item" : "value: Crown",
+    "level" : "missing",
+    "price" : "value: 100000000",
+    "quantity" : "value: 999",
+    "row" : "15",
+    "soldAfter" : "empty"
   }
 ]

@@ -55,9 +55,11 @@ import Testing
         #expect(FormulaGuard.unguarded(FormulaGuard.guarded(text)) == text)
     }
 
-    @Test func aFormulaIsNeverWrittenAsOne() {
+    @Test func aFormulaIsNeverWrittenAsOne() throws {
         #expect(FormulaGuard.guarded("=HYPERLINK(\"x\")") == "'=HYPERLINK(\"x\")")
         #expect(FormulaGuard.guarded("Rope") == "Rope")
+        let data = CSVText.data(of: [["Item"], ["=1+1"], ["-3"], ["Rope"]])
+        #expect(try CSVText.rows(in: data).map(\.cells) == [["Item"], ["'=1+1"], ["'-3"], ["Rope"]])
     }
 }
 

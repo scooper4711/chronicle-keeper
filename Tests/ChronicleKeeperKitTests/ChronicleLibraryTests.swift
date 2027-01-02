@@ -59,16 +59,24 @@ struct ChronicleLibraryTests {
         #expect(library.pendingURL(ChronicleLibrary.pendingFile(characterNumber: "123456-2001", id: "a-b")) == url)
     }
 
+    /// The name is stored and synced, and the sheet there is moved.
+    @Test(arguments: [
+        "", "a", "../a", "123456-2001/..", "123456-2001/../a", "/etc/hosts", "123456-2001/b/a", "123456-2001/"
+    ])
+    func aStoredNameThatIsNoPendingSheetHasNoPlace(name: String) {
+        #expect(ChronicleLibrary(folder: URL(fileURLWithPath: "/Chronicles")).pendingURL(name) == nil)
+    }
+
     @Test func pendingSheetsAreNotTakenForSheetsFiledByName() throws {
         let library = ChronicleLibrary(folder: temporaryChronicleFolder())
-        try library.save(chronicleBytes, to: library.pendingURL("123456-2001/a"))
-        try library.save(chronicleBytes, to: library.pendingURL("123456-2001/1234#1#Pip"))
+        try library.save(chronicleBytes, to: try #require(library.pendingURL("123456-2001/a")))
+        try library.save(chronicleBytes, to: try #require(library.pendingURL("123456-2001/1234#1#Pip")))
         #expect(library.namedFiles().isEmpty)
     }
 
     @Test func adoptingAPendingSheetMovesItToItsSessionAndTidiesItsFolder() throws {
         let library = ChronicleLibrary(folder: temporaryChronicleFolder())
-        let pending = library.pendingURL("123456-2001/a")
+        let pending = try #require(library.pendingURL("123456-2001/a"))
         try library.save(chronicleBytes, to: pending)
         let url = sheet(in: library)
         #expect(library.adopt(pending, to: url) == url)
@@ -78,7 +86,7 @@ struct ChronicleLibraryTests {
 
     @Test func aPendingSheetThatIsOnlyInICloudStaysPending() throws {
         let library = ChronicleLibrary(folder: temporaryChronicleFolder(), isInICloud: true)
-        let pending = library.pendingURL("123456-2001/a")
+        let pending = try #require(library.pendingURL("123456-2001/a"))
         try library.save(Data(), to: ChronicleLibrary.placeholder(of: pending))
         #expect(library.adopt(pending, to: sheet(in: library)) == pending)
         #expect(library.hasFile(at: pending))

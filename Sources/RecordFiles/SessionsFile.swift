@@ -73,8 +73,8 @@ public enum SessionsFile {
         return [
             .date: progress.date.day.map(PaizoDay.text) ?? "",
             .scenario: AdventureClassifier.code(of: session.adventure).map(ScenarioText.text) ?? "",
-            .title: FormulaGuard.guarded(session.adventure.shownTitle),
-            .gameMaster: FormulaGuard.guarded(session.gameMaster),
+            .title: session.adventure.shownTitle,
+            .gameMaster: session.gameMaster,
             .chronicle: progress.chronicleNumber.map(String.init) ?? "",
             .chronicleFrom: progress.chronicleNumber == nil ? ""
                 : (progress.knownNumber == nil ? NumberOrigin.counted : .typed).rawValue
@@ -94,7 +94,7 @@ public enum SessionsFile {
             .xp: override?.xp.map(DecimalText.text) ?? "", .track: override?.track?.displayName ?? "",
             .replay: wealth.replays[key].map { $0 ? "Yes" : "No" } ?? "",
             .pregenLevel: wealth.pregenLevels[key].map(String.init) ?? "",
-            .creditApplied: wealth.creditTimings[key].map(FormulaGuard.guarded) ?? "", .sessionID: key
+            .creditApplied: wealth.creditTimings[key] ?? "", .sessionID: key
         ]
     }
 }
@@ -102,7 +102,6 @@ public enum SessionsFile {
 extension SessionsFile.Row {
     fileprivate init(line: CSVTable.Line, parser: CellParser) {
         func text(_ heading: SessionsFile.Heading) -> Cell<String> { parser.text(heading.rawValue, in: line) }
-        func whole(_ heading: SessionsFile.Heading) -> Cell<Int> { parser.whole(heading.rawValue, in: line) }
         number = line.number
         character = text(.character)
         date = parser.day(SessionsFile.Heading.date.rawValue, in: line)
@@ -110,14 +109,16 @@ extension SessionsFile.Row {
         title = text(.title)
         gold = parser.amount(SessionsFile.Heading.gold.rawValue, in: line)
         earnedIncome = parser.amount(SessionsFile.Heading.earnedIncome.rawValue, in: line)
-        chronicle = whole(.chronicle).map { ChronicleNumbers.allowed.contains($0) ? $0 : nil }
+        chronicle = parser.whole(
+            SessionsFile.Heading.chronicle.rawValue, in: line, within: ChronicleNumbers.allowed)
         chronicleFrom = parser.word(
-            SessionsFile.Heading.chronicleFrom.rawValue, in: line, as: SessionsFile.NumberOrigin.self)
+            SessionsFile.Heading.chronicleFrom.rawValue, in: line)
         gameMaster = text(.gameMaster)
-        xp = parser.number(SessionsFile.Heading.xp.rawValue, in: line)
-        track = parser.word(SessionsFile.Heading.track.rawValue, in: line, as: Track.self)
+        xp = parser.number(SessionsFile.Heading.xp.rawValue, in: line, within: Limits.xp)
+        track = parser.word(SessionsFile.Heading.track.rawValue, in: line)
         replay = parser.yesOrNo(SessionsFile.Heading.replay.rawValue, in: line)
-        pregenLevel = whole(.pregenLevel)
+        pregenLevel = parser.whole(
+            SessionsFile.Heading.pregenLevel.rawValue, in: line, within: Limits.characterLevel)
         creditApplied = text(.creditApplied)
         sessionID = text(.sessionID)
     }

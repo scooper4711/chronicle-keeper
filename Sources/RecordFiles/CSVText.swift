@@ -28,9 +28,10 @@ public enum CSVText {
     /// Excel takes a file for UTF-8 only when it starts with this.
     private static let byteOrderMark = "\u{FEFF}"
 
-    /// Every line ends the way the format's own standard (RFC 4180) and Excel want it.
+    /// Every line ends the way the format's own standard (RFC 4180) and Excel want it. Every cell is guarded here, so
+    /// that no column can be forgotten: an ID can come from a stranger's file as well as a name.
     public static func data(of rows: [[String]]) -> Data {
-        let lines = rows.map { $0.map(quoted).joined(separator: ",") + "\r\n" }
+        let lines = rows.map { $0.map { quoted(FormulaGuard.guarded($0)) }.joined(separator: ",") + "\r\n" }
         return Data((byteOrderMark + lines.joined()).utf8)
     }
 

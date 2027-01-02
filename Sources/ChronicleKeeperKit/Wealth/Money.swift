@@ -13,6 +13,20 @@ public enum Money {
     public static let copperPerSilver = 10
     public static let copperPerCredit = 10
 
+    /// The most one amount may be, in gold pieces or credits. Sums and products of amounts aren't checked, so every
+    /// way into the app refuses more than this: typing, a chronicle sheet and a file. A thousand purchases of 999
+    /// each at this price still add up. An amount that is already stored is never refused.
+    public static let largestAmount = 100_000_000
+
+    public static func copper(perUnitOf currency: Currency) -> Int {
+        currency == .credits ? copperPerCredit : copperPerGold
+    }
+
+    /// The amount, or nil when it is more than one may be.
+    static func accepted(_ copper: Int, in currency: Currency) -> Int? {
+        copper <= largestAmount * Self.copper(perUnitOf: currency) ? copper : nil
+    }
+
     /// Always in gold pieces or credits, as the chronicles give them: "11.2 gp", "0.05 gp" or "112 credits".
     public static func format(_ copper: Int, in currency: Currency, locale: Locale = .autoupdatingCurrent) -> String {
         let sign = copper < 0 ? "−" : ""
@@ -26,16 +40,17 @@ public enum Money {
     /// Reads what the user typed: "11.2" (gold pieces) or "11 gp 2 sp" in gold, a number of credits otherwise.
     /// Numbers follow the locale: its decimal mark ("11,5" in Norwegian is 11.5) and its thousands separator,
     /// which counts only before exactly three digits. A comma between digits that is neither is refused rather
-    /// than guessed at. Nil for anything else: a negative amount, credits in gold, and an amount too large to keep.
+    /// than guessed at. Nil for anything else: a negative amount, credits in gold, and more than `largestAmount`.
     public static func parse(_ text: String, in currency: Currency, locale: Locale = .autoupdatingCurrent) -> Int? {
         let numbers = plainNumbers(in: text.lowercased(), locale: locale)
         guard numbers.firstMatch(of: /\d,\d/) == nil else { return nil }
         let cleaned = numbers.replacingOccurrences(of: ",", with: "").trimmingCharacters(in: .whitespaces)
         guard !cleaned.isEmpty else { return nil }
-        switch currency {
-        case .gold: return parseGold(cleaned)
-        case .credits: return copper(fromDecimal: withoutCreditWords(cleaned), unit: copperPerCredit)
+        let amount = switch currency {
+        case .gold: parseGold(cleaned)
+        case .credits: copper(fromDecimal: withoutCreditWords(cleaned), unit: copperPerCredit)
         }
+        return amount.flatMap { accepted($0, in: currency) }
     }
 
     /// The most digits a number may have. `Decimal` holds 38 exactly, so a longer one could lose a fraction of a

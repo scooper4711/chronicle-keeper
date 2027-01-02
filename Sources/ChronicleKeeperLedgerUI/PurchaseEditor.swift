@@ -112,9 +112,9 @@ struct PurchaseEditor: View {
             .monospacedDigit().multilineTextAlignment(.trailing)
             .modifier(SkinnedField())
             .frame(width: quantityWidth)
-            .onChange(of: draft.quantity) { _, typed in draft.quantity = Self.allowedQuantities.clamp(typed) }
+            .onChange(of: draft.quantity) { _, typed in draft.quantity = Purchase.quantities.clamp(typed) }
             .accessibilityLabel("Quantity")
-        Stepper("Quantity", value: $draft.quantity, in: Self.allowedQuantities).labelsHidden()
+        Stepper("Quantity", value: $draft.quantity, in: Purchase.quantities).labelsHidden()
     }
 
     /// Room for three digits, which at the accessibility text sizes are more than twice as wide.
@@ -122,8 +122,6 @@ struct PurchaseEditor: View {
         if typeSize.isAccessibilitySize { return 150 }
         return skin.id == .flat ? 48 : 60
     }
-
-    private static let allowedQuantities = 1...999
 
     private var priceField: some View {
         TextField("Price each", text: $priceText, prompt: Text("Price each, e.g. 0.05 gp"))
@@ -236,7 +234,7 @@ struct CustomItemFields: View {
 
     var body: some View {
         LargeTextStack {
-            Stepper("Item level: \(level)", value: $level, in: 0...30)
+            Stepper("Item level: \(level)", value: $level, in: Purchase.levels)
                 // At the accessibility text sizes the label wraps beside the stepper instead of pushing it away.
                 .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             Picker("Rarity", selection: $rarity) {

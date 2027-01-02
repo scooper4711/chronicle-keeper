@@ -56,18 +56,14 @@ public struct Amount: Hashable, Sendable, CustomStringConvertible {
     }
 
     public init(copper: Int, in currency: Currency) {
-        units = Decimal(copper) / Decimal(Self.copper(perUnitOf: currency))
+        units = Decimal(copper) / Decimal(Money.copper(perUnitOf: currency))
     }
 
     public var description: String { "\(units)" }
 
     /// Nil when it has a fraction of a copper, or is more than the app can hold.
     public func copper(in currency: Currency) -> Int? {
-        Int("\(units * Decimal(Self.copper(perUnitOf: currency)))")
-    }
-
-    private static func copper(perUnitOf currency: Currency) -> Int {
-        currency == .credits ? Money.copperPerCredit : Money.copperPerGold
+        Int("\(units * Decimal(Money.copper(perUnitOf: currency)))")
     }
 }
 
@@ -89,11 +85,9 @@ struct CellParser {
     private let dayOrder: DayText.Order?
 
     init(table: CSVTable, numbers: [String], days: [String], answers: FileAnswers) {
-        let cells = { (headings: [String]) in
-            headings.flatMap { heading in table.lines.compactMap { $0.text(under: heading) } }
-        }
-        decimalMark = answers.decimalMark ?? NumberText.decimalMark(of: cells(numbers).map(Self.withoutUnit))
-        dayOrder = answers.dayOrder ?? DayText.order(of: cells(days))
+        decimalMark = answers.decimalMark
+            ?? NumberText.decimalMark(of: numbers.flatMap(table.texts).map(Self.withoutUnit))
+        dayOrder = answers.dayOrder ?? DayText.order(of: days.flatMap(table.texts))
     }
 
     func text(_ heading: String, in line: CSVTable.Line) -> Cell<String> {
@@ -108,19 +102,29 @@ struct CellParser {
 
     /// A file's name below one of the backup's folders, with as many parts as such a name has.
     func fileName(_ heading: String, in line: CSVTable.Line, parts: Int) -> Cell<String> {
-        text(heading, in: line).map { BackupFolder.isSafe($0, parts: parts) ? $0 : nil }
+        text(heading, in: line).map { DocumentFileName.isPlain($0, parts: parts) ? $0 : nil }
     }
 
-    func number(_ heading: String, in line: CSVTable.Line) -> Cell<Decimal> {
-        cell(heading, in: line) { number(in: $0, shown: $0) }
+    func number(_ heading: String, in line: CSVTable.Line, within limits: ClosedRange<Decimal>) -> Cell<Decimal> {
+        cell(heading, in: line) { number(in: $0, shown: $0, within: limits) }
     }
 
-    func whole(_ heading: String, in line: CSVTable.Line) -> Cell<Int> {
-        number(heading, in: line).map { Int("\($0)") }
+    func whole(_ heading: String, in line: CSVTable.Line, within limits: ClosedRange<Int>) -> Cell<Int> {
+        cell(heading, in: line) { text in
+            let limits = Decimal(limits.lowerBound)...Decimal(limits.upperBound)
+            let whole = number(in: text, shown: text, within: limits).map { Int("\($0)") }
+            // A fraction keeps the text the file has for it too.
+            return if case .unreadable = whole { .unreadable(text) } else { whole }
+        }
     }
 
     func amount(_ heading: String, in line: CSVTable.Line) -> Cell<Amount> {
-        cell(heading, in: line) { number(in: Self.withoutUnit($0), shown: $0).map(Amount.init(units:)) }
+        cell(heading, in: line) { text in
+            let units = number(in: Self.withoutUnit(text), shown: text, within: Limits.amount)
+            // No currency has anything smaller than a hundredth, a copper piece.
+            let isWhole = units.value.map { Int("\($0 * 100)") != nil } ?? true
+            return isWhole ? units.map(Amount.init(units:)) : .unreadable(text)
+        }
     }
 
     func day(_ heading: String, in line: CSVTable.Line) -> Cell<CalendarDay> {
@@ -143,7 +147,7 @@ struct CellParser {
 
     /// A word of ours, whatever its case.
     func word<Word: CaseIterable & RawRepresentable & Hashable & Sendable>(
-        _ heading: String, in line: CSVTable.Line, as type: Word.Type
+        _ heading: String, in line: CSVTable.Line
     ) -> Cell<Word> where Word.RawValue == String {
         cell(heading, in: line) { text in
             Word.allCases.first { $0.rawValue.lowercased() == text.lowercased() }.map { .value($0) }
@@ -165,6 +169,12 @@ struct CellParser {
             guard let dayOrder else { return .ambiguous(text) }
             return DayText.day(in: text, order: dayOrder).map { .value($0) } ?? .unreadable(text)
         }
+    }
+
+    /// A number outside the limits is as unreadable as a word, and keeps the text the file has for it.
+    private func number(in text: String, shown: String, within limits: ClosedRange<Decimal>) -> Cell<Decimal> {
+        let number = number(in: text, shown: shown)
+        return number.value.map(limits.contains) ?? true ? number : .unreadable(shown)
     }
 
     private func number(in text: String, shown: String) -> Cell<Decimal> {

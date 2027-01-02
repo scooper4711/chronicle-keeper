@@ -38,7 +38,7 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
     /// doesn't list yet waits in the pending folder (R1.14).
     public func fileURL(characterNumber: String, session: PlayedSession) -> URL {
         if let id = session.unreportedID {
-            return pendingURL(Self.pendingFile(characterNumber: characterNumber, id: id))
+            return pendingPDF(Self.pendingFile(characterNumber: characterNumber, id: id))
         }
         return characterFolder(number: characterNumber)
             .appendingPathComponent(DocumentFileName.of(session.keyWithinCharacter) + ".pdf")
@@ -50,8 +50,13 @@ public struct ChronicleLibrary: ICloudDocumentLibrary {
         "\(DocumentFileName.of(characterNumber))/\(DocumentFileName.of(id))"
     }
 
-    /// Where a pending sheet's PDF is: "Pending/123456-2001/<id>.pdf".
-    public func pendingURL(_ pendingFile: String) -> URL {
+    /// Where the PDF of a stored `SheetReading.pendingFile` is: "Pending/123456-2001/<id>.pdf". Nil for anything but
+    /// a character's folder and a name in it.
+    public func pendingURL(_ pendingFile: String) -> URL? {
+        DocumentFileName.isPlain(pendingFile, parts: 2) ? pendingPDF(pendingFile) : nil
+    }
+
+    private func pendingPDF(_ pendingFile: String) -> URL {
         folder.appendingPathComponent(Self.pendingFolder, isDirectory: true)
             .appendingPathComponent(pendingFile + ".pdf")
     }

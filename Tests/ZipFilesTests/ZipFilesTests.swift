@@ -101,6 +101,17 @@ import ZIPFoundation
         try expectRefusal(.unsafePath(path))
     }
 
+    /// A percent sign in a name is only a percent sign, never the code of a slash or a point.
+    @Test(arguments: ["%2e%2e/out", "a%2Fb", "%2E%2E%2Fout"])
+    func aCodedPathIsAPlainName(path: String) throws {
+        try makeStrange(path)
+        try unpack()
+        let names = try FileManager.default.subpathsOfDirectory(atPath: unpacked.path(percentEncoded: false))
+        #expect(names.contains(path))
+        let beside = try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))
+        #expect(!beside.contains("out"))
+    }
+
     @Test func aLinkIsRefused() throws {
         try makeStrange("link", Data("/etc".utf8), type: .symlink)
         try expectRefusal(.link(path: "link"))

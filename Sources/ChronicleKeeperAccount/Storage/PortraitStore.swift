@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
@@ -26,8 +27,9 @@ public struct PortraitStore: Sendable {
         return PortraitStore(folder: support.appendingPathComponent("Chronicle Keeper/Portraits", isDirectory: true))
     }
 
+    /// Nil for no name, and for anything but a plain name in the portraits' folder.
     public func url(forFileName name: String) -> URL? {
-        name.isEmpty ? nil : folder.appendingPathComponent(name)
+        DocumentFileName.isPlain(name) ? folder.appendingPathComponent(name) : nil
     }
 
     /// Scales the image down and saves it as the character's portrait, returning the file name to remember.
@@ -38,7 +40,7 @@ public struct PortraitStore: Sendable {
             throw PortraitError(operation: operation, failure: "the file isn't an image")
         }
         // A new name for every picture, so views that show the old one notice the change.
-        let name = "\(number)-\(UUID().uuidString.prefix(8)).png"
+        let name = "\(DocumentFileName.of(number))-\(UUID().uuidString.prefix(8)).png"
         try write(image, to: folder.appendingPathComponent(name), operation: operation)
         return name
     }
