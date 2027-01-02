@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gold & Purchases says what an adventure's level means: "Played at level 3, reached level 4" instead of "Level 4"
 
 ### Fixed
+- A chronicle sheet whose page can't be shown says so, and what you can do with it
 - The demo no longer offers to load a portrait from Demiplane, since the demo works without the network
 - On iOS 18 in the painted look with a light screen, the title and the Back button stay white after going back from a
   session to the character's page. The title was black on dark brown

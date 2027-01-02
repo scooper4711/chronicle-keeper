@@ -24,7 +24,8 @@ PROFILE="$BIN_PATH/codecov/default.profdata"
 binary() { echo "$BIN_PATH/$1.xctest/Contents/MacOS/$1"; }
 if [ -f "$(binary ChronicleKeeperKitTests)" ]; then
     set -- "${1:-}" "$(binary ChronicleKeeperKitTests)" \
-        -object "$(binary RecordFilesTests)" -object "$(binary ZipFilesTests)"
+        -object "$(binary RecordFilesTests)" -object "$(binary RecordImportTests)" \
+        -object "$(binary ZipFilesTests)"
 else
     set -- "${1:-}" "$(binary ChronicleKeeperPackageTests)"
 fi

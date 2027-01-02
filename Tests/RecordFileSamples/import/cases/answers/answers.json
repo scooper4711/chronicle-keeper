@@ -1,0 +1,24 @@
+{
+  "files": {
+    "purchases.csv": {
+      "reading": { "dayOrder": "monthFirst", "decimalMark": "," },
+      "characters": { "Pip Underbough": "123456-2002" },
+      "lines": {
+        "3": { "isLeftOut": false, "isAnother": false, "price": 250 },
+        "4": { "isLeftOut": false, "isAnother": false, "boughtAfter": "", "soldAfter": "1234#2" },
+        "5": { "isLeftOut": false, "isAnother": true },
+        "9": { "isLeftOut": true, "isAnother": false }
+      }
+    },
+    "sessions.csv": {
+      "reading": {},
+      "characters": {},
+      "lines": {
+        "2": { "isLeftOut": false, "isAnother": false, "adventure": "#7-01" },
+        "3": { "isLeftOut": false, "isAnother": true },
+        "4": { "isLeftOut": false, "isAnother": false, "session": "1234#3" }
+      }
+    }
+  },
+  "numbers": { "123456-2001": { "1": "1234#1", "3": "1234#3" } }
+}

@@ -1,0 +1,369 @@
+{
+  "items" : [
+    {
+      "batchSize" : 1,
+      "game" : "pf2e",
+      "id" : "potion1",
+      "level" : 1,
+      "name" : "Healing Potion (Minor)",
+      "price" : 400,
+      "rarity" : "common",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 1,
+      "game" : "pf2e",
+      "id" : "potion2",
+      "level" : 3,
+      "name" : "Healing Potion (Lesser)",
+      "price" : 1200,
+      "rarity" : "common",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 1,
+      "game" : "pf2e",
+      "id" : "sword",
+      "level" : 0,
+      "name" : "Longsword",
+      "price" : 100,
+      "rarity" : "common",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 1,
+      "game" : "pf2e",
+      "id" : "staff",
+      "level" : 5,
+      "name" : "Wanderer’s Staff",
+      "price" : 15000,
+      "rarity" : "uncommon",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 10,
+      "game" : "pf2e",
+      "id" : "candle",
+      "level" : 0,
+      "name" : "Candle",
+      "price" : 5,
+      "rarity" : "common",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 1,
+      "game" : "pf2e",
+      "id" : "ring1",
+      "level" : 2,
+      "name" : "Odd Ring",
+      "price" : 3000,
+      "rarity" : "common",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 1,
+      "game" : "pf2e",
+      "id" : "ring2",
+      "level" : 4,
+      "name" : "Odd Ring",
+      "price" : 9000,
+      "rarity" : "common",
+      "source" : "Made up"
+    },
+    {
+      "batchSize" : 1,
+      "game" : "sf2e",
+      "id" : "pistol",
+      "level" : 0,
+      "name" : "Laser Pistol",
+      "price" : 350,
+      "rarity" : "common",
+      "source" : "Made up"
+    }
+  ],
+  "kept" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#4" : 8
+        },
+        "earned" : {
+          "1234#2" : 500
+        },
+        "purchases" : {
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        }
+      }
+    }
+  },
+  "now" : "2026-09-21T14:13:20Z",
+  "sessions" : [
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "#6-02: The Lantern Fair"
+      },
+      "characterName" : "Valeria Stonebrook",
+      "date" : "2026-10-03T07:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-2001",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 1
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "#6-05: Ashes Over Highhelm"
+      },
+      "characterName" : "Valeria Stonebrook",
+      "date" : "2026-11-14T08:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-2001",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 2
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "#6-02: The Lantern Fair"
+      },
+      "characterName" : "Valeria Stonebrook",
+      "date" : "2026-12-05T08:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-2001",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 3
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "Crown of the Made-Up King"
+      },
+      "characterName" : "Valeria Stonebrook",
+      "date" : "2026-12-12T08:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-2001",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 4
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "#6-02: The Lantern Fair"
+      },
+      "characterName" : "Pip Underbough",
+      "date" : "2026-10-03T07:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-2002",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 5
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "#1-02: Shards of the Glass Moon"
+      },
+      "characterName" : "Zix",
+      "date" : "2026-12-06T08:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-7001",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "starfinder2" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 6
+    },
+    {
+      "adventure" : {
+        "productID" : "",
+        "summary" : "",
+        "title" : "#3-01: The Frostfur Made-Up"
+      },
+      "characterName" : "Pip Underbough",
+      "date" : "2026-09-01T07:00:00Z",
+      "eventCode" : "1234",
+      "eventName" : "",
+      "faction" : "",
+      "gameMaster" : "",
+      "isGameMaster" : false,
+      "notes" : "",
+      "playerNumber" : "123456-701",
+      "points" : {
+        "achievementPoints" : 4,
+        "campaign" : {
+          "pathfinder1" : {
+
+          }
+        },
+        "gmCredits" : 0
+      },
+      "sessionNumber" : 7
+    }
+  ],
+  "summaries" : [
+    {
+      "campaign" : {
+        "pathfinder2" : {
+
+        }
+      },
+      "factions" : [
+
+      ],
+      "name" : "Valeria Stonebrook",
+      "number" : "123456-2001",
+      "standing" : [
+
+      ]
+    },
+    {
+      "campaign" : {
+        "pathfinder2" : {
+
+        }
+      },
+      "factions" : [
+
+      ],
+      "name" : "Pip Underbough",
+      "number" : "123456-2002",
+      "standing" : [
+
+      ]
+    },
+    {
+      "campaign" : {
+        "starfinder2" : {
+
+        }
+      },
+      "factions" : [
+
+      ],
+      "name" : "Zix",
+      "number" : "123456-7001",
+      "standing" : [
+
+      ]
+    },
+    {
+      "campaign" : {
+        "pathfinder1" : {
+
+        }
+      },
+      "factions" : [
+
+      ],
+      "name" : "Pip Underbough",
+      "number" : "123456-701",
+      "standing" : [
+
+      ]
+    }
+  ]
+}

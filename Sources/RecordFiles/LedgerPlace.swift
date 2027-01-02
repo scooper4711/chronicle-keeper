@@ -13,6 +13,9 @@ public enum LedgerPlace: Hashable, Sendable {
 
     static let startWord = "start"
 
+    /// The session's key that an ID column names; empty for the starting gold.
+    public static func key(ofID id: String) -> String { id.lowercased() == startWord ? "" : id }
+
     /// Nil for a date, which needs the rest of its column, and for anything else.
     init?(_ text: String) {
         if text.lowercased() == Self.startWord {
