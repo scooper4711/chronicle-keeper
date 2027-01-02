@@ -386,6 +386,11 @@ takes the sheet's gold over typed gold.
 Sheet…", a PDF dropped on a session (`ChronicleDropTarget`, R1.13) and "Read Sheet…" for a sheet that is already
 attached. `SessionSheet` is what these views share: the session, its character and the store.
 
+- **The size of a page's picture** comes from `PagePicture` alone, as a PDF can give its page any size. It takes the
+  media box, which is also what is drawn. A side under 1 point or over 1,000,000 isn't a page's, and there is no
+  picture. A page that would need more than 10,000 pixels a side or 25 million in all gets a smaller one. `SheetPage`
+  and `OrganizedPlayCardTrimmer` both ask it. Where a sheet can't be drawn, the session's page and the reading view say
+  so in words; the file stays as it is, and its values can still be typed in.
 - The page is `SheetPageView`, PDFKit's own `PDFView` wrapped for SwiftUI, so zooming is the same on the Mac, the
   iPad and the iPhone. The outlines around the values read are annotations on the copy shown; the PDF that is kept
   is the user's file as it came, turned if they turned it.

@@ -74,6 +74,11 @@ struct ChroniclePages: View {
             case .unreadable:
                 Text("The sheet can't be shown here.").quiet()
                 Button("Open the Sheet", action: open)
+            case .noPageSize:
+                Text("The sheet can't be shown here, because its page has no proper size. The file is kept as it is: "
+                    + "try to open it in another app, or attach another copy.")
+                    .quiet().fixedSize(horizontal: false, vertical: true)
+                Button("Open the Sheet", action: open)
             case .pages(let pages, let pageCount):
                 Button(action: open) { stack(of: pages) }
                     .buttonStyle(.plain)
@@ -123,6 +128,8 @@ enum ChroniclePageImages {
         case notOnDevice
         /// On this device, but not a PDF that can be drawn.
         case unreadable
+        /// A PDF whose page has no size that could be drawn.
+        case noPageSize
         case pages([CGImage], pageCount: Int)
     }
 
@@ -140,6 +147,7 @@ enum ChroniclePageImages {
         let pages = (0..<min(document.pageCount, pageLimit)).compactMap { index in
             document.page(at: index).flatMap { SheetPage.image(of: $0, width: pixelWidth) }
         }
-        return pages.isEmpty ? .unreadable : .pages(pages, pageCount: document.pageCount)
+        guard pages.isEmpty else { return .pages(pages, pageCount: document.pageCount) }
+        return document.page(at: 0).map(SheetPage.hasPageSize) ?? true ? .unreadable : .noPageSize
     }
 }

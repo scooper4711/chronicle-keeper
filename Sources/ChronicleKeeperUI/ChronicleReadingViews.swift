@@ -8,7 +8,15 @@ struct SheetCandidate: Identifiable {
     let id = UUID()
     let pdf: Data
     /// Whether it is the sheet the session already has, being read again: its file is saved only when turned.
-    var isAttached = false
+    let isAttached: Bool
+    /// Whether its first page has the size of a page: one without would leave the screen empty.
+    let hasPageSize: Bool
+
+    init(pdf: Data, isAttached: Bool = false) {
+        self.pdf = pdf
+        self.isAttached = isAttached
+        hasPageSize = SheetPage.hasPageSize(pdf)
+    }
 }
 
 /// One screen that confirms the picture and what was read from it, with one button (R1.11): the page, which the
@@ -73,7 +81,18 @@ struct SheetConfirmation: View {
 
     // MARK: - The page
 
-    private var page: some View {
+    @ViewBuilder private var page: some View {
+        if candidate.hasPageSize { shownPage } else { missingPage }
+    }
+
+    private var missingPage: some View {
+        Text("This sheet can't be shown: the PDF is damaged, or its page has no proper size. You can type the values "
+            + "in yourself and keep the file, or cancel and attach another copy.")
+            .multilineTextAlignment(.center).padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var shownPage: some View {
         SheetPageView(pdf: pdf, version: turns, marks: Array((located?.places ?? [:]).values))
             .overlay(alignment: .bottom) { turnButtons.padding(12) }
             .accessibilityLabel("The chronicle sheet")
