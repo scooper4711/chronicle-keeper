@@ -121,9 +121,12 @@ struct PagePictureTests {
 
     @Test func aNarrowPageIsShownAtMostTwelveTimesAsHighAsWide() throws {
         let strip = try #require(SheetPage.image(of: Self.pdf(mediaBox: "0 0 1 14400")))
-        #expect(SheetDrawing.shownShape(of: strip) == 1 / 12)
+        let narrowest: CGFloat = 1 / 12
+        #expect(SheetDrawing.shownShape(of: strip) == narrowest)
         let letter = try #require(SheetPage.image(of: Self.pdf(mediaBox: "0 0 612 792"), width: 612))
-        #expect(SheetDrawing.shownShape(of: letter) == 612.0 / 792.0)
+        let own = CGFloat(letter.width) / CGFloat(letter.height)
+        #expect(SheetDrawing.shownShape(of: letter) == own)
+        #expect(letter.width == 612 && letter.height == 792)
     }
 
     /// The card is found at the same place in a picture that is smaller than asked for.
