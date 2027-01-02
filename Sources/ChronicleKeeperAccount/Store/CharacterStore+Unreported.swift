@@ -49,6 +49,7 @@ extension CharacterStore {
     @discardableResult
     func adoptReportedSheets() -> Bool {
         guard canSaveSettings else { return false }
+        updateAll { $0.placeLeftNumbers() }
         let adoptions = sheetMatcher.adoptions
         adoptions.forEach(file)
         return !adoptions.isEmpty
@@ -97,6 +98,31 @@ extension CharacterStore {
 }
 
 extension [String: CharacterSettings] {
+    /// Takes along the Chronicle numbers that 1.5.0 and older left where a sheet waited, on a device that gave the
+    /// sheet to its session: they don't know the field. The reading names the place it came from, so nothing is
+    /// guessed, and a number whose session isn't known stays. Where the session has a number already, that one is
+    /// newer, and the one left behind is dropped on purpose.
+    mutating func placeLeftNumbers() {
+        for (number, kept) in self {
+            for (key, chronicle) in kept.wealth.chronicleNumbers where kept.wealth.sheetReadings[key] == nil {
+                guard let id = UnreportedSheet.id(ofKey: key),
+                      let place = place(ofSheetFrom: ChronicleLibrary.pendingFile(characterNumber: number, id: id))
+                else { continue }
+                self[number]?.wealth.chronicleNumbers[key] = nil
+                let newer = self[place.character]?.wealth.chronicleNumbers[place.key]
+                self[place.character]?.wealth.chronicleNumbers[place.key] = newer ?? chronicle
+            }
+        }
+    }
+
+    /// Where the sheet that waited in this file is now; nil unless exactly one session has it.
+    private func place(ofSheetFrom pendingFile: String) -> (character: String, key: String)? {
+        let places = flatMap { character, kept in
+            kept.wealth.sheetReadings.filter { $0.value.pendingFile == pendingFile }.map { (character, $0.key) }
+        }
+        return places.count == 1 ? places.first : nil
+    }
+
     /// Points every purchase linked to one Chronicle Sheet, on any character, at another.
     mutating func relink(from old: String, to link: AccessLink) {
         for number in keys where self[number]?.wealth.hasLink(to: old) == true {
