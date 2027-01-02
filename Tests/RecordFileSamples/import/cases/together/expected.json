@@ -1,0 +1,236 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#1" : 5,
+          "1234#4" : 8,
+          "unreported/import-ab49daa6f74e85e8-0000003" : 9
+        },
+        "earned" : {
+          "1234#1" : 1370,
+          "1234#2" : 500,
+          "unreported/import-ab49daa6f74e85e8-0000003" : 2000
+        },
+        "purchases" : {
+          "import-9f683a0391c1accf-0000002" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "import-9f683a0391c1accf-0000002",
+            "itemID" : "sword",
+            "level" : 0,
+            "name" : "Longsword",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 100
+          },
+          "import-9f683a0391c1accf-0000003" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "unreported/import-ab49daa6f74e85e8-0000003",
+            "id" : "import-9f683a0391c1accf-0000003",
+            "itemID" : "sword",
+            "level" : 0,
+            "name" : "Longsword",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 100
+          },
+          "import-9f683a0391c1accf-0000004" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "unreported/import-ab49daa6f74e85e8-0000003",
+            "id" : "import-9f683a0391c1accf-0000004",
+            "itemID" : "potion2",
+            "level" : 3,
+            "name" : "Healing Potion (Lesser)",
+            "quantity" : 3,
+            "rarity" : "common",
+            "unitPrice" : 1200
+          },
+          "import-9f683a0391c1accf-0000005" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "unreported/import-ab49daa6f74e85e8-0000003",
+            "id" : "import-9f683a0391c1accf-0000005",
+            "itemID" : "potion2",
+            "level" : 3,
+            "name" : "Healing Potion (Lesser)",
+            "quantity" : 3,
+            "rarity" : "common",
+            "unitPrice" : 1200
+          },
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        },
+        "sheetReadings" : {
+          "unreported/import-ab49daa6f74e85e8-0000003" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "clearedWarnings" : [
+
+            ],
+            "code" : "7-01",
+            "playedOn" : "2026-12-20",
+            "source" : "recognized"
+          }
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "9f683a0391c1accf",
+        "name" : "purchases.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "purchases"
+        },
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "ab49daa6f74e85e8",
+        "name" : "sessions-again.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "sessions"
+        },
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "ab49daa6f74e85e8",
+        "name" : "sessions.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "sameAs" : {
+            "name" : "sessions-again.csv"
+          }
+        },
+        "unknownHeadings" : [
+
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "9f683a0391c1accf",
+        "line" : 2,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Longsword"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-12-20",
+          "key" : "unreported/import-ab49daa6f74e85e8-0000003",
+          "title" : "#7-01"
+        },
+        "character" : "123456-2001",
+        "file" : "9f683a0391c1accf",
+        "line" : 3,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Longsword"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-12-20",
+          "key" : "unreported/import-ab49daa6f74e85e8-0000003",
+          "title" : "#7-01",
+          "upTo" : "2026-12-31"
+        },
+        "character" : "123456-2001",
+        "file" : "9f683a0391c1accf",
+        "line" : 4,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Healing Potion (Lesser)"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-12-20",
+          "key" : "unreported/import-ab49daa6f74e85e8-0000003",
+          "title" : "#7-01",
+          "upTo" : "2026-12-31"
+        },
+        "character" : "123456-2001",
+        "file" : "9f683a0391c1accf",
+        "line" : 5,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Healing Potion (Lesser)"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "ab49daa6f74e85e8",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold",
+            "Chronicle"
+          ]
+        },
+        "text" : "#6-02"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "ab49daa6f74e85e8",
+        "line" : 3,
+        "notes" : [
+
+        ],
+        "outcome" : "adds",
+        "text" : "#7-01"
+      }
+    ],
+    "numbers" : [
+
+    ]
+  }
+}

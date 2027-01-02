@@ -5,7 +5,7 @@ import Foundation
 public enum PurchasesFile {
     public static let name = "purchases.csv"
 
-    enum Heading: String, CaseIterable {
+    public enum Heading: String, CaseIterable {
         case character = "Character", item = "Item", price = "Price", quantity = "Quantity"
         case boughtAfter = "Bought After", soldAfter = "Sold After", level = "Level", rarity = "Rarity"
         case accessKind = "Access Kind", accessID = "Access ID", accessSource = "Access Source"
@@ -84,9 +84,11 @@ public enum PurchasesFile {
 
 extension PurchasesFile.Row {
     fileprivate init(line: CSVTable.Line, parser: CellParser) {
-        func text(_ heading: PurchasesFile.Heading) -> Cell<String> { parser.text(heading.rawValue, in: line) }
+        func text(_ heading: PurchasesFile.Heading) -> Cell<String> {
+            parser.shortText(heading.rawValue, in: line)
+        }
         number = line.number
-        character = text(.character)
+        character = parser.text(PurchasesFile.Heading.character.rawValue, in: line)
         item = text(.item)
         price = parser.amount(PurchasesFile.Heading.price.rawValue, in: line)
         quantity = parser.whole(PurchasesFile.Heading.quantity.rawValue, in: line, within: Purchase.quantities)
@@ -110,9 +112,9 @@ extension PurchasesFile.Row {
     /// every purchase has, or something in it can't be read.
     public func restored(over existing: Purchase?, in currency: Currency) -> Purchase? {
         let price = price.map { $0.copper(in: currency) }
-        guard isReadable, price.isReadable, let id = purchaseID.value, existing.map({ $0.id == id }) ?? true,
+        guard troubles.isEmpty, price.isReadable, let id = purchaseID.value, existing.map({ $0.id == id }) ?? true,
               let name = item.value ?? existing?.name, let unitPrice = price.value ?? existing?.unitPrice,
-              let bought = boughtAfterID.value.map(PlaceWriter.key) ?? existing?.boughtAfter else { return nil }
+              let bought = boughtAfterID.value.map(LedgerPlace.key) ?? existing?.boughtAfter else { return nil }
         var purchase = existing
             ?? Purchase(id: id, name: name, unitPrice: unitPrice, addedAt: added.value ?? .distantPast)
         (purchase.name, purchase.unitPrice, purchase.boughtAfter) = (name, unitPrice, bought)
@@ -121,7 +123,7 @@ extension PurchasesFile.Row {
         quantity.settle { purchase.quantity = $0 ?? 1 }
         level.settle { purchase.level = $0 ?? 0 }
         rarity.settle { purchase.rarity = $0 ?? .common }
-        soldAfterID.settle { purchase.soldAfter = $0.map(PlaceWriter.key) }
+        soldAfterID.settle { purchase.soldAfter = $0.map(LedgerPlace.key) }
         accessKind.settle { kind in purchase.accessLink = kind.map { link(kind: $0, over: purchase.accessLink) } }
         return purchase
     }
@@ -139,9 +141,21 @@ extension PurchasesFile.Row {
         return link
     }
 
-    private var isReadable: Bool {
-        item.isReadable && price.isReadable && quantity.isReadable && level.isReadable && rarity.isReadable
-            && boughtAfter.isReadable && soldAfter.isReadable && added.isReadable
+    /// The cells that can't be taken as they are.
+    public var troubles: [CellTrouble] {
+        typealias Heading = PurchasesFile.Heading
+        return [
+            item.trouble(under: Heading.item), price.trouble(under: Heading.price, asking: .decimalMark),
+            quantity.trouble(under: Heading.quantity, asking: .decimalMark),
+            boughtAfter.trouble(under: Heading.boughtAfter, asking: .dayOrder),
+            soldAfter.trouble(under: Heading.soldAfter, asking: .dayOrder),
+            level.trouble(under: Heading.level, asking: .decimalMark), rarity.trouble(under: Heading.rarity),
+            added.trouble(under: Heading.added), accessKind.trouble(under: Heading.accessKind),
+            accessID.trouble(under: Heading.accessID), accessSource.trouble(under: Heading.accessSource),
+            accessCharacter.trouble(under: Heading.accessCharacter), itemID.trouble(under: Heading.itemID),
+            purchaseID.trouble(under: Heading.purchaseID), boughtAfterID.trouble(under: Heading.boughtAfterID),
+            soldAfterID.trouble(under: Heading.soldAfterID)
+        ].compactMap { $0 }
     }
 }
 
@@ -168,12 +182,11 @@ struct PlaceWriter {
     func text(of key: String) -> String { key.isEmpty ? LedgerPlace.startWord : places[key] ?? "" }
 
     static func id(of key: String) -> String { key.isEmpty ? LedgerPlace.startWord : key }
-    static func key(ofID id: String) -> String { id.lowercased() == LedgerPlace.startWord ? "" : id }
 }
 
 /// The day a session was played on, as paizo.com dates it: midnight on the United States' west coast.
-enum PaizoDay {
-    static func text(of date: Date) -> String {
+public enum PaizoDay {
+    public static func text(of date: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "America/Los_Angeles") ?? .gmt
         return SheetDay.text(of: date, calendar: calendar)

@@ -1,0 +1,362 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#4" : 8
+        },
+        "earned" : {
+          "1234#2" : 500,
+          "1234#3" : 700,
+          "unreported/import-046cfaf5d5539f41-0000002" : 500,
+          "unreported/import-046cfaf5d5539f41-0000003" : 600
+        },
+        "purchases" : {
+          "import-636f6114bd37405f-0000002" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "import-636f6114bd37405f-0000002",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Net",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 123
+          },
+          "import-636f6114bd37405f-0000003" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-636f6114bd37405f-0000003",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Grandmother's Locket",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 250
+          },
+          "import-636f6114bd37405f-0000004" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "",
+            "id" : "import-636f6114bd37405f-0000004",
+            "itemID" : "sword",
+            "level" : 0,
+            "name" : "Longsword",
+            "quantity" : 1,
+            "rarity" : "common",
+            "soldAfter" : "1234#2",
+            "unitPrice" : 100
+          },
+          "import-636f6114bd37405f-0000005" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-636f6114bd37405f-0000005",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          },
+          "import-636f6114bd37405f-0000006" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "import-636f6114bd37405f-0000006",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Rope",
+            "quantity" : 1,
+            "rarity" : "common",
+            "soldAfter" : "1234#3",
+            "unitPrice" : 150
+          },
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        },
+        "sheetReadings" : {
+          "unreported/import-046cfaf5d5539f41-0000002" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "clearedWarnings" : [
+
+            ],
+            "code" : "7-01",
+            "playedOn" : "2026-12-20",
+            "source" : "recognized"
+          },
+          "unreported/import-046cfaf5d5539f41-0000003" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "clearedWarnings" : [
+
+            ],
+            "code" : "6-05",
+            "playedOn" : "2026-12-21",
+            "source" : "recognized"
+          }
+        }
+      }
+    },
+    "123456-2002" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "earned" : {
+
+        },
+        "purchases" : {
+          "import-636f6114bd37405f-0000008" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "",
+            "id" : "import-636f6114bd37405f-0000008",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Rope",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 100
+          }
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "636f6114bd37405f",
+        "name" : "purchases.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "purchases"
+        },
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "046cfaf5d5539f41",
+        "name" : "sessions.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "sessions"
+        },
+        "unknownHeadings" : [
+
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair",
+          "upTo" : "2026-11-12"
+        },
+        "character" : "123456-2001",
+        "file" : "636f6114bd37405f",
+        "line" : 2,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : "adds",
+        "text" : "Net"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "636f6114bd37405f",
+        "line" : 3,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : "adds",
+        "text" : "Grandmother's Locket"
+      },
+      {
+        "boughtAfter" : {
+          "key" : "",
+          "title" : ""
+        },
+        "character" : "123456-2001",
+        "file" : "636f6114bd37405f",
+        "line" : 4,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "soldAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "text" : "Longsword"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "636f6114bd37405f",
+        "line" : 5,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Healing Potion (Minor)"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "636f6114bd37405f",
+        "line" : 6,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : "adds",
+        "soldAfter" : {
+          "day" : "2026-12-05",
+          "key" : "1234#3",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "text" : "Rope"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "636f6114bd37405f",
+        "line" : 7,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : {
+          "waits" : "countedNumber"
+        },
+        "text" : "Hook"
+      },
+      {
+        "boughtAfter" : {
+          "key" : "",
+          "title" : ""
+        },
+        "character" : "123456-2002",
+        "file" : "636f6114bd37405f",
+        "line" : 8,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : "adds",
+        "text" : "Rope"
+      },
+      {
+        "file" : "636f6114bd37405f",
+        "line" : 9,
+        "notes" : [
+
+        ],
+        "outcome" : "leftOut",
+        "text" : "Shovel"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "046cfaf5d5539f41",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : "adds",
+        "text" : "BBox"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "046cfaf5d5539f41",
+        "line" : 3,
+        "notes" : [
+
+        ],
+        "outcome" : "adds",
+        "text" : "#6-05"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "046cfaf5d5539f41",
+        "line" : 4,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold"
+          ]
+        },
+        "text" : "#6-02"
+      }
+    ],
+    "numbers" : [
+      {
+        "character" : "123456-2001",
+        "lines" : 1,
+        "numbers" : [
+          {
+            "number" : 2,
+            "session" : {
+              "day" : "2026-11-14",
+              "key" : "1234#2",
+              "title" : "#6-05: Ashes Over Highhelm"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

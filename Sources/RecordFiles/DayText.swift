@@ -28,7 +28,7 @@ public struct CalendarDay: Hashable, Comparable, Sendable {
 /// Dates as people and spreadsheets write them. 2/4/2026 is February 4 to some and April 2 to others, so it is
 /// settled by the rest of its column or asked about, never guessed.
 public enum DayText {
-    public enum Order: Hashable, Sendable {
+    public enum Order: String, Hashable, Codable, Sendable {
         case monthFirst, dayFirst
     }
 

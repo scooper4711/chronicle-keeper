@@ -1,0 +1,594 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#4" : 8
+        },
+        "earned" : {
+          "1234#2" : 500
+        },
+        "purchases" : {
+          "import-7c99983dbc150ed5-0000003" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "import-7c99983dbc150ed5-0000003",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          },
+          "import-7c99983dbc150ed5-0000004" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-7c99983dbc150ed5-0000004",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          },
+          "import-7c99983dbc150ed5-0000005" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-7c99983dbc150ed5-0000005",
+            "itemID" : "staff",
+            "level" : 5,
+            "name" : "Wanderer’s Staff",
+            "quantity" : 1,
+            "rarity" : "uncommon",
+            "soldAfter" : "1234#3",
+            "unitPrice" : 15000
+          },
+          "import-7c99983dbc150ed5-0000006" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "",
+            "id" : "import-7c99983dbc150ed5-0000006",
+            "itemID" : "sword",
+            "level" : 0,
+            "name" : "Longsword",
+            "quantity" : 2,
+            "rarity" : "common",
+            "soldAfter" : "1234#4",
+            "unitPrice" : 100
+          },
+          "import-7c99983dbc150ed5-0000007" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-7c99983dbc150ed5-0000007",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Grandmother's Locket",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 250
+          },
+          "import-7c99983dbc150ed5-0000009" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "",
+            "id" : "import-7c99983dbc150ed5-0000009",
+            "itemID" : "",
+            "level" : 2,
+            "name" : "Odd Ring",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 3000
+          },
+          "import-7c99983dbc150ed5-0000011" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "",
+            "id" : "import-7c99983dbc150ed5-0000011",
+            "itemID" : "candle",
+            "level" : 0,
+            "name" : "Candle (10)",
+            "quantity" : 2,
+            "rarity" : "common",
+            "unitPrice" : 5
+          },
+          "import-7c99983dbc150ed5-0000016" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-7c99983dbc150ed5-0000016",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Rope",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 100
+          },
+          "import-7c99983dbc150ed5-0000017" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#4",
+            "id" : "import-7c99983dbc150ed5-0000017",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Rope",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 100
+          },
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        }
+      }
+    },
+    "123456-7001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "earned" : {
+
+        },
+        "purchases" : {
+          "import-7c99983dbc150ed5-0000020" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#6",
+            "id" : "import-7c99983dbc150ed5-0000020",
+            "itemID" : "pistol",
+            "level" : 0,
+            "name" : "Laser Pistol",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 350
+          }
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "7c99983dbc150ed5",
+        "name" : "purchases.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "purchases"
+        },
+        "unknownHeadings" : [
+          "Shop"
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : "isThere",
+        "text" : "Minor Healing Potion"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 3,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Healing Potion (Minor)"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 4,
+        "notes" : [
+
+        ],
+        "outcome" : "adds",
+        "text" : "minor  healing potion"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm",
+          "upTo" : "2026-11-20"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 5,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "soldAfter" : {
+          "day" : "2026-12-05",
+          "key" : "1234#3",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "text" : "Wanderer's Staff"
+      },
+      {
+        "boughtAfter" : {
+          "key" : "",
+          "title" : ""
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 6,
+        "notes" : [
+
+        ],
+        "outcome" : "adds",
+        "soldAfter" : {
+          "day" : "2026-12-12",
+          "key" : "1234#4",
+          "title" : "Crown of the Made-Up King",
+          "upTo" : "2026-12-31"
+        },
+        "text" : "Longsword"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 7,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : "adds",
+        "text" : "Grandmother's Locket"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 8,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : "needsPrice"
+        },
+        "text" : "Grandmother's Locket"
+      },
+      {
+        "boughtAfter" : {
+          "key" : "",
+          "title" : ""
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 9,
+        "notes" : [
+          "notInList"
+        ],
+        "outcome" : "adds",
+        "text" : "Odd Ring"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 10,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "priceIsForSeveral" : {
+              "count" : 10
+            }
+          }
+        },
+        "text" : "Candle"
+      },
+      {
+        "boughtAfter" : {
+          "key" : "",
+          "title" : ""
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 11,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Candle (10)"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 12,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "unreadable" : {
+              "heading" : "Price",
+              "text" : "a lot"
+            }
+          }
+        },
+        "text" : "Rope"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 13,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "notPlayed" : {
+              "adventure" : "6-99"
+            }
+          }
+        },
+        "text" : "Rope"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 14,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : "soldBeforeBought"
+        },
+        "text" : "Rope"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 15,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "differsFromID" : {
+              "heading" : "Bought After"
+            }
+          }
+        },
+        "text" : "Rope"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 16,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity",
+          {
+            "unknownID" : {
+              "heading" : "Bought After ID"
+            }
+          }
+        ],
+        "outcome" : "adds",
+        "text" : "Rope"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-12-12",
+          "key" : "1234#4",
+          "title" : "Crown of the Made-Up King"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 17,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : "adds",
+        "text" : "Rope"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 18,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity"
+        ],
+        "outcome" : {
+          "waits" : "countedNumber"
+        },
+        "soldAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "text" : "Rope"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 19,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "noSuchChronicle" : {
+              "last" : 8,
+              "number" : 30
+            }
+          }
+        },
+        "text" : "Rope"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-12-06",
+          "key" : "1234#6",
+          "title" : "#1-02: Shards of the Glass Moon"
+        },
+        "character" : "123456-7001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 20,
+        "notes" : [
+          "listPrice"
+        ],
+        "outcome" : "adds",
+        "text" : "Laser Pistol"
+      },
+      {
+        "character" : "123456-7001",
+        "file" : "7c99983dbc150ed5",
+        "line" : 21,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : "needsPrice"
+        },
+        "text" : "Healing Potion (Minor)"
+      },
+      {
+        "character" : "123456-701",
+        "file" : "7c99983dbc150ed5",
+        "line" : 22,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "refused" : "noLedger"
+        },
+        "text" : "Rope"
+      },
+      {
+        "file" : "7c99983dbc150ed5",
+        "line" : 23,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "severalCharacters" : {
+              "text" : "Pip Underbough"
+            }
+          }
+        },
+        "text" : "Rope"
+      },
+      {
+        "file" : "7c99983dbc150ed5",
+        "line" : 24,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "refused" : {
+            "anotherPlayer" : {
+              "number" : "654321-2001"
+            }
+          }
+        },
+        "text" : "Rope"
+      },
+      {
+        "file" : "7c99983dbc150ed5",
+        "line" : 25,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "missing" : {
+              "heading" : "Character"
+            }
+          }
+        },
+        "text" : "Rope"
+      }
+    ],
+    "numbers" : [
+      {
+        "character" : "123456-2001",
+        "lines" : 1,
+        "numbers" : [
+          {
+            "number" : 1,
+            "session" : {
+              "day" : "2026-10-03",
+              "key" : "1234#1",
+              "title" : "#6-02: The Lantern Fair"
+            }
+          },
+          {
+            "number" : 2,
+            "session" : {
+              "day" : "2026-11-14",
+              "key" : "1234#2",
+              "title" : "#6-05: Ashes Over Highhelm"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

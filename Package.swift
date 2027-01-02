@@ -32,6 +32,8 @@ let package = Package(
         .target(name: "ZipFiles", dependencies: [.product(name: "ZIPFoundation", package: "ZIPFoundation")]),
         // The CSV files of a backup and an import (#310): what the player's records look like in them, and back.
         .target(name: "RecordFiles", dependencies: ["ChronicleKeeperKit", "PublishedAdventures"]),
+        // What an import of such files would do to the player's records (#310): one function, which writes nothing.
+        .target(name: "RecordImport", dependencies: ["ChronicleKeeperKit", "PublishedAdventures", "RecordFiles"]),
         .target(
             name: "ChronicleKeeperKit",
             dependencies: [
@@ -118,6 +120,8 @@ let package = Package(
             "ZipFiles", .product(name: "ZIPFoundation", package: "ZIPFoundation")
         ]),
         .testTarget(name: "RecordFilesTests", dependencies: ["ChronicleKeeperKit", "RecordFiles", "ZipFiles"]),
+        .testTarget(
+            name: "RecordImportTests", dependencies: ["ChronicleKeeperKit", "RecordFiles", "RecordImport"]),
         .testTarget(name: "ItemPriceImportTests", dependencies: [
             "ItemPriceImport", .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),

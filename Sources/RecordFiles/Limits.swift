@@ -9,4 +9,7 @@ enum Limits {
     static let xp: ClosedRange<Decimal> = 0...999
     /// In gold pieces or credits.
     static let amount: ClosedRange<Decimal> = 0...Decimal(Money.largestAmount)
+    /// The longest text of a purchase, in bytes of UTF-8, as it is stored: one letter can be many bytes. A name takes
+    /// far less; a longer text is a note in the wrong column, or a broken file.
+    static let textBytes = 500
 }

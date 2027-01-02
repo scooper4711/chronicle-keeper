@@ -1,0 +1,387 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+          "1234#2" : {
+            "track" : "slow"
+          },
+          "1234#2#Valeria Stonebrook" : {
+            "track" : "slow"
+          },
+          "1234#3" : {
+            "xp" : 3
+          },
+          "1234#3#Valeria Stonebrook" : {
+            "xp" : 3
+          }
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#1" : 1,
+          "1234#4" : 8
+        },
+        "creditTimings" : {
+          "unreported/import-9555ece0f77ec834-0000006" : "atOnce"
+        },
+        "earned" : {
+          "1234#1" : 1370,
+          "1234#2" : 500,
+          "1234#3" : 2000,
+          "1234#4" : 0,
+          "unreported/import-9555ece0f77ec834-0000006" : 1200
+        },
+        "earnedIncome" : {
+          "1234#1" : 200
+        },
+        "pregenLevels" : {
+          "unreported/import-9555ece0f77ec834-0000006" : 3
+        },
+        "purchases" : {
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        },
+        "sheetReadings" : {
+          "unreported/import-9555ece0f77ec834-0000006" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "clearedWarnings" : [
+
+            ],
+            "code" : "7-01",
+            "playedOn" : "2026-12-20",
+            "source" : "recognized"
+          }
+        }
+      }
+    },
+    "123456-2002" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "earned" : {
+          "1234#5" : 1000
+        },
+        "purchases" : {
+
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "9555ece0f77ec834",
+        "name" : "sessions.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "sessions"
+        },
+        "unknownHeadings" : [
+
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold",
+            "Earned Income",
+            "Chronicle"
+          ]
+        },
+        "text" : "#6-02"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 3,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold",
+            "XP"
+          ]
+        },
+        "text" : "#6-02"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 4,
+        "notes" : [
+          {
+            "keeps" : {
+              "heading" : "Gold"
+            }
+          }
+        ],
+        "outcome" : {
+          "fills" : [
+            "Track"
+          ]
+        },
+        "text" : "#6-05"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 5,
+        "notes" : [
+          {
+            "keeps" : {
+              "heading" : "Chronicle"
+            }
+          }
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold"
+          ]
+        },
+        "text" : "Crown of the made-up king"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 6,
+        "notes" : [
+          {
+            "notTaken" : {
+              "heading" : "GM",
+              "text" : "A. Gamemaster"
+            }
+          },
+          {
+            "unknownID" : {
+              "heading" : "Session ID"
+            }
+          }
+        ],
+        "outcome" : "adds",
+        "text" : "#7-01"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 7,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "needsAdventure" : {
+              "text" : "BBox"
+            }
+          }
+        },
+        "text" : "BBox"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 8,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "refused" : "noAdventure"
+        },
+        "text" : "#0-01 Creation"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 9,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "missing" : {
+              "heading" : "Date"
+            }
+          }
+        },
+        "text" : "#7-02"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 10,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "severalLines" : {
+              "title" : "#7-03"
+            }
+          }
+        },
+        "text" : "#7-03"
+      },
+      {
+        "character" : "123456-2001",
+        "file" : "9555ece0f77ec834",
+        "line" : 11,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "severalLines" : {
+              "title" : "#7-03"
+            }
+          }
+        },
+        "text" : "#7-03"
+      },
+      {
+        "character" : "123456-2002",
+        "file" : "9555ece0f77ec834",
+        "line" : 12,
+        "notes" : [
+          {
+            "notTaken" : {
+              "heading" : "Chronicle From",
+              "text" : "maybe"
+            }
+          },
+          {
+            "notTaken" : {
+              "heading" : "Credit Applied",
+              "text" : "someday"
+            }
+          }
+        ],
+        "outcome" : {
+          "fills" : [
+            "Gold"
+          ]
+        },
+        "text" : "#6-02"
+      },
+      {
+        "character" : "123456-2002",
+        "file" : "9555ece0f77ec834",
+        "line" : 13,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "sameNumberTwice" : {
+              "number" : 5
+            }
+          }
+        },
+        "text" : "#7-04"
+      },
+      {
+        "character" : "123456-2002",
+        "file" : "9555ece0f77ec834",
+        "line" : 14,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "sameNumberTwice" : {
+              "number" : 5
+            }
+          }
+        },
+        "text" : "#7-05"
+      },
+      {
+        "character" : "123456-2002",
+        "file" : "9555ece0f77ec834",
+        "line" : 15,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "unreadable" : {
+              "heading" : "Chronicle",
+              "text" : "0"
+            }
+          }
+        },
+        "text" : "#7-06"
+      },
+      {
+        "character" : "123456-701",
+        "file" : "9555ece0f77ec834",
+        "line" : 16,
+        "notes" : [
+          {
+            "notTaken" : {
+              "heading" : "Gold",
+              "text" : "500"
+            }
+          }
+        ],
+        "outcome" : "isThere",
+        "text" : "#3-01"
+      },
+      {
+        "character" : "123456-7001",
+        "file" : "9555ece0f77ec834",
+        "line" : 17,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "unreadable" : {
+              "heading" : "Gold",
+              "text" : "0.05"
+            }
+          }
+        },
+        "text" : "#1-02"
+      }
+    ],
+    "numbers" : [
+
+    ]
+  }
+}
