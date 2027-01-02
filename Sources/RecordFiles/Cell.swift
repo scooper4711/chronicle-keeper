@@ -56,18 +56,14 @@ public struct Amount: Hashable, Sendable, CustomStringConvertible {
     }
 
     public init(copper: Int, in currency: Currency) {
-        units = Decimal(copper) / Decimal(Self.copper(perUnitOf: currency))
+        units = Decimal(copper) / Decimal(Money.copper(perUnitOf: currency))
     }
 
     public var description: String { "\(units)" }
 
     /// Nil when it has a fraction of a copper, or is more than the app can hold.
     public func copper(in currency: Currency) -> Int? {
-        Int("\(units * Decimal(Self.copper(perUnitOf: currency)))")
-    }
-
-    private static func copper(perUnitOf currency: Currency) -> Int {
-        currency == .credits ? Money.copperPerCredit : Money.copperPerGold
+        Int("\(units * Decimal(Money.copper(perUnitOf: currency)))")
     }
 }
 

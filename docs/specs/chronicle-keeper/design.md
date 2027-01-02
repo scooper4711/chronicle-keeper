@@ -93,7 +93,9 @@ paizo.com is an old WebObjects site.
   roster builds from every reported session and hands to each character's `ProgressCalculator`. The date a session
   counts as played on is `SessionProgress.date`, a `SessionDate` that says whether it was inferred;
   `PlayedSession.date` stays what paizo.com said, so nothing saved or synced passes a guess off as the site's.
-- `Wealth/`: the ledger (R5). Amounts are `Int` copper pieces (`Money`; a credit is 10). `CharacterWealth` holds the
+- `Wealth/`: the ledger (R5). Amounts are `Int` copper pieces (`Money`; a credit is 10). Sums aren't
+  checked, so typing, a sheet and a file take no amount above `Money.largestAmount`; one that is stored is read as it
+  is. `CharacterWealth` holds the
   starting funds override, the gold entered per session key and the purchases by ID; a `Purchase` places itself and its
   sale with `boughtAfter` and `soldAfter`, both session keys (empty for starting gold). `RewardTables` extends
   `CampaignRules` with starting funds and the placeholder amount; `WealthLedger` turns a `CharacterRecord` into lines
@@ -261,9 +263,11 @@ the archive. Nothing in the app uses them yet.
 - **What could mean two things is never guessed.** "2/4/2026" and "1,234" are settled by the other cells of the file,
   or asked about once. What can't be read keeps its text for the preview.
 - **Any text that a spreadsheet would run as a formula** gets an apostrophe in front, which comes off again. That holds
-  for the IDs too, as they can come from a file somebody else made.
+  for the IDs too, as they can come from a file somebody else made. Numbers get one as well when they start with a
+  minus, and reading doesn't take it off a number: no column has a number below zero, so its line waits.
 - **A number the app's own fields wouldn't take** can't be read: a quantity outside 1 to 999, a level above 30, XP
-  above 999, and an amount of money below zero or above 100,000,000 gold pieces or credits.
+  above 999, and an amount of money below zero or above 100,000,000 gold pieces or credits. A sheet's levels are 1
+  to 30. An amount with a fraction of a hundredth, such as "0.001", isn't rounded: it can't be read either.
 - **Chronicle From** says how the app came by a Chronicle's number: typed, sheet or counted. A counted one is never
   read as a known one. An unknown word is named, and its number isn't taken.
 - **XP and Track** hold only what the player corrected. Written out for every session, a restore would turn each worked

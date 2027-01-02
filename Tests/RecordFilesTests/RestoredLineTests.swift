@@ -111,6 +111,19 @@ import Testing
         #expect(row.startingGold == .unreadable("-5"))
     }
 
+    /// No way into the app takes an amount below zero, and every column of amounts is written the same way. Should a
+    /// record have one all the same, it is written as a text, and its line waits instead of changing anything.
+    @Test func aNegativeAmountIsNeverWrittenAsANumber() throws {
+        for currency in [Currency.gold, .credits] { #expect(Money.parse("-5", in: currency) == nil) }
+        var settings = RecordFixture.settings
+        settings[RecordFixture.valeria]?.wealth.purchases["p2"]?.unitPrice = -500
+        let data = PurchasesFile.data(of: RecordFixture.roster(settings).characters)
+        #expect(try #require(String(data: data, encoding: .utf8)).contains(",'-5,"))
+        let row = try #require(PurchasesFile.rows(in: try CSVTable(data: data)).first { $0.purchaseID.value == "p2" })
+        #expect(row.price == .unreadable("'-5"))
+        #expect(row.restored(over: potion, in: .gold) == nil)
+    }
+
     /// Any text of a stranger's file, such as an ID, is in the next backup.
     @Test func anImportedIDIsNeverWrittenAsAFormula() throws {
         let formula = "=HYPERLINK(\"https://example.com\")"
