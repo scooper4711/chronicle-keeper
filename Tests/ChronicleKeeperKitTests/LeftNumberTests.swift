@@ -79,7 +79,7 @@ struct LeftNumberTests: UnreportedStoreTesting {
         #expect(store.settings(for: pip).wealth.chronicleNumbers == ["888#2": 5])
     }
 
-    /// Two devices that do the same at once agree.
+    /// A sync keeps the moved number, whether or not this device has moved it yet.
     @Test func theMergeKeepsTheResult() async throws {
         let ancestor = try FileCharacterRepository(folder: Self.sample).loadSettings()
         let here = try await store().allSettings
