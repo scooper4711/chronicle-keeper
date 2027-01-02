@@ -65,7 +65,7 @@ public enum PDFTextLines {
     /// A box in the page's own points, as fractions of the page the way up it is shown, `y` from the top.
     static func unitBox(of box: CGRect, on page: PDFPage) -> CGRect {
         let media = page.bounds(for: .mediaBox)
-        guard media.width > 0, media.height > 0 else { return .zero }
+        guard PagePicture.isPage(media.size) else { return .zero }
         let left = (box.minX - media.minX) / media.width
         let top = (media.maxY - box.maxY) / media.height
         let upright = CGRect(x: left, y: top, width: box.width / media.width, height: box.height / media.height)
