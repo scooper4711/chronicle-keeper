@@ -14,7 +14,8 @@ public enum DocumentFileName {
     }
 
     /// Whether a name that was stored, synced or read from a file is a plain name below its folder, `parts` deep: the
-    /// app makes a path of it, and moves or deletes what is there.
+    /// app makes a path of it, and moves or deletes what is there. What `of` gives is plain, except a name so long that
+    /// it was cut right after a space or a period; the app's own numbers and IDs are far shorter.
     public static func isPlain(_ name: String, parts: Int = 1) -> Bool {
         let names = name.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
         return names.count == parts && names.allSatisfy { of($0) == $0 }
