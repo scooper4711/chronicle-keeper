@@ -1,3 +1,4 @@
+import ChronicleKeeperKit
 import CoreGraphics
 import Foundation
 import PDFKit
@@ -36,8 +37,8 @@ public enum OrganizedPlayCardTrimmer {
         let box = page.bounds(for: .mediaBox)
         guard let pixels = GrayPicture(of: page, box: box, scale: scale) else { return nil }
         return pixels.inkBounds(darkerThan: inkThreshold).map { found in
-            CGRect(x: box.minX + found.minX / scale, y: box.minY + found.minY / scale,
-                   width: found.width / scale, height: found.height / scale)
+            CGRect(x: box.minX + found.minX / pixels.scale, y: box.minY + found.minY / pixels.scale,
+                   width: found.width / pixels.scale, height: found.height / pixels.scale)
         }
     }
 }
@@ -46,17 +47,20 @@ public enum OrganizedPlayCardTrimmer {
 private struct GrayPicture {
     let width: Int
     let height: Int
+    /// Pixels per point, less than asked for where the page is very large.
+    let scale: CGFloat
     let bytes: [UInt8]
 
     init?(of page: PDFPage, box: CGRect, scale: CGFloat) {
-        width = Int((box.width * scale).rounded(.up))
-        height = Int((box.height * scale).rounded(.up))
-        guard width > 0, height > 0, let context = CGContext(
+        guard let picture = PagePicture(of: box.size, scale: scale) else { return nil }
+        (width, height) = (picture.width, picture.height)
+        self.scale = picture.scale
+        guard let context = CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return nil }
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        context.scaleBy(x: scale, y: scale)
+        context.scaleBy(x: picture.scale, y: picture.scale)
         // PDFKit draws the box with its origin at the context's, so the box needs no moving here.
         page.draw(with: .mediaBox, to: context)
         guard let data = context.data else { return nil }

@@ -23,8 +23,9 @@ public struct SystemTextRecognizer: TextRecognizer {
 
 /// A picture of a chronicle PDF's first page, the way up it is shown, for text recognition and for showing.
 public enum SheetPage {
-    /// The width text recognition gets, in pixels. At 1,600 it reads a sheet's printing but missed a lone
-    /// handwritten "4" on a real one; from 2,000 up it reads it, in about a fifth of a second.
+    /// The width text recognition gets, in pixels; less for a very long page (`PagePicture`). At 1,600 it reads a
+    /// sheet's printing but missed a lone handwritten "4" on a real one; from 2,000 up it reads it, in about a fifth
+    /// of a second.
     public static let recognitionWidth: CGFloat = 2400
 
     public static func image(of pdf: Data, width: CGFloat = recognitionWidth) -> CGImage? {
@@ -36,20 +37,32 @@ public enum SheetPage {
     /// Drawn here in sRGB: PDFKit's own thumbnail has the color profile of the screen, and with some screens the same
     /// sheet gave fewer values, also once converted (#279).
     public static func image(of page: PDFPage, width: CGFloat = recognitionWidth) -> CGImage? {
-        let bounds = page.bounds(for: .mediaBox)
-        let isSideways = page.rotation % 180 != 0
-        let size = isSideways ? CGSize(width: bounds.height, height: bounds.width) : bounds.size
-        guard size.width > 0 else { return nil }
-        let scale = width / size.width
-        let paper = CGRect(x: 0, y: 0, width: width.rounded(), height: (size.height * scale).rounded())
-        guard let sRGB = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
-            data: nil, width: Int(paper.width), height: Int(paper.height), bitsPerComponent: 8, bytesPerRow: 0,
+        guard let picture = PagePicture(of: shownSize(of: page), width: width),
+              let sRGB = CGColorSpace(name: CGColorSpace.sRGB), let context = CGContext(
+            data: nil, width: picture.width, height: picture.height, bitsPerComponent: 8, bytesPerRow: 0,
             space: sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
         context.setFillColor(CGColor(gray: 1, alpha: 1))
-        context.fill(paper)
-        context.scaleBy(x: scale, y: scale)
+        context.fill(CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+        context.scaleBy(x: picture.scale, y: picture.scale)
         page.draw(with: .mediaBox, to: context)
         return context.makeImage()
+    }
+
+    /// Whether PDFKit's own view has something to show of a PDF's first page. It shows the crop box, where the
+    /// pictures made here have the media box.
+    public static func hasPageToShow(_ pdf: Data) -> Bool {
+        guard let document = PDFDocument(data: pdf), let page = document.page(at: 0) else { return false }
+        return withExtendedLifetime(document) {
+            hasPageSize(page) && PagePicture.isPage(page.bounds(for: .cropBox).size)
+        }
+    }
+
+    static func hasPageSize(_ page: PDFPage) -> Bool { PagePicture.isPage(shownSize(of: page)) }
+
+    /// The page's size in points, the way up it is shown.
+    private static func shownSize(of page: PDFPage) -> CGSize {
+        let size = page.bounds(for: .mediaBox).size
+        return page.rotation % 180 == 0 ? size : CGSize(width: size.height, height: size.width)
     }
 }
 
