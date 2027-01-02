@@ -79,7 +79,7 @@ struct PlaceFinder {
         case .chronicle(let number): return try chronicle(number)
         case .adventure(let code): return Found(landing: try adventure(code, notBefore: asked.notBefore))
         case .day(let day):
-            // ISO days sort as text. A session without a day counts as older than any.
+            // ISO days sort as text. A session without a day stands before all others (`ProgressCalculator.history`).
             let last = plays.last { play in
                 !isLocked(play) && play.date.day.map(PaizoDay.text) ?? "" <= day.text
             }

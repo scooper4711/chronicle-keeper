@@ -81,6 +81,45 @@ import Testing
         #expect(same.outcomes == [.isThere] && same.line(2)?.notes == [])
     }
 
+    /// A row copied in the spreadsheet to add another purchase keeps the ID. Which one came first must not matter.
+    @Test(arguments: [true, false]) func twoLinesWithOnePurchaseIDWait(isCopyFirst: Bool) {
+        var trip = trip
+        trip.record.settings[ImportFixture.valeria]?.wealth.add(
+            Purchase(id: "typed", name: "Odd Trinket", unitPrice: 400))
+        let (original, copy) = ("2001,Odd Trinket,4,typed", "2001,Odd Bauble,5,typed")
+        let rows = isCopyFirst ? [copy, original] : [original, copy]
+        let file = purchases(rows.joined(separator: "\n"), headings: "Character,Item,Price,Purchase ID")
+        let waits = LineOutcome.waits(.samePurchaseTwice(name: "Odd Trinket"))
+        #expect(trip.preview(file).outcomes == [waits, waits])
+        trip.answer(isCopyFirst ? 2 : 3, of: file) { $0.isAnother = true }
+        let preview = trip.write(file)
+        #expect(preview.outcomes == (isCopyFirst ? [.adds, .isThere] : [.isThere, .adds]))
+        #expect(Set(trip.wealth().purchases.values.map(\.name)) == ["Odd Trinket", "Odd Bauble"])
+        // The same file once more, without the answer: the copy is known by its line.
+        trip.answers = ImportAnswers()
+        #expect(trip.preview(file).outcomes == [.isThere, .isThere])
+    }
+
+    @Test func aCopyWaitsAlsoWhenTheOtherLineCannotBeRead() {
+        var trip = trip
+        trip.record.settings[ImportFixture.valeria]?.wealth.add(
+            Purchase(id: "typed", name: "Odd Trinket", unitPrice: 400))
+        let preview = trip.preview(purchases(
+            "2001,Odd Trinket,a lot,typed\n2001,Odd Bauble,5,typed", headings: "Character,Item,Price,Purchase ID"))
+        #expect(preview.line(3)?.outcome == .waits(.samePurchaseTwice(name: "Odd Trinket")))
+    }
+
+    @Test(arguments: [("x", 500, true), ("x", 501, false), ("é", 250, true), ("é", 251, false)])
+    func aTextTooLongToBeANameWaits(letter: String, count: Int, isTaken: Bool) {
+        let text = String(repeating: letter, count: count)
+        #expect(trip.preview(purchases("2001,\(text),1,,")).line(2)?.outcome
+            == (isTaken ? .adds : .waits(.unreadable(heading: "Item", text: text))))
+        let linked = trip.preview(purchases(
+            "2001,Rope,1,boon,1,\(text)", headings: "Character,Item,Price,Access Kind,Access ID,Access Source"))
+        #expect(linked.line(2)?.outcome
+            == (isTaken ? .adds : .waits(.unreadable(heading: "Access Source", text: text))))
+    }
+
     @Test func equalLinesAddOnlyWhatIsMissing() {
         var trip = trip
         trip.record.settings[ImportFixture.valeria]?.wealth.add(

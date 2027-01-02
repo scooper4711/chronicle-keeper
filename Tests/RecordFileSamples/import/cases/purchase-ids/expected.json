@@ -1,0 +1,205 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#4" : 8
+        },
+        "earned" : {
+          "1234#2" : 500
+        },
+        "purchases" : {
+          "import-c8fcaf98dc4e8891-0000004" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-c8fcaf98dc4e8891-0000004",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Rope",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 100
+          },
+          "import-c8fcaf98dc4e8891-0000005" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#2",
+            "id" : "import-c8fcaf98dc4e8891-0000005",
+            "itemID" : "",
+            "level" : 0,
+            "name" : "Hook",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 200
+          },
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "c8fcaf98dc4e8891",
+        "name" : "purchases.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "purchases"
+        },
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "7ad0a56926514157",
+        "name" : "values-differ.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "read" : "purchases"
+        },
+        "unknownHeadings" : [
+
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "c8fcaf98dc4e8891",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "samePurchaseTwice" : {
+              "name" : "Healing Potion (Minor)"
+            }
+          }
+        },
+        "text" : "Healing Potion (Lesser)"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "c8fcaf98dc4e8891",
+        "line" : 3,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "samePurchaseTwice" : {
+              "name" : "Healing Potion (Minor)"
+            }
+          }
+        },
+        "text" : "Healing Potion (Minor)"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "c8fcaf98dc4e8891",
+        "line" : 4,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity",
+          {
+            "unknownID" : {
+              "heading" : "Purchase ID"
+            }
+          }
+        ],
+        "outcome" : "adds",
+        "text" : "Rope"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-11-14",
+          "key" : "1234#2",
+          "title" : "#6-05: Ashes Over Highhelm"
+        },
+        "character" : "123456-2001",
+        "file" : "c8fcaf98dc4e8891",
+        "line" : 5,
+        "notes" : [
+          "notInList",
+          "noLevelOrRarity",
+          {
+            "unknownID" : {
+              "heading" : "Purchase ID"
+            }
+          }
+        ],
+        "outcome" : "adds",
+        "text" : "Hook"
+      },
+      {
+        "boughtAfter" : {
+          "day" : "2026-10-03",
+          "key" : "1234#1",
+          "title" : "#6-02: The Lantern Fair"
+        },
+        "character" : "123456-2001",
+        "file" : "7ad0a56926514157",
+        "line" : 2,
+        "notes" : [
+          {
+            "keeps" : {
+              "heading" : "Price"
+            }
+          },
+          {
+            "keeps" : {
+              "heading" : "Quantity"
+            }
+          }
+        ],
+        "outcome" : "isThere",
+        "text" : "Healing Potion (Minor)"
+      }
+    ],
+    "numbers" : [
+
+    ]
+  }
+}

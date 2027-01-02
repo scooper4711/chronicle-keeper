@@ -312,13 +312,16 @@ uses it yet.
 
 - **How much:** 50 files, 4,000,000 bytes each, 20,000,000 together; above that nothing is read. `ImportLimits` is asked
   with the files' sizes first. A character takes 2,000 lines of a kind, and has at most 2,000 purchases and 2,000
-  sessions afterward: far below where sums of money overflow, and about half of what the character's record in iCloud
-  has room for.
+  sessions afterward: far below where sums of money overflow, and with names of an ordinary length about half of what the
+  character's record in iCloud has room for. A name or an ID in purchases.csv has at most 500 bytes of UTF-8, or its
+  line waits.
 - **What a file is, its headings say.** Item makes it purchases, Date or Scenario sessions. Both or none of them is
   asked about. The other three kinds of file belong to a restore, and are named and left alone.
 - **A file is known by its bytes** (the first 8 bytes of their SHA-256). The same bytes twice are read once. Answers are
   kept by file and line, so an edited file is asked about anew. What a line adds has the ID `import-<file>-<line>`, with
-  seven digits for the line, so that it is the same each time and on every device, and sorts as the lines do.
+  seven digits for the line, so that it is the same each time and on every device, and sorts as the lines do. So a file that was
+  edited is a new one, whose lines are found again only by what they say: a line whose price was corrected in the
+  spreadsheet is a new purchase, and the old one stays.
 - **Characters:** the full number, the part after the dash, or a name that only one character has. Another player's
   number is refused. The number that is used is always the app's own, never the file's text.
 - **Sessions come first**, whatever the order of the files, so that the purchases find their numbers and sessions. Each
@@ -332,8 +335,9 @@ uses it yet.
   - Two lines for one session, or two for one adventure not played yet, are asked about.
 - **A value the player has stays**, and an empty one is filled. XP and Track go in only where they differ from what the
   app works out. Two lines with one Chronicle number wait, and so does a number another session has.
-- **Purchases:** first the Purchase ID, then the line's own ID. What came from the line before is left alone, whatever
-  the player made of it since. Then the same item, price, quantity and place: of k equal lines and m equal purchases, k
+- **Purchases:** first the line's own ID: what came from it before is left alone, whatever the player made of it
+  since. Then the Purchase ID. Two lines with the ID of one purchase wait, as when a row was copied to add another
+  one, and "it's another one" lets a line go on without its ID. Then the same item, price, quantity and place: of k equal lines and m equal purchases, k
   minus m are new. The same item, price and quantity after another adventure is asked about. A purchase that is found
   gets the sale and the access it lacks. Everything else stays as the app has it, and the preview names each value the
   file has differently.

@@ -28,8 +28,9 @@ public enum ImportLimits {
     public static let bytesPerFile = 4_000_000
     public static let bytesTogether = 20_000_000
     /// The most lines of one file for a character, and the most purchases or sessions a character has afterward. Nobody
-    /// comes near it. Sums of money stay far from overflowing (`Money.largestAmount` holds for one amount only), and
-    /// the character's record in iCloud, stays below its limit.
+    /// comes near it. Sums of money stay far from overflowing (`Money.largestAmount` holds for one amount only). With
+    /// names of an ordinary length, 2,000 purchases take about half of what the character's record in iCloud has room
+    /// for. Long ones can take more, so the record's own size is checked before it is written.
     public static let perCharacter = 2_000
 
     /// Why none of the files is read.

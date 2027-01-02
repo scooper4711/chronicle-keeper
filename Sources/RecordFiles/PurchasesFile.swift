@@ -84,9 +84,11 @@ public enum PurchasesFile {
 
 extension PurchasesFile.Row {
     fileprivate init(line: CSVTable.Line, parser: CellParser) {
-        func text(_ heading: PurchasesFile.Heading) -> Cell<String> { parser.text(heading.rawValue, in: line) }
+        func text(_ heading: PurchasesFile.Heading) -> Cell<String> {
+            parser.shortText(heading.rawValue, in: line)
+        }
         number = line.number
-        character = text(.character)
+        character = parser.text(PurchasesFile.Heading.character.rawValue, in: line)
         item = text(.item)
         price = parser.amount(PurchasesFile.Heading.price.rawValue, in: line)
         quantity = parser.whole(PurchasesFile.Heading.quantity.rawValue, in: line, within: Purchase.quantities)
@@ -148,7 +150,11 @@ extension PurchasesFile.Row {
             boughtAfter.trouble(under: Heading.boughtAfter, asking: .dayOrder),
             soldAfter.trouble(under: Heading.soldAfter, asking: .dayOrder),
             level.trouble(under: Heading.level, asking: .decimalMark), rarity.trouble(under: Heading.rarity),
-            added.trouble(under: Heading.added)
+            added.trouble(under: Heading.added), accessKind.trouble(under: Heading.accessKind),
+            accessID.trouble(under: Heading.accessID), accessSource.trouble(under: Heading.accessSource),
+            accessCharacter.trouble(under: Heading.accessCharacter), itemID.trouble(under: Heading.itemID),
+            purchaseID.trouble(under: Heading.purchaseID), boughtAfterID.trouble(under: Heading.boughtAfterID),
+            soldAfterID.trouble(under: Heading.soldAfterID)
         ].compactMap { $0 }
     }
 }

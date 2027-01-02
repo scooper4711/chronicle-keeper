@@ -119,6 +119,14 @@ struct CellParser {
         cell(heading, in: line) { .value(FormulaGuard.unguarded($0)) }
     }
 
+    /// A name or an ID, which is never long.
+    func shortText(_ heading: String, in line: CSVTable.Line) -> Cell<String> {
+        cell(heading, in: line) { text in
+            let plain = FormulaGuard.unguarded(text)
+            return plain.utf8.count <= Limits.textBytes ? .value(plain) : .unreadable(text)
+        }
+    }
+
     /// A text with the spaces and blank lines around it, as the player left them.
     func exactText(_ heading: String, in line: CSVTable.Line) -> Cell<String> {
         guard let text = line.exactText(under: heading) else { return .missing }

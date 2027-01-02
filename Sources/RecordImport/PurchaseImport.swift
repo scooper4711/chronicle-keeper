@@ -33,7 +33,9 @@ struct PurchaseImport {
                 report(line, of: character, as: error.outcome)
             }
         }
-        settle(withConfirmedNumbers(drafts, of: character, places: places), of: character, places: places)
+        let settled = withConfirmedNumbers(drafts, of: character, places: places)
+        let matcher = PurchaseMatcher(character.settings.wealth.purchases, lines: lines)
+        settle(settled, of: character, places: places, matcher: matcher)
     }
 
     /// The drafts whose numbers the player knows or has confirmed. The others wait, and are asked about together.
@@ -59,9 +61,11 @@ struct PurchaseImport {
         return settled
     }
 
-    private mutating func settle(_ drafts: [PurchaseDraft], of character: CharacterRecord, places: PlaceFinder) {
+    private mutating func settle(
+        _ drafts: [PurchaseDraft], of character: CharacterRecord, places: PlaceFinder, matcher: PurchaseMatcher
+    ) {
         let purchases = character.settings.wealth.purchases
-        var matcher = PurchaseMatcher(purchases)
+        var matcher = matcher
         let results = matcher.match(drafts)
         var change = CharacterChange(character: character.id)
         let limit = ImportLimits.perCharacter
@@ -80,6 +84,8 @@ struct PurchaseImport {
                 var draft = draft
                 draft.notes = purchase == draft.purchase.added(at: purchase.addedAt) ? [] : [.changedSince]
                 report(draft.line, of: character, as: .isThere, draft: draft)
+            case .shared(let purchase):
+                report(draft.line, of: character, as: .waits(.samePurchaseTwice(name: purchase.name)), draft: draft)
             case .elsewhere(let purchase):
                 let place = places.landing(purchase.boughtAfter)
                 report(draft.line, of: character, as: .waits(.atAnotherPlace(place)), draft: draft)

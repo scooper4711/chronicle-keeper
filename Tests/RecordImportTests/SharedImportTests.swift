@@ -10,7 +10,7 @@ import Testing
     private static let isWriting = ProcessInfo.processInfo.environment["RECORD_SAMPLES_WRITE"] != nil
     private static let folder = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "RecordFileSamples/import")
-    private static let cases = ["answers", "purchases", "sessions", "together", "unclear-files"]
+    private static let cases = ["answers", "purchase-ids", "purchases", "sessions", "together", "unclear-files"]
 
     private struct Kept: Codable {
         let settings: CharacterSettings

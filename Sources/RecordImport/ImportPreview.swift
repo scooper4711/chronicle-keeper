@@ -103,6 +103,8 @@ public enum WaitReason: Hashable, Codable, Sendable {
     /// This column and its ID name different sessions.
     case differsFromID(heading: String)
     case sameNumberTwice(number: Int)
+    /// More than one line has the ID of this purchase, as when a row was copied to add another one.
+    case samePurchaseTwice(name: String)
     /// Another session of the character has this number.
     case numberTaken(number: Int, key: String)
     case needsPrice
