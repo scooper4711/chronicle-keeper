@@ -52,7 +52,7 @@ You need Xcode 26 and [SwiftLint](https://github.com/realm/SwiftLint) (`brew ins
 ```sh
 make test       # swift test
 make lint       # swiftlint --strict
-make coverage   # fails below 80% of the lines or regions of ChronicleKeeperKit
+make coverage   # fails below 80% of the lines or regions of a package with logic
 make run        # builds "build/Chronicle Keeper.app" (signed ad hoc without a Developer ID) and opens it
 make dmg        # packages the disk image
 make appstore   # packages the Mac App Store build (TRIAL=1 checks it without the certificates)

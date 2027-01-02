@@ -1,6 +1,7 @@
 # Chronicle Keeper design
 
-SwiftPM package for macOS 15 and iOS 18: `ChronicleKeeperKit` (logic, no UI), `ChronicleKeeperUI` (SwiftUI),
+SwiftPM package for macOS 15 and iOS 18: `ChronicleKeeperKit` (what a record means, no UI),
+`ChronicleKeeperAccount` (where it comes from and is kept, no UI), `ChronicleKeeperUI` (SwiftUI),
 `ChronicleKeeperLedgerUI` (the gold and purchases ledger, R5, with its item icons), `ChronicleKeeperSkinUI` (the
 app's own ink and collapsible sections, which both UI targets use), `ChronicleKeeper` (the Mac executable);
 `ios/ChronicleKeeper.xcodeproj` hosts the iPhone and iPad app. Each package stays under 5,000 code lines (Stephen,

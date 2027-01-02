@@ -47,10 +47,10 @@ Without iCloud in the build or on the device, what would go there stays in files
 
 | Kit package | What for | Used by |
 | --- | --- | --- |
-| OrganizedPlay | paizo.com's queue and retries, Warhorn's catalog, campaigns | ChronicleKeeperKit, ChronicleKeeperDemo, PublishedAdventures |
-| TablesideAccounts | The kept password and the sign-in form | ChronicleKeeperKit, ChronicleKeeperUI |
+| OrganizedPlay | paizo.com's queue and retries, Warhorn's catalog, campaigns | ChronicleKeeperAccount, ChronicleKeeperKit, ChronicleKeeperDemo, PublishedAdventures |
+| TablesideAccounts | The kept password and the sign-in form | ChronicleKeeperAccount, ChronicleKeeperUI |
 | PictureText | Reading text in a picture | ChronicleKeeperKit |
-| TablesideShared | Small shared helpers | ChronicleKeeperKit, ChronicleKeeperUI |
+| TablesideShared | Small shared helpers | ChronicleKeeperAccount, ChronicleKeeperKit, ChronicleKeeperUI |
 | PaintedSkins, ArtPieces | The painted look | The UI packages, ChronicleKeeperSkinsExport |
 | DocumentCapture | Scanning a paper sheet | ChronicleKeeperUI |
 | AppNotices | About and the licenses | ChronicleKeeperUI |
@@ -81,10 +81,11 @@ flowchart BT
   UI --> Notice["LevelNotice"]
   UI --> Skin[".SkinUI"]
   Ledger --> Skin
-  UI --> Kit[".Kit"]
-  Ledger --> Kit
-  Demo --> Kit
-  Notice --> Kit
+  UI --> Account[".Account"]
+  Ledger --> Account
+  Demo --> Account
+  Notice --> Account
+  Account --> Kit[".Kit"]
   UI --> Picks["CharacterPicks"]
   Notice --> Table["PublishedAdventures"]
   Kit --> Table
@@ -93,7 +94,9 @@ flowchart BT
   UI --> Numbers
 ```
 
-The logic is in ChronicleKeeperKit. The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window. KeptFields keeps what a newer version saved and this one doesn't know; it knows nothing of the app. ChronicleNumbers counts Chronicles and settles a day's order by their numbers.
+The logic is in two packages. ChronicleKeeperKit knows what a record means: progress, the ledger, chronicle sheets and rewards. ChronicleKeeperAccount knows where a record comes from and where it is kept: paizo.com's pages, the files, iCloud and the store that the screens read. What uses ChronicleKeeperAccount uses ChronicleKeeperKit directly too; the diagram leaves those arrows out.
+
+The ledger is a package of its own to keep both UI packages small. The demo account and the one-time notice about levels are packages of their own so that the logic doesn't know them. CharacterPicks is one so that it can be tested without a window. KeptFields keeps what a newer version saved and this one doesn't know; it knows nothing of the app. ChronicleNumbers counts Chronicles and settles a day's order by their numbers.
 
 Two packages are ready for backups and imports, and the app doesn't use them yet (#310). RecordFiles writes a player's records to CSV files and reads them back. ZipFiles opens and makes zip archives, and knows nothing of the app.
 
@@ -380,7 +383,8 @@ If the merge kept something iCloud doesn't have yet, it goes up again.
 ## Rules that hold it together
 
 - **paizo.com is only read.** The app never submits a form there but the sign-in.
-- **ChronicleKeeperKit has no screens.** It imports no SwiftUI, and nothing from the UI packages.
+- **ChronicleKeeperKit and ChronicleKeeperAccount have no screens.** They import no SwiftUI, and nothing from the UI packages.
+- **ChronicleKeeperKit never imports ChronicleKeeperAccount.** The rules know nothing of paizo.com's pages, the saved files or iCloud.
 - **ChronicleKeeperLedgerUI never imports ChronicleKeeperUI.** It gets what it needs handed in.
 - **PublishedAdventures knows nothing of the player.** It uses only the kit's types.
 - **paizo.com's data and the player's data are never in one file**, so a refresh can't touch what the player wrote.
@@ -388,7 +392,7 @@ If the merge kept something iCloud doesn't have yet, it goes up again.
 - **What can't be read is never written over.** Saving and syncing stop until it can be read.
 - **A new decision about syncing goes into `SettingsSyncCore`**, not `SettingsSync`, which no unit test reaches.
 - **Only `ChronicleKeeperApp.swift` makes the Keychain's store.** A lint rule checks that.
-- **A package has at most 5,000 lines of code.** CI checks that, with one exception so far; see "Where it should go".
+- **A package has at most 5,000 lines of code.** CI checks that.
 
 ## What is stored where
 
@@ -418,32 +422,3 @@ Two keys hold the player's data together:
 - **The character number** names the settings, the iCloud record and the sheets' folder.
 - **`PlayedSession.keyWithinCharacter`** (event and session number) files the gold, corrections, readings and sheets of a session. A change to how it is made needs a move of everything stored under it.
 
-## Where it should go
-
-A proposal, without a date.
-
-**ChronicleKeeperKit is too big:** 6,893 lines of code, against the limit of 5,000. It holds two things that are easy to tell apart. One is what a record means. The other is where it comes from and where it is kept.
-
-The proposal is one cut between them. An arrow means "depends on".
-
-```mermaid
-flowchart TB
-  Screens["The UI packages"] --> Account["ChronicleKeeperAccount"]
-  Screens --> Kit["ChronicleKeeperKit"]
-  Account --> Kit
-  Account --> Soup["SwiftSoup"]
-  Kit --> Table["PublishedAdventures"]
-```
-
-| Package | Subsystems | Lines |
-| --- | --- | --- |
-| ChronicleKeeperKit | Progress, Ledger, Chronicle sheets, Rewards, the catalog of the player's own adventures | 3,523 |
-| ChronicleKeeperAccount (new) | Account store, Paizo client, Storage, Syncing, the catalog's search and covers | 3,425 |
-
-- **Why here:** nothing below the line names anything above it. That was found by searching, not yet by compiling.
-- **What it gains besides size:** the rules can't reach a website, a file or iCloud, because their package no longer has the means.
-- **What stays as it is:** Progress, Ledger and Chronicle sheets keep using each other. They describe one record, and cutting them apart would only move the circle.
-- **What must not change:** everything under "What is stored where".
-- **Chronicle Keeper for Android gets the same line**, so that the port stays easy to follow.
-
-A package of its own for the Paizo client was considered and left for later. Turnkeeper reads paizo.com too, so that line should be drawn once for both.

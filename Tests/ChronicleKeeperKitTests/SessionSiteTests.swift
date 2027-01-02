@@ -2,6 +2,7 @@ import Foundation
 import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// paizo.com with sessions: each cookie store is signed in as somebody or nobody. A sign-in that paizo.com refuses

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// Adding a chronicle sheet ahead of its report, and what happens to it when paizo.com lists the session, when

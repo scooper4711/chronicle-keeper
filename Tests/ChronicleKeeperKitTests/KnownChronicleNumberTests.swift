@@ -1,6 +1,7 @@
 import ChronicleKeeperDemo
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// The Chronicle number a player typed (#308): what it does to a character's history, and where it is kept.

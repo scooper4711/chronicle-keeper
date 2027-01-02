@@ -2,6 +2,7 @@ import Foundation
 import LevelNotice
 import PublishedAdventures
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperDemo
 @testable import ChronicleKeeperKit
 

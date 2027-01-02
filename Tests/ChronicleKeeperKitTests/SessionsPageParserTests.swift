@@ -1,6 +1,7 @@
 import Foundation
 import SwiftSoup
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 struct SessionsPageParserTests {

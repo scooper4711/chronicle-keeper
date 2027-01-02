@@ -2,6 +2,7 @@ import Foundation
 import struct OrganizedPlay.PublishedAdventure
 import PublishedAdventures
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// The rows Warhorn gives for adventures newer than the shipped table (#202).

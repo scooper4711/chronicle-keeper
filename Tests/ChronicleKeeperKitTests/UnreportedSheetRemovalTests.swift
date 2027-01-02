@@ -1,6 +1,7 @@
 import Foundation
 import struct OrganizedPlay.PublishedAdventure
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// What the user does with a chronicle sheet whose session doesn't arrive as expected (R1.14, R1.15): deleting

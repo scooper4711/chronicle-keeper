@@ -1,6 +1,7 @@
 import CloudKit
 import Foundation
 import PublishedAdventures
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// What `SavedFormatTests` saves with today's code: one character's data with something in every field. All of it is

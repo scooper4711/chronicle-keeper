@@ -1,4 +1,5 @@
 import Foundation
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A repository that keeps every settings save, for checking that none holds half a change: a stop after any of

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftSoup
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// #40: a first-edition Pathfinder Society player's session, shaped as paizo.com showed one on 2026-12-07: 13 cells

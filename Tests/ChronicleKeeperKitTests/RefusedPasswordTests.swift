@@ -4,6 +4,7 @@ import TablesideAccounts
 import TablesideAccountsTestSupport
 import TablesideShared
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A password paizo.com refused isn't sent again by itself, launch after launch (#256, R9.9). Each launch wires a new

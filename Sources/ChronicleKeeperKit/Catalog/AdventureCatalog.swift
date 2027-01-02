@@ -15,7 +15,7 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
     public let kind: AdventureKind
     /// For a session's adventure, what its description or the shipped table says; `AdventureCatalog` gives it the
     /// levels its session was reckoned with.
-    public internal(set) var levelRange: LevelRange?
+    public package(set) var levelRange: LevelRange?
     public var isRepeatable: Bool
     /// Where the cover is, for an adventure a catalog knows or whose cover was looked up.
     public var coverArt: URL?
@@ -53,7 +53,7 @@ public struct AdventureEntry: Hashable, Sendable, Identifiable {
     }
 
     /// Whether both have the same number in the same campaign, which levels need: a name can be alike by chance.
-    func hasSameNumber(as other: AdventureEntry) -> Bool {
+    package func hasSameNumber(as other: AdventureEntry) -> Bool {
         campaign == other.campaign && !code.isEmpty && code == other.code
     }
 

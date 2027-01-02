@@ -16,8 +16,8 @@ public struct MovedSession: Hashable, Sendable {
 
 /// Finds the moved sessions: a key a character kept something for, which it no longer lists, and which another of
 /// the user's characters now does.
-enum MovedSessions {
-    static func find(in characters: [CharacterRecord]) -> [MovedSession] {
+package enum MovedSessions {
+    package static func find(in characters: [CharacterRecord]) -> [MovedSession] {
         let owners = listers(of: characters)
         return characters.flatMap { record -> [MovedSession] in
             let own = Set(record.sessions.map(\.session.keyWithinCharacter))

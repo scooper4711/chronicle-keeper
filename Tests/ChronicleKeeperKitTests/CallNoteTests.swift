@@ -2,6 +2,7 @@ import Foundation
 import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// The status bar says what the calls wait on, so a slow paizo.com doesn't look like a hung app (#158).

@@ -1,6 +1,7 @@
 import struct OrganizedPlay.PaizoRetries
 import TablesideAccounts
 import TablesideShared
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 extension OrganizedPlayClient {

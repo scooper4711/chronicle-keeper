@@ -43,7 +43,7 @@ public enum Campaign: Hashable, Codable, Sendable {
     }
 
     /// The campaign in the table of published adventures; nil for one Paizo doesn't publish for.
-    var published: SocietyCampaign? { SocietyCampaign(code: shortName) }
+    package var published: SocietyCampaign? { SocietyCampaign(code: shortName) }
 
     /// The order campaigns appear in the sidebar.
     public var sortOrder: Int {

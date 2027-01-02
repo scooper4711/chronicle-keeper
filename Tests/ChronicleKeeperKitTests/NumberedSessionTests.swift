@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import ChronicleKeeperAccount
 @testable import ChronicleKeeperKit
 
 /// A session number paizo.com writes with commas ("1,234,567") read as 0 before #116, so what the user kept for it
