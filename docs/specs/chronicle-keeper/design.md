@@ -391,7 +391,7 @@ attached. `SessionSheet` is what these views share: the session, its character a
   picture. A page that would need more than 10,000 pixels a side or 25 million in all gets a smaller one.
   That is about 100 MB of memory at most, and a session's page draws three pages at most. `SheetPage` and
   `OrganizedPlayCardTrimmer` both ask it. A session's page says in words when no page can be drawn (`SheetDrawing`), and
-  shows a very narrow one at most 12 times as high as wide. The reading view, which is PDFKit's and shows the crop
+  shows a very narrow one at most 12 times as high as wide, or it would take many screens of scrolling. The reading view, which is PDFKit's and shows the crop
   box, says so when the first page's media or crop box has no such size. The file stays as it is, and its values can
   still be typed in. The system's preview shows such a page empty, so the session's page offers Share instead.
 - The page is `SheetPageView`, PDFKit's own `PDFView` wrapped for SwiftUI, so zooming is the same on the Mac, the

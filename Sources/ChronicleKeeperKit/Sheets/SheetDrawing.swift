@@ -15,6 +15,12 @@ public enum SheetDrawing: Sendable {
     /// Sharp at full width on an iPad and in a Mac window.
     private static let pixelWidth: CGFloat = 1600
 
+    /// A page's width over its height as the app shows it: its own shape, but at most 12 times as high as wide. Across
+    /// the screen's width, a narrower one would take many screens of scrolling.
+    public static func shownShape(of page: CGImage) -> CGFloat {
+        max(CGFloat(page.width) / CGFloat(page.height), 1 / 12)
+    }
+
     public init(of file: URL) {
         guard let document = PDFDocument(url: file), let first = document.page(at: 0) else {
             self = .unreadable

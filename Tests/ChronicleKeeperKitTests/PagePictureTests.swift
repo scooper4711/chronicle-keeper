@@ -119,6 +119,13 @@ struct PagePictureTests {
         #expect(start.count == SheetDrawing.pageLimit && all == 4)
     }
 
+    @Test func aNarrowPageIsShownAtMostTwelveTimesAsHighAsWide() throws {
+        let strip = try #require(SheetPage.image(of: Self.pdf(mediaBox: "0 0 1 14400")))
+        #expect(SheetDrawing.shownShape(of: strip) == 1 / 12)
+        let letter = try #require(SheetPage.image(of: Self.pdf(mediaBox: "0 0 612 792"), width: 612))
+        #expect(SheetDrawing.shownShape(of: letter) == 612.0 / 792.0)
+    }
+
     /// The card is found at the same place in a picture that is smaller than asked for.
     @Test func inkOnAVeryLargePageIsFoundWhereItIs() throws {
         let page = try #require(PDFDocument(data: Self.pdf(mediaBox: "0 0 10000 10000"))?.page(at: 0))
