@@ -79,7 +79,7 @@ private struct SheetFileFinder {
         if library.hasFile(at: url) { return url }
         if let named = namedFiles[session.keyWithinCharacter] { return library.moveNamedFile(named, to: url) }
         let reading = record.settings.wealth.sheetReadings[session.keyWithinCharacter]
-        if let pending = reading?.pendingFile.map(library.pendingURL), library.hasFile(at: pending) {
+        if let pending = reading?.pendingFile.flatMap(library.pendingURL), library.hasFile(at: pending) {
             return library.adopt(pending, to: url)
         }
         let found = movedFile(of: session, record: record) ?? fileReadAsZero(of: session, record: record)

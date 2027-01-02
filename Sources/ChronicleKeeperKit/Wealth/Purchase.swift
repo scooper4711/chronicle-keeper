@@ -17,6 +17,10 @@ public enum Rarity: String, Hashable, Codable, Sendable, CaseIterable {
 /// Something a character bought, and its sale if it was sold (R5.3, R5.4). The item's name, level, rarity and price
 /// are copied in, so the row reads the same without the item data or after it changes.
 public struct Purchase: Hashable, Codable, Sendable, Identifiable {
+    /// What the editor and a file take. No item of the games is above level 30.
+    public static let quantities = 1...999
+    public static let levels = 0...30
+
     public let id: String
     /// The item's ID in the item data; empty for an item typed by hand.
     public var itemID: String

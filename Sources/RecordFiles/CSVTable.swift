@@ -49,6 +49,9 @@ public struct CSVTable: Sendable {
 
     public func has(_ heading: String) -> Bool { columns[Self.plain(heading)] != nil }
 
+    /// Every line's cell in this column; none when the file has no such column.
+    func texts(under heading: String) -> [String] { lines.compactMap { $0.text(under: heading) } }
+
     /// The headings that none of `known` is, for the preview to name.
     public func headings(besides known: [String]) -> [String] {
         let known = Set(known.map(Self.plain))

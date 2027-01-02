@@ -1,5 +1,5 @@
-/// Keeps a spreadsheet from running a text as a formula, for cells that hold what somebody typed (names, titles,
-/// notes). Such a text gets an apostrophe in front, which comes off again on reading.
+/// Keeps a spreadsheet from running a text as a formula. Such a text gets an apostrophe in front when `CSVText` writes
+/// it, which comes off again on reading.
 public enum FormulaGuard {
     private static let starts: Set<Unicode.Scalar> = ["=", "+", "-", "@", "\t", "\r"]
 

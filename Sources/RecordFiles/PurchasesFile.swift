@@ -66,15 +66,15 @@ public enum PurchasesFile {
     ) -> [Heading: String] {
         let link = purchase.accessLink
         return [
-            .character: character.id, .item: FormulaGuard.guarded(purchase.name),
+            .character: character.id, .item: purchase.name,
             .price: Amount(copper: purchase.unitPrice, in: character.currency).description,
             .quantity: String(purchase.quantity),
             .boughtAfter: places.text(of: purchase.boughtAfter),
             .soldAfter: purchase.soldAfter.map(places.text) ?? "",
             .level: String(purchase.level), .rarity: purchase.rarity.rawValue.capitalized,
             .accessKind: link?.kind.rawValue ?? "", .accessID: link?.sourceID ?? "",
-            .accessSource: FormulaGuard.guarded(link?.sourceName ?? ""),
-            .accessCharacter: FormulaGuard.guarded(link?.characterName ?? ""),
+            .accessSource: link?.sourceName ?? "",
+            .accessCharacter: link?.characterName ?? "",
             .itemID: purchase.itemID, .purchaseID: purchase.id, .added: MomentText.text(of: purchase.addedAt),
             .boughtAfterID: PlaceWriter.id(of: purchase.boughtAfter),
             .soldAfterID: purchase.soldAfter.map(PlaceWriter.id) ?? ""
@@ -89,11 +89,11 @@ extension PurchasesFile.Row {
         character = text(.character)
         item = text(.item)
         price = parser.amount(PurchasesFile.Heading.price.rawValue, in: line)
-        quantity = parser.whole(PurchasesFile.Heading.quantity.rawValue, in: line)
+        quantity = parser.whole(PurchasesFile.Heading.quantity.rawValue, in: line, within: Purchase.quantities)
         boughtAfter = parser.place(PurchasesFile.Heading.boughtAfter.rawValue, in: line)
         soldAfter = parser.place(PurchasesFile.Heading.soldAfter.rawValue, in: line)
-        level = parser.whole(PurchasesFile.Heading.level.rawValue, in: line)
-        rarity = parser.word(PurchasesFile.Heading.rarity.rawValue, in: line, as: Rarity.self)
+        level = parser.whole(PurchasesFile.Heading.level.rawValue, in: line, within: Purchase.levels)
+        rarity = parser.word(PurchasesFile.Heading.rarity.rawValue, in: line)
         accessKind = text(.accessKind)
         accessID = text(.accessID)
         accessSource = text(.accessSource)

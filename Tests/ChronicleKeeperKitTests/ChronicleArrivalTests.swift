@@ -77,7 +77,7 @@ struct RemoteSheetAdoptionTests: UnreportedStoreTesting {
     @Test func aSheetForAnAdventurePaizoListsIsFiledWhenItsSettingsArrive() async throws {
         let library = library()
         let pendingFile = ChronicleLibrary.pendingFile(characterNumber: valeria, id: "a")
-        try library.save(pdf, to: library.pendingURL(pendingFile))
+        try library.save(pdf, to: try #require(library.pendingURL(pendingFile)))
         let store = await store(AccountBox(), library: library)
         let reading = UnreportedFactory.reading(code: "6-04") { $0.pendingFile = pendingFile }
         store.applyRemote([valeria: UnreportedFactory.settings(["a": reading])])

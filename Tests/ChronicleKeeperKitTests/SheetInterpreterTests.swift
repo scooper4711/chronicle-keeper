@@ -145,6 +145,11 @@ struct SheetInterpreterTests {
         #expect(reading(Self.seasonOneColumn(gold: "11.2", income: nil)).funds == 1_120)
     }
 
+    @Test func earnIncomeThatMakesTheGoldTooLargeLeavesItUnread() {
+        #expect(reading(Self.seasonOneColumn(gold: "100000000", income: "0")).funds == 10_000_000_000)
+        #expect(reading(Self.seasonOneColumn(gold: "100000000", income: "1")).funds == nil)
+    }
+
     @Test func earnIncomeThatCannotBeReadLeavesTheGoldUnread() {
         #expect(reading(Self.seasonOneColumn(gold: "11.2", income: "8 sp")).funds == nil)
         #expect(reading(Self.seasonOneColumn(gold: nil, income: "0.8")).funds == nil)
@@ -180,6 +185,15 @@ struct SheetNumberTests {
     @Test(arguments: ["", "14 gp 4 sp", "eleven", "11.234.5", "11.2.3", "1,23,4", "-5"])
     func whatIsNotAnAmount(text: String) {
         #expect(SheetNumber.funds(text, in: .gold) == nil)
+    }
+
+    @Test(arguments: [
+        "100000000.01", "100,000,001", "99999999999999999", "999,999,999,999,999,999", "9223372036854775807"
+    ])
+    func anAmountNobodyMeansIsNotRead(text: String) {
+        #expect(SheetNumber.funds(text, in: .gold) == nil)
+        #expect(SheetNumber.funds("100,000,000", in: .gold) == 10_000_000_000)
+        #expect(SheetNumber.funds("100000000", in: .credits) == 1_000_000_000)
     }
 
     /// A credit is worth a silver piece, so a hundredth of one is less than a copper.

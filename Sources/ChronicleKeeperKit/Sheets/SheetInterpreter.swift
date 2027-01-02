@@ -143,7 +143,9 @@ private struct SheetLines {
         guard labels[.earnIncome] != nil else { return gained }
         switch content(ofBoxFor: .earnIncome) {
         case .nothing: return gained
-        case .line(let income): return SheetNumber.funds(income.text, in: format.currency).map { gained + $0 }
+        case .line(let income):
+            return SheetNumber.funds(income.text, in: format.currency)
+                .flatMap { Money.accepted(gained + $0, in: format.currency) }
         case .unclear: return nil
         }
     }

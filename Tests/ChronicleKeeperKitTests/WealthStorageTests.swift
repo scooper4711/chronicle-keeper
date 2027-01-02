@@ -39,6 +39,16 @@ struct WealthFileTests {
         #expect(loaded.notes == "n" && loaded.wealth.purchases["rope"] != nil)
     }
 
+    /// Only what comes in is limited (`Money.largestAmount`): a record is read as it was saved.
+    @Test func aStoredAmountAboveTheLargestIsReadUnchanged() throws {
+        let large = Money.largestAmount * Money.copperPerGold + 1
+        let stored = settings(purchases: [WealthFactory.purchase("rope", price: large)], earned: ["1234#1": large])
+        try repository.saveSettings([number: stored])
+        let wealth = try #require(try repository.loadSettings()[number]).wealth
+        #expect(wealth.purchases["rope"]?.unitPrice == large)
+        #expect(wealth.earned == ["1234#1": large])
+    }
+
     @Test func settingsAnOlderVersionRewroteKeepTheLedger() throws {
         try repository.saveSettings([number: settings(notes: "n", purchases: [purchase("rope")])])
         // What 1.1.0 writes: only the fields it knows.

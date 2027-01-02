@@ -27,7 +27,7 @@ struct UnreportedSheetRemovalTests: UnreportedStoreTesting {
         #expect(record.settings.wealth.earned.isEmpty)
         #expect(record.settings.overrides.isEmpty)
         #expect(store.chronicleFiles.isEmpty)
-        #expect(!library.hasFile(at: library.pendingURL("123456-2001/a")))
+        #expect(!library.hasFile(at: try #require(library.pendingURL("123456-2001/a"))))
         let last = try #require(WealthLedger(record: record).groups.last)
         #expect(last.place == .unlisted)
         #expect(last.lines.count == 1)

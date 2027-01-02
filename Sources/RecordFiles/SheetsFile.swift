@@ -38,12 +38,7 @@ public enum SheetsFile {
     }
 
     public static func data(of characters: [CharacterRecord]) -> Data {
-        CSVText.data(of: [headings] + characters.flatMap { character in
-            character.settings.wealth.sheetReadings.sorted { $0.key < $1.key }.map { key, reading in
-                let cells = cells(of: reading, key: key, character: character)
-                return Heading.allCases.map { cells[$0] ?? "" }
-            }
-        })
+        CSVText.data(of: [headings] + characters.flatMap(rows))
     }
 
     public static func rows(in table: CSVTable, answers: FileAnswers = FileAnswers()) -> [Row] {
@@ -51,6 +46,14 @@ public enum SheetsFile {
             table: table, numbers: [Heading.xp, .gold].map(\.rawValue), days: [Heading.playedOn.rawValue],
             answers: answers)
         return table.lines.map { Row(line: $0, parser: parser) }
+    }
+
+    private static func rows(of character: CharacterRecord) -> [[String]] {
+        let readings = character.settings.wealth.sheetReadings.sorted { $0.key < $1.key }
+        return readings.map { key, reading in
+            let cells = cells(of: reading, key: key, character: character)
+            return Heading.allCases.map { cells[$0] ?? "" }
+        }
     }
 
     private static func cells(of reading: SheetReading, key: String, character: CharacterRecord) -> [Heading: String] {
@@ -61,7 +64,7 @@ public enum SheetsFile {
             .gold: reading.funds.map { Amount(copper: $0, in: character.currency).description } ?? "",
             .eventCode: reading.eventCode ?? "", .source: reading.source.rawValue,
             .clearedWarnings: reading.clearedWarnings.sorted().joined(separator: listSeparator),
-            .title: FormulaGuard.guarded(reading.title ?? ""),
+            .title: reading.title ?? "",
             // "1-4" would be a day in January to a spreadsheet.
             .levels: reading.levels.map { "\($0.lowest) to \($0.highest)" } ?? "",
             .playedOn: reading.playedOn ?? "", .added: reading.addedAt.map(MomentText.text) ?? "",
@@ -72,7 +75,8 @@ public enum SheetsFile {
     /// "1 to 4", or "1-4" as people write it.
     fileprivate static func levels(in text: String) -> LevelRange? {
         guard let match = text.wholeMatch(of: /(\d+)\s*(?:to|-|–)\s*(\d+)/),
-              let lowest = Int(match.1), let highest = Int(match.2), lowest <= highest else { return nil }
+              let lowest = Int(match.1), let highest = Int(match.2), lowest <= highest,
+              Limits.characterLevel.contains(lowest), Limits.characterLevel.contains(highest) else { return nil }
         return LevelRange(lowest: lowest, highest: highest)
     }
 
@@ -90,7 +94,7 @@ extension SheetsFile.Row {
         scenario = text(.scenario).map(ScenarioText.code)
         playerNumber = text(.playerNumber)
         characterPart = text(.characterPart)
-        xp = parser.number(SheetsFile.Heading.xp.rawValue, in: line)
+        xp = parser.number(SheetsFile.Heading.xp.rawValue, in: line, within: Limits.xp)
         gold = parser.amount(SheetsFile.Heading.gold.rawValue, in: line)
         eventCode = text(.eventCode)
         source = text(.source)

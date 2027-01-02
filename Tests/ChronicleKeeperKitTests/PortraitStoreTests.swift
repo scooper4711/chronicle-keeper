@@ -38,6 +38,24 @@ struct PortraitStoreTests {
         #expect(store.url(forFileName: "") == nil)
     }
 
+    /// The name is stored and synced, and an outdated picture is deleted by it.
+    @Test func aNameOutsideThePortraitsFolderIsNeverReadWrittenOrRemoved() throws {
+        let parent = store.folder
+        let inner = PortraitStore(folder: parent.appendingPathComponent("Portraits"))
+        defer { try? FileManager.default.removeItem(at: parent) }
+        try FileManager.default.createDirectory(at: inner.folder, withIntermediateDirectories: true)
+        let other = parent.appendingPathComponent("wealth.json")
+        try Data([1]).write(to: other)
+        for name in ["../wealth.json", other.path, "..", ".", "a/b.png", "x/../../wealth.json"] {
+            #expect(inner.url(forFileName: name) == nil)
+            #expect(inner.existingFile(named: name) == nil)
+            try inner.remove(fileName: name)
+        }
+        #expect(try Data(contentsOf: other) == Data([1]))
+        try inner.adopt(file: other, as: "../copy.png")
+        #expect(!FileManager.default.fileExists(atPath: parent.appendingPathComponent("copy.png").path))
+    }
+
     private static func pngData(width: Int, height: Int) throws -> Data {
         let context = try #require(CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
