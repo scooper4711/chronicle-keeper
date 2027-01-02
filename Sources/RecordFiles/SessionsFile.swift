@@ -6,7 +6,7 @@ import Foundation
 public enum SessionsFile {
     public static let name = "sessions.csv"
 
-    enum Heading: String, CaseIterable {
+    public enum Heading: String, CaseIterable {
         case character = "Character", date = "Date", scenario = "Scenario", title = "Title", gold = "Gold"
         case earnedIncome = "Earned Income", chronicle = "Chronicle", chronicleFrom = "Chronicle From"
         case gameMaster = "GM", xp = "XP", track = "Track", replay = "Replay", pregenLevel = "Pregen Level"
@@ -131,6 +131,21 @@ extension SessionsFile.Row {
         case .value(.counted): .empty
         case .ambiguous(let text), .unreadable(let text): .unreadable(text)
         }
+    }
+
+    /// The cells that can't be taken as they are. Two aren't among them: an unknown word in Chronicle From only keeps
+    /// the number out, and an adventure without a number may still be found by its title.
+    public var troubles: [CellTrouble] {
+        typealias Heading = SessionsFile.Heading
+        return [
+            date.trouble(under: Heading.date, asking: .dayOrder),
+            gold.trouble(under: Heading.gold, asking: .decimalMark),
+            earnedIncome.trouble(under: Heading.earnedIncome, asking: .decimalMark),
+            chronicle.trouble(under: Heading.chronicle, asking: .decimalMark),
+            xp.trouble(under: Heading.xp, asking: .decimalMark), track.trouble(under: Heading.track),
+            replay.trouble(under: Heading.replay),
+            pregenLevel.trouble(under: Heading.pregenLevel, asking: .decimalMark)
+        ].compactMap { $0 }
     }
 
     /// Settles what the player added to a session whose ID the app knows: what the backup says wins, empty or not.

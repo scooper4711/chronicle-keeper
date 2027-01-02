@@ -46,6 +46,27 @@ public enum Cell<Value: Hashable & Sendable>: Hashable, Sendable {
     }
 }
 
+/// A cell that can't be taken as it is, and why.
+public struct CellTrouble: Hashable, Sendable {
+    public let heading: String
+    public let text: String
+    /// The question about the whole file that would settle it; nil when it can't be read at all.
+    public let question: FileAnswers.Question?
+}
+
+extension Cell {
+    /// Nil when it says something clear. `question` is the one that settles such a cell when it means two things.
+    public func trouble(
+        under heading: some RawRepresentable<String>, asking question: FileAnswers.Question? = nil
+    ) -> CellTrouble? {
+        switch self {
+        case .missing, .empty, .value: nil
+        case .ambiguous(let text): CellTrouble(heading: heading.rawValue, text: text, question: question)
+        case .unreadable(let text): CellTrouble(heading: heading.rawValue, text: text, question: nil)
+        }
+    }
+}
+
 /// An amount of money before its character's currency is known.
 public struct Amount: Hashable, Sendable, CustomStringConvertible {
     /// In gold pieces or credits.
@@ -68,7 +89,11 @@ public struct Amount: Hashable, Sendable, CustomStringConvertible {
 }
 
 /// What the player answered where a whole file leaves a question open.
-public struct FileAnswers: Hashable, Sendable {
+public struct FileAnswers: Hashable, Codable, Sendable {
+    public enum Question: String, Hashable, Codable, Sendable {
+        case decimalMark, dayOrder
+    }
+
     public var decimalMark: NumberText.DecimalMark?
     public var dayOrder: DayText.Order?
 
