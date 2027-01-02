@@ -1,0 +1,82 @@
+{
+  "123456-2001" : {
+    "chronicleNumbers" : {
+      "unreported\/a" : 7,
+      "unreported\/b" : 8,
+      "unreported\/c" : 9
+    },
+    "creditTimings" : {
+      "777#2" : "later"
+    },
+    "earned" : {
+      "777#2" : 1400,
+      "unreported\/c" : 1600
+    },
+    "earnedIncome" : {
+      "777#2" : 110
+    },
+    "pregenLevels" : {
+      "777#2" : 3
+    },
+    "purchases" : {
+      "rope" : {
+        "addedAt" : "2027-01-02T08:58:41Z",
+        "boughtAfter" : "777#2",
+        "id" : "rope",
+        "itemID" : "",
+        "level" : 0,
+        "name" : "Rope",
+        "quantity" : 1,
+        "rarity" : "common",
+        "unitPrice" : 50
+      }
+    },
+    "replays" : {
+      "777#2" : true
+    },
+    "sheetReadings" : {
+      "777#2" : {
+        "clearedWarnings" : [
+
+        ],
+        "code" : "6-05",
+        "funds" : 1400,
+        "pendingFile" : "123456-2001\/a",
+        "source" : "pdfText",
+        "xp" : 4
+      },
+      "unreported\/c" : {
+        "addedAt" : "2026-06-02T11:33:20Z",
+        "clearedWarnings" : [
+
+        ],
+        "code" : "6-09",
+        "funds" : 1400,
+        "playedOn" : "2026-07-01",
+        "source" : "pdfText",
+        "xp" : 4
+      }
+    }
+  },
+  "123456-2002" : {
+    "earned" : {
+      "888#2" : 1500
+    },
+    "purchases" : {
+
+    },
+    "sheetReadings" : {
+      "888#2" : {
+        "clearedWarnings" : [
+
+        ],
+        "code" : "6-07",
+        "eventCode" : "888",
+        "funds" : 1400,
+        "pendingFile" : "123456-2001\/b",
+        "source" : "pdfText",
+        "xp" : 4
+      }
+    }
+  }
+}

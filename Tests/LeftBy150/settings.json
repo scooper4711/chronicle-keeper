@@ -1,0 +1,27 @@
+{
+  "123456-2001" : {
+    "characterSheetLink" : "",
+    "defaultTrack" : "normal",
+    "notes" : "",
+    "overrides" : {
+      "777#2" : {
+        "track" : "slow"
+      },
+      "777#2#Valeria Stonebrook" : {
+        "track" : "slow"
+      }
+    },
+    "portraitFileName" : "",
+    "startingLevel" : 1
+  },
+  "123456-2002" : {
+    "characterSheetLink" : "",
+    "defaultTrack" : "normal",
+    "notes" : "",
+    "overrides" : {
+
+    },
+    "portraitFileName" : "",
+    "startingLevel" : 1
+  }
+}

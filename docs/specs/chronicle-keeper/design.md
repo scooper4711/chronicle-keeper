@@ -199,6 +199,12 @@ written by that version's own code, and `SavedFormatTests` reads each with today
 code still writes the newest folder. A released version's file is never written again. `1.5.0-649` is what build 649
 wrote, which the public beta's testers have.
 
+1.5.0 and older don't know `chronicleNumbers`. They keep it, but when such a device gives a waiting sheet to its
+session, the number stays under the sheet's old key, where nothing shows it. `placeLeftNumbers` takes it along, each
+time the app looks for sheets: the reading's `pendingFile` names the character and the sheet it waited as, so nothing is
+guessed. Without exactly one such reading the number stays where it is, and a number the session has already wins.
+Everything else a session has moves in 1.5.0 as well.
+
 The same risk lives inside the ledger: a later version may add fields to a purchase (crafting). So
 `CharacterWealth`, `Purchase` and `AccessLink` keep any field they don't know (`UnknownFields`) and write it back
 as it was, and an older version moving or selling a purchase keeps what a newer one added.
