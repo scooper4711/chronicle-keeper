@@ -80,7 +80,7 @@ struct LeftNumberTests: UnreportedStoreTesting {
     }
 
     /// Two devices that do the same at once agree.
-    @Test func twoDevicesAgree() async throws {
+    @Test func theMergeKeepsTheResult() async throws {
         let ancestor = try FileCharacterRepository(folder: Self.sample).loadSettings()
         let here = try await store().allSettings
         for number in [valeria, pip] {
