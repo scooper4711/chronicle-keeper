@@ -303,6 +303,51 @@ folder, a link, two paths for one file, and more entries or bytes than its limit
 since the stated size is the archive's own word, and compares every checksum. It also compares the number of entries
 with the one the archive states: ZIPFoundation ends its list at the first entry it can't read, without an error.
 
+### What an import would change
+
+`RecordImport.preview` is one function: the files' bytes, what the app has, the player's answers and the time give the
+preview, and with it the exact values to write. It writes nothing. `CharacterChange.apply` puts the values into a
+character's settings, and the preview uses it for its own reckoning too, so the two can't differ. Nothing in the app
+uses it yet.
+
+- **How much:** 50 files, 4,000,000 bytes each, 20,000,000 together; above that nothing is read. `ImportLimits` is asked
+  with the files' sizes first. A character takes 2,000 lines of a kind, and has at most 2,000 purchases and 2,000
+  sessions afterward: far below where sums of money overflow, and about half of what the character's record in iCloud
+  has room for.
+- **What a file is, its headings say.** Item makes it purchases, Date or Scenario sessions. Both or none of them is
+  asked about. The other three kinds of file belong to a restore, and are named and left alone.
+- **A file is known by its bytes** (the first 8 bytes of their SHA-256). The same bytes twice are read once. Answers are
+  kept by file and line, so an edited file is asked about anew. What a line adds has the ID `import-<file>-<line>`, with
+  seven digits for the line, so that it is the same each time and on every device, and sorts as the lines do.
+- **Characters:** the full number, the part after the dash, or a name that only one character has. Another player's
+  number is refused. The number that is used is always the app's own, never the file's text.
+- **Sessions come first**, whatever the order of the files, so that the purchases find their numbers and sessions. Each
+  file is taken in before the next is looked at, so files chosen together give the same as one after the other, and a
+  newer copy of a file beside the old one doubles nothing.
+  1. The session that this very line made before, then the one its Session ID names, if the character has it.
+  2. The character's only play of the adventure, whatever its date. Of several, the nearest day; a tie is asked.
+  3. None: a session paizo.com doesn't list yet, as with a chronicle sheet added ahead of its report. It needs the
+     adventure's number and a day. Season 0 is how a character was made and never becomes a session.
+  - This comes before the matching of chronicle sheets, which leaves out a session that has a sheet.
+  - Two lines for one session, or two for one adventure not played yet, are asked about.
+- **A value the player has stays**, and an empty one is filled. XP and Track go in only where they differ from what the
+  app works out. Two lines with one Chronicle number wait, and so does a number another session has.
+- **Purchases:** first the Purchase ID, then the line's own ID. What came from the line before is left alone, whatever
+  the player made of it since. Then the same item, price, quantity and place: of k equal lines and m equal purchases, k
+  minus m are new. The same item, price and quantity after another adventure is asked about. A purchase that is found
+  gets the sale and the access it lacks.
+- **Places:** a scenario is its first play, and for a sale the first that isn't before the purchase. A day is the last
+  adventure up to it. A repeat without a Replay takes nothing. A Chronicle's number that somebody knows is taken; one
+  that the app only counted is confirmed once for each character, with the session it means. When it comes to mean
+  another session, it is asked again. A column and its ID that name different sessions wait.
+- **Items are found by name** when exactly one has it, whatever the case and the spaces, with straight or curly
+  apostrophes, and with the part in parentheses at the end or in front: "Healing Potion (Minor)" is "minor healing
+  potion". None or several are never guessed at: the item goes in as the player's own, and then it needs a price. An
+  empty price, level or rarity comes from the list. The list has some items by the ten. Without "(10)" in the name, an
+  empty price is asked about.
+
+`Tests/RecordFileSamples/import` has cases for both apps: files, answers, the preview and the ledger afterward.
+
 ## Reading a chronicle sheet
 
 A sheet is read in three steps (R1.10), all on the device:

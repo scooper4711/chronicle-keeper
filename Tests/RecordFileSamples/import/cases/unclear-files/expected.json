@@ -1,0 +1,135 @@
+{
+  "afterward" : {
+    "123456-2001" : {
+      "settings" : {
+        "characterSheetLink" : "",
+        "defaultTrack" : "normal",
+        "notes" : "",
+        "overrides" : {
+
+        },
+        "portraitFileName" : "",
+        "startingLevel" : 1
+      },
+      "wealth" : {
+        "chronicleNumbers" : {
+          "1234#4" : 8
+        },
+        "earned" : {
+          "1234#2" : 500
+        },
+        "purchases" : {
+          "typed" : {
+            "addedAt" : "2026-09-21T14:13:20Z",
+            "boughtAfter" : "1234#1",
+            "id" : "typed",
+            "itemID" : "potion1",
+            "level" : 1,
+            "name" : "Healing Potion (Minor)",
+            "quantity" : 1,
+            "rarity" : "common",
+            "unitPrice" : 400
+          }
+        },
+        "replays" : {
+          "1234#3" : true
+        }
+      }
+    }
+  },
+  "preview" : {
+    "files" : [
+      {
+        "id" : "798a37e121662ca5",
+        "name" : "five.csv",
+        "questions" : [
+
+        ],
+        "state" : "notUnicode",
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "ea30b22b10e56f08",
+        "name" : "four.csv",
+        "questions" : [
+          "dayOrder",
+          "decimalMark"
+        ],
+        "state" : {
+          "read" : "purchases"
+        },
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "d2f6f78dea1b9926",
+        "name" : "one.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "lacksColumn" : "Character"
+        },
+        "unknownHeadings" : [
+          "Personnage"
+        ]
+      },
+      {
+        "id" : "ceaefd37c81b1e4e",
+        "name" : "three.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "notImported" : "characters"
+        },
+        "unknownHeadings" : [
+
+        ]
+      },
+      {
+        "id" : "2ce63124e02865ec",
+        "name" : "two.csv",
+        "questions" : [
+
+        ],
+        "state" : {
+          "unclear" : {
+            "fits" : [
+              "purchases",
+              "sessions"
+            ]
+          }
+        },
+        "unknownHeadings" : [
+
+        ]
+      }
+    ],
+    "lines" : [
+      {
+        "character" : "123456-2001",
+        "file" : "ea30b22b10e56f08",
+        "line" : 2,
+        "notes" : [
+
+        ],
+        "outcome" : {
+          "waits" : {
+            "settledByFile" : {
+              "heading" : "Price",
+              "text" : "1,234"
+            }
+          }
+        },
+        "text" : "Net"
+      }
+    ],
+    "numbers" : [
+
+    ]
+  }
+}
